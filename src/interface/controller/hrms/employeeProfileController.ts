@@ -1,0 +1,86 @@
+import { NextFunction, Request, Response } from 'express'
+import { ParamsDictionary } from 'express-serve-static-core'
+import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlCommonRepository'
+import { successResponse } from '@/infrastructure/helpers/response'
+import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
+import {
+  PostApiV1HrmsEmployeesEmployeeIdPhoneVerificationBody,
+  PutApiV1HrmsEmployeesEmployeeIdProfileBody,
+} from '@/domain/types/models/api.schemas'
+import {
+  employeePhoneVerifyUseCase,
+  employeeProfileUpdateUseCase,
+  getEmployeeDetailsUseCase,
+} from '@/application/useCase/hrms/employeeProfileUseCase'
+import { MySqlEmployeeProfileRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlEmployeeProfileRepository'
+import {
+  MySqlEmployeeAddressRepository,
+  MySqlEmployeeCertificationRepository,
+  MySqlEmployeeEducationRepository,
+  MySqlEmployeeExperienceRepository,
+  MySqlEmployeeFamilyRepository,
+} from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlEmployeeRecordRepository'
+import { MySqlEmployeeDocumentRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlEmployeeDocumentRepository'
+import { MySqlEmployeeDocumentTypeRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlEmployeeDocumentTypeRepository'
+
+export const getEmployeeDetailsController = async (req: Request, res: Response, next: NextFunction) => {
+  const employeeId = Number(req.params.employee_id)
+  try {
+    const result = await MySQLCommonRepository.wrapInWorkUnitCtx(async (transaction) => {
+      return await getEmployeeDetailsUseCase(
+        employeeId,
+        req.query.tabs as string | undefined,
+        {
+          profileRepo: MySqlEmployeeProfileRepository,
+          addressRepo: MySqlEmployeeAddressRepository,
+          familyRepo: MySqlEmployeeFamilyRepository,
+          educationRepo: MySqlEmployeeEducationRepository,
+          experienceRepo: MySqlEmployeeExperienceRepository,
+          certificationRepo: MySqlEmployeeCertificationRepository,
+          documentRepo: MySqlEmployeeDocumentRepository,
+          documentTypeRepo: MySqlEmployeeDocumentTypeRepository,
+        },
+        transaction,
+      )
+    })
+    successResponse(res, StatusCodes.OK, result)
+  } catch (error) {
+    next(error)
+  }
+}
+
+export const employeeProfileUpdateController = async (
+  req: Request<ParamsDictionary, null, PutApiV1HrmsEmployeesEmployeeIdProfileBody>,
+  res: Response,
+  next: NextFunction,
+) => {
+  const input = req.body
+  input.updated_by = req?.user?.employee_id
+  const employeeId = Number(req.params.employee_id)
+  try {
+    const result = await MySQLCommonRepository.wrapInWorkUnitCtx(async (transaction) => {
+      return await employeeProfileUpdateUseCase(employeeId, input, MySqlEmployeeProfileRepository, transaction)
+    })
+    successResponse(res, StatusCodes.OK, result)
+  } catch (error) {
+    next(error)
+  }
+}
+
+export const employeePhoneVerifyController = async (
+  req: Request<ParamsDictionary, null, PostApiV1HrmsEmployeesEmployeeIdPhoneVerificationBody>,
+  res: Response,
+  next: NextFunction,
+) => {
+  const input = req.body
+  input.updated_by = req?.user?.employee_id
+  const employeeId = Number(req.params.employee_id)
+  try {
+    const result = await MySQLCommonRepository.wrapInWorkUnitCtx(async (transaction) => {
+      return await employeePhoneVerifyUseCase(employeeId, input, MySqlEmployeeProfileRepository, transaction)
+    })
+    successResponse(res, StatusCodes.OK, result)
+  } catch (error) {
+    next(error)
+  }
+}

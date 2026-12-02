@@ -1,0 +1,8 @@
+{
+  "require": [
+    "ts-node/register",
+    "tsconfig-paths/register",
+    "test/utils/setup.ts"
+  ],
+  "spec": "test/unit/**/*.test.ts"
+}
