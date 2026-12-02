@@ -6,7 +6,7 @@
   "engines": {
     "node": ">=v18.17.0"
   },
- "scripts": {
+  "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "test:email": "ts-node -r dotenv-safe/config -r tsconfig-paths/register scripts/testEmail.ts",
     "test:cron": "ts-node -r dotenv-safe/config -r tsconfig-paths/register scripts/testCronJobSafely.ts",
@@ -14,8 +14,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "api-docs": "npm run api-docs:build && npm run api-docs:validate && npm run api-docs:copy-to-build",
-    "api-docs:build": "swagger-cli bundle api-docs/openapi.yaml --outfile api-docs/_openapi.json --type json && npm run api-docs:build:external",
-    "api-docs:build:external": "swagger-cli bundle api-docs/openapi_external.yaml --outfile api-docs/_openapi_external.json --type json",
+    "api-docs:build": "swagger-cli bundle api-docs/openapi.yaml --outfile api-docs/_openapi.json --type json",
     "api-docs:copy-to-build": "mkdir -p _build/api-docs && cp api-docs/_openapi.json _build/api-docs/",
     "api-docs:validate": "openapi-generator-cli validate -i api-docs/_openapi.json",
     "start": "npm run build && TS_NODE_BASEURL=./build APPSERVER_PORT=3000 node -r dotenv-safe/config -r tsconfig-paths/register build/index.js",

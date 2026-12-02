@@ -1,0 +1,5034 @@
+openapi: 3.0.3
+info:
+  title: GT-Kenya-HRMS-API
+  description: |
+    GT Kenya HRMS Documentation (HRMS, leave and payroll)
+  version: 1.0.0
+servers:
+  - url: /
+tags:
+  - name: health
+    description: Health Check
+paths:
+  /api/v1/health:
+    get:
+      tags:
+        - health
+      summary: Health Check
+      description: Health check api
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    description: Status of API
+                    type: string
+                    example: healthy
+  /api/v1/leave-plans:
+    post:
+      tags:
+        - Leave Plans
+      security:
+        - bearerAuth: []
+      summary: Create Leave Plans
+      description: Create Leave Plans
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                emp_id:
+                  type: integer
+                  description: Refrence of Employee
+                req_id:
+                  type: integer
+                  description: Refrence of General Request type
+                from_date:
+                  type: string
+                  format: date
+                to_date:
+                  type: string
+                  format: date
+                leave_days:
+                  type: integer
+                  description: Total leave days
+                working_days:
+                  type: integer
+                  description: Total working days
+                remarks:
+                  type: string
+                  maxLength: 1000
+                  description: Remarks for the Leave Plans
+                rejected_by:
+                  type: integer
+                  description: Refrence of Employee
+                status_by_supervisor:
+                  type: integer
+                  description: Leave Plans Status
+                status_by_hr:
+                  type: integer
+                  description: Leave Plans Status  
+                created_at:
+                  type: string
+                  format: date-time
+                updated_at:
+                  type: string
+                  format: date-time
+                code:
+                  type: string
+                  description: code
+                policy_id:
+                  type: integer
+                  description: B107 leave policy of the plan (req_id is taken from the policy leave type)
+                plan_year:
+                  type: integer
+                  description: B107 calendar year of the plan
+                approver:
+                  type: array
+                  description: Responsible Employees
+                  items:
+                    type: object
+                    properties:
+                      query_id:
+                        type: integer
+                        description: ID of query for refrence
+                      emp_id:
+                        type: integer
+                        description: ID of employee for refrence
+                      is_active:
+                        type: integer
+                        description: Leave Plan Approver Status    
+              required:
+                - emp_id
+                - req_id
+                - from_date
+                - to_date
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - Leave Plans
+      security:
+        - bearerAuth: []
+      summary: List of Leave Plans
+      description: Retrieve a list of Leave Plans
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            description: "Page number for pagination (default:1)"
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            description: "Number of items per page (default: 10)"
+        - in: query
+          name: searchQuery
+          schema:
+            type: string
+            description: Search query to filter Leave Plans (optional)
+        - in: query
+          name: sortDirection
+          schema:
+            type: string
+            description: Sort direction for sorting Leave Plans (optional)
+        - in: query
+          name: emp_id
+          schema:
+            type: number
+            description: Employee who requested Leave request (optional)
+        - in: query
+          name: approver_id
+          schema:
+            type: number
+            description: Approver of Leave request (optional)
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/leave-plans/{id}:
+    put:
+      tags:
+        - Leave Plans
+      security:
+        - bearerAuth: []
+      summary: Edit Leave Plans
+      description: Edit Leave Plans
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID of the Leave Plans to be updated
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                emp_id:
+                  type: integer
+                  description: Refrence of Employee
+                req_id:
+                  type: integer
+                  description: Refrence of General Request type
+                from_date:
+                  type: string
+                  format: date
+                to_date:
+                  type: string
+                  format: date
+                remarks:
+                  type: string
+                  maxLength: 1000
+                  description: Remarks for the Leave Plans
+                approved_by_hr:
+                  type: integer
+                  description: Refrence of Employee
+                approved_by_manager:
+                  type: integer
+                  description: Refrence of Employee
+                approved_by_supervisor:
+                  type: integer
+                  description: Refrence of Employee    
+                rejected_by:
+                  type: integer
+                  description: Refrence of Employee
+                status_id:
+                  type: integer
+                  description: Leave Plans Status
+                status_by_supervisor:
+                  type: integer
+                  description: Leave Plans Status
+                status_by_manager:
+                  type: integer
+                  description: Leave Plans Status
+                status_by_hr:
+                  type: integer
+                  description: Leave Plans Status By HR       
+                created_at:
+                  type: string
+                  format: date-time
+                updated_at:
+                  type: string
+                  format: date-time
+                approver:
+                  type: array
+                  description: Responsible Employees
+                  items:
+                    type: object
+                    properties:
+                      query_id:
+                        type: integer
+                        description: ID of query for refrence
+                      emp_id:
+                        type: integer
+                        description: ID of employee for refrence
+                      is_active:
+                        type: integer
+                        description: Leave Plan Approver Status    
+              required:
+                - id
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - Leave Plans
+      security:
+        - bearerAuth: []
+      summary: Get a single Leave Plans
+      description: Retrieve Single Leave Plans
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: ID of the Leave Plans Type to retrieve
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/leave-request:
+    post:
+      tags:
+        - Leave Request
+      security:
+        - bearerAuth: []
+      summary: Create Leave Request
+      description: Create Leave Request
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                emp_id:
+                  type: integer
+                  description: Refrence of Employee
+                req_type_id:
+                  type: integer
+                  description: Refrence of Leave Request type
+                approved_by:
+                  type: integer
+                  description: Refrence of Employee
+                status_id:
+                  type: integer
+                  description: Refrence of Leave Status
+                from_date:
+                  type: integer
+                  description: Start date of Leave
+                to_date:
+                  type: integer
+                  description: End Date of Leave
+                leaving_date:
+                  type: integer
+                  description: Date of Leave
+                joining_date:
+                  type: integer
+                  description: Date of Leave
+                total_days:
+                  type: number
+                reason:
+                  type: string
+                  description: Reason of Leave
+                relationship:
+                  type: string
+                  description: Relationship of family member
+                settlement:
+                  type: string
+                  enum: ["Settlement", "No Settlement"]
+                start_half_day:
+                  type: boolean
+                  description: Boolean Value
+                end_half_day:
+                  type: boolean
+                  description: Boolean Value
+                air_ticket:
+                  type: boolean
+                  description: Boolean Value
+                include_holiday_weekend:
+                  type: boolean
+                  description: Boolean Value
+                remarks:
+                  type: string
+                  description: Any Remarks
+                created_at:
+                  type: string
+                  format: date-time
+                created_by:
+                  type: integer
+                updated_at:
+                  type: string
+                  format: date-time
+                updated_by:
+                  type: integer
+                code:
+                  type: string
+                  description: Code
+                rejected_by:
+                  type: integer
+                  description: Refrence of Employee
+                status_by_supervisor:
+                  type: integer
+                  description: Leave Plans Status
+                status_by_hr:
+                  type: integer
+                  description: Leave Plans Status By HR     
+                air_ticket_details:
+                  type: array
+                  description: Leave Request Air Ticket Details
+                  items:
+                    type: object
+                    properties:
+                      leave_req_id:
+                        type: integer
+                        description: ID of leave request for refrence
+                      ticket_by:
+                        type: string
+                        enum: ["Company", "Own"]
+                      ticket_for:
+                        type: string
+                        enum: ["Self", "Family", "Both"]
+                      shortage_days:
+                        type: integer
+                        description: Shortage Days
+                      entitled_tickets:
+                        type: integer
+                        description: Number of tickets
+                      entitled_sector:
+                        type: string
+                        description: Entitled Sector
+                      airline_id:
+                        type: integer
+                        description: ID of airlines for refrence
+                      passage:
+                        type: integer
+                        description: ID of passage for refrence
+                policy_id:
+                  type: integer
+                  description: B107 leave policy. When set the request follows the policy rules and approval workflow (same as POST /api/v1/hrms/leave/my/requests); req_type_id, dates and approver fields are then taken from the policy
+                start_date:
+                  type: string
+                  format: date
+                  description: B107 start date (used with policy_id)
+                duration:
+                  type: number
+                  description: B107 duration in days or hours (used with policy_id)
+                duration_unit:
+                  type: string
+                  enum: [days, hours]
+                  description: B107 duration unit (used with policy_id)
+                relief_officer_id:
+                  type: integer
+                  description: B107 relief officer
+                handover_note:
+                  type: string
+                  description: B107 handover note
+                approver:
+                  type: array
+                  description: Responsible Employees
+                  items:
+                    type: object
+                    properties:
+                      leave_req_id:
+                        type: integer
+                        description: ID of query for refrence
+                      approver_id:
+                        type: integer
+                        description: ID of employee for refrence
+                      is_active:
+                        type: integer
+                        description: Leave Plan Approver Status      
+              required:
+                - emp_id
+                - req_type_id
+                - from_date
+                - to_date
+                - reason
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - Leave Request
+      security:
+        - bearerAuth: []
+      summary: Get Paginated Leave Requests
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            description: "Page number for pagination (default: 1)"
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            description: "Number of items per page (default: 10)"
+        - in: query
+          name: searchQuery
+          schema:
+            type: string
+            description: Search query to filter Leave request (optional)
+        - in: query
+          name: sortDirection
+          schema:
+            type: string
+            description: Sort direction for sorting Leave request (optional)
+        - in: query
+          name: emp_id
+          schema:
+            type: number
+            description: Employee who requested Leave request (optional)
+        - in: query
+          name: approver_id
+          schema:
+            type: number
+            description: Approver of Leave request (optional)
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/leave-request/{id}:
+    get:
+      tags:
+        - Leave Request
+      security:
+        - bearerAuth: []
+      summary: Get a single Leave Request by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    put:
+      tags:
+        - Leave Request
+      security:
+        - bearerAuth: []
+      summary: Update a Leave Request by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                emp_id:
+                  type: integer
+                  description: Refrence of Employee
+                req_type_id:
+                  type: integer
+                  description: Refrence of Leave Request type
+                approved_by:
+                  type: integer
+                  description: Refrence of Employee
+                status_id:
+                  type: integer
+                  description: Refrence of Leave Status
+                from_date:
+                  type: integer
+                  description: Start date of Leave
+                to_date:
+                  type: integer
+                  description: End Date of Leave
+                leaving_date:
+                  type: integer
+                  description: Date of Leave
+                joining_date:
+                  type: integer
+                  description: Date of Leave
+                total_days:
+                  type: number
+                reason:
+                  type: string
+                  description: Reason of Leave
+                relationship:
+                  type: string
+                  description: Relationship of family member
+                settlement:
+                  type: string
+                  enum: ["Settlement", "No Settlement"]
+                start_half_day:
+                  type: boolean
+                  description: Boolean Value
+                end_half_day:
+                  type: boolean
+                  description: Boolean Value
+                air_ticket:
+                  type: boolean
+                  description: Boolean Value
+                include_holiday_weekend:
+                  type: boolean
+                  description: Boolean Value
+                remarks:
+                  type: string
+                  description: Any Remarks
+                created_at:
+                  type: string
+                  format: date-time
+                created_by:
+                  type: integer
+                updated_at:
+                  type: string
+                  format: date-time
+                updated_by:
+                  type: integer
+                approved_by_hr:
+                  type: integer
+                  description: Refrence of Employee
+                approved_by_manager:
+                  type: integer
+                  description: Refrence of Employee
+                approved_by_supervisor:
+                  type: integer
+                  description: Refrence of Employee    
+                rejected_by:
+                  type: integer
+                  description: Refrence of Employee
+                status_by_supervisor:
+                  type: integer
+                  description: Leave Req Status
+                status_by_manager:
+                  type: integer
+                  description: Leave Req Status
+                status_by_hr:
+                  type: integer
+                  description: Leave Req Status By HR     
+                approver:
+                  type: array
+                  description: Responsible Employees
+                  items:
+                    type: object
+                    properties:
+                      leave_req_id:
+                        type: integer
+                        description: ID of query for refrence
+                      approver_id:
+                        type: integer
+                        description: ID of employee for refrence
+                      is_active:
+                        type: integer
+                        description: Leave Req Approver Status
+                air_ticket_details:
+                  type: array
+                  description: Leave Request Air Ticket Details
+                  items:
+                    type: object
+                    properties:
+                      leave_req_id:
+                        type: integer
+                        description: ID of leave request for refrence
+                      ticket_by:
+                        type: string
+                        enum: ["Company", "Own"]
+                      ticket_for:
+                        type: string
+                        enum: ["Self", "Family", "Both"]
+                      shortage_days:
+                        type: integer
+                        description: Shortage Days
+                      entitled_tickets:
+                        type: integer
+                        description: Number of tickets
+                      entitled_sector:
+                        type: string
+                        description: Entitled Sector
+                      airline_id:
+                        type: integer
+                        description: ID of airlines for refrence
+                      passage:
+                        type: integer
+                        description: ID of passage for refrence
+              required:
+                - id
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/employee/{id}/leave-balance:
+    get:
+      tags:
+        - Leave Balance
+      security:
+        - bearerAuth: []
+      summary: Get Employee Leave Balance
+      description: Retrieve current leave balance for a specific employee
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: Employee ID
+      responses:
+        "200":
+          description: Employee leave balance information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  emp_id:
+                    type: integer
+                    description: Employee ID
+                    example: 123
+                  employee_name:
+                    type: string
+                    description: Employee full name
+                    example: "John Doe"
+                  leave_balance:
+                    type: number
+                    format: decimal
+                    description: Current available leave balance
+                    example: 15.50
+                  last_updated:
+                    type: number
+                    description: Last updated timestamp
+                    example: 1697529600000
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "404":
+          description: Employee or leave balance not found
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/employee/{id}/leave-balance/initialize:
+    post:
+      tags:
+        - Leave Balance
+      security:
+        - bearerAuth: []
+      summary: Initialize Leave Balance for Employee
+      description: Initialize leave balance with pro-rated calculation based on joining date (October-September cycle)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: Employee ID
+      responses:
+        "200":
+          description: Leave balance initialized successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    description: Leave balance record ID
+                    example: 1
+                  emp_id:
+                    type: integer
+                    description: Employee ID
+                    example: 123
+                  employee_name:
+                    type: string
+                    description: Employee full name
+                    example: "John Doe"
+                  joining_date:
+                    type: string
+                    format: date
+                    description: Employee joining date
+                    example: "2024-07-15"
+                  initial_balance:
+                    type: number
+                    format: decimal
+                    description: Pro-rated initial balance
+                    example: 4.64
+                  message:
+                    type: string
+                    example: "Leave balance initialized with 4.64 days (pro-rated from joining date)"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "404":
+          description: Employee not found
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/employee/{id}/leave-balance/update:
+    put:
+      tags:
+        - Leave Balance
+      security:
+        - bearerAuth: []
+      summary: Update Employee Leave Balance (Admin)
+      description: Manually update employee leave balance (for corrections/adjustments)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: Employee ID
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                new_balance:
+                  type: number
+                  format: decimal
+                  description: New leave balance
+                  example: 20.50
+              required:
+                - new_balance
+      responses:
+        "200":
+          description: Leave balance updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  emp_id:
+                    type: integer
+                    description: Employee ID
+                    example: 123
+                  employee_name:
+                    type: string
+                    description: Employee full name
+                    example: "John Doe"
+                  previous_balance:
+                    type: number
+                    format: decimal
+                    description: Previous balance
+                    example: 15.50
+                  new_balance:
+                    type: number
+                    format: decimal
+                    description: New balance
+                    example: 20.50
+                  message:
+                    type: string
+                    example: "Leave balance updated successfully"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "404":
+          description: Employee or leave balance not found
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/employee/{id}/leave-balance/final-settlement:
+    get:
+      tags:
+        - Leave Balance
+      security:
+        - bearerAuth: []
+      summary: Calculate Final Settlement Leave Balance
+      description: |
+        Calculate final settlement leave balance for employee leaving mid-cycle.
+        
+        **Formula:** Current balance + (Calendar days from cycle start to last working day / 365) * 22
+        
+        **Example:**
+        - Current balance: 15 days
+        - Last working day: November 1, 2025
+        - Cycle: October 1, 2025 → September 30, 2026
+        - Days worked in cycle: 31 days (Oct 1 to Nov 1)
+        - Pro-rated: (31 / 365) * 22 = 1.86 days
+        - Final settlement: 15 + 1.86 = 16.86 days
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: Employee ID
+        - in: query
+          name: last_working_day
+          required: true
+          schema:
+            type: string
+            format: date
+          description: Employee's last working day
+          example: "2025-11-01"
+      responses:
+        "200":
+          description: Final settlement balance calculated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  emp_id:
+                    type: integer
+                    description: Employee ID
+                    example: 123
+                  employee_name:
+                    type: string
+                    description: Employee full name
+                    example: "John Doe"
+                  last_working_day:
+                    type: string
+                    format: date
+                    description: Employee's last working day
+                    example: "2025-11-01"
+                  current_balance:
+                    type: number
+                    format: decimal
+                    description: Current leave balance
+                    example: 15.00
+                  pro_rated_addition:
+                    type: number
+                    format: decimal
+                    description: Pro-rated days for partial cycle
+                    example: 1.86
+                  final_settlement_balance:
+                    type: number
+                    format: decimal
+                    description: Final settlement balance
+                    example: 16.86
+                  calculation_details:
+                    type: object
+                    properties:
+                      formula:
+                        type: string
+                        example: "(Working days from cycle start to last working day / 365) * 22"
+                      current_balance:
+                        type: number
+                        example: 15.00
+                      pro_rated_days:
+                        type: number
+                        example: 1.86
+                      total:
+                        type: number
+                        example: 16.86
+                  message:
+                    type: string
+                    example: "Final settlement calculated: 15 + 1.86 = 16.86 days"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "404":
+          description: Employee or leave balance not found
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/emp-other-deductions:
+    post:
+      tags:
+        - EmpOtherDeductions
+      security:
+        - bearerAuth: []
+      summary: Create EmpOtherDeductions
+      description: Create EmpOtherDeductions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                employee_id:
+                  type: number
+                created_by:
+                  description: Created By
+                  type: number  
+                deductions:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      deductions_type:
+                        type: string
+                      effective_month:
+                        type: string  
+                      amount:
+                        type: string
+                        example: "500"
+                      effective_date:
+                        type: string
+                        format: date
+                      remarks:
+                        type: string
+                      is_active:
+                        type: integer
+                        default: 1
+                        description: active or not active
+              required:
+                - employee_id
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - EmpOtherDeductions
+      security:
+        - bearerAuth: []
+      summary: List of EmpOtherDeductions
+      description: Retrieve a list of EmpOtherDeductions
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            description: "Page number for pagination (default:1)"
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            description: "Number of items per page (default: 10)"
+        - in: query
+          name: searchQuery
+          schema:
+            type: string
+            description: Search query to filter customers (optional)
+        - in: query
+          name: sortDirection
+          schema:
+            type: string
+            description: Sort direction for sorting customers (optional)
+
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+
+  /api/v1/emp-other-deductions/{id}:
+    put:
+      tags:
+        - EmpOtherDeductions
+      security:
+        - bearerAuth: []
+      summary: Edit EmpOtherDeductions
+      description: Edit an existing EmpOtherDeductions.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID of the EmpOtherDeductions to be updated
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                      employee_id:
+                        type: number
+                      deductions_type:
+                        type: string
+                      effective_month:
+                        type: string  
+                      amount:
+                        type: string
+                        example: "500"
+                      effective_date:
+                        type: string
+                        format: date
+                      remarks:
+                        type: string
+                      is_active:
+                        type: integer
+                        default: 1
+                        description: active or not active
+                      updated_by:
+                        description: Updated By
+                        type: number  
+              required:
+                - id
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - EmpOtherDeductions
+      security:
+        - bearerAuth: []
+      summary: Get a single EmpOtherDeductions
+      description: Retrieve Single EmpOtherDeductions
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: ID of the EmpOtherDeductions Type to retrieve
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+
+  /api/v1/emp-csr-deductions:
+    post:
+      tags:
+        - EmpCsrDeductions
+      security:
+        - bearerAuth: []
+      summary: Create Emp CSR Deductions
+      description: Create Emp CSR Deductions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                employee_ids:
+                  type: array
+                  items:
+                    type: number
+                  description: Array of employee IDs to apply deduction to
+                amount:
+                  type: string
+                remarks:
+                  type: string
+                effective_month:
+                  type: string
+                effective_date:
+                  type: string
+                  format: date
+                is_active:
+                  type: integer
+                  default: 1
+                created_by:
+                  description: Created By
+                  type: number  
+              required:
+                - employee_ids
+                - amount
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - EmpCsrDeductions
+      security:
+        - bearerAuth: []
+      summary: List of Emp CSR Deductions
+      description: Retrieve a list of Emp CSR Deductions
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+        - in: query
+          name: searchQuery
+          schema:
+            type: string
+        - in: query
+          name: sortDirection
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/emp-welfare-deductions:
+    post:
+      tags:
+        - EmpWelfareDeductions
+      security:
+        - bearerAuth: []
+      summary: Create Emp Welfare Deductions
+      description: Create Emp Welfare Deductions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                employee_ids:
+                  type: array
+                  items:
+                    type: number
+                  description: Array of employee IDs to apply deduction to
+                amount:
+                  type: string
+                remarks:
+                  type: string
+                effective_month:
+                  type: string
+                effective_date:
+                  type: string
+                  format: date
+                is_active:
+                  type: integer
+                  default: 1
+                created_by:
+                  description: Created By
+                  type: number
+              required:
+                - employee_ids
+                - amount
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - EmpWelfareDeductions
+      security:
+        - bearerAuth: []
+      summary: List of Emp Welfare Deductions
+      description: Retrieve a list of Emp Welfare Deductions
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+        - in: query
+          name: searchQuery
+          schema:
+            type: string
+        - in: query
+          name: sortDirection
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/emp-welfare-deductions/{id}:
+    put:
+      tags:
+        - EmpWelfareDeductions
+      security:
+        - bearerAuth: []
+      summary: Edit Emp Welfare Deductions
+      description: Edit Emp Welfare Deductions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                employee_id:
+                  type: number
+                amount:
+                  type: string
+                remarks:
+                  type: string
+                effective_month:
+                  type: string
+                effective_date:
+                  type: string
+                  format: date
+                is_active:
+                  type: integer
+                updated_by:
+                  description: Updated By
+                  type: number
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - EmpWelfareDeductions
+      security:
+        - bearerAuth: []
+      summary: Get a single Emp Welfare Deduction
+      description: Retrieve Single Emp Welfare Deduction
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+
+  /api/v1/emp-csr-deductions/{id}:
+    put:
+      tags:
+        - EmpCsrDeductions
+      security:
+        - bearerAuth: []
+      summary: Edit Emp CSR Deductions
+      description: Edit Emp CSR Deductions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                employee_id:
+                  type: number
+                amount:
+                  type: string
+                remarks:
+                  type: string
+                effective_month:
+                  type: string
+                effective_date:
+                  type: string
+                  format: date
+                is_active:
+                  type: integer
+                updated_by:
+                  description: Updated By
+                  type: number  
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - EmpCsrDeductions
+      security:
+        - bearerAuth: []
+      summary: Get a single Emp CSR Deduction
+      description: Retrieve Single Emp CSR Deduction
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+
+  /api/v1/emp-helb-deductions:
+    post:
+      tags:
+        - EmpHelbDeductions
+      security:
+        - bearerAuth: []
+      summary: Create Emp HELB Deductions
+      description: Create Emp HELB Deductions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                employee_ids:
+                  type: array
+                  items:
+                    type: number
+                  description: Array of employee IDs to apply deduction to
+                amount:
+                  type: string
+                remarks:
+                  type: string
+                effective_month:
+                  type: string
+                effective_date:
+                  type: string
+                  format: date
+                is_active:
+                  type: integer
+                  default: 1
+                created_by:
+                  description: Created By
+                  type: number  
+              required:
+                - employee_ids
+                - amount
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - EmpHelbDeductions
+      security:
+        - bearerAuth: []
+      summary: List of Emp HELB Deductions
+      description: Retrieve a list of Emp HELB Deductions
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+        - in: query
+          name: searchQuery
+          schema:
+            type: string
+        - in: query
+          name: sortDirection
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/emp-helb-deductions/{id}:
+    put:
+      tags:
+        - EmpHelbDeductions
+      security:
+        - bearerAuth: []
+      summary: Edit Emp HELB Deductions
+      description: Edit Emp HELB Deductions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                employee_id:
+                  type: number
+                amount:
+                  type: string
+                remarks:
+                  type: string
+                effective_month:
+                  type: string
+                effective_date:
+                  type: string
+                  format: date
+                is_active:
+                  type: integer
+                updated_by:
+                  description: Updated By
+                  type: number  
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - EmpHelbDeductions
+      security:
+        - bearerAuth: []
+      summary: Get a single Emp HELB Deduction
+      description: Retrieve Single Emp HELB Deduction
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+
+  /api/v1/emp-hfcl-deductions:
+    post:
+      tags:
+        - EmpHfclDeductions
+      security:
+        - bearerAuth: []
+      summary: Create Emp HFCL Deductions
+      description: Create Emp HFCL Deductions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                employee_ids:
+                  type: array
+                  items:
+                    type: number
+                  description: Array of employee IDs to apply deduction to
+                amount:
+                  type: string
+                remarks:
+                  type: string
+                effective_month:
+                  type: string
+                effective_date:
+                  type: string
+                  format: date
+                is_active:
+                  type: integer
+                  default: 1
+                created_by:
+                  description: Created By
+                  type: number  
+              required:
+                - employee_ids
+                - amount
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - EmpHfclDeductions
+      security:
+        - bearerAuth: []
+      summary: List of Emp HFCL Deductions
+      description: Retrieve a list of Emp HFCL Deductions
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+        - in: query
+          name: searchQuery
+          schema:
+            type: string
+        - in: query
+          name: sortDirection
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/emp-hfcl-deductions/{id}:
+    put:
+      tags:
+        - EmpHfclDeductions
+      security:
+        - bearerAuth: []
+      summary: Edit Emp HFCL Deductions
+      description: Edit Emp HFCL Deductions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                employee_id:
+                  type: number
+                amount:
+                  type: string
+                remarks:
+                  type: string
+                effective_month:
+                  type: string
+                effective_date:
+                  type: string
+                  format: date
+                is_active:
+                  type: integer
+                updated_by:
+                  description: Updated By
+                  type: number  
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - EmpHfclDeductions
+      security:
+        - bearerAuth: []
+      summary: Get a single Emp HFCL Deduction
+      description: Retrieve Single Emp HFCL Deduction
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+
+  /api/v1/emp-mhasibu-sacco-deductions:
+    post:
+      tags:
+        - EmpMhasibuSaccoDeductions
+      security:
+        - bearerAuth: []
+      summary: Create Emp Mhasibu Sacco Deductions
+      description: Create Emp Mhasibu Sacco Deductions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                employee_ids:
+                  type: array
+                  items:
+                    type: number
+                  description: Array of employee IDs to apply deduction to
+                amount:
+                  type: string
+                remarks:
+                  type: string
+                effective_month:
+                  type: string
+                effective_date:
+                  type: string
+                  format: date
+                is_active:
+                  type: integer
+                  default: 1
+                created_by:
+                  description: Created By
+                  type: number  
+              required:
+                - employee_ids
+                - amount
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - EmpMhasibuSaccoDeductions
+      security:
+        - bearerAuth: []
+      summary: List of Emp Mhasibu Sacco Deductions
+      description: Retrieve a list of Emp Mhasibu Sacco Deductions
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+        - in: query
+          name: searchQuery
+          schema:
+            type: string
+        - in: query
+          name: sortDirection
+          schema:
+            type: string
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/emp-mhasibu-sacco-deductions/{id}:
+    put:
+      tags:
+        - EmpMhasibuSaccoDeductions
+      security:
+        - bearerAuth: []
+      summary: Edit Emp Mhasibu Sacco Deductions
+      description: Edit Emp Mhasibu Sacco Deductions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                employee_id:
+                  type: number
+                amount:
+                  type: string
+                remarks:
+                  type: string
+                effective_month:
+                  type: string
+                effective_date:
+                  type: string
+                  format: date
+                is_active:
+                  type: integer
+                updated_by:
+                  description: Updated By
+                  type: number  
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - EmpMhasibuSaccoDeductions
+      security:
+        - bearerAuth: []
+      summary: Get a single Emp Mhasibu Sacco Deduction
+      description: Retrieve Single Emp Mhasibu Sacco Deduction
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+
+  /api/v1/emp-advance:
+    post:
+      tags:
+        - EmployeeAdvance
+      security:
+        - bearerAuth: []
+      summary: Create EmployeeAdvance
+      description: Create EmployeeAdvance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                employee_id:
+                  type: number
+                created_by:
+                  description: Created By
+                  type: number  
+                deductions:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      advance_type:
+                        type: string
+                      effective_month:
+                        type: string  
+                      amount:
+                        type: string
+                        example: "500"
+                      effective_date:
+                        type: string
+                        format: date
+                      remarks:
+                        type: string
+                      is_active:
+                        type: integer
+                        default: 1
+                        description: active or not active
+              required:
+                - employee_id
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - EmployeeAdvance
+      security:
+        - bearerAuth: []
+      summary: List of EmployeeAdvance
+      description: Retrieve a list of EmployeeAdvance
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            description: "Page number for pagination (default:1)"
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            description: "Number of items per page (default: 10)"
+        - in: query
+          name: searchQuery
+          schema:
+            type: string
+            description: Search query to filter customers (optional)
+        - in: query
+          name: sortDirection
+          schema:
+            type: string
+            description: Sort direction for sorting customers (optional)
+
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+
+  /api/v1/emp-advance/{id}:
+    put:
+      tags:
+        - EmployeeAdvance
+      security:
+        - bearerAuth: []
+      summary: Edit EmployeeAdvance
+      description: Edit an existing EmployeeAdvance.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID of the EmployeeAdvance to be updated
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                      employee_id:
+                        type: number
+                      advance_type:
+                        type: string
+                      effective_month:
+                        type: string  
+                      amount:
+                        type: string
+                        example: "500"
+                      effective_date:
+                        type: string
+                        format: date
+                      remarks:
+                        type: string
+                      is_active:
+                        type: integer
+                        default: 1
+                        description: active or not active
+                      updated_by:
+                        description: Updated By
+                        type: number  
+              required:
+                - id
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - EmployeeAdvance
+      security:
+        - bearerAuth: []
+      summary: Get a single EmployeeAdvance
+      description: Retrieve Single EmployeeAdvance
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: ID of the EmployeeAdvance Type to retrieve
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/emp-loans:
+    post:
+      tags:
+        - EmployeeLoans
+      security:
+        - bearerAuth: []
+      summary: Create EmployeeLoans
+      description: Create EmployeeLoans
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                created_by:
+                  description: Created By
+                  type: number  
+                deductions:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      employee_id:
+                       type: number
+                      loans_type :
+                        type: string
+                      effective_month:
+                        type: string  
+                      amount:
+                        type: string
+                        example: "500"
+                      effective_date:
+                        type: string
+                        format: date
+                      remaining_amt :
+                        type: string
+                      remaining_installment:
+                        type: string
+                      requested_amount:
+                        type: string  
+                      remarks:
+                        type: string
+                      is_active:
+                        type: integer
+                        default: 1
+                        description: active or not active
+                wardrobe_loan:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      employee_id:
+                       type: number
+                      wardrobe_loan_id:
+                        type: number
+                      remaining_amt :
+                        type: string
+                      effective_month:
+                        type: string  
+                      amount:
+                        type: string
+                        example: "500"
+                      effective_date:
+                        type: string
+                        format: date
+                      remaining_installment:
+                        type: string
+                      is_active:
+                        type: integer
+                        default: 1
+                        description: active or not active
+                      created_by:
+                        description: Created By
+                        type: number            
+              required:
+                - employee_id
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - EmployeeLoans
+      security:
+        - bearerAuth: []
+      summary: List of EmployeeLoans
+      description: Retrieve a list of EmployeeLoans
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            description: "Page number for pagination (default:1)"
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            description: "Number of items per page (default: 10)"
+        - in: query
+          name: searchQuery
+          schema:
+            type: string
+            description: Search query to filter customers (optional)
+        - in: query
+          name: sortDirection
+          schema:
+            type: string
+            description: Sort direction for sorting customers (optional)
+
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+
+  /api/v1/emp-loans/{id}:
+    put:
+      tags:
+        - EmployeeLoans
+      security:
+        - bearerAuth: []
+      summary: Edit EmployeeLoans
+      description: Edit an existing EmployeeLoans.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID of the EmployeeLoans to be updated
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                      employee_id:
+                        type: number
+                      loans_type :
+                        type: string
+                      effective_month:
+                        type: string  
+                      amount:
+                        type: string
+                        example: "500"
+                      effective_date:
+                        type: string
+                        format: date
+                      remaining_amt :
+                        type: string
+                      remaining_installment:
+                        type: string
+                      remarks:
+                        type: string
+                      is_active:
+                        type: integer
+                        default: 1
+                        description: active or not active
+                      updated_by:
+                        description: Updated By
+                        type: number  
+              required:
+                - id
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - EmployeeLoans
+      security:
+        - bearerAuth: []
+      summary: Get a single EmployeeLoans
+      description: Retrieve Single EmployeeLoans
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: ID of the EmployeeLoans Type to retrieve
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError" 
+
+  /api/v1/emp-payroll:
+    post:
+      tags:
+        - EmployeePayRolls
+      security:
+        - bearerAuth: []
+      summary: Create EmployeePayRolls
+      description: Create EmployeePayRolls
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                created_by:
+                  description: Created By
+                  type: number  
+                deductions:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      employee_id:
+                        type: number
+                      emp_code:
+                        type: string
+                      designation_id:
+                        type: number
+                      department_id:
+                        type: number
+                      sponsor_id:
+                        type: number
+                      effective_month:
+                        type: string
+                      basic:
+                        type: string
+                      hra:
+                        type: string
+                      car_allowance:
+                        type: string
+                      cross_selling_allowance:
+                        type: string
+                      net_salary:
+                        type: string
+                      total_salary:
+                        type: string
+                      gross_salary:
+                        type: string
+                      other_deduction:
+                        type: string
+                      bank_charge:
+                        type: string
+                      nita:
+                        type: string
+                      staff_welfare:
+                        type: string
+                      advance:
+                        type: string 
+                      loans:
+                        type: string
+                      other_allowance:
+                        type: string
+                      bonus:
+                        type: string  
+                      absent_days:
+                        type: string
+                      payable_days:
+                        type: string
+                      unattended_days:
+                        type: string
+                      unattended_salary:
+                        type: string
+                      emp_worked_days:
+                        type: string
+                      total_leave_days:
+                        type: string
+                      total_working_days:
+                        type: string
+                      payroll_run:
+                        type: integer
+                        default: 1
+                        description: active or not active
+                      verified:
+                        type: integer
+                        default: 0
+                        description: active or not active
+                      approved:
+                        type: integer
+                        default: 0
+                        description: active or not active
+                      emp_nssf:
+                        type: string
+                        description: Total employee NSSF (Tier I + Tier II)
+                      nssf_tire_one:
+                        type: string
+                        description: Employee NSSF Tier I contribution (KES)
+                      nssf_tire_two:
+                        type: string
+                        description: Employee NSSF Tier II contribution (KES)
+                      emp_paye:
+                        type: string
+                      emp_housig:
+                        type: string
+                      emp_shif:
+                        type: string
+                      pension:
+                        type: string
+                        description: Occupational pension (employee)
+                      emp_pension:
+                        type: string
+                      org_pension:
+                        type: string
+                      emp_total_deduction:
+                        type: string
+                      org_nssf:
+                        type: string
+                        description: Total employer NSSF (Tier I + Tier II)
+                      org_housing:
+                        type: string
+                      relief_housing:
+                        type: string
+                      relief_shif:
+                        type: string
+                      relief_nssf:
+                        type: string
+                      tax_relief:
+                        type: string
+                      gross_taxable:
+                        type: string
+                      exchange_rate:
+                        type: string
+                      currency_id:
+                        type: integer                            
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - EmployeePayRolls
+      description: Retrieve a list of EmployeePayRolls
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            description: "Page number for pagination (default:1)"
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            description: "Number of items per page (default: 10)"
+        - in: query
+          name: searchQuery
+          schema:
+            type: string
+            description: Search query to filter customers (optional)
+        - in: query
+          name: sortDirection
+          schema:
+            type: string
+            description: Sort direction for sorting customers (optional)
+
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+
+  /api/v1/emp-payroll/my:
+    get:
+      tags:
+        - EmployeePayRolls
+      security:
+        - bearerAuth: []
+      summary: Released payslips of the logged-in employee
+      description: Payroll rows of the logged-in employee whose payroll has been run, latest month first.
+      parameters:
+        - in: query
+          name: year
+          schema:
+            type: integer
+            example: 2026
+          description: Only payslips of this year (effective_month ends with -YYYY)
+      responses:
+        "200":
+          description: Payslips
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    effective_month:
+                      type: string
+                      example: Apr-2026
+                    currency_id:
+                      type: string
+                    gross_salary:
+                      type: string
+                    gross_taxable:
+                      type: string
+                    emp_paye:
+                      type: string
+                    tax_relief:
+                      type: string
+                    emp_nssf:
+                      type: string
+                    emp_shif:
+                      type: string
+                    emp_housig:
+                      type: string
+                    emp_pension:
+                      type: string
+                    emp_total_deduction:
+                      type: string
+                    net_salary:
+                      type: string
+                    created_at:
+                      type: string
+                      format: date-time
+        "500":
+          description: Internal Server Error
+  /api/v1/emp-payroll/my/{id}:
+    get:
+      tags:
+        - EmployeePayRolls
+      security:
+        - bearerAuth: []
+      summary: One released payslip of the logged-in employee
+      description: Same payload as GET /api/v1/emp-payroll/{id}; 404 when the payslip belongs to another employee or its payroll is not run yet.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Payslip with the employee, organization and payslip_view
+        "404":
+          description: Payslip not found
+        "500":
+          description: Internal Server Error
+  /api/v1/emp-payroll/{id}:
+    put:
+      tags:
+        - EmployeePayRolls
+      security:
+        - bearerAuth: []
+      summary: Edit EmployeePayRolls
+      description: Edit an existing EmployeePayRolls.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID of the EmployeePayRolls to be updated
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                      employee_id:
+                        type: number
+                      emp_code:
+                        type: string
+                      designation_id:
+                        type: number
+                      department_id:
+                        type: number
+                      sponsor_id:
+                        type: number
+                      effective_month:
+                        type: string
+                      basic:
+                        type: string
+                      hra:
+                        type: string
+                      car_allowance:
+                        type: string
+                      cross_selling_allowance:
+                        type: string
+                      net_salary:
+                        type: string
+                      total_salary:
+                        type: string
+                      gross_salary:
+                        type: string
+                      other_deduction:
+                        type: string
+                      bank_charge:
+                        type: string
+                      nita:
+                        type: string
+                      staff_welfare:
+                        type: string
+                      advance:
+                        type: string 
+                      loans:
+                        type: string
+                      other_allowance:
+                        type: string
+                      bonus:
+                        type: string  
+                      absent_days:
+                        type: string
+                      payable_days:
+                        type: string
+                      unattended_days:
+                        type: string
+                      unattended_salary:
+                        type: string
+                      emp_worked_days:
+                        type: string
+                      total_leave_days:
+                        type: string
+                      total_working_days:
+                        type: string
+                      payroll_run:
+                        type: integer
+                        default: 1
+                        description: active or not active
+                      verified:
+                        type: integer
+                        default: 0
+                        description: active or not active
+                      approved:
+                        type: integer
+                        default: 0
+                        description: active or not active
+                      updated_by:
+                        description: Updated By
+                        type: number
+                      emp_nssf:
+                        type: string
+                        description: Total employee NSSF (Tier I + Tier II)
+                      nssf_tire_one:
+                        type: string
+                        description: Employee NSSF Tier I contribution (KES)
+                      nssf_tire_two:
+                        type: string
+                        description: Employee NSSF Tier II contribution (KES)
+                      emp_paye:
+                        type: string
+                      emp_housig:
+                        type: string
+                      emp_shif:
+                        type: string
+                      pension:
+                        type: string
+                        description: Occupational pension (employee)
+                      emp_pension:
+                        type: string
+                      org_pension:
+                        type: string
+                      emp_total_deduction:
+                        type: string
+                      org_nssf:
+                        type: string
+                        description: Total employer NSSF (Tier I + Tier II)
+                      org_housing:
+                        type: string
+                      relief_housing:
+                        type: string
+                      relief_shif:
+                        type: string
+                      relief_nssf:
+                        type: string
+                      tax_relief:
+                        type: string
+                      gross_taxable:
+                        type: string
+                      exchange_rate:
+                        type: string
+                      currency_id:
+                        type: integer    
+              required:
+                - id
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - EmployeePayRolls
+      security:
+        - bearerAuth: []
+      summary: Get a single EmployeePayRolls
+      description: Retrieve Single EmployeePayRolls including structured payslip_view for CRM Front and PDF generation.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: ID of the EmployeePayRolls Type to retrieve
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Employee payroll record with payslip_view
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - type: object
+                    additionalProperties: true
+                  - type: object
+                    properties:
+                      payslip_view:
+                        $ref: "#/components/schemas/PayslipView"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/emp-payroll/user/{emp_id}:
+    get:
+      tags:
+        - EmployeePayRolls
+      security:
+        - bearerAuth: []
+      summary: Get employee payroll history
+      description: Retrieve payroll records for an employee within a date range, each including payslip_view.
+      parameters:
+        - in: path
+          name: emp_id
+          required: true
+          description: Employee ID
+          schema:
+            type: integer
+            format: int64
+        - in: query
+          name: start_date
+          required: true
+          schema:
+            type: string
+            format: date
+        - in: query
+          name: end_date
+          required: true
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          description: List of employee payroll records with payslip_view
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  allOf:
+                    - type: object
+                      additionalProperties: true
+                    - type: object
+                      properties:
+                        payslip_view:
+                          $ref: "#/components/schemas/PayslipView"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/emp-payroll/bulk-edit:
+    put:
+      tags:
+        - EmployeePayRolls
+      security:
+        - bearerAuth: []
+      summary: Bulk Edit status
+      description: Bulk Edit an existing record.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ids:
+                  type: array
+                  description: Array of IDs to update
+                  items:
+                    type: integer
+                  example: [1, 2, 3, 4]
+                verified:
+                    type: integer
+                    description: active or not active
+                payroll_run:
+                    type: integer
+                    description: active or not active    
+                approved:
+                  type: integer
+                  description: active or not active
+                updated_by:
+                  type: integer
+              required:
+                - ids
+              anyOf: 
+               - required: [verified]
+               - required: [approved]
+               - required: [payroll_run]
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"          
+  /api/v1/emp-other-allowance:
+    post:
+      tags:
+        - EmployeeOtherAllowance
+      security:
+        - bearerAuth: []
+      summary: Create EmployeeOtherAllowance
+      description: Create EmployeeOtherAllowance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                employee_id:
+                  type: number
+                created_by:
+                  description: Created By
+                  type: number  
+                deductions:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      allowance_type :
+                        type: string
+                      effective_month:
+                        type: string  
+                      amount:
+                        type: string
+                        example: "500"
+                      effective_date:
+                        type: string
+                        format: date
+                      remarks:
+                        type: string
+                      is_active:
+                        type: integer
+                        default: 1
+                        description: active or not active
+              required:
+                - employee_id
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - EmployeeOtherAllowance
+      security:
+        - bearerAuth: []
+      summary: List of EmployeeOtherAllowance
+      description: Retrieve a list of EmployeeOtherAllowance
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            description: "Page number for pagination (default:1)"
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            description: "Number of items per page (default: 10)"
+        - in: query
+          name: searchQuery
+          schema:
+            type: string
+            description: Search query to filter customers (optional)
+        - in: query
+          name: sortDirection
+          schema:
+            type: string
+            description: Sort direction for sorting customers (optional)
+
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+
+  /api/v1/emp-other-allowance/{id}:
+    put:
+      tags:
+        - EmployeeOtherAllowance
+      security:
+        - bearerAuth: []
+      summary: Edit EmployeeOtherAllowance
+      description: Edit an existing EmployeeOtherAllowance.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID of the EmployeeOtherAllowance to be updated
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                      employee_id:
+                        type: number
+                      allowance_type :
+                        type: string
+                      effective_month:
+                        type: string  
+                      amount:
+                        type: string
+                        example: "500"
+                      effective_date:
+                        type: string
+                        format: date
+                      remarks:
+                        type: string
+                      is_active:
+                        type: integer
+                        default: 1
+                        description: active or not active
+                      updated_by:
+                        description: Updated By
+                        type: number  
+              required:
+                - id
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - EmployeeOtherAllowance
+      security:
+        - bearerAuth: []
+      summary: Get a single EmployeeOtherAllowance
+      description: Retrieve Single EmployeeOtherAllowance
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: ID of the EmployeeOtherAllowance Type to retrieve
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"  
+  /api/v1/send-email/payslip:
+    post:
+      tags:
+        - Email Send API
+      security:
+        - bearerAuth: []
+      summary: Create Payslip Email
+      description: Create Payslip Email
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                emp_emails:
+                  type: array
+                  items:
+                    type: string
+                    format: email
+                    description: emp_contact_id of Payslip Email
+                    example: 2
+                template_id:
+                  type: array
+                  items:
+                    type: integer
+                    format: int64
+                    description: template_id of sales Lead Email
+                    example: 2    
+                send_by:
+                  type: integer
+                  description: Sender of SMS
+                email:
+                  type: string
+                  description: Mail Content
+                subject:
+                  type: string
+                  description: subject
+                payroll_id:
+                  type: integer
+                  description: payroll id
+                attachments:
+                  type: array
+                  description: List of attachments for the email
+                  items:
+                    type: object
+                    properties:
+                      filename:
+                        type: string
+                        description: Name of the file
+                        example: "document.pdf"
+                      content:
+                        type: string
+                        format: byte
+                        description: Base64 encoded file content
+                      contentType:
+                        type: string
+                        description: MIME type of the file
+                        example: "application/pdf"
+                    required:
+                      - filename
+                      - content
+                      - contentType
+              required:
+                - subject
+                - email
+                - payroll_id
+      responses:
+        "200":
+          $ref: "./openapi.yaml#/components/responses/Success"
+        "400":
+          $ref: "./openapi.yaml#/components/responses/ValidationError"
+        "500":
+          $ref: "./openapi.yaml#/components/responses/CommonError"
+  /api/v1/send-email/payslip-bulk:
+    post:
+      tags:
+        - Email Send API
+      security:
+        - bearerAuth: []
+      summary: Create Bulk Payslip Email
+      description: Create Bulk Payslip Email
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                emp_email:
+                    type: string
+                    format: email
+                    description: emp_contact_id of Payslip Email
+                template_id:
+                  type: array
+                  items:
+                    type: integer
+                    format: int64
+                    description: template_id of sales Lead Email
+                    example: 2    
+                send_by:
+                  type: integer
+                  description: Sender of SMS
+                email:
+                  type: string
+                  description: Mail Content
+                subject:
+                  type: string
+                  description: subject
+                payroll_month:
+                  type: string
+                  description: payroll month
+                attachments:
+                  type: array
+                  description: List of attachments for the email
+                  items:
+                    type: object
+                    properties:
+                      filename:
+                        type: string
+                        description: Name of the file
+                        example: "document.pdf"
+                      content:
+                        type: string
+                        format: byte
+                        description: Base64 encoded file content
+                      contentType:
+                        type: string
+                        description: MIME type of the file
+                        example: "application/pdf"
+                    required:
+                      - filename
+                      - content
+                      - contentType
+              required:
+                - subject
+                - email
+                - payroll_month
+      responses:
+        "200":
+          $ref: "./openapi.yaml#/components/responses/Success"
+        "400":
+          $ref: "./openapi.yaml#/components/responses/ValidationError"
+        "500":
+          $ref: "./openapi.yaml#/components/responses/CommonError"
+  /api/v1/emp-payroll-timesheet:
+    post:
+      tags:
+        - Employee-PayRoll-Timesheet
+      security:
+        - bearerAuth: []
+      summary: Create EmployeePayRollTimesheet
+      description: Create EmployeePayRollTimesheet
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                created_by:
+                  description: Created By
+                  type: number  
+                deductions:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      employee_id:
+                        type: number
+                      effective_month:
+                        type: string  
+                      employee_code:
+                        type: string
+                      total_hrs:
+                        type: string
+                      total_working_hrs:
+                        type: string
+                      total_approved_hrs:
+                        type: string
+                      total_eligible_hrs:
+                        type: string
+                      remarks:
+                        type: string
+                      is_active:
+                        type: integer
+                        default: 0
+                        description: active or not active
+                      is_full_approved:
+                        type: integer
+                        default: 0
+                        description: active or not active
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - Employee-PayRoll-Timesheet
+      security:
+        - bearerAuth: []
+      summary: List of EmployeePayRollTimesheet
+      description: Retrieve a list of EmployeePayRollTimesheet
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            description: "Page number for pagination (default:1)"
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            description: "Number of items per page (default: 10)"
+        - in: query
+          name: searchQuery
+          schema:
+            type: string
+            description: Search query to filter customers (optional)
+        - in: query
+          name: sortDirection
+          schema:
+            type: string
+            description: Sort direction for sorting customers (optional)
+
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+
+  /api/v1/emp-payroll-timesheet/{id}:
+    put:
+      tags:
+        - Employee-PayRoll-Timesheet
+      security:
+        - bearerAuth: []
+      summary: Edit EmployeePayRollTimesheet
+      description: Edit an existing EmployeePayRollTimesheet.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID of the EmployeePayRollTimesheet to be updated
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                      employee_id:
+                        type: number
+                      effective_month:
+                        type: string  
+                      employee_code:
+                        type: string
+                      total_hrs:
+                        type: string
+                      total_working_hrs:
+                        type: string
+                      total_approved_hrs:
+                        type: string
+                      total_eligible_hrs:
+                        type: string
+                      remarks:
+                        type: string
+                      is_active:
+                        type: integer
+                        default: 0
+                        description: active or not active
+                      is_full_approved:
+                        type: integer
+                        default: 0
+                        description: active or not active  
+                      updated_by:
+                        description: Updated By
+                        type: number  
+              required:
+                - id
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - Employee-PayRoll-Timesheet
+      security:
+        - bearerAuth: []
+      summary: Get a single EmployeePayRollTimesheet
+      description: Retrieve Single EmployeePayRollTimesheet
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: ID of the EmployeePayRollTimesheet Type to retrieve
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"  
+  /api/v1/emp-payroll-timesheet/employee-timesheet:
+    get:
+      tags:
+        - Employee-PayRoll-Timesheet
+      security:
+        - bearerAuth: []
+      summary: List of EmployeePayRollTimesheet
+      description: Retrieve a list of EmployeePayRollTimesheet
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            description: "Page number for pagination (default:1)"
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            description: "Number of items per page (default: 10)"
+        - in: query
+          name: searchQuery
+          schema:
+            type: string
+            description: Search query to filter customers (optional)
+        - in: query
+          name: sortDirection
+          schema:
+            type: string
+            description: Sort direction for sorting customers (optional)
+
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/final-settlement:
+    post:
+      tags:
+        - Final Settlement
+      security:
+        - bearerAuth: []
+      summary: Create Final Settlement
+      description: Create Final Settlement
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                employee_id:
+                  type: integer
+                  description: Employee
+                separation_master_id:
+                  type: integer
+                  description: Reference to the separation master
+                  nullable: true
+                effective_month:
+                  type: string
+                emp_code:
+                  type: string
+                designation_id:
+                  type: integer
+                department_id:
+                  type: integer
+                basic:
+                  type: string
+                hra:
+                  type: string
+                car_allowance:
+                  type: string
+                cross_selling_allowance:
+                  type: string
+                total_salary:
+                  type: string
+                gross_salary:
+                  type: string
+                other_deduction:
+                  type: string
+                bank_charge:
+                  type: string
+                nita:
+                  type: string
+                staff_welfare:
+                  type: string
+                advance:
+                  type: string
+                loans:
+                  type: string
+                other_allowance:
+                  type: string
+                bonus:
+                  type: string
+                emp_nssf:
+                  type: string
+                nssf_tire_one:
+                  type: string
+                nssf_tire_two:
+                  type: string
+                emp_paye:
+                  type: string
+                paye_charged:
+                  type: string
+                emp_housig:
+                  type: string
+                emp_shif:
+                  type: string
+                pension:
+                  type: string
+                emp_pension:
+                  type: string
+                org_pension:
+                  type: string
+                emp_total_deduction:
+                  type: string
+                org_nssf:
+                  type: string
+                org_housing:
+                  type: string
+                relief_housing:
+                  type: string
+                relief_shif:
+                  type: string
+                relief_nssf:
+                  type: string
+                tax_relief:
+                  type: string
+                gross_taxable:
+                  type: string
+                exchange_rate:
+                  type: string
+                currency_id:
+                  type: integer
+                sponsor_id:
+                  type: integer
+                date_of_joining:
+                  type: string
+                  format: date
+                  description: Settlement
+                last_working_day:
+                  type: integer
+                  format: date
+                  description: last working day
+                payroll_from:
+                  type: string
+                  format: date
+                  description: Settlement
+                payroll_to:
+                  type: integer
+                  format: date
+                  description: last working day  
+                total_working_days:
+                  type: string
+                total_allowance:
+                  type: string
+                indemnity_pay:
+                  type: string
+                  description: Settlement
+                total_leave_balance:
+                  type: string
+                total_leave_pay:
+                  type: string  
+                final_settlement_amount:
+                  type: string
+                recruitment_expenses:
+                  type: string
+                  description: Whether the proposal is approved by partner
+                net_salary:
+                  type: string
+                remarks:
+                  type: string
+                  description: Identifier for the proposal status
+                created_at:
+                  type: string
+                  format: date-time
+                  description: Date and time when the proposal was created
+                created_by:
+                  type: integer
+                  description: User ID of the creator
+                is_active:
+                  type: integer
+                  default: 1
+                allowances:
+                  type: array
+                  description: Follow up of particular proposal
+                  items:
+                    type: object
+                    properties:
+                      allowance_id:
+                        type: number
+                      amount:
+                        type: string
+                        description: Action
+                    required:
+                      - allowance_id
+                recruitmentExpenses:
+                  type: array
+                  description: recruitment expenses
+                  items:
+                    type: object
+                    properties:
+                      amount:
+                        type: number
+                        description: Amount value
+                      description:
+                        type: string
+                        maxLength: 1000
+                        description: Remarks
+                  required:
+                    - description       
+              required:
+                - employee_id
+                - date_of_joining
+                - last_working_day
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - Final Settlement
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            description: "Page number for pagination (default: 1)"
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            description: "Number of items per page (default: 10)"
+        - in: query
+          name: searchQuery
+          schema:
+            type: string
+            description: Search query to filter job estimation (optional)
+        - in: query
+          name: sortDirection
+          schema:
+            type: string
+            description: Sort direction for sorting job estimation (optional)
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/final-settlement/calculate:
+    post:
+      tags:
+        - Final Settlement
+      security:
+        - bearerAuth: []
+      summary: Calculate employee final settlement
+      description: Calculates prorated payroll, notice shortfall deduction, leave pay, and a ready-to-save final settlement payload.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - employee_id
+                - resignation_date
+                - notice_period_days
+                - expected_last_working_day
+                - actual_last_working_day
+                - leave_accrual
+                - leave_days_utilised
+                - working_days_month
+              properties:
+                employee_id:
+                  type: integer
+                resignation_date:
+                  type: string
+                  format: date
+                notice_period_days:
+                  type: integer
+                  minimum: 0
+                expected_last_working_day:
+                  type: string
+                  format: date
+                actual_last_working_day:
+                  type: string
+                  format: date
+                leave_accrual:
+                  type: number
+                  format: double
+                leave_days_utilised:
+                  type: number
+                  format: double
+                working_days_month:
+                  type: number
+                  format: double
+                  minimum: 0
+                  description: Number of days worked in the final settlement month.
+      responses:
+        "200":
+          description: Final settlement calculation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      total_leave_balance:
+                        type: number
+                      basic_pay:
+                        type: number
+                        description: Monthly basic pay used for final settlement calculations.
+                      monthly_gross_salary:
+                        type: number
+                        description: Source monthly gross salary used for leave encashment.
+                      working_days_month:
+                        type: number
+                        description: Number of days worked in the final settlement month.
+                      worked_days_pay:
+                        type: number
+                        description: Working days month multiplied by pay per day.
+                      gross_pay:
+                        type: number
+                        description: Basic pay plus leave pay plus worked days pay.
+                      paye_charged:
+                        type: number
+                        description: PAYE before personal relief.
+                      weekly_salary:
+                        type: number
+                        description: Basic pay multiplied by 12 and divided by 52.
+                      day_salary:
+                        type: number
+                        description: Weekly salary divided by 5.
+                      pay_per_day:
+                        type: number
+                        description: Basic pay multiplied by 12 and divided by 365.
+                      leave_entitlement_per_year:
+                        type: number
+                        example: 21
+                      monthly_accrual:
+                        type: number
+                        example: 1.75
+                      leave_encashment_calculation:
+                        type: number
+                        description: Basic pay divided by 12.
+                      monthly_leave_value:
+                        type: number
+                        description: Fixed monthly leave accrual days.
+                      leave_daily_rate:
+                        type: number
+                        description: Leave encashment calculation divided by fixed monthly accrual.
+                      total_leave_pay:
+                        type: number
+                      notice_shortfall_calendar_days:
+                        type: integer
+                      notice_pay_deduction:
+                        type: number
+                      nssf_tier_one:
+                        type: number
+                      nssf_tier_two:
+                        type: number
+                      emp_nssf:
+                        type: number
+                      housing_levy:
+                        type: number
+                      shif:
+                        type: number
+                      staff_welfare:
+                        type: number
+                      staff_welfare_effective_month:
+                        type: string
+                        description: Effective month selected from m_staff_welfare_fund.
+                      bank_charge:
+                        type: number
+                      paye:
+                        type: number
+                      total_deductions:
+                        type: number
+                      net_pay_transfer_to_bank:
+                        type: number
+                      payroll_net_salary:
+                        type: number
+                      final_settlement_amount:
+                        type: number
+                      settlement:
+                        type: object
+                      payroll:
+                        type: object
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/final-settlement/{id}:
+    get:
+      tags:
+        - Final Settlement
+      security:
+        - bearerAuth: []
+      summary: Get a single Final Settlement
+      description: Retrieve information about a single Final Settlement by their ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: ID of the Final Settlement to retrieve
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    put:
+      tags:
+        - Final Settlement
+      security:
+        - bearerAuth: []
+      summary: Edit Final Settlement
+      description: Edit Final Settlement
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID of the Final Settlement to be updated
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                employee_id:
+                  type: integer
+                effective_month:
+                  type: string
+                emp_code:
+                  type: string
+                designation_id:
+                  type: integer
+                department_id:
+                  type: integer
+                basic:
+                  type: string
+                hra:
+                  type: string
+                car_allowance:
+                  type: string
+                cross_selling_allowance:
+                  type: string
+                total_salary:
+                  type: string
+                gross_salary:
+                  type: string
+                other_deduction:
+                  type: string
+                bank_charge:
+                  type: string
+                nita:
+                  type: string
+                staff_welfare:
+                  type: string
+                advance:
+                  type: string
+                loans:
+                  type: string
+                other_allowance:
+                  type: string
+                bonus:
+                  type: string
+                emp_nssf:
+                  type: string
+                nssf_tire_one:
+                  type: string
+                nssf_tire_two:
+                  type: string
+                emp_paye:
+                  type: string
+                paye_charged:
+                  type: string
+                emp_housig:
+                  type: string
+                emp_shif:
+                  type: string
+                pension:
+                  type: string
+                emp_pension:
+                  type: string
+                org_pension:
+                  type: string
+                emp_total_deduction:
+                  type: string
+                org_nssf:
+                  type: string
+                org_housing:
+                  type: string
+                relief_housing:
+                  type: string
+                relief_shif:
+                  type: string
+                relief_nssf:
+                  type: string
+                tax_relief:
+                  type: string
+                gross_taxable:
+                  type: string
+                exchange_rate:
+                  type: string
+                currency_id:
+                  type: integer
+                sponsor_id:
+                  type: integer
+                date_of_joining:
+                  type: string
+                  description: Settlement
+                last_working_day:
+                  type: integer
+                total_working_days:
+                  type: string
+                total_allowance:
+                  type: string
+                indemnity_pay:
+                  type: string
+                  description: Settlement
+                total_leave_balance:
+                  type: string
+                total_leave_pay:
+                  type: string  
+                final_settlement_amount:
+                  type: string
+                recruitment_expenses:
+                  type: string
+                net_salary:
+                  type: string
+                remarks:
+                  type: string
+                updated_at:
+                  type: string
+                  format: date-time
+                  description: Date and time when
+                updated_by:
+                  type: integer
+                  description: User ID of the creator
+                reviewed_at:
+                  type: string
+                  format: date-time
+                  description: Date and time when
+                reviewed_by:
+                  type: integer
+                  description: User ID of the creator
+                rejected_at:
+                  description: rejected At
+                  type: string
+                  format: date-time
+                rejected_by:
+                  description: rejected By
+                  type: number  
+                approved_at:
+                  type: string
+                  format: date-time
+                  description: Date and time when
+                approved_by:
+                  type: integer
+                  description: User ID of the creator
+                final_approved_by:
+                  type: integer
+                  description: User ID of the creator
+                final_approved_at:
+                  type: string
+                  format: date-time
+                  description: Date and time when         
+                is_active:
+                  type: integer
+                  default: 1 
+                is_final_approver:
+                  type: integer
+                  default: 0  
+                allowances:
+                  type: array
+                  description: Follow up of particular proposal
+                  items:
+                    type: object
+                    properties:
+                      allowance_id:
+                        type: number
+                      amount:
+                        type: string
+                        description: Action
+                    required:
+                      - allowance_id
+                recruitmentExpenses:
+                  type: array
+                  description: recruitment expenses
+                  items:
+                    type: object
+                    properties:
+                      amount:
+                        type: number
+                        description: Amount value
+                      description:
+                        type: string
+                        maxLength: 1000
+                        description: Remarks
+                  required:
+                    - description       
+              required:
+                - id
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/send-email/payroll-conformation:
+    post:
+      tags:
+        - Email Send API
+      security:
+        - bearerAuth: []
+      summary: Payroll Approval Email
+      description: Approval Email
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                employee_emails:
+                  type: array
+                  items:
+                    type: string
+                    format: email
+                    description: employee_emails for Approval Email
+                    example: 2
+                template_id:
+                  type: array
+                  items:
+                    type: integer
+                    format: int64
+                    description: template_id of sales Lead Email
+                    example: 2
+                sender_mail:
+                  type: string
+                  format: email
+                  description: Sender Email
+                email:
+                  type: string
+                  description: Mail Content
+                subject:
+                  type: string
+                  description: subject
+                content_status:
+                  type: string
+                  description: status of Approval Email
+                attachments:
+                  type: array
+                  description: List of attachments for the email
+                  items:
+                    type: object
+                    properties:
+                      filename:
+                        type: string
+                        description: Name of the file
+                        example: "document.pdf"
+                      content:
+                        type: string
+                        format: byte
+                        description: Base64 encoded file content
+                      contentType:
+                        type: string
+                        description: MIME type of the file
+                        example: "application/pdf"
+                    required:
+                      - filename
+                      - content
+                      - contentType
+              required:
+                - subject
+                - email
+                - sender_mail
+      responses:
+        "200":
+          $ref: "./openapi.yaml#/components/responses/Success"
+        "400":
+          $ref: "./openapi.yaml#/components/responses/ValidationError"
+        "500":
+          $ref: "./openapi.yaml#/components/responses/CommonError"
+  /api/v1/hrms/roles:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1roles"
+  /api/v1/hrms/roles/active:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1roles~1active"
+  /api/v1/hrms/roles/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1roles~1{id}"
+  /api/v1/hrms/admin-access:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1admin-access"
+  /api/v1/hrms/admin-access/employee/{employee_id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1admin-access~1employee~1{employee_id}"
+  /api/v1/hrms/admin-access/admins:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1admin-access~1admins"
+  /api/v1/hrms/admin-access/admins/{employee_id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1admin-access~1admins~1{employee_id}"
+  /api/v1/hrms/admin-access/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1admin-access~1{id}"
+  /api/v1/hrms/workflows:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1workflows"
+  /api/v1/hrms/workflows/active:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1workflows~1active"
+  /api/v1/hrms/workflows/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1workflows~1{id}"
+  /api/v1/hrms/survey-categories:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1survey-categories"
+  /api/v1/hrms/survey-categories/active:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1survey-categories~1active"
+  /api/v1/hrms/survey-categories/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1survey-categories~1{id}"
+  /api/v1/hrms/survey-questions:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1survey-questions"
+  /api/v1/hrms/survey-questions/active:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1survey-questions~1active"
+  /api/v1/hrms/survey-questions/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1survey-questions~1{id}"
+  /api/v1/hrms/surveys:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1surveys"
+  /api/v1/hrms/surveys/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1surveys~1{id}"
+  /api/v1/hrms/surveys/{id}/administrations:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1surveys~1{id}~1administrations"
+  /api/v1/hrms/surveys/{id}/administrations/{administration_id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1surveys~1{id}~1administrations~1{administration_id}"
+  /api/v1/hrms/surveys/{id}/administrations/{administration_id}/responses:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1surveys~1{id}~1administrations~1{administration_id}~1responses"
+  /api/v1/hrms/surveys/{id}/questions:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1surveys~1{id}~1questions"
+  /api/v1/hrms/surveys/{id}/questions/copy:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1surveys~1{id}~1questions~1copy"
+  /api/v1/hrms/surveys/{id}/questions/order:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1surveys~1{id}~1questions~1order"
+  /api/v1/hrms/surveys/{id}/questions/{question_id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1surveys~1{id}~1questions~1{question_id}"
+  /api/v1/hrms/my-surveys:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-surveys"
+  /api/v1/hrms/my-surveys/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-surveys~1{id}"
+  /api/v1/hrms/my-surveys/{id}/answers:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-surveys~1{id}~1answers"
+  /api/v1/hrms/employee-contracts/bulk-upload:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts~1bulk-upload"
+  /api/v1/hrms/employee-contracts/bulk-upload/template:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts~1bulk-upload~1template"
+  /api/v1/hrms/exit/overview:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1overview"
+  /api/v1/hrms/exit/masters:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1masters"
+  /api/v1/hrms/exit/history:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1history"
+  /api/v1/hrms/exit/expiring-contracts:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1expiring-contracts"
+  /api/v1/hrms/exit/requests:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1requests"
+  /api/v1/hrms/exit/requests/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1requests~1{id}"
+  /api/v1/hrms/exit/requests/{id}/financial-statement:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1requests~1{id}~1financial-statement"
+  /api/v1/hrms/exit/requests/{id}/decision:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1requests~1{id}~1decision"
+  /api/v1/hrms/exit/requests/{id}/nudge:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1requests~1{id}~1nudge"
+  /api/v1/hrms/exit/requests/{id}/last-working-day:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1requests~1{id}~1last-working-day"
+  /api/v1/hrms/exit/requests/{id}/cancel:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1requests~1{id}~1cancel"
+  /api/v1/hrms/exit/requests/{id}/exit-employee:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1requests~1{id}~1exit-employee"
+  /api/v1/hrms/announcements:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1announcements"
+  /api/v1/hrms/announcements/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1announcements~1{id}"
+  /api/v1/hrms/employees/{employee_id}/details:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees~1{employee_id}~1details"
+  /api/v1/hrms/employees/{employee_id}/profile:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees~1{employee_id}~1profile"
+  /api/v1/hrms/employees/{employee_id}/phone-verification:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees~1{employee_id}~1phone-verification"
+  /api/v1/hrms/employees/{employee_id}/addresses:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees~1{employee_id}~1addresses"
+  /api/v1/hrms/employees/{employee_id}/addresses/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees~1{employee_id}~1addresses~1{id}"
+  /api/v1/hrms/employees/{employee_id}/family:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees~1{employee_id}~1family"
+  /api/v1/hrms/employees/{employee_id}/family/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees~1{employee_id}~1family~1{id}"
+  /api/v1/hrms/employees/{employee_id}/education:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees~1{employee_id}~1education"
+  /api/v1/hrms/employees/{employee_id}/education/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees~1{employee_id}~1education~1{id}"
+  /api/v1/hrms/employees/{employee_id}/experience:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees~1{employee_id}~1experience"
+  /api/v1/hrms/employees/{employee_id}/experience/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees~1{employee_id}~1experience~1{id}"
+  /api/v1/hrms/employees/{employee_id}/certifications:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees~1{employee_id}~1certifications"
+  /api/v1/hrms/employees/{employee_id}/certifications/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees~1{employee_id}~1certifications~1{id}"
+  /api/v1/hrms/employee-document-types:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-document-types"
+  /api/v1/hrms/employee-document-types/active:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-document-types~1active"
+  /api/v1/hrms/employee-document-types/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-document-types~1{id}"
+  /api/v1/hrms/employees/{employee_id}/documents:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees~1{employee_id}~1documents"
+  /api/v1/hrms/employees/{employee_id}/documents/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees~1{employee_id}~1documents~1{id}"
+  /api/v1/hrms/employees/{employee_id}/documents/{id}/verification:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees~1{employee_id}~1documents~1{id}~1verification"
+  /api/v1/hrms/requisition/lookups:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1requisition~1lookups"
+  /api/v1/hrms/requisition/dashboard:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1requisition~1dashboard"
+  /api/v1/hrms/requisition/policies:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1requisition~1policies"
+  /api/v1/hrms/requisition/policies/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1requisition~1policies~1{id}"
+  /api/v1/hrms/requisition/requests:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1requisition~1requests"
+  /api/v1/hrms/requisition/requests/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1requisition~1requests~1{id}"
+  /api/v1/hrms/requisition/requests/{id}/decision:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1requisition~1requests~1{id}~1decision"
+  /api/v1/hrms/requisition/requests/{id}/recall-decision:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1requisition~1requests~1{id}~1recall-decision"
+  /api/v1/hrms/requisition/requests/{id}/comments:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1requisition~1requests~1{id}~1comments"
+  /api/v1/hrms/requisition/requests/{id}/payment:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1requisition~1requests~1{id}~1payment"
+  /api/v1/hrms/requisition/transactions:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1requisition~1transactions"
+  /api/v1/hrms/requisition/my/policies:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1requisition~1my~1policies"
+  /api/v1/hrms/requisition/my/requests:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1requisition~1my~1requests"
+  /api/v1/hrms/requisition/my/requests/{id}/recall:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1requisition~1my~1requests~1{id}~1recall"
+  /api/v1/hrms/requisition/my/requests/{id}/cancel:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1requisition~1my~1requests~1{id}~1cancel"
+  /api/v1/hrms/requisition/my/requests/{id}/confirm-receipt:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1requisition~1my~1requests~1{id}~1confirm-receipt"
+  /api/v1/hrms/leave/dashboard:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1dashboard"
+  /api/v1/hrms/leave/paygrades:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1paygrades"
+  /api/v1/hrms/leave/policies:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1policies"
+  /api/v1/hrms/leave/policies/active:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1policies~1active"
+  /api/v1/hrms/leave/policies/bulk-upload/template:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1policies~1bulk-upload~1template"
+  /api/v1/hrms/leave/policies/bulk-upload:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1policies~1bulk-upload"
+  /api/v1/hrms/leave/policies/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1policies~1{id}"
+  /api/v1/hrms/leave/policies/{id}/status:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1policies~1{id}~1status"
+  /api/v1/hrms/leave/requests:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1requests"
+  /api/v1/hrms/leave/requests/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1requests~1{id}"
+  /api/v1/hrms/leave/requests/{id}/approvals:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1requests~1{id}~1approvals"
+  /api/v1/hrms/leave/requests/{id}/approve:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1requests~1{id}~1approve"
+  /api/v1/hrms/leave/requests/{id}/decline:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1requests~1{id}~1decline"
+  /api/v1/hrms/leave/requests/{id}/re-route:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1requests~1{id}~1re-route"
+  /api/v1/hrms/leave/requests/{id}/nudge:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1requests~1{id}~1nudge"
+  /api/v1/hrms/leave/requests/{id}/relief-officer:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1requests~1{id}~1relief-officer"
+  /api/v1/hrms/leave/my/policies:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1my~1policies"
+  /api/v1/hrms/leave/my/balances:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1my~1balances"
+  /api/v1/hrms/leave/my/requests/calculate:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1my~1requests~1calculate"
+  /api/v1/hrms/leave/my/requests:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1my~1requests"
+  /api/v1/hrms/leave/my/requests/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1my~1requests~1{id}"
+  /api/v1/hrms/leave/my/requests/{id}/cancel:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1my~1requests~1{id}~1cancel"
+  /api/v1/hrms/leave/my/requests/{id}/resumption:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1my~1requests~1{id}~1resumption"
+  /api/v1/hrms/leave/my/approvals:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1my~1approvals"
+  /api/v1/hrms/leave/my/team-leave:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1my~1team-leave"
+  /api/v1/hrms/leave/my/plans:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1my~1plans"
+  /api/v1/hrms/leave/my/plans/submit:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1my~1plans~1submit"
+  /api/v1/hrms/leave/my/plans/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1my~1plans~1{id}"
+  /api/v1/hrms/leave/plans/history:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1plans~1history"
+  /api/v1/hrms/leave/plans/{id}/approve:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1plans~1{id}~1approve"
+  /api/v1/hrms/leave/plans/{id}/decline:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1plans~1{id}~1decline"
+  /api/v1/hrms/leave/relief-requests:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1relief-requests"
+  /api/v1/hrms/leave/relief-requests/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1relief-requests~1{id}"
+  /api/v1/hrms/leave/resumption-requests:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1resumption-requests"
+  /api/v1/hrms/leave/resumption-requests/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1resumption-requests~1{id}"
+  /api/v1/hrms/leave/balances:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1balances"
+  /api/v1/hrms/leave/balances/export:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1balances~1export"
+  /api/v1/hrms/leave/employees/{employee_id}/summary:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1employees~1{employee_id}~1summary"
+  /api/v1/hrms/leave/history/bulk-upload/template:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1history~1bulk-upload~1template"
+  /api/v1/hrms/leave/history/bulk-upload:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1history~1bulk-upload"
+  /api/v1/hrms/leave/reserved-days:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1reserved-days"
+  /api/v1/hrms/leave/reserved-days/bulk-action:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1reserved-days~1bulk-action"
+  /api/v1/hrms/leave/reserved-days/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1reserved-days~1{id}"
+  /api/v1/hrms/leave/additional-days:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1additional-days"
+  /api/v1/hrms/leave/additional-days/bulk-action:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1additional-days~1bulk-action"
+  /api/v1/hrms/leave/additional-days/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1additional-days~1{id}"
+  /api/v1/hrms/leave/additional-days/bulk-upload/template:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1additional-days~1bulk-upload~1template"
+  /api/v1/hrms/leave/additional-days/bulk-upload:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1additional-days~1bulk-upload"
+  /api/v1/hrms/leave/blocked-days:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1blocked-days"
+  /api/v1/hrms/leave/blocked-days/bulk-action:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1blocked-days~1bulk-action"
+  /api/v1/hrms/leave/blocked-days/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1blocked-days~1{id}"
+  /api/v1/hrms/leave/settings:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1settings"
+  /api/v1/hrms/leave/public-holidays:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1public-holidays"
+  /api/v1/hrms/leave/public-holidays/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1public-holidays~1{id}"
+  # Leave related routes outside /leave-request and /leave-plans
+  /api/v1/emp-other-deductions/leaves/{emp_id}:
+    get:
+      tags:
+        - Leave Request
+      security:
+        - bearerAuth: []
+      summary: Leaves of an employee in a period (deductions)
+      parameters:
+        - name: emp_id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: start_date
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: end_date
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+components:
+  securitySchemes:
+    bearerAuth: # arbitrary name for the security scheme
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    CommonError:
+      description: Other errors occur
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/CommonError"
+    ValidationError:
+      description: Validation error occurred
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ValidationError"
+    UnauthorizedAccess:
+      description: Unauthorised access
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/UnauthorizedAccess"
+    Success:
+      description: Success Response
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Success"
+  schemas:
+    # Employee education / experience / certification rows (used by the employee repository)
+    EmployeeEducationQualificationItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          nullable: true
+        school:
+          type: string
+          nullable: true
+        course:
+          type: string
+          nullable: true
+        degree:
+          type: string
+          nullable: true
+        grade:
+          type: string
+          nullable: true
+        start_date:
+          type: string
+          nullable: true
+        end_date:
+          type: string
+          nullable: true
+        comment:
+          type: string
+          nullable: true
+        proof_path:
+          type: string
+          nullable: true
+        attachment_id:
+          type: integer
+          nullable: true
+        is_active:
+          type: integer
+          nullable: true
+        created_at:
+          type: string
+          nullable: true
+        created_by:
+          type: integer
+          nullable: true
+        updated_at:
+          type: string
+          nullable: true
+        updated_by:
+          type: integer
+          nullable: true
+    EmployeeExperienceItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          nullable: true
+        employer:
+          type: string
+          nullable: true
+        position:
+          type: string
+          nullable: true
+        employer_address:
+          type: string
+          nullable: true
+        currently_work_here:
+          type: integer
+          nullable: true
+        is_current:
+          type: integer
+          nullable: true
+        is_active:
+          type: integer
+          nullable: true
+        start_date:
+          type: string
+          nullable: true
+        end_date:
+          type: string
+          nullable: true
+        employer_phone:
+          type: string
+          nullable: true
+        employer_email:
+          type: string
+          nullable: true
+        reason_for_leaving:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          nullable: true
+        created_by:
+          type: integer
+          nullable: true
+        updated_at:
+          type: string
+          nullable: true
+        updated_by:
+          type: integer
+          nullable: true
+    EmployeeCertificationItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          nullable: true
+        institution:
+          type: string
+          nullable: true
+        course_name:
+          type: string
+          nullable: true
+        license_name:
+          type: string
+          nullable: true
+        issuing_body:
+          type: string
+          nullable: true
+        start_date:
+          type: string
+          nullable: true
+        end_date:
+          type: string
+          nullable: true
+        proof_path:
+          type: string
+          nullable: true
+        attachment_id:
+          type: integer
+          nullable: true
+        is_active:
+          type: integer
+          nullable: true
+        created_at:
+          type: string
+          nullable: true
+        created_by:
+          type: integer
+          nullable: true
+        updated_at:
+          type: string
+          nullable: true
+        updated_by:
+          type: integer
+          nullable: true
+    Metadata:
+      type: object
+      properties:
+        assignee:
+          type: string
+        comment:
+          type: string
+        changes:
+          type: string
+        remover:
+          type: string
+    StatusCount:
+      type: object
+      properties:
+        name:
+          type: string
+          description: The name of the status
+          example: Booked
+        count:
+          type: integer
+          description: The count of the status
+          example: 42
+    Employee:
+      type: object
+      properties:
+        id:
+          type: integer
+        employee_name:
+          type: string
+        emp_join_date:
+          type: string
+        designation:
+          type: string
+        emp_department_id:
+          type: string
+        separation_master_id:
+          type: integer
+          nullable: true
+        is_timesheet:
+          type: integer
+          description: Flag indicating if employee fills timesheet (0 or 1)
+          default: 1
+    SalesLead:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: The unique identifier for the sales lead.
+        lead_date:
+          type: string
+          description: The date when the sales lead was created.
+        lead_owner:
+          type: string
+          description: The ID of the employee who owns the sales lead.
+        industry_id:
+          type: integer
+          description: The ID of the industry associated with the sales lead.
+        client_type:
+          type: string
+          enum:
+            - new
+            - existing
+          description: The type of client, whether new or existing.
+        enquiry_details:
+          type: string
+          description: Details of the enquiry related to the sales lead.
+        budget_value:
+          type: string
+          description: The budget value associated with the sales lead.
+        currency_id:
+          type: integer
+          description: The ID of the currency used for the budget.
+        lead_status_id:
+          type: integer
+          description: The ID of the lead status.
+        service_line_id:
+          type: integer
+          description: The ID of the service line associated with the sales lead.
+        service_type_id:
+          type: integer
+          description: The ID of the service type associated with the sales lead.
+        lead_source:
+          type: string
+          enum:
+            - External
+            - Internal
+            - Existing Client
+          description: The source of the sales lead.
+        lead_source_external_id:
+          type: integer
+          description: The ID of the external source, if applicable.
+        lead_source_existing_client_id:
+          type: integer
+          description: The ID of the existing client, if applicable.
+        lead_source_internal_id:
+          type: integer
+          description: The ID of the internal source, if applicable.
+        customer_id:
+          type: integer
+          description: The ID of the customer associated with the sales lead.
+        contact_id:
+          type: integer
+          description: The ID of the contact associated with the sales lead.
+        customer_first_contact_id:
+          type: integer
+          description: The ID of the first contact of the customer.
+        customer_second_contact_id:
+          type: integer
+          description: The ID of the contact of the customer
+        purchasing_opportunity:
+          type: string
+          enum:
+            - yes
+            - no
+            - maybe
+          description: Whether there is a purchasing opportunity.
+        can_win_opportunity:
+          type: string
+          enum:
+            - yes
+            - no
+            - maybe
+          description: Whether there is an opportunity to win.
+        gng_client_type:
+          type: string
+          enum:
+            - yes
+            - no
+            - maybe
+          description: Whether it is restricted client.
+        created_by:
+          description: Created By
+          type: number
+        updated_by:
+          description: Updated By
+          type: number
+
+        followUps:
+          type: array
+          description: Follow up of particular sales lead
+          items:
+            type: object
+            properties:
+              followup_date:
+                type: string
+                description: Date of Follow up
+              action:
+                type: string
+                description: Action
+              followup_emp_id:
+                type: string
+                description: employee which is taking follow up
+              remarks:
+                type: string
+                description: remark of follow up
+              saleslead_id:
+                type: number
+                description: Sales lead primary id.
+
+            required:
+              - followup_emp_id
+    EmployeesHistory:
+      type: object
+      properties:
+        id:
+          type: integer
+        emp_id:
+          type: integer
+        designation_id:
+          type: integer
+        department_id:
+          type: integer
+        effective_start_date:
+          type: string
+          format: date
+        effective_end_date:
+          type: string
+          format: date
+        employee:
+          $ref: "#/components/schemas/Employee"
+    Employee_Salary_Details:
+      type: object
+      properties:
+        emp_id:
+          type: integer
+        allowance:
+          type: number
+        base_price:
+          type: number
+        currency:
+          $ref: "#/components/schemas/Currency"
+    Currency:
+      type: object
+      properties:
+        currency_code:
+          type: string
+        currency_name:
+          type: string
+    JobEstimation:
+      type: object
+      properties:
+        id:
+          type: integer
+        saleslead_id:
+          type: integer
+        customer_id:
+          type: integer
+        contact_id:
+          type: integer
+        from_date:
+          type: string
+          format: date
+        to_date:
+          type: string
+          format: date
+        remarks:
+          type: string
+        total_costs:
+          type: number
+          format: float
+        total_hours:
+          type: number
+        proposed_fees:
+          type: number
+          format: float
+        approved_fees:
+          type: number
+          format: float
+        recoverability:
+          type: string
+        status_id:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        created_by:
+          type: integer
+        updated_at:
+          type: string
+          format: date-time
+        updated_by:
+          type: integer
+      required:
+        - created_by
+    PermissionRuleRow:
+      type: object
+      description: Flattened view of a `permission_rules` header + its (single, UI-managed) `permission_rule_access` condition - the generic replacement for hardcoded rule dimensions (lead_owner, project_partner, ...). See ai-docs/eap-authorization-design.md.
+      properties:
+        id:
+          type: integer
+          example: 1
+        module_id:
+          type: integer
+          example: 4
+        module_name:
+          type: string
+        field_name:
+          type: string
+          description: Real record column/nested-path OR a requester.* pseudo-field - sourced from GET /authorization/rule-condition-fields, never hardcoded on the frontend
+          example: requester.department_id
+        operator:
+          type: string
+          description: Sourced from GET /authorization/rule-operators
+          example: IN
+        comparison_value:
+          type: string
+          example: 11,13
+        permission_priority:
+          type: integer
+          example: 0
+        is_active:
+          type: boolean
+          example: true
+        description:
+          type: string
+          nullable: true
+    PermissionRuleRowInput:
+      type: object
+      properties:
+        module_id:
+          type: integer
+        field_name:
+          type: string
+        operator:
+          type: string
+        comparison_value:
+          type: string
+        permission_priority:
+          type: integer
+        is_active:
+          type: boolean
+        description:
+          type: string
+      required:
+        - module_id
+        - field_name
+        - operator
+        - comparison_value
+    OptionItem:
+      type: object
+      properties:
+        value:
+          type: string
+        label:
+          type: string
+        description:
+          type: string
+    DesignationModuleAccess:
+      type: object
+      properties:
+        designation_id:
+          type: integer
+          example: 1
+        module_id:
+          type: integer
+          example: 1
+        can_view:
+          type: boolean
+          example: true
+        can_update:
+          type: boolean
+          example: true
+        can_create:
+          type: boolean
+          example: true
+        can_delete:
+          type: boolean
+          example: true
+    EmployeeModuleAccess:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        module_id:
+          type: integer
+          nullable: true
+          description: null = every module
+          example: 1
+        can_view:
+          type: boolean
+          example: true
+        can_update:
+          type: boolean
+          example: true
+        can_create:
+          type: boolean
+          example: true
+        can_delete:
+          type: boolean
+          example: true
+        emp_id:
+          type: integer
+          description: Target employee (mandatory). designation_id, department_id and job_role_id optionally narrow the row
+          example: 1
+        designation_id:
+          type: integer
+          nullable: true
+          example: null
+        department_id:
+          type: integer
+          nullable: true
+          example: null
+        job_role_id:
+          type: integer
+          nullable: true
+          example: null
+        can_approve:
+          type: boolean
+          default: false
+          example: false
+        can_verify:
+          type: boolean
+          default: false
+          example: false
+        can_export:
+          type: boolean
+          default: false
+          example: false
+        people_scope:
+          type: string
+          description: Whose records the row grants access to
+          enum: [SELF, HIERARCHY, ALL]
+          default: SELF
+        service_scope:
+          type: string
+          description: Which service lines the row grants access to. LISTED uses service_lines
+          enum: [ANY, DEPARTMENT_LINES, INCHARGE_LINES, LISTED]
+          default: ANY
+        scope_join:
+          type: string
+          description: How people_scope and service_scope combine
+          enum: [AND, OR]
+          default: AND
+        permission_priority:
+          type: integer
+          minimum: 0
+          default: 0
+        is_active:
+          type: integer
+          enum: [0, 1]
+          default: 1
+        effective_from:
+          type: string
+          format: date
+          nullable: true
+          example: "2026-01-01"
+        effective_to:
+          type: string
+          format: date
+          nullable: true
+          example: null
+        notes:
+          type: string
+          maxLength: 500
+          nullable: true
+        service_lines:
+          type: array
+          description: Required (min 1) when service_scope is LISTED
+          items:
+            $ref: "#/components/schemas/EmployeeModuleAccessServiceLine"
+    EmployeeModuleAccessServiceLine:
+      type: object
+      properties:
+        service_line_id:
+          type: integer
+          example: 1
+        service_type_id:
+          type: integer
+          example: 1
+      required:
+        - service_line_id
+        - service_type_id
+    ValidationError:
+      type: object
+      properties:
+        type:
+          type: string
+          description: Error code defined in BE
+        title:
+          type: string
+          description: Error name/error summary
+        invalid-params:
+          type: array
+          description: List of items with validation errors
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+                description: item name
+              reason:
+                type: string
+                description: error contents
+      required:
+        - code
+        - title
+        - invalid-params
+    ProposalTemplate:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique template identifier
+          example: "template-1756200108674-abc123"
+        name:
+          type: string
+          description: Template name
+          example: "Co - Audit Proposal Template"
+        description:
+          type: string
+          description: Template description
+          example: "Standard audit proposal template with dynamic placeholders"
+        file_path:
+          type: string
+          description: SharePoint file path/URL
+          example: "https://grantthorntonbh.sharepoint.com/_layouts/15/Doc.aspx?sourcedoc=%7B123456%7D&file=audit-proposal.pptx&action=edit&mobileredirect=true"
+        document_id:
+          type: string
+          description: SharePoint document ID
+          example: "0155A3B7QVHCTF3XK3LJD3K2W37L6DGVTV"
+        file_name:
+          type: string
+          description: Original filename with extension
+          example: "audit-proposal.pptx"
+        file_size:
+          type: integer
+          description: File size in bytes
+          example: 44709698
+        slideCount:
+          type: integer
+          description: Number of slides in the template
+          example: 5
+        placeholders:
+          type: array
+          description: Dynamic placeholders found in the template
+          items:
+            type: object
+            properties:
+              text:
+                type: string
+                description: Placeholder text
+                example: "{{CLIENT_NAME}}"
+              slideIndex:
+                type: integer
+                description: Slide index where placeholder is found
+                example: 0
+              shapeIndex:
+                type: integer
+                description: Shape index within the slide
+                example: 0
+              placeholderType:
+                type: string
+                enum: [client_name, project_scope, total_value, delivery_time, company_name, date, custom]
+                description: Type of placeholder
+                example: "client_name"
+        metadata:
+          type: object
+          description: Template metadata
+          properties:
+            version:
+              type: string
+              example: "1.0"
+            category:
+              type: string
+              example: "Audit Proposal"
+            author:
+              type: string
+              example: "GT CRM System"
+            lastModified:
+              type: string
+              format: date-time
+              example: "2025-08-27T12:00:00Z"
+      required:
+        - id
+        - name
+        - file_path
+        - document_id
+        - file_name
+        - file_size
+        - slideCount
+        - placeholders
+    CommonError:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Error code defined in BE
+        title:
+          type: string
+          description: Error name/error summary
+        detail:
+          type: string
+          description: Error details (low priority)
+      required:
+        - code
+        - title
+        - detail
+    Create:
+      type: object
+      properties:
+        timesCount:
+          type: number
+          description: 回次
+      required:
+        - timesCount
+    UnauthorizedAccess:
+      type: object
+      properties:
+        message:
+          description: Failure Message
+          type: string
+    PayslipCurrencyAmount:
+      type: object
+      description: Amount in KES and optional foreign currency (USD when currency_id is 1).
+      properties:
+        kes:
+          type: number
+          nullable: true
+        foreign:
+          type: number
+          nullable: true
+          description: Foreign currency amount; null when currency_id is not 1.
+    PayslipLineItem:
+      type: object
+      properties:
+        label:
+          type: string
+        kes:
+          type: number
+          nullable: true
+        foreign:
+          type: number
+          nullable: true
+    PayslipView:
+      type: object
+      description: Structured payslip data for CRM Front display and PDF generation.
+      properties:
+        is_dual_currency:
+          type: boolean
+          description: True when payroll currency_id is 1 (KES + USD).
+        foreign_currency_code:
+          type: string
+          nullable: true
+          example: USD
+        exchange_rate:
+          type: number
+          nullable: true
+          description: KES per 1 USD; null when not dual currency.
+        employee:
+          type: object
+          properties:
+            name:
+              type: string
+            job_title:
+              type: string
+            employee_id:
+              type: string
+            pin:
+              type: string
+            shif:
+              type: string
+            nssf:
+              type: string
+            department:
+              type: string
+            payment_mode:
+              type: string
+            bank_name:
+              type: string
+            bank_branch:
+              type: string
+            bank_account:
+              type: string
+            payroll_month:
+              type: string
+            joining_date:
+              type: string
+        organization:
+          type: object
+          properties:
+            logo_url:
+              type: string
+            name:
+              type: string
+            address_line:
+              type: string
+            phone:
+              type: string
+        earnings:
+          type: object
+          properties:
+            basic_pay:
+              $ref: "#/components/schemas/PayslipCurrencyAmount"
+            additional:
+              type: array
+              items:
+                $ref: "#/components/schemas/PayslipLineItem"
+            total_earnings:
+              $ref: "#/components/schemas/PayslipCurrencyAmount"
+        deductions:
+          type: object
+          properties:
+            paye:
+              $ref: "#/components/schemas/PayslipCurrencyAmount"
+            nssf:
+              $ref: "#/components/schemas/PayslipCurrencyAmount"
+            housing_levy:
+              $ref: "#/components/schemas/PayslipCurrencyAmount"
+            shif:
+              $ref: "#/components/schemas/PayslipCurrencyAmount"
+            additional:
+              type: array
+              items:
+                $ref: "#/components/schemas/PayslipLineItem"
+            total:
+              $ref: "#/components/schemas/PayslipCurrencyAmount"
+        summary:
+          type: object
+          properties:
+            gross_pay:
+              $ref: "#/components/schemas/PayslipCurrencyAmount"
+            net_pay:
+              $ref: "#/components/schemas/PayslipCurrencyAmount"
+        employer_contributions:
+          type: object
+          properties:
+            nssf:
+              $ref: "#/components/schemas/PayslipCurrencyAmount"
+            housing_levy:
+              $ref: "#/components/schemas/PayslipCurrencyAmount"
+        other_information:
+          type: object
+          properties:
+            forex_rate_label:
+              type: string
+              nullable: true
+            housing_levy_relief:
+              $ref: "#/components/schemas/PayslipCurrencyAmount"
+            shif_relief:
+              $ref: "#/components/schemas/PayslipCurrencyAmount"
+            nssf_relief:
+              $ref: "#/components/schemas/PayslipCurrencyAmount"
+            tax_relief:
+              $ref: "#/components/schemas/PayslipCurrencyAmount"
+            gross_taxable:
+              $ref: "#/components/schemas/PayslipCurrencyAmount"
+    Success:
+      type: object
+      properties:
+        success:
+          description: True for success
+          type: boolean
+          readOnly: true
+          example: true
+    Fail:
+      type: object
+      properties:
+        success:
+          description: True for success and false for unsuccess
+          type: boolean
+          readOnly: true
+          example: false
+        message:
+          description: Failure Message
+          type: string
