@@ -5,6 +5,10 @@ import { leaveScheduledNotificationsUseCase } from '@/application/useCase/leaveR
 import { leaveDeps } from '@/interface/controller/hrms/leaveDeps'
 import { processDueExitsUseCase } from '@/application/useCase/hrms/exitRequestUseCase'
 import { exitDeps } from '@/interface/controller/hrms/exitRequestController'
+import dayjs from 'dayjs'
+import { runExpiryRemindersUseCase } from '@/application/useCase/hrms/expiryReminderMailUseCase'
+import { MySqlExpiryReminderMailRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlExpiryReminderMailRepository'
+import { sendReminderMail } from '@/application/utils/common/expiryReminderMailer'
 import { getKenyaTime } from '@/application/utils/common/date'
 
 /**
@@ -30,9 +34,11 @@ export class CronJobScheduler {
    */
   public startAllJobs(): void {
     logger.info('Starting HRMS cron job scheduler...')
-    this.scheduleLeaveNotifications()
-    this.scheduleDueExits()
-    logger.info('All HRMS cron jobs scheduled successfully')
+    // TEMPORARILY DISABLED: all HRMS cron jobs are switched off for now. Uncomment to enable them again.
+    // this.scheduleLeaveNotifications()
+    // this.scheduleDueExits()
+    // this.scheduleExpiryReminders()
+    logger.info('HRMS cron jobs are disabled (commented out in startAllJobs)')
   }
 
   /**
@@ -79,6 +85,39 @@ export class CronJobScheduler {
 
     this.scheduledJobs.set(jobName, job)
     logger.info('Scheduled HRMS leave notifications: every hour (Africa/Nairobi)')
+  }
+
+  /**
+   * Contract expiry reminders (HRIS > Employee Settings > Expiry Reminders): every 15 minutes. A notification block is
+   * sent once its time of day has passed, and each mail goes out once.
+   */
+  private scheduleExpiryReminders(): void {
+    const jobName = 'hrms-expiry-reminders'
+    this.scheduledJobs.get(jobName)?.stop()
+    this.scheduledJobs.delete(jobName)
+
+    const job = cron.schedule(
+      '*/15 * * * *',
+      async () => {
+        try {
+          const result = await MySQLCommonRepository.wrapInWorkUnitCtx(async (transaction) => {
+            return await runExpiryRemindersUseCase(
+              { now: dayjs(getKenyaTime()), dryRun: false },
+              MySqlExpiryReminderMailRepository,
+              sendReminderMail,
+              transaction,
+            )
+          })
+          if (result.sent || result.failed) logger.info(`HRMS expiry reminders job: ${result.sent} sent, ${result.failed} failed`)
+        } catch (error) {
+          logger.error('Error in HRMS expiry reminders cron job:', error)
+        }
+      },
+      { timezone: 'Africa/Nairobi' },
+    )
+
+    this.scheduledJobs.set(jobName, job)
+    logger.info('Scheduled HRMS expiry reminders: every 15 minutes (Africa/Nairobi)')
   }
 
   /**

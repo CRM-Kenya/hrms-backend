@@ -371,4 +371,39 @@ export class Employee extends CommonModel {
 
   @BelongsTo(() => MPaygrade, 'paygrade_id')
   paygrade: MPaygrade
+
+  // Profile extras (HRIS): social links, title, tags, health cover, pay group, login-details flag, remarks, partner
+  @Column({ type: DataType.STRING(255), allowNull: true })
+  facebook_url?: string | null
+
+  @Column({ type: DataType.STRING(255), allowNull: true })
+  twitter_url?: string | null
+
+  @Column({ type: DataType.STRING(255), allowNull: true })
+  linkedin_url?: string | null
+
+  @Column({ type: DataType.STRING(255), allowNull: true })
+  instagram_url?: string | null
+
+  @Column({ type: DataType.STRING(20), allowNull: true })
+  title?: string | null
+
+  @Column({ type: DataType.JSON, allowNull: true })
+  employee_tags?: string[] | null
+
+  @Column({ type: DataType.TINYINT, allowNull: false, defaultValue: 0 })
+  corporate_health_benefits?: number
+
+  @Column({ type: DataType.STRING(100), allowNull: true })
+  pay_group?: string | null
+
+  @Column({ type: DataType.TINYINT, allowNull: false, defaultValue: 0 })
+  send_login_details?: number
+
+  @Column({ type: DataType.TEXT, allowNull: true })
+  remarks?: string | null
+
+  /** Partner responsible for the employee (employees.id) */
+  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
+  partner_employee_id?: number | null
 }

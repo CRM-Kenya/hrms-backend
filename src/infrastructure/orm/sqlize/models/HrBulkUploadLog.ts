@@ -1,4 +1,3 @@
-import { CRM_SCHEMA } from '@/infrastructure/orm/sqlize/crmSchema'
 import { AutoIncrement, BelongsTo, Column, DataType, ForeignKey, HasMany, Model, PrimaryKey, Table } from 'sequelize-typescript'
 import { EmployeeConfirmation } from './EmployeeConfirmation'
 import { ExitRequest } from './ExitRequest'
@@ -13,7 +12,6 @@ import { Organization } from './Organization'
  */
 @Table({
   tableName: 'hr_bulk_upload_logs',
-  schema: CRM_SCHEMA,
   timestamps: true,
   underscored: true,
   updatedAt: false,

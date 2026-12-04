@@ -1,3 +1,4 @@
+import { CRM_SCHEMA } from '@/infrastructure/orm/sqlize/crmSchema'
 import { Op, Sequelize, Transaction } from 'sequelize'
 import {
   PutApiV1EmpPayrollTimesheetIdBody,
@@ -71,8 +72,8 @@ export const MySqlEmpPayRollTimeSheetRepository: MySqlEmpPayRollTimeSheetRepoPor
       FLOOR(tsd.hours / 10000) +
       FLOOR((tsd.hours % 10000) / 100) / 60
     ), 0), 1)
-      FROM ts_project_date AS tsd
-      INNER JOIN timesheet_project AS tp 
+      FROM ${CRM_SCHEMA}.ts_project_date AS tsd
+      INNER JOIN ${CRM_SCHEMA}.timesheet_project AS tp 
         ON tsd.timesheet_id = tp.id
       WHERE tp.employee_id = Employee.id
         AND tsd.project_date BETWEEN '${options.start_date}' AND '${options.end_date}'
@@ -101,7 +102,7 @@ export const MySqlEmpPayRollTimeSheetRepository: MySqlEmpPayRollTimeSheetRepoPor
   ) all_days
   WHERE DAYOFWEEK(work_date) NOT IN (6, 7)
     AND work_date NOT IN (
-      SELECT holiday_from FROM holidays_setting
+      SELECT holiday_from FROM ${CRM_SCHEMA}.holidays_setting
       WHERE holiday_from BETWEEN GREATEST(Employee.emp_join_date, '${options.start_date}') AND '${options.end_date}'
     )
     AND work_date NOT IN (
@@ -132,8 +133,8 @@ export const MySqlEmpPayRollTimeSheetRepository: MySqlEmpPayRollTimeSheetRepoPor
       FLOOR(tsd.hours / 10000) +
       FLOOR((tsd.hours % 10000) / 100) / 60
     ), 0), 1)
- FROM ts_project_date AS tsd
-      INNER JOIN timesheet_project AS tp 
+ FROM ${CRM_SCHEMA}.ts_project_date AS tsd
+      INNER JOIN ${CRM_SCHEMA}.timesheet_project AS tp 
         ON tsd.timesheet_id = tp.id
       WHERE tp.employee_id = Employee.id
         AND tp.status_id = '3'
@@ -164,7 +165,7 @@ export const MySqlEmpPayRollTimeSheetRepository: MySqlEmpPayRollTimeSheetRepoPor
     ) all_days
     WHERE DAYOFWEEK(work_date) NOT IN (6, 7)
       AND work_date NOT IN (
-        SELECT holiday_from FROM holidays_setting
+        SELECT holiday_from FROM ${CRM_SCHEMA}.holidays_setting
         WHERE holiday_from BETWEEN GREATEST(Employee.emp_join_date, '${options.start_date}') AND '${options.end_date}'
       )
       AND work_date NOT IN (
@@ -191,8 +192,8 @@ export const MySqlEmpPayRollTimeSheetRepository: MySqlEmpPayRollTimeSheetRepoPor
     FLOOR(tsd.hours / 10000) +
     FLOOR((tsd.hours % 10000) / 100) / 60
   ), 0), 1)
-  FROM ts_project_date AS tsd
-  INNER JOIN timesheet_project AS tp 
+  FROM ${CRM_SCHEMA}.ts_project_date AS tsd
+  INNER JOIN ${CRM_SCHEMA}.timesheet_project AS tp 
     ON tsd.timesheet_id = tp.id
   WHERE tp.employee_id = Employee.id
     AND tp.status_id = '3'

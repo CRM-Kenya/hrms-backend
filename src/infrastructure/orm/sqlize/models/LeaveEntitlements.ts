@@ -1,4 +1,3 @@
-import { CRM_SCHEMA } from '@/infrastructure/orm/sqlize/crmSchema'
 import {
   BelongsTo,
   Column,
@@ -11,7 +10,6 @@ import { MLeaveRequestType } from './MLeaveRequestType'
 
 @Table({
   tableName: 'leave_entitlements',
-  schema: CRM_SCHEMA,
   timestamps: false,
 })
 export class LeaveEntitlements extends CommonModelMasters {

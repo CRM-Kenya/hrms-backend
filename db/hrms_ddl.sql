@@ -1,5 +1,5 @@
 -- hrms-backend database schema (DDL only, no data)
--- Database: new_hrms  (HRMS-owned tables: 78)
+-- Database: new_hrms  (HRMS-owned tables: 99)
 -- Employee, customer, contact and shared master tables are NOT here: they live in the CRM database (CRM_DB_NAME)
 -- and are read through reference models. Foreign keys to those tables are intentionally absent
 -- (see db/dropped_foreign_keys.sql).
@@ -939,6 +939,126 @@ CREATE TABLE `exit_requests` (
   KEY `IDX_exit_requests_last_working_day` (`last_working_day`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+DROP TABLE IF EXISTS `hr_contract_types`;
+CREATE TABLE `hr_contract_types` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `title` varchar(50) NOT NULL,
+  `description` varchar(255) DEFAULT NULL,
+  `has_end_date` tinyint NOT NULL DEFAULT '0' COMMENT 'Contracts of this type end (can expire)',
+  `is_extendable` tinyint NOT NULL DEFAULT '0' COMMENT 'Contracts of this type can be extended',
+  `is_active` tinyint NOT NULL DEFAULT '1',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int unsigned DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `updated_by` int unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `UQ_hr_contract_types_title` (`title`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+DROP TABLE IF EXISTS `hr_document_type_settings`;
+CREATE TABLE `hr_document_type_settings` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `document_type_id` int unsigned NOT NULL COMMENT 'm_employee_document_type.id (CRM database)',
+  `description` varchar(255) DEFAULT NULL,
+  `copies_required` tinyint NOT NULL DEFAULT '1',
+  `accepted_formats` varchar(100) DEFAULT NULL COMMENT 'Comma separated, lower case: pdf,png,jpg',
+  `expires` tinyint NOT NULL DEFAULT '0',
+  `template_path` varchar(500) DEFAULT NULL COMMENT 'Storage key of the optional template file',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int unsigned DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `updated_by` int unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `UQ_hr_document_type_settings_type` (`document_type_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+DROP TABLE IF EXISTS `hr_expiry_reminders`;
+CREATE TABLE `hr_expiry_reminders` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `title` varchar(191) NOT NULL,
+  `description` varchar(255) DEFAULT NULL,
+  `contract_type_id` int unsigned NOT NULL COMMENT 'hr_contract_types.id (a type with an end date)',
+  `is_active` tinyint NOT NULL DEFAULT '1',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int unsigned DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `updated_by` int unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `IX_hr_expiry_reminders_contract_type` (`contract_type_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+DROP TABLE IF EXISTS `hr_expiry_reminder_notifications`;
+CREATE TABLE `hr_expiry_reminder_notifications` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `reminder_id` int unsigned NOT NULL COMMENT 'hr_expiry_reminders.id',
+  `notify_type` enum('admin','reporting_line','employee') NOT NULL,
+  `reporting_line` enum('first','second','third') DEFAULT NULL COMMENT 'Only for notify_type reporting_line',
+  `days_before` smallint unsigned NOT NULL DEFAULT '30',
+  `time_of_day` varchar(5) NOT NULL DEFAULT '09:00' COMMENT 'HH:mm',
+  `format` enum('one_per_contract','summary') NOT NULL DEFAULT 'one_per_contract',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int unsigned DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `updated_by` int unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `IX_hr_expiry_reminder_notifications_reminder` (`reminder_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+DROP TABLE IF EXISTS `hr_expiry_reminder_logs`;
+CREATE TABLE `hr_expiry_reminder_logs` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `notification_id` int unsigned NOT NULL COMMENT 'hr_expiry_reminder_notifications.id',
+  `dedupe_key` varchar(191) NOT NULL COMMENT 'Stops the same mail being sent twice',
+  `recipient_email` varchar(191) NOT NULL,
+  `subject` varchar(255) NOT NULL,
+  `status` enum('sent','failed') NOT NULL,
+  `error` varchar(500) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `UQ_hr_expiry_reminder_logs_dedupe` (`notification_id`,`dedupe_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+DROP TABLE IF EXISTS `hr_work_days`;
+CREATE TABLE `hr_work_days` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `target_type` enum('department','paygrade') NOT NULL COMMENT 'What the working days belong to',
+  `target_id` int unsigned NOT NULL COMMENT 'Department or pay grade id',
+  `monday` tinyint NOT NULL DEFAULT '1',
+  `tuesday` tinyint NOT NULL DEFAULT '1',
+  `wednesday` tinyint NOT NULL DEFAULT '1',
+  `thursday` tinyint NOT NULL DEFAULT '1',
+  `friday` tinyint NOT NULL DEFAULT '1',
+  `saturday` tinyint NOT NULL DEFAULT '0',
+  `sunday` tinyint NOT NULL DEFAULT '0',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int unsigned NOT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `updated_by` int unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `UQ_hr_work_days_target` (`target_type`,`target_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+DROP TABLE IF EXISTS `hr_audit_logs`;
+CREATE TABLE `hr_audit_logs` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `initiator_id` int unsigned DEFAULT NULL COMMENT 'Employee who did it',
+  `action` varchar(120) NOT NULL COMMENT 'Short label, e.g. Update Employee Profile',
+  `module` varchar(60) NOT NULL COMMENT 'First resource of the route: employees, leave, exit ...',
+  `description` text COMMENT 'Readable sentence',
+  `subject_employee_id` int unsigned DEFAULT NULL COMMENT 'Employee the action was about',
+  `http_method` varchar(10) NOT NULL,
+  `request_path` varchar(255) NOT NULL,
+  `status_code` smallint unsigned NOT NULL,
+  `details` json DEFAULT NULL COMMENT 'Sanitised request body',
+  `ip_address` varchar(64) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `IDX_hr_audit_logs_initiator_id` (`initiator_id`),
+  KEY `IDX_hr_audit_logs_subject_employee_id` (`subject_employee_id`),
+  KEY `IDX_hr_audit_logs_module_action` (`module`,`action`),
+  KEY `IDX_hr_audit_logs_created_at` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 DROP TABLE IF EXISTS `hr_audience_targets`;
 CREATE TABLE `hr_audience_targets` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
@@ -1741,3 +1861,292 @@ CREATE TABLE `surveys` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 SET FOREIGN_KEY_CHECKS=1;
+
+-- Moved from crm_ke_hrms (leave module)
+DROP TABLE IF EXISTS `leave_request`;
+CREATE TABLE `leave_request` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `emp_id` int unsigned NOT NULL,
+  `req_type_id` int unsigned NOT NULL,
+  `approved_by` int unsigned DEFAULT NULL,
+  `status_id` int unsigned NOT NULL,
+  `from_date` date NOT NULL,
+  `to_date` date NOT NULL,
+  `leaving_date` date NOT NULL,
+  `joining_date` date NOT NULL,
+  `total_days` float DEFAULT NULL,
+  `reason` text NOT NULL,
+  `relationship` varchar(50) DEFAULT NULL,
+  `settlement` enum('Settlement','No Settlement') DEFAULT NULL,
+  `start_half_day` tinyint NOT NULL DEFAULT (0),
+  `end_half_day` tinyint NOT NULL DEFAULT (0),
+  `air_ticket` tinyint NOT NULL DEFAULT (0),
+  `include_holiday_weekend` tinyint NOT NULL DEFAULT (0),
+  `remarks` text,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `created_by` int unsigned DEFAULT NULL,
+  `updated_by` int unsigned DEFAULT NULL,
+  `code` varchar(10) NOT NULL,
+  `approved_by_manager` int unsigned DEFAULT NULL,
+  `approved_by_hr` int unsigned DEFAULT NULL,
+  `approved_by_supervisor` int unsigned DEFAULT NULL,
+  `status_by_supervisor` int unsigned NOT NULL,
+  `status_by_manager` int unsigned NOT NULL,
+  `rejected_by` int unsigned DEFAULT NULL,
+  `status_by_hr` int unsigned DEFAULT NULL,
+  `policy_id` int unsigned DEFAULT NULL COMMENT 'Leave policy applied for (req_type_id stays populated from the policy leave type)',
+  `duration` decimal(6,2) DEFAULT NULL COMMENT 'Duration with decimals, e.g. 1.00 (existing total_days is INT)',
+  `duration_unit` enum('days','hours') NOT NULL DEFAULT (_utf8mb4'days') COMMENT 'Days or hours (policy may allow hours)',
+  `relief_officer_id` int unsigned DEFAULT NULL COMMENT 'Relief Officer',
+  `relief_officer_status` enum('not_required','pending','accepted','declined') NOT NULL DEFAULT (_utf8mb4'not_required') COMMENT 'Relief officer approval before the workflow starts',
+  `handover_note` text COMMENT 'Handover note when required by the paygrade setting',
+  `is_backdated` tinyint NOT NULL DEFAULT (0) COMMENT 'Request was backdated',
+  `source` enum('application','admin','bulk_upload') NOT NULL DEFAULT (_utf8mb4'application') COMMENT 'How the row was created (Upload Leave History = bulk_upload)',
+  `bulk_upload_id` int unsigned DEFAULT NULL COMMENT 'Upload batch for imported history',
+  `resumption_status` enum('not_due','pending','confirmed','declined') NOT NULL DEFAULT (_utf8mb4'not_due') COMMENT 'Employee resumption confirmation after an approved leave',
+  `actual_resumption_date` date DEFAULT NULL COMMENT 'Date the employee actually resumed (submitted on the resumption request)',
+  `resumption_confirmed_by` int unsigned DEFAULT NULL COMMENT 'Admin / line manager who confirmed or declined the resumption',
+  `resumption_confirmed_at` datetime DEFAULT NULL COMMENT 'Resumption decision time',
+  `cancelled_at` datetime DEFAULT NULL COMMENT 'Time the employee cancelled the pending request',
+  PRIMARY KEY (`id`),
+  KEY `FK__req_type_id___leave_request` (`req_type_id`),
+  KEY `FK__status_id___leave_request` (`status_id`),
+  KEY `FK__employees___leave_request` (`emp_id`),
+  KEY `FK__created_by___leave_request` (`created_by`),
+  KEY `FK__approved_by___leave_request` (`approved_by`),
+  KEY `FK__updated_by___leave_request` (`updated_by`),
+  KEY `FK__leave_request_approved_by_manager_leave_plans` (`approved_by_manager`),
+  KEY `FK_leave_request_approved_by_hr_leave_plans` (`approved_by_hr`),
+  KEY `FK__leave_request_approved_by_supervisor_leave_plans` (`approved_by_supervisor`),
+  KEY `FK__leave_request_status_supervisor_id___leave_status` (`status_by_supervisor`),
+  KEY `FK__leave_request_status_manager_id___leave_status` (`status_by_manager`),
+  KEY `FK_relief_officer_id_leave_request_employees` (`relief_officer_id`),
+  KEY `FK_bulk_upload_id_leave_request_hr_bulk_upload_logs` (`bulk_upload_id`),
+  KEY `IDX_leave_request_policy_id` (`policy_id`),
+  KEY `FK_resumption_confirmed_by_leave_request_employees` (`resumption_confirmed_by`),
+  KEY `IDX_leave_request_emp_id_from_date_to_date` (`emp_id`,`from_date`,`to_date`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+;
+DROP TABLE IF EXISTS `leave_entitlements`;
+CREATE TABLE `leave_entitlements` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `leave_type_id` int unsigned NOT NULL,
+  `entitlement_desc` varchar(100) NOT NULL,
+  `days` varchar(20) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `FK__leave_type_id___leave_entitlements` (`leave_type_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+;
+DROP TABLE IF EXISTS `assign_leave_plan_attachment`;
+CREATE TABLE `assign_leave_plan_attachment` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `leave_plan_id` int unsigned NOT NULL,
+  `path` text NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+;
+DROP TABLE IF EXISTS `assign_leave_request_attachment`;
+CREATE TABLE `assign_leave_request_attachment` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `leave_request_id` int unsigned NOT NULL,
+  `path` text NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+;
+
+
+-- Tables moved from the CRM database (HRMS-owned): see db/move_crm_tables_to_hrms.sql
+
+DROP TABLE IF EXISTS `approval_workflows`;
+CREATE TABLE `approval_workflows` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(150) NOT NULL COMMENT 'Workflow name (e.g. Annual Leave, Profile Update, Probation Confirmation)',
+  `show_approval_comment` tinyint NOT NULL DEFAULT (1) COMMENT 'Comment Settings: show approval comment box',
+  `approval_comment_required` tinyint NOT NULL DEFAULT (0) COMMENT 'Comment Settings: approval comment is mandatory',
+  `show_decline_comment` tinyint NOT NULL DEFAULT (1) COMMENT 'Comment Settings: show decline comment box',
+  `decline_comment_required` tinyint NOT NULL DEFAULT (1) COMMENT 'Comment Settings: decline comment is mandatory',
+  `reminder_enabled` tinyint NOT NULL DEFAULT (0) COMMENT '[PENDING CONFIRMATION] Reminder Settings: remind approvers of pending requests',
+  `reminder_frequency` enum('daily','weekly') DEFAULT NULL COMMENT '[PENDING CONFIRMATION] Reminder frequency (only "Daily" visible on screen; other values pending clarification)',
+  `reminder_time` time DEFAULT NULL COMMENT 'Time of day the reminder is sent (e.g. 09:00)',
+  `auto_reroute_enabled` tinyint NOT NULL DEFAULT (0) COMMENT 'Enable auto re-route when an approver is unavailable',
+  `escalation_enabled` tinyint NOT NULL DEFAULT (0) COMMENT '[PENDING CONFIRMATION] Escalate when the approver does not act (HRMS.xlsx: "Escalation Rules & Automatic Reassignment") - rule detail PENDING CONFIRMATION',
+  `escalate_after_reminders` smallint DEFAULT NULL COMMENT '[PENDING CONFIRMATION] Number of reminders before escalating to the next level - PENDING CONFIRMATION',
+  `maker_checker_enabled` tinyint NOT NULL DEFAULT (0) COMMENT 'Prevents the requester/creator from approving their own request',
+  `is_active` tinyint NOT NULL DEFAULT (1),
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int unsigned NOT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `updated_by` int unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `UQ_approval_workflows_name` (`name`),
+  KEY `FK_created_by_approval_workflows_employees` (`created_by`),
+  KEY `FK_updated_by_approval_workflows_employees` (`updated_by`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+DROP TABLE IF EXISTS `assign_hr_attachment`;
+CREATE TABLE `assign_hr_attachment` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `entity_type` varchar(50) NOT NULL COMMENT 'Business table name',
+  `entity_id` int unsigned NOT NULL COMMENT 'Record id',
+  `path` text NOT NULL COMMENT 'Stored file path',
+  `file_name` varchar(255) DEFAULT NULL COMMENT 'Original file name',
+  `attachment_purpose` varchar(50) DEFAULT NULL COMMENT 'e.g. resignation_letter, proof, signed_copy',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `FK_created_by_assign_hr_attachment_employees` (`created_by`),
+  KEY `IDX_assign_hr_attachment_entity_type_entity_id` (`entity_type`,`entity_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+DROP TABLE IF EXISTS `hr_bulk_upload_logs`;
+CREATE TABLE `hr_bulk_upload_logs` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `module_id` int unsigned NOT NULL COMMENT 'Module',
+  `upload_type` varchar(50) NOT NULL COMMENT 'e.g. leave_policy, leave_history, additional_leave_days, exit_history, applicants, confirmation_details',
+  `organization_id` int unsigned DEFAULT NULL COMMENT 'Company selected for the upload',
+  `file_name` varchar(255) NOT NULL COMMENT 'Uploaded file name',
+  `file_path` text COMMENT 'Stored file path',
+  `total_rows` int NOT NULL DEFAULT (0) COMMENT 'Rows in file',
+  `success_rows` int NOT NULL DEFAULT (0) COMMENT 'Rows imported',
+  `failed_rows` int NOT NULL DEFAULT (0) COMMENT 'Rows rejected',
+  `error_file_path` text COMMENT 'Path of the validation error report',
+  `status` enum('uploaded','validated','processed','failed') NOT NULL DEFAULT (_utf8mb4'uploaded') COMMENT 'Upload status',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `FK_organization_id_hr_bulk_upload_logs_organization` (`organization_id`),
+  KEY `FK_created_by_hr_bulk_upload_logs_employees` (`created_by`),
+  KEY `IDX_hr_bulk_upload_logs_module_id_upload_type` (`module_id`,`upload_type`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+DROP TABLE IF EXISTS `hr_generated_letters`;
+CREATE TABLE `hr_generated_letters` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `code` varchar(30) DEFAULT NULL COMMENT 'Reference number',
+  `template_id` int NOT NULL COMMENT 'Template used',
+  `letter_type` enum('certificate_of_service','offer_letter','confirmation_letter','promotion_letter','loan_offer_letter','other','appointment_letter','salary_review_letter','training_certificate') NOT NULL COMMENT 'Kind of letter',
+  `employee_id` int unsigned DEFAULT NULL COMMENT 'Recipient employee',
+  `applicant_id` int unsigned DEFAULT NULL COMMENT 'Recipient applicant (offer letters)',
+  `entity_type` varchar(50) DEFAULT NULL COMMENT 'Source business table (exit_requests, employee_confirmations, employee_promotions, emp_loans ...)',
+  `entity_id` int unsigned DEFAULT NULL COMMENT 'Source record id',
+  `content` longtext COMMENT 'Rendered letter body with placeholders resolved',
+  `file_path` text COMMENT 'Generated PDF path',
+  `status` enum('draft','pending_approval','approved','sent','accepted','rejected','expired','cancelled') NOT NULL DEFAULT (_utf8mb4'draft') COMMENT 'Letter lifecycle status',
+  `delivery_mode` enum('email','manual') DEFAULT NULL COMMENT 'Sent via mail or handed over manually',
+  `sent_at` datetime DEFAULT NULL COMMENT 'Time sent',
+  `expires_on` date DEFAULT NULL COMMENT 'Offer expiry date',
+  `responded_at` datetime DEFAULT NULL COMMENT 'Acceptance / rejection time',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int unsigned NOT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `updated_by` int unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `FK_template_id_hr_generated_letters_templates` (`template_id`),
+  KEY `FK_created_by_hr_generated_letters_employees` (`created_by`),
+  KEY `FK_updated_by_hr_generated_letters_employees` (`updated_by`),
+  KEY `IDX_hr_generated_letters_employee_id` (`employee_id`),
+  KEY `IDX_hr_generated_letters_applicant_id` (`applicant_id`),
+  KEY `IDX_hr_generated_letters_entity_type_entity_id` (`entity_type`,`entity_id`),
+  KEY `IDX_hr_generated_letters_letter_type_status` (`letter_type`,`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+DROP TABLE IF EXISTS `hr_policies`;
+CREATE TABLE `hr_policies` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `code` varchar(20) DEFAULT NULL COMMENT 'System generated policy code',
+  `policy_type` enum('leave','exit','confirmation','expense','overtime','service','loan','promotion') NOT NULL COMMENT 'Module the policy belongs to',
+  `title` varchar(120) NOT NULL COMMENT 'Policy title / name',
+  `description` varchar(500) DEFAULT NULL COMMENT 'Policy description',
+  `employee_category` enum('confirmed','unconfirmed','both') NOT NULL DEFAULT (_utf8mb4'both') COMMENT 'Who the policy covers / target employees',
+  `approval_workflow_id` int unsigned DEFAULT NULL COMMENT 'Approval workflow applied to requests raised under this policy',
+  `is_visible_to_all` tinyint NOT NULL DEFAULT (0) COMMENT 'Visibility: policy visible to all employees',
+  `require_proof` tinyint NOT NULL DEFAULT (0) COMMENT 'Proof / file upload required when applying',
+  `is_splittable` tinyint NOT NULL DEFAULT (0) COMMENT 'Policy condition: Splittable',
+  `is_accrued` tinyint NOT NULL DEFAULT (0) COMMENT 'Policy condition: Accrued',
+  `is_prorated` tinyint NOT NULL DEFAULT (0) COMMENT 'Policy condition: Prorated',
+  `apply_all_paygrades` tinyint NOT NULL DEFAULT (0) COMMENT '1 = applies to all paygrades / pay groups (no pivot rows needed)',
+  `apply_all_departments` tinyint NOT NULL DEFAULT (1) COMMENT '1 = applies to all departments (no pivot rows needed)',
+  `is_active` tinyint NOT NULL DEFAULT (1),
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int unsigned NOT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `updated_by` int unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `UQ_hr_policies_policy_type_title` (`policy_type`,`title`),
+  UNIQUE KEY `UQ_hr_policies_code` (`code`),
+  KEY `FK_created_by_hr_policies_employees` (`created_by`),
+  KEY `FK_updated_by_hr_policies_employees` (`updated_by`),
+  KEY `IDX_hr_policies_policy_type` (`policy_type`),
+  KEY `IDX_hr_policies_approval_workflow_id` (`approval_workflow_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+
+DROP TABLE IF EXISTS `m_hr_lookup`;
+CREATE TABLE `m_hr_lookup` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `lookup_type` varchar(50) NOT NULL COMMENT 'List identifier, e.g. identity_type, degree, grade, group_type, clearance_type, contract_type, region',
+  `code` varchar(50) NOT NULL COMMENT 'Stable value stored in business tables',
+  `name` varchar(150) NOT NULL COMMENT 'Display label',
+  `sort_order` smallint NOT NULL DEFAULT (0) COMMENT 'Display order',
+  `is_system` tinyint NOT NULL DEFAULT (0) COMMENT '1 = seeded value that cannot be deleted',
+  `is_active` tinyint NOT NULL DEFAULT (1),
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int unsigned NOT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `updated_by` int unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `UQ_m_hr_lookup_lookup_type_code` (`lookup_type`,`code`),
+  KEY `FK_created_by_m_hr_lookup_employees` (`created_by`),
+  KEY `FK_updated_by_m_hr_lookup_employees` (`updated_by`),
+  KEY `IDX_m_hr_lookup_lookup_type` (`lookup_type`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+DROP TABLE IF EXISTS `m_leave_request_type`;
+CREATE TABLE `m_leave_request_type` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(50) NOT NULL,
+  `is_active` tinyint NOT NULL DEFAULT (1),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+DROP TABLE IF EXISTS `m_leave_status`;
+CREATE TABLE `m_leave_status` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(50) NOT NULL,
+  `is_active` tinyint NOT NULL DEFAULT (1),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+DROP TABLE IF EXISTS `permission_rule_access`;
+CREATE TABLE `permission_rule_access` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `rule_id` int unsigned NOT NULL,
+  `field_name` varchar(150) NOT NULL,
+  `operator` varchar(50) NOT NULL,
+  `comparison_value` varchar(255) DEFAULT NULL,
+  `sort_order` int unsigned NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`),
+  KEY `fk_pra_rule` (`rule_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+DROP TABLE IF EXISTS `permission_rules`;
+CREATE TABLE `permission_rules` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(150) NOT NULL,
+  `module_id` int unsigned DEFAULT NULL,
+  `action` enum('can_view','can_create','can_update','can_delete','can_approve','can_verify','can_export') NOT NULL,
+  `visibility_scope` enum('SELF','HIERARCHY','SERVICE_LINE','ALL') DEFAULT NULL,
+  `permission_priority` int unsigned NOT NULL DEFAULT '0',
+  `condition_logic` enum('AND','OR') NOT NULL DEFAULT 'OR',
+  `description` varchar(500) DEFAULT NULL,
+  `is_active` tinyint NOT NULL DEFAULT '1',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int NOT NULL,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `updated_by` int NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_pr_module_action` (`module_id`,`action`,`is_active`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

@@ -7,7 +7,7 @@
     "node": ">=v18.17.0"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "npm run test:unit",
     "test:email": "ts-node -r dotenv-safe/config -r tsconfig-paths/register scripts/testEmail.ts",
     "test:cron": "ts-node -r dotenv-safe/config -r tsconfig-paths/register scripts/testCronJobSafely.ts",
     "check:cron": "ts-node -r dotenv-safe/config -r tsconfig-paths/register scripts/checkCronJobConfig.ts",

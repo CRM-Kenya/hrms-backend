@@ -1,18 +1,33 @@
 import { Router } from 'express'
 import { validation } from '@/infrastructure/helpers/validator'
-import { hrmsRoleCreateSchema, hrmsRoleEditSchema } from '../validation/hrms/hrmsRoleSchema'
+import {
+  hrmsRoleCreateSchema,
+  hrmsRoleEditSchema,
+} from '../validation/hrms/hrmsRoleSchema'
 import {
   assignAdminHrmsAccessCreateSchema,
   assignAdminHrmsAccessEditSchema,
   hrmsAdminSaveSchema,
 } from '../validation/hrms/assignAdminHrmsAccessSchema'
-import { workflowCreateSchema, workflowEditSchema } from '../validation/hrms/workflowSchema'
-import { requireSystemControl } from '@/application/utils/middlewares/requireHrAdmin'
+import {
+  workflowCreateSchema,
+  workflowEditSchema,
+} from '../validation/hrms/workflowSchema'
+import {
+  requireHrAdmin as hr,
+  requireHrAdminOrSelf as hrOrSelf,
+  requireHrForProfileHrFields,
+  requireHrForExtraHrFields,
+  requireSystemControl,
+} from '@/application/utils/middlewares/requireHrAdmin'
 import {
   surveyQuestionCategoryCreateSchema,
   surveyQuestionCategoryEditSchema,
 } from '../validation/hrms/surveyQuestionCategorySchema'
-import { surveyQuestionCreateSchema, surveyQuestionEditSchema } from '../validation/hrms/surveyQuestionSchema'
+import {
+  surveyQuestionCreateSchema,
+  surveyQuestionEditSchema,
+} from '../validation/hrms/surveyQuestionSchema'
 import {
   surveyAdministrationCreateSchema,
   surveyAdministrationEditSchema,
@@ -100,6 +115,8 @@ import {
 } from '../controller/hrms/mySurveyController'
 import {
   employeeContractBulkTemplateController,
+  employeeContractExtendController,
+  employeeContractExtendTemplateController,
   employeeContractBulkUploadController,
 } from '../controller/hrms/employeeContractController'
 import { bulkUploadFile } from '@/application/utils/middlewares/bulkUploadMiddleware'
@@ -112,6 +129,38 @@ import {
 } from '../controller/hrms/announcementController'
 
 import upload from '@/application/utils/middlewares/multerMiddleware'
+import {
+  documentSettingActiveListController,
+  documentSettingCreateController,
+  documentSettingDeleteController,
+  documentSettingEditController,
+  documentSettingGetController,
+  documentSettingListController,
+  contractTypeCreateController,
+  contractTypeDeleteController,
+  contractTypeEditController,
+  contractTypeGetController,
+  contractTypeListController,
+  expiryReminderCreateController,
+  expiryReminderDeleteController,
+  expiryReminderEditController,
+  expiryReminderGetController,
+  expiryReminderTestController,
+  expiryReminderRunController,
+  expiryReminderListController,
+} from '@/interface/controller/hrms/employeeSettingsController'
+import {
+  documentSettingCreateSchema,
+  documentSettingEditSchema,
+  contractTypeCreateSchema,
+  contractTypeEditSchema,
+  contractTypeListSchema,
+  expiryReminderCreateSchema,
+  expiryReminderEditSchema,
+  expiryReminderListSchema,
+  expiryReminderTestSchema,
+  expiryReminderRunSchema,
+} from '@/interface/validation/hrms/employeeProfileSchema'
 import {
   myRequisitionCreateSchema,
   myRequisitionListSchema,
@@ -159,8 +208,6 @@ import {
   employeeDetailsSchema,
   employeeDocumentEditSchema,
   employeeDocumentListSchema,
-  employeeDocumentTypeCreateSchema,
-  employeeDocumentTypeEditSchema,
   employeeDocumentUploadSchema,
   employeeDocumentVerificationSchema,
   employeeEducationCreateSchema,
@@ -173,10 +220,61 @@ import {
   employeeParamSchema,
   employeePhoneVerificationSchema,
   employeeProfileUpdateSchema,
+  employeeExtraGetSchema,
+  employeeGroupListSchema,
+  employeeGroupCreateSchema,
+  employeeGroupEditSchema,
+  hrisContractListSchema,
+  hrisContractGetSchema,
+  hrisContractCreateSchema,
+  hrisContractEditSchema,
+  hrisSupervisorsSchema,
+  hrisEmploymentStartSchema,
+  employeeExtraSaveSchema,
   employeeRecordParamsSchema,
+  employeeDirectoryListSchema,
+  employeeDirectoryExportSchema,
+  employeeBulkUploadSchema,
+  auditLogListSchema,
+  workDayListSchema,
+  workDaySaveSchema,
+  auditLogExportSchema,
 } from '../validation/hrms/employeeProfileSchema'
 import {
+  workDayListController,
+  workDaySaveController,
+} from '../controller/hrms/workDayController'
+import {
+  auditLogActionsController,
+  auditLogExportController,
+  auditLogListController,
+} from '../controller/hrms/auditLogController'
+import {
+  employeeBulkTemplateController,
+  employeeBulkUploadController,
+  employeeCreateBulkTemplateController,
+  employeeCreateBulkUploadController,
+  employeeDirectoryExportController,
+  employeeDirectoryListController,
+} from '../controller/hrms/employeeDirectoryController'
+import {
+  employeeGroupCreateController,
+  employeeGroupDeleteController,
+  employeeGroupEditController,
+  employeeGroupGetController,
+  employeeGroupListController,
+  hrisContractCreateController,
+  hrisContractDeleteController,
+  hrisContractEditController,
+  hrisContractGetController,
+  hrisContractListController,
+  hrisEmploymentStartController,
+  hrisSupervisorsSaveController,
+} from '../controller/hrms/hrisController'
+import {
   employeePhoneVerifyController,
+  employeeExtraGetController,
+  employeeExtraSaveController,
   employeeProfileUpdateController,
   getEmployeeDetailsController,
 } from '../controller/hrms/employeeProfileController'
@@ -211,14 +309,8 @@ import {
   employeeDocumentDeleteController,
   employeeDocumentEditController,
   employeeDocumentListController,
-  employeeDocumentTypeActiveListController,
-  employeeDocumentTypeCreateController,
-  employeeDocumentTypeDeleteController,
-  employeeDocumentTypeEditController,
-  employeeDocumentTypeListController,
   employeeDocumentUploadController,
   employeeDocumentVerifyController,
-  getEmployeeDocumentTypeController,
 } from '../controller/hrms/employeeDocumentController'
 
 import { hrmsLeaveRoute } from './hrmsLeaveRoute'
@@ -227,7 +319,11 @@ import { hrmsExitRoute } from './hrmsExitRoute'
 const routes = Router()
 
 // HRMS Roles (master)
-routes.post('/roles', validation(hrmsRoleCreateSchema), hrmsRoleCreateController)
+routes.post(
+  '/roles',
+  validation(hrmsRoleCreateSchema),
+  hrmsRoleCreateController,
+)
 routes.get('/roles', hrmsRoleListController)
 routes.get('/roles/active', hrmsRoleActiveListController)
 routes.get('/roles/:id', getHrmsRoleController)
@@ -235,40 +331,84 @@ routes.put('/roles/:id', validation(hrmsRoleEditSchema), hrmsRoleEditController)
 routes.delete('/roles/:id', hrmsRoleDeleteController)
 
 // Assign Admin HRMS Access
-routes.post('/admin-access', validation(assignAdminHrmsAccessCreateSchema), assignAdminHrmsAccessCreateController)
+routes.post(
+  '/admin-access',
+  validation(assignAdminHrmsAccessCreateSchema),
+  assignAdminHrmsAccessCreateController,
+)
 routes.get('/admin-access', assignAdminHrmsAccessListController)
-routes.get('/admin-access/employee/:employee_id', assignAdminHrmsAccessByEmployeeController)
+routes.get(
+  '/admin-access/employee/:employee_id',
+  assignAdminHrmsAccessByEmployeeController,
+)
 // System Control > Admins: all roles of an admin per company
 routes.get('/admin-access/admins', hrmsAdminListController)
 routes.get('/admin-access/admins/:employee_id', hrmsAdminDetailController)
-routes.put('/admin-access/admins/:employee_id', validation(hrmsAdminSaveSchema), hrmsAdminSaveController)
+routes.put(
+  '/admin-access/admins/:employee_id',
+  validation(hrmsAdminSaveSchema),
+  hrmsAdminSaveController,
+)
 routes.delete('/admin-access/admins/:employee_id', hrmsAdminDeleteController)
 routes.get('/admin-access/:id', getAssignAdminHrmsAccessController)
-routes.put('/admin-access/:id', validation(assignAdminHrmsAccessEditSchema), assignAdminHrmsAccessEditController)
+routes.put(
+  '/admin-access/:id',
+  validation(assignAdminHrmsAccessEditSchema),
+  assignAdminHrmsAccessEditController,
+)
 routes.delete('/admin-access/:id', assignAdminHrmsAccessDeleteController)
 
 // Workflows (master)
-routes.post('/workflows', requireSystemControl, validation(workflowCreateSchema), workflowCreateController)
+routes.post(
+  '/workflows',
+  requireSystemControl,
+  validation(workflowCreateSchema),
+  workflowCreateController,
+)
 routes.get('/workflows', workflowListController)
 routes.get('/workflows/active', workflowActiveListController)
 routes.get('/workflows/:id', getWorkflowController)
-routes.put('/workflows/:id', requireSystemControl, validation(workflowEditSchema), workflowEditController)
+routes.put(
+  '/workflows/:id',
+  requireSystemControl,
+  validation(workflowEditSchema),
+  workflowEditController,
+)
 routes.delete('/workflows/:id', requireSystemControl, workflowDeleteController)
 
 // Survey Question Categories (master)
-routes.post('/survey-categories', validation(surveyQuestionCategoryCreateSchema), surveyQuestionCategoryCreateController)
+routes.post(
+  '/survey-categories',
+  validation(surveyQuestionCategoryCreateSchema),
+  surveyQuestionCategoryCreateController,
+)
 routes.get('/survey-categories', surveyQuestionCategoryListController)
-routes.get('/survey-categories/active', surveyQuestionCategoryActiveListController)
+routes.get(
+  '/survey-categories/active',
+  surveyQuestionCategoryActiveListController,
+)
 routes.get('/survey-categories/:id', getSurveyQuestionCategoryController)
-routes.put('/survey-categories/:id', validation(surveyQuestionCategoryEditSchema), surveyQuestionCategoryEditController)
+routes.put(
+  '/survey-categories/:id',
+  validation(surveyQuestionCategoryEditSchema),
+  surveyQuestionCategoryEditController,
+)
 routes.delete('/survey-categories/:id', surveyQuestionCategoryDeleteController)
 
 // Survey Questions Library (master)
-routes.post('/survey-questions', validation(surveyQuestionCreateSchema), surveyQuestionCreateController)
+routes.post(
+  '/survey-questions',
+  validation(surveyQuestionCreateSchema),
+  surveyQuestionCreateController,
+)
 routes.get('/survey-questions', surveyQuestionListController)
 routes.get('/survey-questions/active', surveyQuestionActiveListController)
 routes.get('/survey-questions/:id', getSurveyQuestionController)
-routes.put('/survey-questions/:id', validation(surveyQuestionEditSchema), surveyQuestionEditController)
+routes.put(
+  '/survey-questions/:id',
+  validation(surveyQuestionEditSchema),
+  surveyQuestionEditController,
+)
 routes.delete('/survey-questions/:id', surveyQuestionDeleteController)
 
 // Surveys
@@ -280,147 +420,548 @@ routes.delete('/surveys/:id', surveyDeleteController)
 
 // Survey Administrations (participants, duration, anonymity) and their responses
 routes.get('/surveys/:id/administrations', surveyAdministrationListController)
-routes.post('/surveys/:id/administrations', validation(surveyAdministrationCreateSchema), surveyAdministrationCreateController)
-routes.get('/surveys/:id/administrations/:administration_id', getSurveyAdministrationController)
+routes.post(
+  '/surveys/:id/administrations',
+  validation(surveyAdministrationCreateSchema),
+  surveyAdministrationCreateController,
+)
+routes.get(
+  '/surveys/:id/administrations/:administration_id',
+  getSurveyAdministrationController,
+)
 routes.put(
   '/surveys/:id/administrations/:administration_id',
   validation(surveyAdministrationEditSchema),
   surveyAdministrationEditController,
 )
-routes.delete('/surveys/:id/administrations/:administration_id', surveyAdministrationDeleteController)
-routes.get('/surveys/:id/administrations/:administration_id/responses', getSurveyAdministrationResponsesController)
+routes.delete(
+  '/surveys/:id/administrations/:administration_id',
+  surveyAdministrationDeleteController,
+)
+routes.get(
+  '/surveys/:id/administrations/:administration_id/responses',
+  getSurveyAdministrationResponsesController,
+)
 
 // Survey Questions & Question Order
 routes.get('/surveys/:id/questions', surveyAssignedQuestionListController)
-routes.post('/surveys/:id/questions', validation(surveyAssignedQuestionAddSchema), surveyAssignedQuestionAddController)
-routes.post('/surveys/:id/questions/copy', validation(surveyAssignedQuestionCopySchema), surveyAssignedQuestionCopyController)
-routes.put('/surveys/:id/questions/order', validation(surveyAssignedQuestionOrderSchema), surveyAssignedQuestionOrderController)
+routes.post(
+  '/surveys/:id/questions',
+  validation(surveyAssignedQuestionAddSchema),
+  surveyAssignedQuestionAddController,
+)
+routes.post(
+  '/surveys/:id/questions/copy',
+  validation(surveyAssignedQuestionCopySchema),
+  surveyAssignedQuestionCopyController,
+)
+routes.put(
+  '/surveys/:id/questions/order',
+  validation(surveyAssignedQuestionOrderSchema),
+  surveyAssignedQuestionOrderController,
+)
 routes.put(
   '/surveys/:id/questions/:question_id',
   validation(surveyAssignedQuestionCompulsorySchema),
   surveyAssignedQuestionCompulsoryController,
 )
-routes.delete('/surveys/:id/questions/:question_id', surveyAssignedQuestionRemoveController)
+routes.delete(
+  '/surveys/:id/questions/:question_id',
+  surveyAssignedQuestionRemoveController,
+)
 
 // My Surveys (employee side, :id = administration id: list, questions & responses, answer)
 routes.get('/my-surveys', mySurveyListController)
 routes.get('/my-surveys/:id', getMySurveyController)
-routes.put('/my-surveys/:id/answers', validation(mySurveyAnswersSchema), saveMySurveyAnswersController)
+routes.put(
+  '/my-surveys/:id/answers',
+  validation(mySurveyAnswersSchema),
+  saveMySurveyAnswersController,
+)
 
 // Employee Contract Plan (bulk update of contract type & contract period)
-routes.get('/employee-contracts/bulk-upload/template', employeeContractBulkTemplateController)
-routes.post('/employee-contracts/bulk-upload', bulkUploadFile(), employeeContractBulkUploadController)
+routes.get(
+  '/employee-contracts/bulk-upload/template',
+  hr,
+  employeeContractBulkTemplateController,
+)
+routes.post(
+  '/employee-contracts/bulk-upload',
+  hr,
+  bulkUploadFile(),
+  employeeContractBulkUploadController,
+)
+
+// Bulk extend employee contracts
+routes.get('/employee-contracts/bulk-extend/template', hr, employeeContractExtendTemplateController)
+routes.post('/employee-contracts/bulk-extend', hr, bulkUploadFile(), employeeContractExtendController)
+
+// HRIS: employee groups
+routes.get('/employee-groups', hr, validation(employeeGroupListSchema), employeeGroupListController)
+routes.post('/employee-groups', hr, validation(employeeGroupCreateSchema), employeeGroupCreateController)
+routes.get('/employee-groups/:id', hr, employeeGroupGetController)
+routes.put('/employee-groups/:id', hr, validation(employeeGroupEditSchema), employeeGroupEditController)
+routes.delete('/employee-groups/:id', hr, employeeGroupDeleteController)
+
+// HRIS: contract listing and contract form
+routes.get('/employee-contracts', hr, validation(hrisContractListSchema), hrisContractListController)
+routes.post('/employee-contracts', hr, validation(hrisContractCreateSchema), hrisContractCreateController)
+routes.get('/employee-contracts/employee/:employee_id', hr, validation(hrisContractGetSchema), hrisContractGetController)
+routes.put('/employee-contracts/employee/:employee_id/supervisors', hr, validation(hrisSupervisorsSchema), hrisSupervisorsSaveController)
+routes.put('/employee-contracts/employee/:employee_id/employment-start', hr, validation(hrisEmploymentStartSchema), hrisEmploymentStartController)
+routes.put('/employee-contracts/:id', hr, validation(hrisContractEditSchema), hrisContractEditController)
+routes.delete('/employee-contracts/:id', hr, hrisContractDeleteController)
 
 // Announcements (list returns the logged-in employee's announcements)
 routes.get('/announcements', announcementListController)
-routes.post('/announcements', validation(announcementSchema), announcementCreateController)
+routes.post(
+  '/announcements',
+  validation(announcementSchema),
+  announcementCreateController,
+)
 routes.get('/announcements/:id', getannouncementController)
-routes.put('/announcements/:id', validation(announcementSchema), announcementEditController)
+routes.put(
+  '/announcements/:id',
+  validation(announcementSchema),
+  announcementEditController,
+)
 
-// Employee module (B102): document types master
-routes.get('/employee-document-types', employeeDocumentTypeListController)
-routes.post('/employee-document-types', validation(employeeDocumentTypeCreateSchema), employeeDocumentTypeCreateController)
-routes.get('/employee-document-types/active', employeeDocumentTypeActiveListController)
-routes.get('/employee-document-types/:id', getEmployeeDocumentTypeController)
-routes.put('/employee-document-types/:id', validation(employeeDocumentTypeEditSchema), employeeDocumentTypeEditController)
-routes.delete('/employee-document-types/:id', employeeDocumentTypeDeleteController)
+// Employee module (B102): document types master. Also HRIS > Employee Settings > Documents: the type plus its settings
+// (description, copies required, accepted formats, expiry and an optional template file sent as multipart "template").
+routes.get('/employee-document-types', documentSettingListController)
+routes.post(
+  '/employee-document-types',
+  hr,
+  upload.single('template'),
+  validation(documentSettingCreateSchema),
+  documentSettingCreateController,
+)
+routes.get('/employee-document-types/active', documentSettingActiveListController)
+routes.get('/employee-document-types/:id', documentSettingGetController)
+routes.put(
+  '/employee-document-types/:id',
+  hr,
+  upload.single('template'),
+  validation(documentSettingEditSchema),
+  documentSettingEditController,
+)
+routes.delete('/employee-document-types/:id', hr, documentSettingDeleteController)
+
+// HRIS > Employee Settings > Contract Types (HR only for changes)
+routes.get('/contract-types', validation(contractTypeListSchema), contractTypeListController)
+routes.post('/contract-types', hr, validation(contractTypeCreateSchema), contractTypeCreateController)
+routes.get('/contract-types/:id', contractTypeGetController)
+routes.put('/contract-types/:id', hr, validation(contractTypeEditSchema), contractTypeEditController)
+routes.delete('/contract-types/:id', hr, contractTypeDeleteController)
+
+// HRIS > Employee Settings > Expiry Reminders (HR only)
+routes.get('/expiry-reminders', hr, validation(expiryReminderListSchema), expiryReminderListController)
+routes.post('/expiry-reminders', hr, validation(expiryReminderCreateSchema), expiryReminderCreateController)
+routes.post('/expiry-reminders/run', hr, validation(expiryReminderRunSchema), expiryReminderRunController)
+routes.get('/expiry-reminders/:id', hr, expiryReminderGetController)
+routes.post('/expiry-reminders/:id/test', hr, validation(expiryReminderTestSchema), expiryReminderTestController)
+routes.put('/expiry-reminders/:id', hr, validation(expiryReminderEditSchema), expiryReminderEditController)
+routes.delete('/expiry-reminders/:id', hr, expiryReminderDeleteController)
+
+// Employee module (B102): HRIS directory, report export and bulk upload of employee information (HR only)
+routes.get(
+  '/employees',
+  hr,
+  validation(employeeDirectoryListSchema),
+  employeeDirectoryListController,
+)
+routes.get(
+  '/employees/export',
+  hr,
+  validation(employeeDirectoryExportSchema),
+  employeeDirectoryExportController,
+)
+routes.get(
+  '/employees/bulk-upload/template',
+  hr,
+  employeeBulkTemplateController,
+)
+routes.post(
+  '/employees/bulk-upload',
+  hr,
+  bulkUploadFile(),
+  validation(employeeBulkUploadSchema),
+  employeeBulkUploadController,
+)
+routes.get(
+  '/employees/bulk-add/template',
+  hr,
+  employeeCreateBulkTemplateController,
+)
+routes.post(
+  '/employees/bulk-add',
+  hr,
+  bulkUploadFile(),
+  validation(employeeBulkUploadSchema),
+  employeeCreateBulkUploadController,
+)
+
+// HRIS > Department Schedules > Work Days Settings (HR only)
+routes.get(
+  '/work-days',
+  hr,
+  validation(workDayListSchema),
+  workDayListController,
+)
+routes.put(
+  '/work-days',
+  hr,
+  validation(workDaySaveSchema),
+  workDaySaveController,
+)
+
+// HRIS > Audit trail (HR only)
+routes.get(
+  '/audit-logs',
+  hr,
+  validation(auditLogListSchema),
+  auditLogListController,
+)
+routes.get(
+  '/audit-logs/export',
+  hr,
+  validation(auditLogExportSchema),
+  auditLogExportController,
+)
+routes.get('/audit-logs/actions', hr, auditLogActionsController)
 
 // Employee module (B102): details admin view, profile tab and phone verification
-routes.get('/employees/:employee_id/details', validation(employeeDetailsSchema), getEmployeeDetailsController)
-routes.put('/employees/:employee_id/profile', validation(employeeProfileUpdateSchema), employeeProfileUpdateController)
+routes.get(
+  '/employees/:employee_id/details',
+  hrOrSelf,
+  validation(employeeDetailsSchema),
+  getEmployeeDetailsController,
+)
+routes.put(
+  '/employees/:employee_id/profile',
+  hrOrSelf,
+  requireHrForProfileHrFields,
+  validation(employeeProfileUpdateSchema),
+  employeeProfileUpdateController,
+)
+routes.get(
+  '/employees/:employee_id/extras',
+  hrOrSelf,
+  validation(employeeExtraGetSchema),
+  employeeExtraGetController,
+)
+routes.put(
+  '/employees/:employee_id/extras',
+  hrOrSelf,
+  requireHrForExtraHrFields,
+  validation(employeeExtraSaveSchema),
+  employeeExtraSaveController,
+)
 routes.post(
   '/employees/:employee_id/phone-verification',
+  hr,
   validation(employeePhoneVerificationSchema),
   employeePhoneVerifyController,
 )
 
 // Employee module (B102): addresses
-routes.get('/employees/:employee_id/addresses', validation(employeeParamSchema), employeeAddressListController)
-routes.post('/employees/:employee_id/addresses', validation(employeeAddressCreateSchema), employeeAddressCreateController)
-routes.get('/employees/:employee_id/addresses/:id', validation(employeeRecordParamsSchema), getEmployeeAddressController)
-routes.put('/employees/:employee_id/addresses/:id', validation(employeeAddressEditSchema), employeeAddressEditController)
-routes.delete('/employees/:employee_id/addresses/:id', validation(employeeRecordParamsSchema), employeeAddressDeleteController)
+routes.get(
+  '/employees/:employee_id/addresses',
+  hrOrSelf,
+  validation(employeeParamSchema),
+  employeeAddressListController,
+)
+routes.post(
+  '/employees/:employee_id/addresses',
+  hrOrSelf,
+  validation(employeeAddressCreateSchema),
+  employeeAddressCreateController,
+)
+routes.get(
+  '/employees/:employee_id/addresses/:id',
+  hrOrSelf,
+  validation(employeeRecordParamsSchema),
+  getEmployeeAddressController,
+)
+routes.put(
+  '/employees/:employee_id/addresses/:id',
+  hrOrSelf,
+  validation(employeeAddressEditSchema),
+  employeeAddressEditController,
+)
+routes.delete(
+  '/employees/:employee_id/addresses/:id',
+  hrOrSelf,
+  validation(employeeRecordParamsSchema),
+  employeeAddressDeleteController,
+)
 
 // Employee module (B102): dependants, family and next of kin
-routes.get('/employees/:employee_id/family', validation(employeeFamilyListSchema), employeeFamilyListController)
-routes.post('/employees/:employee_id/family', validation(employeeFamilyCreateSchema), employeeFamilyCreateController)
-routes.get('/employees/:employee_id/family/:id', validation(employeeRecordParamsSchema), getEmployeeFamilyController)
-routes.put('/employees/:employee_id/family/:id', validation(employeeFamilyEditSchema), employeeFamilyEditController)
-routes.delete('/employees/:employee_id/family/:id', validation(employeeRecordParamsSchema), employeeFamilyDeleteController)
+routes.get(
+  '/employees/:employee_id/family',
+  hrOrSelf,
+  validation(employeeFamilyListSchema),
+  employeeFamilyListController,
+)
+routes.post(
+  '/employees/:employee_id/family',
+  hrOrSelf,
+  validation(employeeFamilyCreateSchema),
+  employeeFamilyCreateController,
+)
+routes.get(
+  '/employees/:employee_id/family/:id',
+  hrOrSelf,
+  validation(employeeRecordParamsSchema),
+  getEmployeeFamilyController,
+)
+routes.put(
+  '/employees/:employee_id/family/:id',
+  hrOrSelf,
+  validation(employeeFamilyEditSchema),
+  employeeFamilyEditController,
+)
+routes.delete(
+  '/employees/:employee_id/family/:id',
+  hrOrSelf,
+  validation(employeeRecordParamsSchema),
+  employeeFamilyDeleteController,
+)
 
 // Employee module (B102): CV details - education and experience
-routes.get('/employees/:employee_id/education', validation(employeeParamSchema), employeeEducationListController)
-routes.post('/employees/:employee_id/education', validation(employeeEducationCreateSchema), employeeEducationCreateController)
-routes.get('/employees/:employee_id/education/:id', validation(employeeRecordParamsSchema), getEmployeeEducationController)
-routes.put('/employees/:employee_id/education/:id', validation(employeeEducationEditSchema), employeeEducationEditController)
-routes.delete('/employees/:employee_id/education/:id', validation(employeeRecordParamsSchema), employeeEducationDeleteController)
-routes.get('/employees/:employee_id/experience', validation(employeeParamSchema), employeeExperienceListController)
-routes.post('/employees/:employee_id/experience', validation(employeeExperienceCreateSchema), employeeExperienceCreateController)
-routes.get('/employees/:employee_id/experience/:id', validation(employeeRecordParamsSchema), getEmployeeExperienceController)
-routes.put('/employees/:employee_id/experience/:id', validation(employeeExperienceEditSchema), employeeExperienceEditController)
-routes.delete('/employees/:employee_id/experience/:id', validation(employeeRecordParamsSchema), employeeExperienceDeleteController)
+routes.get(
+  '/employees/:employee_id/education',
+  hrOrSelf,
+  validation(employeeParamSchema),
+  employeeEducationListController,
+)
+routes.post(
+  '/employees/:employee_id/education',
+  hrOrSelf,
+  validation(employeeEducationCreateSchema),
+  employeeEducationCreateController,
+)
+routes.get(
+  '/employees/:employee_id/education/:id',
+  hrOrSelf,
+  validation(employeeRecordParamsSchema),
+  getEmployeeEducationController,
+)
+routes.put(
+  '/employees/:employee_id/education/:id',
+  hrOrSelf,
+  validation(employeeEducationEditSchema),
+  employeeEducationEditController,
+)
+routes.delete(
+  '/employees/:employee_id/education/:id',
+  hrOrSelf,
+  validation(employeeRecordParamsSchema),
+  employeeEducationDeleteController,
+)
+routes.get(
+  '/employees/:employee_id/experience',
+  hrOrSelf,
+  validation(employeeParamSchema),
+  employeeExperienceListController,
+)
+routes.post(
+  '/employees/:employee_id/experience',
+  hrOrSelf,
+  validation(employeeExperienceCreateSchema),
+  employeeExperienceCreateController,
+)
+routes.get(
+  '/employees/:employee_id/experience/:id',
+  hrOrSelf,
+  validation(employeeRecordParamsSchema),
+  getEmployeeExperienceController,
+)
+routes.put(
+  '/employees/:employee_id/experience/:id',
+  hrOrSelf,
+  validation(employeeExperienceEditSchema),
+  employeeExperienceEditController,
+)
+routes.delete(
+  '/employees/:employee_id/experience/:id',
+  hrOrSelf,
+  validation(employeeRecordParamsSchema),
+  employeeExperienceDeleteController,
+)
 
 // Employee module (B102): certifications and trainings
-routes.get('/employees/:employee_id/certifications', validation(employeeParamSchema), employeeCertificationListController)
+routes.get(
+  '/employees/:employee_id/certifications',
+  hrOrSelf,
+  validation(employeeParamSchema),
+  employeeCertificationListController,
+)
 routes.post(
   '/employees/:employee_id/certifications',
+  hrOrSelf,
   validation(employeeCertificationCreateSchema),
   employeeCertificationCreateController,
 )
-routes.get('/employees/:employee_id/certifications/:id', validation(employeeRecordParamsSchema), getEmployeeCertificationController)
+routes.get(
+  '/employees/:employee_id/certifications/:id',
+  hrOrSelf,
+  validation(employeeRecordParamsSchema),
+  getEmployeeCertificationController,
+)
 routes.put(
   '/employees/:employee_id/certifications/:id',
+  hrOrSelf,
   validation(employeeCertificationEditSchema),
   employeeCertificationEditController,
 )
 routes.delete(
   '/employees/:employee_id/certifications/:id',
+  hrOrSelf,
   validation(employeeRecordParamsSchema),
   employeeCertificationDeleteController,
 )
 
 // Employee module (B102): typed document uploads and verification
-routes.get('/employees/:employee_id/documents', validation(employeeDocumentListSchema), employeeDocumentListController)
+routes.get(
+  '/employees/:employee_id/documents',
+  hrOrSelf,
+  validation(employeeDocumentListSchema),
+  employeeDocumentListController,
+)
 routes.post(
   '/employees/:employee_id/documents',
+  hrOrSelf,
   upload.single('file'),
   validation(employeeDocumentUploadSchema),
   employeeDocumentUploadController,
 )
-routes.put('/employees/:employee_id/documents/:id', validation(employeeDocumentEditSchema), employeeDocumentEditController)
-routes.delete('/employees/:employee_id/documents/:id', validation(employeeRecordParamsSchema), employeeDocumentDeleteController)
+routes.put(
+  '/employees/:employee_id/documents/:id',
+  hrOrSelf,
+  validation(employeeDocumentEditSchema),
+  employeeDocumentEditController,
+)
+routes.delete(
+  '/employees/:employee_id/documents/:id',
+  hrOrSelf,
+  validation(employeeRecordParamsSchema),
+  employeeDocumentDeleteController,
+)
 routes.put(
   '/employees/:employee_id/documents/:id/verification',
+  hr,
   validation(employeeDocumentVerificationSchema),
   employeeDocumentVerifyController,
 )
 
 // Requisition Management: expense, overtime and service policies (admin)
 routes.get('/requisition/lookups', requisitionLookupsController)
-routes.get('/requisition/dashboard', validation(requisitionDashboardSchema), requisitionDashboardController)
-routes.get('/requisition/policies', validation(requisitionPolicyListSchema), requisitionPolicyListController)
-routes.post('/requisition/policies', validation(requisitionPolicyCreateSchema), requisitionPolicyCreateController)
-routes.get('/requisition/policies/:id', validation(requisitionIdSchema), getRequisitionPolicyController)
-routes.put('/requisition/policies/:id', validation(requisitionPolicyEditSchema), requisitionPolicyEditController)
-routes.delete('/requisition/policies/:id', validation(requisitionIdSchema), requisitionPolicyDeleteController)
+routes.get(
+  '/requisition/dashboard',
+  validation(requisitionDashboardSchema),
+  requisitionDashboardController,
+)
+routes.get(
+  '/requisition/policies',
+  validation(requisitionPolicyListSchema),
+  requisitionPolicyListController,
+)
+routes.post(
+  '/requisition/policies',
+  validation(requisitionPolicyCreateSchema),
+  requisitionPolicyCreateController,
+)
+routes.get(
+  '/requisition/policies/:id',
+  validation(requisitionIdSchema),
+  getRequisitionPolicyController,
+)
+routes.put(
+  '/requisition/policies/:id',
+  validation(requisitionPolicyEditSchema),
+  requisitionPolicyEditController,
+)
+routes.delete(
+  '/requisition/policies/:id',
+  validation(requisitionIdSchema),
+  requisitionPolicyDeleteController,
+)
 
 // Requisition Management: requests, approvals, comments and payments
-routes.get('/requisition/requests', validation(requisitionRequestListSchema), requisitionRequestListController)
-routes.get('/requisition/requests/:id', validation(requisitionIdSchema), getRequisitionRequestController)
-routes.post('/requisition/requests/:id/decision', validation(requisitionDecisionSchema), requisitionDecisionController)
-routes.post('/requisition/requests/:id/recall-decision', validation(requisitionDecisionSchema), requisitionRecallDecisionController)
-routes.get('/requisition/requests/:id/comments', validation(requisitionIdSchema), requisitionCommentListController)
-routes.post('/requisition/requests/:id/comments', validation(requisitionCommentSchema), requisitionCommentAddController)
-routes.post('/requisition/requests/:id/payment', validation(requisitionPaymentSchema), requisitionPaymentController)
-routes.get('/requisition/transactions', validation(requisitionTransactionListSchema), requisitionTransactionListController)
+routes.get(
+  '/requisition/requests',
+  validation(requisitionRequestListSchema),
+  requisitionRequestListController,
+)
+routes.get(
+  '/requisition/requests/:id',
+  validation(requisitionIdSchema),
+  getRequisitionRequestController,
+)
+routes.post(
+  '/requisition/requests/:id/decision',
+  validation(requisitionDecisionSchema),
+  requisitionDecisionController,
+)
+routes.post(
+  '/requisition/requests/:id/recall-decision',
+  validation(requisitionDecisionSchema),
+  requisitionRecallDecisionController,
+)
+routes.get(
+  '/requisition/requests/:id/comments',
+  validation(requisitionIdSchema),
+  requisitionCommentListController,
+)
+routes.post(
+  '/requisition/requests/:id/comments',
+  validation(requisitionCommentSchema),
+  requisitionCommentAddController,
+)
+routes.post(
+  '/requisition/requests/:id/payment',
+  validation(requisitionPaymentSchema),
+  requisitionPaymentController,
+)
+routes.get(
+  '/requisition/transactions',
+  validation(requisitionTransactionListSchema),
+  requisitionTransactionListController,
+)
 
 // Requisition Management: employee side (logged-in employee)
-routes.get('/requisition/my/policies', validation(myRequisitionPoliciesSchema), myRequisitionPoliciesController)
-routes.get('/requisition/my/requests', validation(myRequisitionListSchema), myRequisitionListController)
-routes.post('/requisition/my/requests', upload.any(), validation(myRequisitionCreateSchema), myRequisitionCreateController)
-routes.put('/requisition/my/requests/:id/recall', validation(myRequisitionRecallSchema), myRequisitionRecallController)
-routes.put('/requisition/my/requests/:id/cancel', validation(requisitionIdSchema), myRequisitionCancelController)
-routes.put('/requisition/my/requests/:id/confirm-receipt', validation(requisitionIdSchema), myRequisitionConfirmReceiptController)
+routes.get(
+  '/requisition/my/policies',
+  validation(myRequisitionPoliciesSchema),
+  myRequisitionPoliciesController,
+)
+routes.get(
+  '/requisition/my/requests',
+  validation(myRequisitionListSchema),
+  myRequisitionListController,
+)
+routes.post(
+  '/requisition/my/requests',
+  upload.any(),
+  validation(myRequisitionCreateSchema),
+  myRequisitionCreateController,
+)
+routes.put(
+  '/requisition/my/requests/:id/recall',
+  validation(myRequisitionRecallSchema),
+  myRequisitionRecallController,
+)
+routes.put(
+  '/requisition/my/requests/:id/cancel',
+  validation(requisitionIdSchema),
+  myRequisitionCancelController,
+)
+routes.put(
+  '/requisition/my/requests/:id/confirm-receipt',
+  validation(requisitionIdSchema),
+  myRequisitionConfirmReceiptController,
+)
 
 // Leave Management (B107)
 routes.use('/leave', hrmsLeaveRoute)

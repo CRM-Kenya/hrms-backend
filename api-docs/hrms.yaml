@@ -1904,6 +1904,7 @@
       Employees are matched by employee code. Columns: "Employee_Code (Staff ID)", "Contract start date (DD/MM/YYYY)",
       "Contract end date (DD/MM/YYYY)", "Contract Type" (permanent / temporary). Contract end date may be empty but must not be before the start date.
       Invalid rows (and every row of an employee code repeated in the file) are skipped and returned in `errors`; valid rows are updated.
+      Access: HRMS admins only (403 otherwise).
     parameters:
       - in: query
         name: dry_run
@@ -1956,6 +1957,8 @@
                         type: string
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 
@@ -1966,7 +1969,7 @@
     security:
       - bearerAuth: []
     summary: Download Employee Contract Plan Template
-    description: Downloads the CSV template for the employee contract plan bulk upload
+    description: "Downloads the CSV template for the employee contract plan bulk upload Access: HRMS admins only."
     responses:
       "200":
         description: CSV template file
@@ -1975,6 +1978,413 @@
             schema:
               type: string
               format: binary
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/employee-contracts/bulk-extend:
+  post:
+    tags:
+      - HRMS Employee Contracts
+    security:
+      - bearerAuth: []
+    summary: Bulk Extend Employee Contracts
+    description: |
+      Extends the contract end date of employees from a CSV or XLSX file (max 10MB, 5000 rows). Employees are matched by Staff ID.
+      Columns: "Staff ID", "Contract End Date (DD/MM/YYYY)", "Reason", "Approval Workflow (Y/N)", "Letter Template" (all required).
+      Approval Workflow Y creates a pending extension request; N applies the new end date at once (the request is stored as effected).
+      A contract without an end date (open ended) cannot be extended and the new end date must be later than the current one.
+      Invalid rows (and every row of a Staff ID repeated in the file) are skipped and returned in `errors`; valid rows are saved.
+      Access: HRMS admins only (403 otherwise).
+    parameters:
+      - in: query
+        name: dry_run
+        description: Set to 1 to only validate the file without saving anything
+        schema:
+          type: integer
+          enum: [0, 1]
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            properties:
+              file:
+                type: string
+                format: binary
+                description: CSV or XLSX file
+            required:
+              - file
+    responses:
+      "200":
+        description: Upload processed
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                dry_run:
+                  type: boolean
+                total_rows:
+                  type: integer
+                success_count:
+                  type: integer
+                failed_count:
+                  type: integer
+                errors:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      row:
+                        type: integer
+                        description: Row number in the file (header row is 1)
+                      column:
+                        type: string
+                      value:
+                        type: string
+                      message:
+                        type: string
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/employee-contracts/bulk-extend/template:
+  get:
+    tags:
+      - HRMS Employee Contracts
+    security:
+      - bearerAuth: []
+    summary: Download Bulk Extend Contracts Template
+    description: "Downloads the CSV template for the bulk contract extension. Access: HRMS admins only."
+    responses:
+      "200":
+        description: CSV template file
+        content:
+          text/csv:
+            schema:
+              type: string
+              format: binary
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/employee-groups:
+  get:
+    tags: [HRMS Employee Groups]
+    security: [{bearerAuth: []}]
+    summary: List Employee Groups
+    description: "Groups with department, supervisor, group leader and member ids. Filters: search (name), group_type; paged. Access: HRMS admins only."
+    parameters:
+      - {in: query, name: search, schema: {type: string}}
+      - {in: query, name: group_type, schema: {type: string}}
+      - {in: query, name: page, schema: {type: integer}}
+      - {in: query, name: pageSize, schema: {type: integer}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+  post:
+    tags: [HRMS Employee Groups]
+    security: [{bearerAuth: []}]
+    summary: Create Employee Group
+    description: "Creates a group. The name must be unique (409). The supervisor and the group leader are added to the members automatically; every member must be an active employee. Access: HRMS admins only."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [name]
+            properties:
+              name: {type: string, maxLength: 150}
+              description: {type: string, maxLength: 500, nullable: true}
+              group_type: {type: string, maxLength: 50, nullable: true}
+              department_id: {type: integer, nullable: true}
+              supervisor_id: {type: integer, nullable: true}
+              group_leader_id: {type: integer, nullable: true}
+              employee_ids: {type: array, items: {type: integer}}
+              is_active: {type: integer, enum: [0, 1]}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/employee-groups/{id}:
+  get:
+    tags: [HRMS Employee Groups]
+    security: [{bearerAuth: []}]
+    summary: Get Employee Group
+    description: "One group with its members (code, name, designation, department). Access: HRMS admins only."
+    parameters:
+      - {in: path, name: id, required: true, description: "ID", schema: {type: integer}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "404":
+        description: Group not found
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+  put:
+    tags: [HRMS Employee Groups]
+    security: [{bearerAuth: []}]
+    summary: Edit Employee Group
+    description: "Changes the fields sent. When employee_ids is sent the members are replaced. Access: HRMS admins only."
+    parameters:
+      - {in: path, name: id, required: true, description: "ID", schema: {type: integer}}
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name: {type: string, maxLength: 150}
+              description: {type: string, maxLength: 500, nullable: true}
+              group_type: {type: string, maxLength: 50, nullable: true}
+              department_id: {type: integer, nullable: true}
+              supervisor_id: {type: integer, nullable: true}
+              group_leader_id: {type: integer, nullable: true}
+              employee_ids: {type: array, items: {type: integer}}
+              is_active: {type: integer, enum: [0, 1]}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "404":
+        description: Group not found
+      "409":
+        description: Group name already exists
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+  delete:
+    tags: [HRMS Employee Groups]
+    security: [{bearerAuth: []}]
+    summary: Delete Employee Group
+    description: "Deletes the group and its members. 409 when announcements or surveys use the group as audience. Access: HRMS admins only."
+    parameters:
+      - {in: path, name: id, required: true, description: "ID", schema: {type: integer}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "404":
+        description: Group not found
+      "409":
+        description: Group is used as an audience
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/employee-contracts:
+  get:
+    tags: [HRMS HRIS Contracts]
+    security: [{bearerAuth: []}]
+    summary: List Employee Contracts
+    description: "Employees with their contract type and dates. scope: active (default), inactive, expiring (ends within 60 days) or all. Rows carry state (running, expiring, expired, open_ended) and days_left. Access: HRMS admins only."
+    parameters:
+      - {in: query, name: search, schema: {type: string}}
+      - {in: query, name: department_id, schema: {type: integer}}
+      - {in: query, name: contract_type, schema: {type: string}}
+      - {in: query, name: scope, schema: {type: string, enum: [active, inactive, expiring, all]}}
+      - {in: query, name: page, schema: {type: integer}}
+      - {in: query, name: pageSize, schema: {type: integer}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+  post:
+    tags: [HRMS HRIS Contracts]
+    security: [{bearerAuth: []}]
+    summary: Start a New Contract
+    description: "Creates the new current contract of an employee (the previous one stays in the history) and updates the employee. The contract type must exist and be active; a type with an end date needs contract_end_date, a type without one must not have it. Access: HRMS admins only."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [employee_id, contract_type, contract_start_date]
+            properties:
+              employee_id: {type: integer}
+              contract_type: {type: string, description: "Title of a contract type"}
+              contract_start_date: {type: string, format: date}
+              contract_end_date: {type: string, format: date, nullable: true}
+              employment_start_date: {type: string, format: date, nullable: true}
+              designation_id: {type: integer, nullable: true, description: "Pay grade (the designation)"}
+              annual_gross_salary: {type: number, nullable: true}
+              remarks: {type: string, maxLength: 2000, nullable: true}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "404":
+        description: Employee not found
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/employee-contracts/employee/{employee_id}:
+  get:
+    tags: [HRMS HRIS Contracts]
+    security: [{bearerAuth: []}]
+    summary: Get Employee Contract
+    description: "The employee, the current contract (with state and days_left), the supervisors (line manager, head of department of the department, partner) and the contract history. Access: HRMS admins only."
+    parameters:
+      - {in: path, name: employee_id, required: true, description: "Employee ID (employees.id)", schema: {type: integer}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "404":
+        description: Employee not found
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/employee-contracts/employee/{employee_id}/supervisors:
+  put:
+    tags: [HRMS HRIS Contracts]
+    security: [{bearerAuth: []}]
+    summary: Save Employee Supervisors
+    description: "Sets the line manager and the partner (the head of department comes from the department). Both must be other active employees. Access: HRMS admins only."
+    parameters:
+      - {in: path, name: employee_id, required: true, description: "Employee ID (employees.id)", schema: {type: integer}}
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              line_manager_id: {type: integer, nullable: true}
+              partner_id: {type: integer, nullable: true}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "404":
+        description: Employee not found
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/employee-contracts/employee/{employee_id}/employment-start:
+  put:
+    tags: [HRMS HRIS Contracts]
+    security: [{bearerAuth: []}]
+    summary: Update Start Date of Employment
+    description: "Changes the date the time in company is counted from. It cannot be in the future. Access: HRMS admins only."
+    parameters:
+      - {in: path, name: employee_id, required: true, description: "Employee ID (employees.id)", schema: {type: integer}}
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [employment_start_date]
+            properties:
+              employment_start_date: {type: string, format: date}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "404":
+        description: Employee not found
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/employee-contracts/{id}:
+  put:
+    tags: [HRMS HRIS Contracts]
+    security: [{bearerAuth: []}]
+    summary: Edit a Contract
+    description: "Changes the fields sent of one contract. When it is the current contract the employee is updated too. Access: HRMS admins only."
+    parameters:
+      - {in: path, name: id, required: true, description: "ID", schema: {type: integer}}
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              contract_type: {type: string}
+              contract_start_date: {type: string, format: date}
+              contract_end_date: {type: string, format: date, nullable: true}
+              employment_start_date: {type: string, format: date, nullable: true}
+              designation_id: {type: integer, nullable: true, description: "Pay grade (the designation)"}
+              annual_gross_salary: {type: number, nullable: true}
+              remarks: {type: string, maxLength: 2000, nullable: true}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "404":
+        description: Contract not found
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+  delete:
+    tags: [HRMS HRIS Contracts]
+    security: [{bearerAuth: []}]
+    summary: Delete a Contract
+    description: "Deletes a past contract of the history. The current contract cannot be deleted (409), start a new one instead. Access: HRMS admins only."
+    parameters:
+      - {in: path, name: id, required: true, description: "ID", schema: {type: integer}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "404":
+        description: Contract not found
+      "409":
+        description: The current contract cannot be deleted
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 
@@ -2236,6 +2646,604 @@
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 
+/api/v1/hrms/employees:
+  get:
+    tags:
+      - HRMS Employee Directory
+    security:
+      - bearerAuth: []
+    summary: Employee Directory (HRIS)
+    description: >-
+      Paged employee directory with filters for the HRIS employee list and reports. Returns department, designation, office, pay grade,
+      employment status and contract period. Salary, identity numbers and bank details are never returned.
+      Access: HRMS admins only (403 otherwise).
+    parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - in: query
+        name: pageSize
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 10
+      - in: query
+        name: search
+        description: Employee name, staff ID or business e-mail
+        schema:
+          type: string
+      - in: query
+        name: department_id
+        schema:
+          type: integer
+      - in: query
+        name: designation_id
+        schema:
+          type: integer
+      - in: query
+        name: office_id
+        schema:
+          type: integer
+      - in: query
+        name: paygrade_id
+        schema:
+          type: integer
+      - in: query
+        name: employment_status
+        schema:
+          type: string
+          enum: [unconfirmed, confirmed]
+      - in: query
+        name: emp_contract_type
+        schema:
+          type: string
+          enum: [permanent, temporary]
+      - in: query
+        name: is_active
+        description: 1 = active (default), 0 = inactive / exited, all = both
+        schema:
+          type: string
+          enum: ["0", "1", all]
+      - in: query
+        name: phone_verified
+        description: 1 = primary phone verified, 0 = not verified
+        schema:
+          type: integer
+          enum: [0, 1]
+    responses:
+      "200":
+        description: Employees
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                count:
+                  type: integer
+                  description: Total employees matching the filters
+                page:
+                  type: integer
+                pageSize:
+                  type: integer
+                rows:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      code:
+                        type: string
+                      employee_name:
+                        type: string
+                      profile_image:
+                        type: string
+                        nullable: true
+                      department:
+                        type: string
+                        nullable: true
+                      designation:
+                        type: string
+                        nullable: true
+                      office:
+                        type: string
+                        nullable: true
+                      paygrade:
+                        type: string
+                        nullable: true
+                      employment_status:
+                        type: string
+                        enum: [unconfirmed, confirmed]
+                        nullable: true
+                      confirmation_date:
+                        type: string
+                        format: date
+                        nullable: true
+                      emp_join_date:
+                        type: string
+                        format: date
+                        nullable: true
+                      emp_contract_type:
+                        type: string
+                        nullable: true
+                      contract_start_date:
+                        type: string
+                        format: date
+                        nullable: true
+                      contract_end_date:
+                        type: string
+                        format: date
+                        nullable: true
+                      emp_comm_tel_number:
+                        type: string
+                        nullable: true
+                      emp_comm_business_email:
+                        type: string
+                        nullable: true
+                      phone_verified:
+                        type: boolean
+                      is_active:
+                        type: integer
+                        enum: [0, 1]
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/work-days:
+  get:
+    tags:
+      - HRMS Work Days
+    security:
+      - bearerAuth: []
+    summary: List Work Days
+    description: "Working days of every active department or pay grade. One without a saved row works Monday to Friday. Access: HRMS admins only (403 otherwise)."
+    parameters:
+      - {in: query, name: target_type, required: true, schema: {type: string, enum: [department, paygrade]}}
+      - {in: query, name: search, schema: {type: string}}
+    responses:
+      "200":
+        description: Work days
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                target_type: {type: string}
+                count: {type: integer}
+                rows:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      target_id: {type: integer}
+                      name: {type: string}
+                      monday: {type: integer, enum: [0, 1]}
+                      tuesday: {type: integer, enum: [0, 1]}
+                      wednesday: {type: integer, enum: [0, 1]}
+                      thursday: {type: integer, enum: [0, 1]}
+                      friday: {type: integer, enum: [0, 1]}
+                      saturday: {type: integer, enum: [0, 1]}
+                      sunday: {type: integer, enum: [0, 1]}
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+  put:
+    tags:
+      - HRMS Work Days
+    security:
+      - bearerAuth: []
+    summary: Save Work Days
+    description: "Saves the working days of the departments or pay grades sent (Save Settings). Each needs at least one working day (400 otherwise). Access: HRMS admins only."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [target_type, items]
+            properties:
+              target_type: {type: string, enum: [department, paygrade]}
+              items:
+                type: array
+                items:
+                  type: object
+                  required: [target_id]
+                  properties:
+                    target_id: {type: integer}
+                    monday: {type: integer, enum: [0, 1]}
+                    tuesday: {type: integer, enum: [0, 1]}
+                    wednesday: {type: integer, enum: [0, 1]}
+                    thursday: {type: integer, enum: [0, 1]}
+                    friday: {type: integer, enum: [0, 1]}
+                    saturday: {type: integer, enum: [0, 1]}
+                    sunday: {type: integer, enum: [0, 1]}
+    responses:
+      "200":
+        description: Saved
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                saved: {type: integer}
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/audit-logs:
+  get:
+    tags:
+      - HRMS Audit
+    security:
+      - bearerAuth: []
+    summary: List Audit Trail
+    description: "Every successful change made through the HRMS API (POST / PUT / PATCH / DELETE) is stored in hr_audit_logs with who did it, the action, the employee it was about and the sanitised request body. Newest first. Access: HRMS admins only (403 otherwise)."
+    parameters:
+      - {in: query, name: search, schema: {type: string}, description: "Initiator or subject name / staff id"}
+      - {in: query, name: module, schema: {type: string}, description: "First resource of the route, e.g. employees, leave, exit"}
+      - {in: query, name: action, schema: {type: string}}
+      - {in: query, name: initiator_id, schema: {type: integer}}
+      - {in: query, name: subject_employee_id, schema: {type: integer}}
+      - {in: query, name: from_date, schema: {type: string, format: date}, description: "YYYY-MM-DD, whole day"}
+      - {in: query, name: to_date, schema: {type: string, format: date}, description: "YYYY-MM-DD, whole day"}
+      - {in: query, name: page, schema: {type: integer, minimum: 1}}
+      - {in: query, name: pageSize, schema: {type: integer, minimum: 1, maximum: 200}}
+    responses:
+      "200":
+        description: Audit rows
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                count: {type: integer}
+                page: {type: integer}
+                pageSize: {type: integer}
+                rows:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id: {type: integer}
+                      initiator: {type: object, nullable: true, properties: {id: {type: integer}, code: {type: string}, employee_name: {type: string}, profile_image: {type: string, nullable: true}, designation: {type: string, nullable: true}}}
+                      action: {type: string}
+                      module: {type: string}
+                      description: {type: string, nullable: true}
+                      subject: {type: object, nullable: true, properties: {id: {type: integer}, code: {type: string}, employee_name: {type: string}, profile_image: {type: string, nullable: true}, designation: {type: string, nullable: true}}}
+                      details: {type: object, nullable: true, additionalProperties: true}
+                      ip_address: {type: string, nullable: true}
+                      created_at: {type: string, format: date-time}
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/audit-logs/export:
+  get:
+    tags:
+      - HRMS Audit
+    security:
+      - bearerAuth: []
+    summary: Export Audit Trail
+    description: "Excel export (max 5000 rows) of the audit trail with the same filters as the list. Access: HRMS admins only."
+    parameters:
+      - {in: query, name: search, schema: {type: string}, description: "Initiator or subject name / staff id"}
+      - {in: query, name: module, schema: {type: string}, description: "First resource of the route, e.g. employees, leave, exit"}
+      - {in: query, name: action, schema: {type: string}}
+      - {in: query, name: initiator_id, schema: {type: integer}}
+      - {in: query, name: subject_employee_id, schema: {type: integer}}
+      - {in: query, name: from_date, schema: {type: string, format: date}, description: "YYYY-MM-DD, whole day"}
+      - {in: query, name: to_date, schema: {type: string, format: date}, description: "YYYY-MM-DD, whole day"}
+    responses:
+      "200":
+        description: Excel file
+        content:
+          application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+            schema:
+              type: string
+              format: binary
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/audit-logs/actions:
+  get:
+    tags:
+      - HRMS Audit
+    security:
+      - bearerAuth: []
+    summary: List Audit Actions
+    description: "Distinct module / action pairs found in the audit trail, for the filter. Access: HRMS admins only."
+    responses:
+      "200":
+        description: Actions
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: object
+                properties:
+                  module: {type: string}
+                  action: {type: string}
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/employees/export:
+  get:
+    tags:
+      - HRMS Employee Directory
+    security:
+      - bearerAuth: []
+    summary: Export Employees (xlsx)
+    description: "Exports the employee directory (same filters as the list, max 5000 employees) as an Excel file. Access: HRMS admins only (403 otherwise)."
+    parameters:
+      - in: query
+        name: search
+        description: Employee name, staff ID or business e-mail
+        schema:
+          type: string
+      - in: query
+        name: department_id
+        schema:
+          type: integer
+      - in: query
+        name: designation_id
+        schema:
+          type: integer
+      - in: query
+        name: office_id
+        schema:
+          type: integer
+      - in: query
+        name: paygrade_id
+        schema:
+          type: integer
+      - in: query
+        name: employment_status
+        schema:
+          type: string
+          enum: [unconfirmed, confirmed]
+      - in: query
+        name: emp_contract_type
+        schema:
+          type: string
+          enum: [permanent, temporary]
+      - in: query
+        name: is_active
+        description: 1 = active (default), 0 = inactive / exited, all = both
+        schema:
+          type: string
+          enum: ["0", "1", all]
+      - in: query
+        name: phone_verified
+        description: 1 = primary phone verified, 0 = not verified
+        schema:
+          type: integer
+          enum: [0, 1]
+    responses:
+      "200":
+        description: Excel file
+        content:
+          application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+            schema:
+              type: string
+              format: binary
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/employees/bulk-upload:
+  post:
+    tags:
+      - HRMS Employee Directory
+    security:
+      - bearerAuth: []
+    summary: Bulk Upload Employee Information
+    description: |
+      Updates HRMS profile information of employees from a CSV or XLSX file (max 10MB, 5000 rows). Employees are matched by employee code.
+      Columns: "Employee_Code (Staff ID)" (required), "Place of birth", "Marital status" (single / married / divorced / widowed / separated),
+      "Mother's maiden name", "Spouse phone number", "Blood group" (A+, A-, B+, B-, AB+, AB-, O+, O-),
+      "Identity type" (National ID / Passport / Alien ID / Birth Certificate), "Identity number", "Resident status" (resident / non_resident),
+      "Person with disability (Yes/No)", "Disability ID", "Allergies", "Country of origin", "County of origin", "Alternate phone number",
+      "Pay grade (code or name)", "Employment status" (unconfirmed / confirmed), "Confirmation date (DD/MM/YYYY)".
+      An empty cell leaves the current value unchanged. Every row follows the same rules as the profile update (a confirmed employee needs a
+      confirmation date, a person with disability needs a Disability ID, the county must belong to the country, the pay grade must be active).
+      Invalid rows (and every row of an employee code repeated in the file) are skipped and returned in `errors`; valid rows are updated.
+      Access: HRMS admins only (403 otherwise).
+    parameters:
+      - in: query
+        name: dry_run
+        description: Set to 1 to only validate the file without updating employees
+        schema:
+          type: integer
+          enum: [0, 1]
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            properties:
+              file:
+                type: string
+                format: binary
+                description: CSV or XLSX file
+            required:
+              - file
+    responses:
+      "200":
+        description: Upload processed
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                dry_run:
+                  type: boolean
+                total_rows:
+                  type: integer
+                success_count:
+                  type: integer
+                failed_count:
+                  type: integer
+                errors:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      row:
+                        type: integer
+                        description: Row number in the file (header row is 1)
+                      column:
+                        type: string
+                      value:
+                        type: string
+                      message:
+                        type: string
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/employees/bulk-upload/template:
+  get:
+    tags:
+      - HRMS Employee Directory
+    security:
+      - bearerAuth: []
+    summary: Download Employee Information Template
+    description: "Downloads the CSV template for the employee information bulk upload. Access: HRMS admins only."
+    responses:
+      "200":
+        description: CSV template
+        content:
+          text/csv:
+            schema:
+              type: string
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/employees/bulk-add:
+  post:
+    tags:
+      - HRMS Employee Directory
+    security:
+      - bearerAuth: []
+    summary: Bulk Add Employees
+    description: |
+      Creates new employees from a CSV or XLSX file (max 10MB, 5000 rows). The full name is ONE column, "Employee Name" (the employees table
+      stores a single employee_name, so there is no first name / surname column).
+      Columns: "Employee Name" (required), "Employee Code" (required, unique), "Gender (Male/Female/Other)", "Phone Number", "Email" (unique),
+      "Alternate Email", "Job Role" (required, must exist; sets the designation and the default department), "Department",
+      "Employment Start Date (DD/MM/YYYY)", "Contract Type (Permanent/Temporary)", "Office (Location/Branch)", "Date of Birth (DD/MM/YYYY)",
+      "Marital Status", "Pay grade (code or name)".
+      Invalid rows (existing or repeated code/email, unknown job role, department, office or pay grade, bad dates) are skipped and returned in `errors`.
+      Access: HRMS admins only (403 otherwise).
+    parameters:
+      - in: query
+        name: dry_run
+        description: Set to 1 to only validate the file without updating employees
+        schema:
+          type: integer
+          enum: [0, 1]
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            properties:
+              file:
+                type: string
+                format: binary
+                description: CSV or XLSX file
+            required:
+              - file
+    responses:
+      "200":
+        description: Upload processed
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                dry_run:
+                  type: boolean
+                total_rows:
+                  type: integer
+                success_count:
+                  type: integer
+                failed_count:
+                  type: integer
+                errors:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      row:
+                        type: integer
+                        description: Row number in the file (header row is 1)
+                      column:
+                        type: string
+                      value:
+                        type: string
+                      message:
+                        type: string
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/employees/bulk-add/template:
+  get:
+    tags:
+      - HRMS Employee Directory
+    security:
+      - bearerAuth: []
+    summary: Download Add Employees Template
+    description: "Downloads the CSV template for the bulk add employees upload. Access: HRMS admins only."
+    responses:
+      "200":
+        description: CSV template
+        content:
+          text/csv:
+            schema:
+              type: string
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
 /api/v1/hrms/employees/{employee_id}/details:
   get:
     tags:
@@ -2243,7 +3251,7 @@
     security:
       - bearerAuth: []
     summary: Employee Details (all tabs)
-    description: 'Employee details admin view: profile (incl. HRMS fields, paygrade, origin), addresses, family, education, experience, certifications, documents and bank details. Use `tabs` to load only some tabs.'
+    description: "Employee details admin view: profile (incl. HRMS fields, paygrade, origin), addresses, family, education, experience, certifications, documents and bank details. Use `tabs` to load only some tabs. Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -2261,8 +3269,159 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/employees/{employee_id}/extras:
+  get:
+    tags:
+      - HRMS Employee Profile
+    security:
+      - bearerAuth: []
+    summary: Get Extra Profile Fields
+    description: "Social profile links, title, tags, corporate health cover, pay group, login-details flag and remarks of an employee. Employees without a saved row get empty values. Access: HRMS admins, or the employee themselves."
+    parameters:
+      - in: path
+        name: employee_id
+        required: true
+        description: Employee ID (employees.id)
+        schema:
+          type: integer
+    responses:
+      "200":
+        description: Extra profile fields
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                employee_id:
+                  type: integer
+                facebook_url:
+                  type: string
+                  maxLength: 255
+                  nullable: true
+                twitter_url:
+                  type: string
+                  maxLength: 255
+                  nullable: true
+                linkedin_url:
+                  type: string
+                  maxLength: 255
+                  nullable: true
+                instagram_url:
+                  type: string
+                  maxLength: 255
+                  nullable: true
+                title:
+                  type: string
+                  enum: [Mr, Mrs, Ms, Miss, Dr, Prof]
+                  nullable: true
+                employee_tags:
+                  type: array
+                  maxItems: 10
+                  items:
+                    type: string
+                    maxLength: 40
+                  nullable: true
+                corporate_health_benefits:
+                  type: integer
+                  enum: [0, 1]
+                pay_group:
+                  type: string
+                  maxLength: 100
+                  nullable: true
+                send_login_details:
+                  type: integer
+                  enum: [0, 1]
+                remarks:
+                  type: string
+                  maxLength: 2000
+                  nullable: true
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "404":
+        description: Employee not found
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+  put:
+    tags:
+      - HRMS Employee Profile
+    security:
+      - bearerAuth: []
+    summary: Save Extra Profile Fields
+    description: "Saves the fields sent (others stay unchanged) and returns the saved values. Social links must be web addresses (https:// is added when missing). Access: HRMS admins, or the employee themselves. Only HR may send employee_tags, corporate_health_benefits, pay_group, send_login_details or remarks (403 otherwise)."
+    parameters:
+      - in: path
+        name: employee_id
+        required: true
+        description: Employee ID (employees.id)
+        schema:
+          type: integer
+    requestBody:
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              facebook_url:
+                type: string
+                maxLength: 255
+                nullable: true
+              twitter_url:
+                type: string
+                maxLength: 255
+                nullable: true
+              linkedin_url:
+                type: string
+                maxLength: 255
+                nullable: true
+              instagram_url:
+                type: string
+                maxLength: 255
+                nullable: true
+              title:
+                type: string
+                enum: [Mr, Mrs, Ms, Miss, Dr, Prof]
+                nullable: true
+              employee_tags:
+                type: array
+                maxItems: 10
+                items:
+                  type: string
+                  maxLength: 40
+                nullable: true
+              corporate_health_benefits:
+                type: integer
+                enum: [0, 1]
+              pay_group:
+                type: string
+                maxLength: 100
+                nullable: true
+              send_login_details:
+                type: integer
+                enum: [0, 1]
+              remarks:
+                type: string
+                maxLength: 2000
+                nullable: true
+    responses:
+      "200":
+        description: Saved extra profile fields
+        content:
+          application/json:
+            schema:
+              type: object
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "404":
+        description: Employee not found
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
 /api/v1/hrms/employees/{employee_id}/profile:
   put:
     tags:
@@ -2270,7 +3429,7 @@
     security:
       - bearerAuth: []
     summary: Update Employee Profile (HRMS fields)
-    description: Updates the personal, identity, origin, contact, paygrade and confirmation fields of the Profile tab. Only the fields sent are changed.
+    description: "Updates the personal, identity, origin, contact, paygrade and confirmation fields of the Profile tab. Only the fields sent are changed. Access: HRMS admins, or the employee themselves. Only HR may send paygrade_id, employment_status or confirmation_date (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -2393,6 +3552,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/employees/{employee_id}/phone-verification:
@@ -2402,7 +3563,7 @@
     security:
       - bearerAuth: []
     summary: Verify Employee Phone
-    description: Marks the primary phone number as verified (sets phone_verified_at). The number sent must match the employee's current primary phone. OTP delivery is pending clarification, so this is the "Verify" action of an authorised user.
+    description: "Marks the primary phone number as verified (sets phone_verified_at). The number sent must match the employee's current primary phone. OTP delivery is pending clarification, so this is the \"Verify\" action of an authorised user. Access: HRMS admins only (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -2430,6 +3591,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/employees/{employee_id}/addresses:
@@ -2439,7 +3602,7 @@
     security:
       - bearerAuth: []
     summary: List Employee Address
-    description: Active address of the employee
+    description: "Active address of the employee Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -2452,6 +3615,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   post:
@@ -2460,7 +3625,7 @@
     security:
       - bearerAuth: []
     summary: Create Employee Address
-    description: Add a address record to the employee
+    description: "Add a address record to the employee Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -2522,6 +3687,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/employees/{employee_id}/addresses/{id}:
@@ -2531,7 +3698,7 @@
     security:
       - bearerAuth: []
     summary: Get Employee Address
-    description: Single address record of the employee
+    description: "Single address record of the employee Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -2550,6 +3717,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   put:
@@ -2558,7 +3727,7 @@
     security:
       - bearerAuth: []
     summary: Update Employee Address
-    description: Update a address record. Only the fields sent are changed.
+    description: "Update a address record. Only the fields sent are changed. Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -2622,6 +3791,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   delete:
@@ -2630,7 +3801,7 @@
     security:
       - bearerAuth: []
     summary: Delete Employee Address
-    description: Soft delete (is_active = 0) a address record
+    description: "Soft delete (is_active = 0) a address record Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -2649,6 +3820,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/employees/{employee_id}/family:
@@ -2658,7 +3831,7 @@
     security:
       - bearerAuth: []
     summary: List Employee Family Member
-    description: Dependants, family members and next of kin of the employee (filter with detail_type)
+    description: "Dependants, family members and next of kin of the employee (filter with detail_type) Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -2680,6 +3853,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   post:
@@ -2688,7 +3863,7 @@
     security:
       - bearerAuth: []
     summary: Create Employee Family Member
-    description: Add a family member record to the employee
+    description: "Add a family member record to the employee Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -2770,6 +3945,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/employees/{employee_id}/family/{id}:
@@ -2779,7 +3956,7 @@
     security:
       - bearerAuth: []
     summary: Get Employee Family Member
-    description: Single family member record of the employee
+    description: "Single family member record of the employee Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -2798,6 +3975,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   put:
@@ -2806,7 +3985,7 @@
     security:
       - bearerAuth: []
     summary: Update Employee Family Member
-    description: Update a family member record. Only the fields sent are changed.
+    description: "Update a family member record. Only the fields sent are changed. Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -2890,6 +4069,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   delete:
@@ -2898,7 +4079,7 @@
     security:
       - bearerAuth: []
     summary: Delete Employee Family Member
-    description: Soft delete (is_active = 0) a family member record
+    description: "Soft delete (is_active = 0) a family member record Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -2917,6 +4098,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/employees/{employee_id}/education:
@@ -2926,7 +4109,7 @@
     security:
       - bearerAuth: []
     summary: List Employee Education
-    description: Active education of the employee
+    description: "Active education of the employee Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -2939,6 +4122,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   post:
@@ -2947,7 +4132,7 @@
     security:
       - bearerAuth: []
     summary: Create Employee Education
-    description: Add a education record to the employee
+    description: "Add a education record to the employee Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -3009,6 +4194,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/employees/{employee_id}/education/{id}:
@@ -3018,7 +4205,7 @@
     security:
       - bearerAuth: []
     summary: Get Employee Education
-    description: Single education record of the employee
+    description: "Single education record of the employee Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -3037,6 +4224,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   put:
@@ -3045,7 +4234,7 @@
     security:
       - bearerAuth: []
     summary: Update Employee Education
-    description: Update a education record. Only the fields sent are changed.
+    description: "Update a education record. Only the fields sent are changed. Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -3106,6 +4295,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   delete:
@@ -3114,7 +4305,7 @@
     security:
       - bearerAuth: []
     summary: Delete Employee Education
-    description: Soft delete (is_active = 0) a education record
+    description: "Soft delete (is_active = 0) a education record Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -3133,6 +4324,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/employees/{employee_id}/experience:
@@ -3142,7 +4335,7 @@
     security:
       - bearerAuth: []
     summary: List Employee Experience
-    description: Active experience of the employee
+    description: "Active experience of the employee Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -3155,6 +4348,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   post:
@@ -3163,7 +4358,7 @@
     security:
       - bearerAuth: []
     summary: Create Employee Experience
-    description: Add a experience record to the employee
+    description: "Add a experience record to the employee Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -3232,6 +4427,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/employees/{employee_id}/experience/{id}:
@@ -3241,7 +4438,7 @@
     security:
       - bearerAuth: []
     summary: Get Employee Experience
-    description: Single experience record of the employee
+    description: "Single experience record of the employee Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -3260,6 +4457,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   put:
@@ -3268,7 +4467,7 @@
     security:
       - bearerAuth: []
     summary: Update Employee Experience
-    description: Update a experience record. Only the fields sent are changed.
+    description: "Update a experience record. Only the fields sent are changed. Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -3337,6 +4536,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   delete:
@@ -3345,7 +4546,7 @@
     security:
       - bearerAuth: []
     summary: Delete Employee Experience
-    description: Soft delete (is_active = 0) a experience record
+    description: "Soft delete (is_active = 0) a experience record Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -3364,6 +4565,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/employees/{employee_id}/certifications:
@@ -3373,7 +4576,7 @@
     security:
       - bearerAuth: []
     summary: List Employee Certification
-    description: Active certification of the employee
+    description: "Active certification of the employee Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -3386,6 +4589,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   post:
@@ -3394,7 +4599,7 @@
     security:
       - bearerAuth: []
     summary: Create Employee Certification
-    description: Add a certification record to the employee
+    description: "Add a certification record to the employee Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -3452,6 +4657,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/employees/{employee_id}/certifications/{id}:
@@ -3461,7 +4668,7 @@
     security:
       - bearerAuth: []
     summary: Get Employee Certification
-    description: Single certification record of the employee
+    description: "Single certification record of the employee Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -3480,6 +4687,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   put:
@@ -3488,7 +4697,7 @@
     security:
       - bearerAuth: []
     summary: Update Employee Certification
-    description: Update a certification record. Only the fields sent are changed.
+    description: "Update a certification record. Only the fields sent are changed. Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -3547,6 +4756,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   delete:
@@ -3555,7 +4766,7 @@
     security:
       - bearerAuth: []
     summary: Delete Employee Certification
-    description: Soft delete (is_active = 0) a certification record
+    description: "Soft delete (is_active = 0) a certification record Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -3574,247 +4785,452 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/employee-document-types:
   get:
-    tags:
-      - HRMS Employee Document Types
-    security:
-      - bearerAuth: []
+    tags: [HRMS Employee Document Types]
+    security: [{bearerAuth: []}]
     summary: List Employee Document Types
-    description: Document types with pagination, column search and sorting
+    description: "Document types with their settings (description, copies required, accepted formats, expires, template_path). Pagination, column search and sorting. Employee Settings > Documents."
     parameters:
-      - in: query
-        name: page
-        schema:
-          type: integer
-          default: 1
-      - in: query
-        name: pageSize
-        schema:
-          type: integer
-          default: 10
-      - in: query
-        name: searchQuery
-        description: JSON encoded column search, e.g. {"name":"cv"}
-        schema:
-          type: string
-      - in: query
-        name: sortDirection
-        description: JSON encoded sort, e.g. [["name","ASC"]]
-        schema:
-          type: string
-      - in: query
-        name: is_active
-        schema:
-          type: integer
-      - in: query
-        name: category
-        schema:
-          type: string
+      - {in: query, name: page, schema: {type: integer, default: 1}}
+      - {in: query, name: pageSize, schema: {type: integer, default: 10}}
+      - {in: query, name: searchQuery, description: 'JSON encoded column search, e.g. {"name":"cv"}', schema: {type: string}}
+      - {in: query, name: sortDirection, description: 'JSON encoded sort, e.g. [["name","ASC"]]', schema: {type: string}}
+      - {in: query, name: is_active, schema: {type: integer}}
+      - {in: query, name: category, schema: {type: string}}
     responses:
       "200":
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   post:
-    tags:
-      - HRMS Employee Document Types
-    security:
-      - bearerAuth: []
+    tags: [HRMS Employee Document Types]
+    security: [{bearerAuth: []}]
     summary: Create Employee Document Type
-    description: Create a document type. Name and code must be unique.
+    description: "Add document type. Name and code must be unique (409). Accepted formats are required unless a template file is sent (400). Sent as multipart/form-data (to carry the template); a plain JSON body is accepted too. Access: HRMS admins only (403 otherwise)."
     requestBody:
+      required: true
       content:
-        application/json:
+        multipart/form-data:
           schema:
             type: object
+            required: [name]
             properties:
-              name:
-                type: string
-                description: Document type name
-                maxLength: 100
-              code:
-                type: string
-                description: Unique code, e.g. KRA_PIN
-                maxLength: 30
-              category:
-                type: string
-                description: Where the upload is used
-                enum:
-                  - personal_document
-                  - address_proof
-                  - qualification_proof
-                  - training_proof
-                  - other
-              allow_multiple:
-                type: integer
-                enum:
-                  - 0
-                  - 1
-                default: 0
-                description: 1 = several active documents of this type per employee; 0 = a new upload replaces the previous one
-              is_mandatory:
-                type: integer
-                enum:
-                  - 0
-                  - 1
-                default: 0
-                description: Document must be provided by every employee
-              is_active:
-                type: integer
-                enum:
-                  - 0
-                  - 1
-                default: 1
-                description: Active
-              created_by:
-                type: integer
-                description: Set by the server from the logged-in user
-            required:
-              - name
-              - code
-      required: true
+              name: {type: string, maxLength: 50, description: "Document name, e.g. KRA PIN"}
+              code: {type: string, maxLength: 30, description: "Unique code (letters, digits, underscore). Generated from the name when not sent."}
+              category: {type: string, enum: [personal_document, address_proof, qualification_proof, training_proof, other]}
+              description: {type: string, maxLength: 255}
+              copies_required: {type: integer, minimum: 1, maximum: 10, default: 1, description: "How many uploads are needed"}
+              accepted_formats: {type: string, maxLength: 100, description: "Comma separated, e.g. pdf,png,jpg. Not required when a template is uploaded."}
+              expires: {type: integer, enum: [0, 1], default: 0, description: "The document expires"}
+              is_mandatory: {type: integer, enum: [0, 1], default: 0}
+              allow_multiple: {type: integer, enum: [0, 1], default: 0, description: "1 = several active documents of this type per employee; 0 = a new upload replaces the previous one"}
+              is_active: {type: integer, enum: [0, 1], default: 1}
+              created_by: {type: integer, description: "Set by the server from the logged-in user"}
+              template: {type: string, format: binary, description: "Optional template file: doc, docx, pdf, jpg, jpeg or png, 10MB at most"}
+
     responses:
       "200":
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/employee-document-types/active:
   get:
-    tags:
-      - HRMS Employee Document Types
-    security:
-      - bearerAuth: []
+    tags: [HRMS Employee Document Types]
+    security: [{bearerAuth: []}]
     summary: Active Employee Document Types
-    description: All active document types (for the upload dropdown)
+    description: "All active document types with their settings (for the upload dropdown)"
     parameters:
-      - in: query
-        name: category
-        description: Optional category filter
-        schema:
-          type: string
+      - {in: query, name: category, description: Optional category filter, schema: {type: string}}
     responses:
       "200":
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/employee-document-types/{id}:
   get:
-    tags:
-      - HRMS Employee Document Types
-    security:
-      - bearerAuth: []
+    tags: [HRMS Employee Document Types]
+    security: [{bearerAuth: []}]
     summary: Get Employee Document Type
-    description: Single document type
+    description: "Single document type with its settings (404 when unknown)"
     parameters:
-      - in: path
-        name: id
-        required: true
-        description: Document type ID
-        schema:
-          type: integer
+      - {in: path, name: id, required: true, description: "Document type ID", schema: {type: integer}}
     responses:
       "200":
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   put:
-    tags:
-      - HRMS Employee Document Types
-    security:
-      - bearerAuth: []
+    tags: [HRMS Employee Document Types]
+    security: [{bearerAuth: []}]
     summary: Update Employee Document Type
-    description: Update a document type. Only the fields sent are changed.
+    description: "Only the fields sent are changed. A new template file replaces the old one; remove_template=1 removes it. The type must keep accepted formats or a template. Access: HRMS admins only (403 otherwise)."
     parameters:
-      - in: path
-        name: id
-        required: true
-        description: Document type ID
-        schema:
-          type: integer
+      - {in: path, name: id, required: true, description: "Document type ID", schema: {type: integer}}
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            properties:
+              name: {type: string, maxLength: 50, description: "Document name, e.g. KRA PIN"}
+              code: {type: string, maxLength: 30, description: "Unique code (letters, digits, underscore). Generated from the name when not sent."}
+              category: {type: string, enum: [personal_document, address_proof, qualification_proof, training_proof, other]}
+              description: {type: string, maxLength: 255}
+              copies_required: {type: integer, minimum: 1, maximum: 10, default: 1, description: "How many uploads are needed"}
+              accepted_formats: {type: string, maxLength: 100, description: "Comma separated, e.g. pdf,png,jpg. Not required when a template is uploaded."}
+              expires: {type: integer, enum: [0, 1], default: 0, description: "The document expires"}
+              is_mandatory: {type: integer, enum: [0, 1], default: 0}
+              allow_multiple: {type: integer, enum: [0, 1], default: 0, description: "1 = several active documents of this type per employee; 0 = a new upload replaces the previous one"}
+              is_active: {type: integer, enum: [0, 1], default: 1}
+              created_by: {type: integer, description: "Set by the server from the logged-in user"}
+              remove_template: {type: integer, enum: [0, 1], description: "1 removes the current template"}
+              updated_by: {type: integer, description: "Set by the server from the logged-in user"}
+              template: {type: string, format: binary, description: "Optional template file: doc, docx, pdf, jpg, jpeg or png, 10MB at most"}
+
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+  delete:
+    tags: [HRMS Employee Document Types]
+    security: [{bearerAuth: []}]
+    summary: Delete Employee Document Type
+    description: "Unused types are deleted. A type already used by employee documents is only deactivated (response deactivated=true). Access: HRMS admins only."
+    parameters:
+      - {in: path, name: id, required: true, description: "Document type ID", schema: {type: integer}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/contract-types:
+  get:
+    tags: [HRMS Contract Types]
+    security: [{bearerAuth: []}]
+    summary: List Contract Types
+    description: "Contract types (Title, Expires = has_end_date, Extendable, Last Updated). Employee Settings > Contract Types."
+    parameters:
+      - {in: query, name: search, schema: {type: string}}
+      - {in: query, name: is_active, schema: {type: integer, enum: [0, 1]}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+  post:
+    tags: [HRMS Contract Types]
+    security: [{bearerAuth: []}]
+    summary: Create Contract Type
+    description: "Title must be unique (409). A type can only be extendable when it has an end date (400). Access: HRMS admins only."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [title]
+            properties:
+              title: {type: string, maxLength: 50}
+              description: {type: string, maxLength: 255}
+              has_end_date: {type: integer, enum: [0, 1], default: 0, description: "Contracts of this type have an end date"}
+              is_extendable: {type: integer, enum: [0, 1], default: 0, description: "Contracts of this type can be extended (needs has_end_date)"}
+              is_active: {type: integer, enum: [0, 1], default: 1}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/contract-types/{id}:
+  get:
+    tags: [HRMS Contract Types]
+    security: [{bearerAuth: []}]
+    summary: Get Contract Type
+    description: "Single contract type (404 when unknown)"
+    parameters:
+      - {in: path, name: id, required: true, description: "Contract type ID", schema: {type: integer}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+  put:
+    tags: [HRMS Contract Types]
+    security: [{bearerAuth: []}]
+    summary: Update Contract Type
+    description: "Only the fields sent are changed. A type with expiry reminders cannot be made open-ended (409). Access: HRMS admins only."
+    parameters:
+      - {in: path, name: id, required: true, description: "Contract type ID", schema: {type: integer}}
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              title: {type: string, maxLength: 50}
+              description: {type: string, maxLength: 255}
+              has_end_date: {type: integer, enum: [0, 1], default: 0, description: "Contracts of this type have an end date"}
+              is_extendable: {type: integer, enum: [0, 1], default: 0, description: "Contracts of this type can be extended (needs has_end_date)"}
+              is_active: {type: integer, enum: [0, 1], default: 1}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+  delete:
+    tags: [HRMS Contract Types]
+    security: [{bearerAuth: []}]
+    summary: Delete Contract Type
+    description: "A type used by employee contracts is only deactivated (deactivated=true). An unused type that still has expiry reminders cannot be deleted (409). Access: HRMS admins only."
+    parameters:
+      - {in: path, name: id, required: true, description: "Contract type ID", schema: {type: integer}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/expiry-reminders:
+  get:
+    tags: [HRMS Expiry Reminders]
+    security: [{bearerAuth: []}]
+    summary: List Expiry Reminders
+    description: "Reminders with their notification blocks and the contract type title. Access: HRMS admins only."
+    parameters:
+      - {in: query, name: search, schema: {type: string}}
+      - {in: query, name: page, schema: {type: integer, default: 1}}
+      - {in: query, name: pageSize, schema: {type: integer, default: 20, maximum: 100}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+  post:
+    tags: [HRMS Expiry Reminders]
+    security: [{bearerAuth: []}]
+    summary: Create Expiry Reminder
+    description: "The contract type must be active and have an end date (400). A reporting-line notification needs reporting_line; two identical blocks are rejected (400). Access: HRMS admins only."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [title, contract_type_id, notifications]
+            properties:
+              title: {type: string, maxLength: 191}
+              description: {type: string, maxLength: 255}
+              contract_type_id: {type: integer, description: "A contract type with an end date"}
+              is_active: {type: integer, enum: [0, 1], default: 1}
+              notifications:
+                type: array
+                minItems: 1
+                maxItems: 10
+                description: "Who gets notified. Sending the array on update replaces the existing blocks."
+                items:
+                  type: object
+                  required: [notify_type]
+                  properties:
+                    notify_type: {type: string, enum: [admin, reporting_line, employee]}
+                    reporting_line: {type: string, nullable: true, enum: [first, second, third], description: "Required for notify_type reporting_line"}
+                    days_before: {type: integer, minimum: 1, maximum: 365, default: 30}
+                    time_of_day: {type: string, example: "09:00", description: "HH:mm"}
+                    format: {type: string, enum: [one_per_contract, summary], default: one_per_contract}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/expiry-reminders/run:
+  post:
+    tags: [HRMS Expiry Reminders]
+    security: [{bearerAuth: []}]
+    summary: Check or Run Expiry Reminders Now
+    description: |
+      With dry_run = 1 (the default) lists the e-mails that are due now without sending or logging anything.
+      With dry_run = 0 sends them, exactly as the scheduler does every 15 minutes (Kenya time). A notification block is due once its time of day has passed, and each mail is sent once.
+      Mails are only sent in production; elsewhere the items come back as failed with the reason. Access: HRMS admins only.
     requestBody:
       content:
         application/json:
           schema:
             type: object
             properties:
-              name:
-                type: string
-                description: Document type name
-                maxLength: 100
-              code:
-                type: string
-                description: Unique code, e.g. KRA_PIN
-                maxLength: 30
-              category:
-                type: string
-                description: Where the upload is used
-                enum:
-                  - personal_document
-                  - address_proof
-                  - qualification_proof
-                  - training_proof
-                  - other
-              allow_multiple:
-                type: integer
-                enum:
-                  - 0
-                  - 1
-                default: 0
-                description: 1 = several active documents of this type per employee; 0 = a new upload replaces the previous one
-              is_mandatory:
-                type: integer
-                enum:
-                  - 0
-                  - 1
-                default: 0
-                description: Document must be provided by every employee
-              is_active:
-                type: integer
-                enum:
-                  - 0
-                  - 1
-                default: 1
-                description: Active
-              updated_by:
-                type: integer
-                description: Set by the server from the logged-in user
+              dry_run: {type: integer, enum: [0, 1], description: "1 = only list (default), 0 = send"}
+              ignore_time: {type: boolean, description: "Also include blocks whose time of day has not come yet"}
+              reminder_id: {type: integer, description: "Only this reminder"}
     responses:
       "200":
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/expiry-reminders/{id}/test:
+  post:
+    tags: [HRMS Expiry Reminders]
+    security: [{bearerAuth: []}]
+    summary: Send a Test Expiry Reminder E-mail
+    description: |
+      Sends a sample mail of one notification block of the reminder to the address given, marked [TEST]. It uses a real contract that ends in days_before days when there is one, otherwise a sample employee. Nothing is logged, and nobody else is mailed.
+      When the mail service is switched off (non production) the answer is sent = false with the reason. Access: HRMS admins only.
+    parameters:
+      - {in: path, name: id, required: true, description: "Expiry reminder ID", schema: {type: integer}}
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [email]
+            properties:
+              email: {type: string, format: email, description: "Where the test mail goes"}
+              notification_id: {type: integer, description: "Notification block to test (the first when omitted)"}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "404":
+        description: Expiry reminder not found
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/expiry-reminders/{id}:
+  get:
+    tags: [HRMS Expiry Reminders]
+    security: [{bearerAuth: []}]
+    summary: Get Expiry Reminder
+    description: "Single reminder with its notifications (404 when unknown). Access: HRMS admins only."
+    parameters:
+      - {in: path, name: id, required: true, description: "Expiry reminder ID", schema: {type: integer}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+  put:
+    tags: [HRMS Expiry Reminders]
+    security: [{bearerAuth: []}]
+    summary: Update Expiry Reminder
+    description: "Only the fields sent are changed. Access: HRMS admins only."
+    parameters:
+      - {in: path, name: id, required: true, description: "Expiry reminder ID", schema: {type: integer}}
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              title: {type: string, maxLength: 191}
+              description: {type: string, maxLength: 255}
+              contract_type_id: {type: integer, description: "A contract type with an end date"}
+              is_active: {type: integer, enum: [0, 1], default: 1}
+              notifications:
+                type: array
+                minItems: 1
+                maxItems: 10
+                description: "Who gets notified. Sending the array on update replaces the existing blocks."
+                items:
+                  type: object
+                  required: [notify_type]
+                  properties:
+                    notify_type: {type: string, enum: [admin, reporting_line, employee]}
+                    reporting_line: {type: string, nullable: true, enum: [first, second, third], description: "Required for notify_type reporting_line"}
+                    days_before: {type: integer, minimum: 1, maximum: 365, default: 30}
+                    time_of_day: {type: string, example: "09:00", description: "HH:mm"}
+                    format: {type: string, enum: [one_per_contract, summary], default: one_per_contract}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   delete:
-    tags:
-      - HRMS Employee Document Types
-    security:
-      - bearerAuth: []
-    summary: Delete Employee Document Type
-    description: Deletes an unused document type. A type already used by employee documents is deactivated instead.
+    tags: [HRMS Expiry Reminders]
+    security: [{bearerAuth: []}]
+    summary: Delete Expiry Reminder
+    description: "Deletes the reminder and its notifications. Access: HRMS admins only."
     parameters:
-      - in: path
-        name: id
-        required: true
-        description: Document type ID
-        schema:
-          type: integer
+      - {in: path, name: id, required: true, description: "Expiry reminder ID", schema: {type: integer}}
     responses:
       "200":
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/employees/{employee_id}/documents:
@@ -3824,7 +5240,7 @@
     security:
       - bearerAuth: []
     summary: List Employee Documents
-    description: 'Active documents of the employee with their type and verification status, plus `missing_mandatory`: mandatory document types the employee has not uploaded yet.'
+    description: "Active documents of the employee with their type and verification status, plus `missing_mandatory`: mandatory document types the employee has not uploaded yet. Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -3849,6 +5265,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   post:
@@ -3857,7 +5275,7 @@
     security:
       - bearerAuth: []
     summary: Upload Employee Document
-    description: Uploads one typed document (stored in S3 under uploads/employee/{code}). When the type does not allow multiple documents, the previous active document of that type is deactivated.
+    description: "Uploads one typed document (stored in S3 under uploads/employee/{code}). When the type does not allow multiple documents, the previous active document of that type is deactivated. Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -3887,6 +5305,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/employees/{employee_id}/documents/{id}:
@@ -3896,7 +5316,7 @@
     security:
       - bearerAuth: []
     summary: Update Employee Document
-    description: Change the document type of an uploaded document (verification is reset to pending)
+    description: "Change the document type of an uploaded document (verification is reset to pending) Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -3930,6 +5350,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   delete:
@@ -3938,7 +5360,7 @@
     security:
       - bearerAuth: []
     summary: Delete Employee Document
-    description: Soft delete (is_active = 0) a document
+    description: "Soft delete (is_active = 0) a document Access: HRMS admins, or the employee themselves (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -3957,6 +5379,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/employees/{employee_id}/documents/{id}/verification:
@@ -3966,7 +5390,7 @@
     security:
       - bearerAuth: []
     summary: Verify Employee Document
-    description: Verify or reject an uploaded document. Remarks are required when rejecting.
+    description: "Verify or reject an uploaded document. Remarks are required when rejecting. Access: HRMS admins only (403 otherwise)."
     parameters:
       - in: path
         name: employee_id
@@ -4008,6 +5432,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/requisition/lookups:

@@ -6,6 +6,53 @@
 
  * OpenAPI spec version: 1.0.0
  */
+export type GetApiV1ProjectsTotalLeaveCountsParams = {
+  emp_id?: number
+}
+
+export type PutApiV1MasterLeaveRequestTypeIdBodyEntitlementItem = {
+  /** Number of days alloted */
+  days?: string
+  /** Entitlement description */
+  entitlement_desc?: string
+  /** ID of currency for refrence */
+  leave_type_id?: number
+}
+
+export type PutApiV1MasterLeaveRequestTypeIdBody = {
+  /** Entitlement and Number of days for request type */
+  entitlement?: PutApiV1MasterLeaveRequestTypeIdBodyEntitlementItem[]
+  /** Leave Request Type is active or not active */
+  is_active?: number
+  /** Name of the Leave Request Type */
+  name?: string
+}
+
+export type GetApiV1MasterLeaveRequestTypeParams = {
+  page?: number
+  pageSize?: number
+  searchQuery?: string
+  sortDirection?: string
+}
+
+export type PostApiV1MasterLeaveRequestTypeBodyEntitlementItem = {
+  /** Number of days alloted */
+  days: string
+  /** Entitlement description */
+  entitlement_desc?: string
+  /** ID of currency for refrence */
+  leave_type_id: number
+}
+
+export type PostApiV1MasterLeaveRequestTypeBody = {
+  /** Entitlement and Number of days for request type */
+  entitlement?: PostApiV1MasterLeaveRequestTypeBodyEntitlementItem[]
+  /** Leave Request Type is active or not active */
+  is_active?: number
+  /** Name of the Leave Request Type */
+  name: string
+}
+
 export type GetApiV1EmpOtherDeductionsLeavesEmpIdParams = {
   start_date?: string
   end_date?: string
@@ -3625,8 +3672,17 @@ export type GetApiV1HrmsEmployeesEmployeeIdDocumentsParams = {
 }
 
 /**
- * Document must be provided by every employee
+ * 1 removes the current template
  */
+export type PutApiV1HrmsEmployeeDocumentTypesIdBodyRemoveTemplate =
+  (typeof PutApiV1HrmsEmployeeDocumentTypesIdBodyRemoveTemplate)[keyof typeof PutApiV1HrmsEmployeeDocumentTypesIdBodyRemoveTemplate]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsEmployeeDocumentTypesIdBodyRemoveTemplate = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
 export type PutApiV1HrmsEmployeeDocumentTypesIdBodyIsMandatory =
   (typeof PutApiV1HrmsEmployeeDocumentTypesIdBodyIsMandatory)[keyof typeof PutApiV1HrmsEmployeeDocumentTypesIdBodyIsMandatory]
 
@@ -3636,9 +3692,6 @@ export const PutApiV1HrmsEmployeeDocumentTypesIdBodyIsMandatory = {
   NUMBER_1: 1,
 } as const
 
-/**
- * Active
- */
 export type PutApiV1HrmsEmployeeDocumentTypesIdBodyIsActive =
   (typeof PutApiV1HrmsEmployeeDocumentTypesIdBodyIsActive)[keyof typeof PutApiV1HrmsEmployeeDocumentTypesIdBodyIsActive]
 
@@ -3649,8 +3702,17 @@ export const PutApiV1HrmsEmployeeDocumentTypesIdBodyIsActive = {
 } as const
 
 /**
- * Where the upload is used
+ * The document expires
  */
+export type PutApiV1HrmsEmployeeDocumentTypesIdBodyExpires =
+  (typeof PutApiV1HrmsEmployeeDocumentTypesIdBodyExpires)[keyof typeof PutApiV1HrmsEmployeeDocumentTypesIdBodyExpires]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsEmployeeDocumentTypesIdBodyExpires = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
 export type PutApiV1HrmsEmployeeDocumentTypesIdBodyCategory =
   (typeof PutApiV1HrmsEmployeeDocumentTypesIdBodyCategory)[keyof typeof PutApiV1HrmsEmployeeDocumentTypesIdBodyCategory]
 
@@ -3676,24 +3738,42 @@ export const PutApiV1HrmsEmployeeDocumentTypesIdBodyAllowMultiple = {
 } as const
 
 export type PutApiV1HrmsEmployeeDocumentTypesIdBody = {
+  /**
+   * Comma separated, e.g. pdf,png,jpg. Not required when a template is uploaded.
+   * @maxLength 100
+   */
+  accepted_formats?: string
   /** 1 = several active documents of this type per employee; 0 = a new upload replaces the previous one */
   allow_multiple?: PutApiV1HrmsEmployeeDocumentTypesIdBodyAllowMultiple
-  /** Where the upload is used */
   category?: PutApiV1HrmsEmployeeDocumentTypesIdBodyCategory
   /**
-   * Unique code, e.g. KRA_PIN
+   * Unique code (letters, digits, underscore). Generated from the name when not sent.
    * @maxLength 30
    */
   code?: string
-  /** Active */
+  /**
+   * How many uploads are needed
+   * @minimum 1
+   * @maximum 10
+   */
+  copies_required?: number
+  /** Set by the server from the logged-in user */
+  created_by?: number
+  /** @maxLength 255 */
+  description?: string
+  /** The document expires */
+  expires?: PutApiV1HrmsEmployeeDocumentTypesIdBodyExpires
   is_active?: PutApiV1HrmsEmployeeDocumentTypesIdBodyIsActive
-  /** Document must be provided by every employee */
   is_mandatory?: PutApiV1HrmsEmployeeDocumentTypesIdBodyIsMandatory
   /**
-   * Document type name
-   * @maxLength 100
+   * Document name, e.g. KRA PIN
+   * @maxLength 50
    */
   name?: string
+  /** 1 removes the current template */
+  remove_template?: PutApiV1HrmsEmployeeDocumentTypesIdBodyRemoveTemplate
+  /** Optional template file: doc, docx, pdf, jpg, jpeg or png, 10MB at most */
+  template?: Blob
   /** Set by the server from the logged-in user */
   updated_by?: number
 }
@@ -3705,9 +3785,6 @@ export type GetApiV1HrmsEmployeeDocumentTypesActiveParams = {
   category?: string
 }
 
-/**
- * Document must be provided by every employee
- */
 export type PostApiV1HrmsEmployeeDocumentTypesBodyIsMandatory =
   (typeof PostApiV1HrmsEmployeeDocumentTypesBodyIsMandatory)[keyof typeof PostApiV1HrmsEmployeeDocumentTypesBodyIsMandatory]
 
@@ -3717,9 +3794,6 @@ export const PostApiV1HrmsEmployeeDocumentTypesBodyIsMandatory = {
   NUMBER_1: 1,
 } as const
 
-/**
- * Active
- */
 export type PostApiV1HrmsEmployeeDocumentTypesBodyIsActive =
   (typeof PostApiV1HrmsEmployeeDocumentTypesBodyIsActive)[keyof typeof PostApiV1HrmsEmployeeDocumentTypesBodyIsActive]
 
@@ -3730,8 +3804,17 @@ export const PostApiV1HrmsEmployeeDocumentTypesBodyIsActive = {
 } as const
 
 /**
- * Where the upload is used
+ * The document expires
  */
+export type PostApiV1HrmsEmployeeDocumentTypesBodyExpires =
+  (typeof PostApiV1HrmsEmployeeDocumentTypesBodyExpires)[keyof typeof PostApiV1HrmsEmployeeDocumentTypesBodyExpires]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsEmployeeDocumentTypesBodyExpires = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
 export type PostApiV1HrmsEmployeeDocumentTypesBodyCategory =
   (typeof PostApiV1HrmsEmployeeDocumentTypesBodyCategory)[keyof typeof PostApiV1HrmsEmployeeDocumentTypesBodyCategory]
 
@@ -3757,26 +3840,40 @@ export const PostApiV1HrmsEmployeeDocumentTypesBodyAllowMultiple = {
 } as const
 
 export type PostApiV1HrmsEmployeeDocumentTypesBody = {
-  /** 1 = several active documents of this type per employee; 0 = a new upload replaces the previous one */
-  allow_multiple?: PostApiV1HrmsEmployeeDocumentTypesBodyAllowMultiple
-  /** Where the upload is used */
-  category?: PostApiV1HrmsEmployeeDocumentTypesBodyCategory
   /**
-   * Unique code, e.g. KRA_PIN
-   * @maxLength 30
-   */
-  code: string
-  /** Set by the server from the logged-in user */
-  created_by?: number
-  /** Active */
-  is_active?: PostApiV1HrmsEmployeeDocumentTypesBodyIsActive
-  /** Document must be provided by every employee */
-  is_mandatory?: PostApiV1HrmsEmployeeDocumentTypesBodyIsMandatory
-  /**
-   * Document type name
+   * Comma separated, e.g. pdf,png,jpg. Not required when a template is uploaded.
    * @maxLength 100
    */
+  accepted_formats?: string
+  /** 1 = several active documents of this type per employee; 0 = a new upload replaces the previous one */
+  allow_multiple?: PostApiV1HrmsEmployeeDocumentTypesBodyAllowMultiple
+  category?: PostApiV1HrmsEmployeeDocumentTypesBodyCategory
+  /**
+   * Unique code (letters, digits, underscore). Generated from the name when not sent.
+   * @maxLength 30
+   */
+  code?: string
+  /**
+   * How many uploads are needed
+   * @minimum 1
+   * @maximum 10
+   */
+  copies_required?: number
+  /** Set by the server from the logged-in user */
+  created_by?: number
+  /** @maxLength 255 */
+  description?: string
+  /** The document expires */
+  expires?: PostApiV1HrmsEmployeeDocumentTypesBodyExpires
+  is_active?: PostApiV1HrmsEmployeeDocumentTypesBodyIsActive
+  is_mandatory?: PostApiV1HrmsEmployeeDocumentTypesBodyIsMandatory
+  /**
+   * Document name, e.g. KRA PIN
+   * @maxLength 50
+   */
   name: string
+  /** Optional template file: doc, docx, pdf, jpg, jpeg or png, 10MB at most */
+  template?: Blob
 }
 
 export type GetApiV1HrmsEmployeeDocumentTypesParams = {
@@ -3792,6 +3889,296 @@ export type GetApiV1HrmsEmployeeDocumentTypesParams = {
   sortDirection?: string
   is_active?: number
   category?: string
+}
+
+/**
+ * Required for notify_type reporting_line
+ * @nullable
+ */
+export type PutApiV1HrmsExpiryRemindersIdBodyNotificationsItemReportingLine =
+  | (typeof PutApiV1HrmsExpiryRemindersIdBodyNotificationsItemReportingLine)[keyof typeof PutApiV1HrmsExpiryRemindersIdBodyNotificationsItemReportingLine]
+  | null
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsExpiryRemindersIdBodyNotificationsItemReportingLine = {
+  first: 'first',
+  second: 'second',
+  third: 'third',
+} as const
+
+export type PutApiV1HrmsExpiryRemindersIdBodyNotificationsItemNotifyType =
+  (typeof PutApiV1HrmsExpiryRemindersIdBodyNotificationsItemNotifyType)[keyof typeof PutApiV1HrmsExpiryRemindersIdBodyNotificationsItemNotifyType]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsExpiryRemindersIdBodyNotificationsItemNotifyType = {
+  admin: 'admin',
+  reporting_line: 'reporting_line',
+  employee: 'employee',
+} as const
+
+export type PutApiV1HrmsExpiryRemindersIdBodyNotificationsItemFormat =
+  (typeof PutApiV1HrmsExpiryRemindersIdBodyNotificationsItemFormat)[keyof typeof PutApiV1HrmsExpiryRemindersIdBodyNotificationsItemFormat]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsExpiryRemindersIdBodyNotificationsItemFormat = {
+  one_per_contract: 'one_per_contract',
+  summary: 'summary',
+} as const
+
+export type PutApiV1HrmsExpiryRemindersIdBodyNotificationsItem = {
+  /**
+   * @minimum 1
+   * @maximum 365
+   */
+  days_before?: number
+  format?: PutApiV1HrmsExpiryRemindersIdBodyNotificationsItemFormat
+  notify_type: PutApiV1HrmsExpiryRemindersIdBodyNotificationsItemNotifyType
+  /**
+   * Required for notify_type reporting_line
+   * @nullable
+   */
+  reporting_line?: PutApiV1HrmsExpiryRemindersIdBodyNotificationsItemReportingLine
+  /** HH:mm */
+  time_of_day?: string
+}
+
+export type PutApiV1HrmsExpiryRemindersIdBodyIsActive =
+  (typeof PutApiV1HrmsExpiryRemindersIdBodyIsActive)[keyof typeof PutApiV1HrmsExpiryRemindersIdBodyIsActive]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsExpiryRemindersIdBodyIsActive = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PutApiV1HrmsExpiryRemindersIdBody = {
+  /** A contract type with an end date */
+  contract_type_id?: number
+  /** @maxLength 255 */
+  description?: string
+  is_active?: PutApiV1HrmsExpiryRemindersIdBodyIsActive
+  /**
+   * Who gets notified. Sending the array on update replaces the existing blocks.
+   * @minItems 1
+   * @maxItems 10
+   */
+  notifications?: PutApiV1HrmsExpiryRemindersIdBodyNotificationsItem[]
+  /** @maxLength 191 */
+  title?: string
+}
+
+export type PostApiV1HrmsExpiryRemindersIdTestBody = {
+  /** Where the test mail goes */
+  email: string
+  /** Notification block to test (the first when omitted) */
+  notification_id?: number
+}
+
+/**
+ * 1 = only list (default), 0 = send
+ */
+export type PostApiV1HrmsExpiryRemindersRunBodyDryRun =
+  (typeof PostApiV1HrmsExpiryRemindersRunBodyDryRun)[keyof typeof PostApiV1HrmsExpiryRemindersRunBodyDryRun]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsExpiryRemindersRunBodyDryRun = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PostApiV1HrmsExpiryRemindersRunBody = {
+  /** 1 = only list (default), 0 = send */
+  dry_run?: PostApiV1HrmsExpiryRemindersRunBodyDryRun
+  /** Also include blocks whose time of day has not come yet */
+  ignore_time?: boolean
+  /** Only this reminder */
+  reminder_id?: number
+}
+
+export type PostApiV1HrmsExpiryRemindersBody = {
+  /** A contract type with an end date */
+  contract_type_id: number
+  /** @maxLength 255 */
+  description?: string
+  is_active?: PostApiV1HrmsExpiryRemindersBodyIsActive
+  /**
+   * Who gets notified. Sending the array on update replaces the existing blocks.
+   * @minItems 1
+   * @maxItems 10
+   */
+  notifications: PostApiV1HrmsExpiryRemindersBodyNotificationsItem[]
+  /** @maxLength 191 */
+  title: string
+}
+
+/**
+ * Required for notify_type reporting_line
+ * @nullable
+ */
+export type PostApiV1HrmsExpiryRemindersBodyNotificationsItemReportingLine =
+  | (typeof PostApiV1HrmsExpiryRemindersBodyNotificationsItemReportingLine)[keyof typeof PostApiV1HrmsExpiryRemindersBodyNotificationsItemReportingLine]
+  | null
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsExpiryRemindersBodyNotificationsItemReportingLine = {
+  first: 'first',
+  second: 'second',
+  third: 'third',
+} as const
+
+export type PostApiV1HrmsExpiryRemindersBodyNotificationsItemNotifyType =
+  (typeof PostApiV1HrmsExpiryRemindersBodyNotificationsItemNotifyType)[keyof typeof PostApiV1HrmsExpiryRemindersBodyNotificationsItemNotifyType]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsExpiryRemindersBodyNotificationsItemNotifyType = {
+  admin: 'admin',
+  reporting_line: 'reporting_line',
+  employee: 'employee',
+} as const
+
+export type PostApiV1HrmsExpiryRemindersBodyNotificationsItemFormat =
+  (typeof PostApiV1HrmsExpiryRemindersBodyNotificationsItemFormat)[keyof typeof PostApiV1HrmsExpiryRemindersBodyNotificationsItemFormat]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsExpiryRemindersBodyNotificationsItemFormat = {
+  one_per_contract: 'one_per_contract',
+  summary: 'summary',
+} as const
+
+export type PostApiV1HrmsExpiryRemindersBodyNotificationsItem = {
+  /**
+   * @minimum 1
+   * @maximum 365
+   */
+  days_before?: number
+  format?: PostApiV1HrmsExpiryRemindersBodyNotificationsItemFormat
+  notify_type: PostApiV1HrmsExpiryRemindersBodyNotificationsItemNotifyType
+  /**
+   * Required for notify_type reporting_line
+   * @nullable
+   */
+  reporting_line?: PostApiV1HrmsExpiryRemindersBodyNotificationsItemReportingLine
+  /** HH:mm */
+  time_of_day?: string
+}
+
+export type PostApiV1HrmsExpiryRemindersBodyIsActive =
+  (typeof PostApiV1HrmsExpiryRemindersBodyIsActive)[keyof typeof PostApiV1HrmsExpiryRemindersBodyIsActive]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsExpiryRemindersBodyIsActive = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type GetApiV1HrmsExpiryRemindersParams = {
+  search?: string
+  page?: number
+  pageSize?: number
+}
+
+/**
+ * Contracts of this type can be extended (needs has_end_date)
+ */
+export type PutApiV1HrmsContractTypesIdBodyIsExtendable =
+  (typeof PutApiV1HrmsContractTypesIdBodyIsExtendable)[keyof typeof PutApiV1HrmsContractTypesIdBodyIsExtendable]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsContractTypesIdBodyIsExtendable = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PutApiV1HrmsContractTypesIdBodyIsActive =
+  (typeof PutApiV1HrmsContractTypesIdBodyIsActive)[keyof typeof PutApiV1HrmsContractTypesIdBodyIsActive]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsContractTypesIdBodyIsActive = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+/**
+ * Contracts of this type have an end date
+ */
+export type PutApiV1HrmsContractTypesIdBodyHasEndDate =
+  (typeof PutApiV1HrmsContractTypesIdBodyHasEndDate)[keyof typeof PutApiV1HrmsContractTypesIdBodyHasEndDate]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsContractTypesIdBodyHasEndDate = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PutApiV1HrmsContractTypesIdBody = {
+  /** @maxLength 255 */
+  description?: string
+  /** Contracts of this type have an end date */
+  has_end_date?: PutApiV1HrmsContractTypesIdBodyHasEndDate
+  is_active?: PutApiV1HrmsContractTypesIdBodyIsActive
+  /** Contracts of this type can be extended (needs has_end_date) */
+  is_extendable?: PutApiV1HrmsContractTypesIdBodyIsExtendable
+  /** @maxLength 50 */
+  title?: string
+}
+
+/**
+ * Contracts of this type can be extended (needs has_end_date)
+ */
+export type PostApiV1HrmsContractTypesBodyIsExtendable =
+  (typeof PostApiV1HrmsContractTypesBodyIsExtendable)[keyof typeof PostApiV1HrmsContractTypesBodyIsExtendable]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsContractTypesBodyIsExtendable = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PostApiV1HrmsContractTypesBodyIsActive =
+  (typeof PostApiV1HrmsContractTypesBodyIsActive)[keyof typeof PostApiV1HrmsContractTypesBodyIsActive]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsContractTypesBodyIsActive = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+/**
+ * Contracts of this type have an end date
+ */
+export type PostApiV1HrmsContractTypesBodyHasEndDate =
+  (typeof PostApiV1HrmsContractTypesBodyHasEndDate)[keyof typeof PostApiV1HrmsContractTypesBodyHasEndDate]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsContractTypesBodyHasEndDate = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PostApiV1HrmsContractTypesBody = {
+  /** @maxLength 255 */
+  description?: string
+  /** Contracts of this type have an end date */
+  has_end_date?: PostApiV1HrmsContractTypesBodyHasEndDate
+  is_active?: PostApiV1HrmsContractTypesBodyIsActive
+  /** Contracts of this type can be extended (needs has_end_date) */
+  is_extendable?: PostApiV1HrmsContractTypesBodyIsExtendable
+  /** @maxLength 50 */
+  title: string
+}
+
+export type GetApiV1HrmsContractTypesIsActive =
+  (typeof GetApiV1HrmsContractTypesIsActive)[keyof typeof GetApiV1HrmsContractTypesIsActive]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsContractTypesIsActive = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type GetApiV1HrmsContractTypesParams = {
+  search?: string
+  is_active?: GetApiV1HrmsContractTypesIsActive
 }
 
 export type PutApiV1HrmsEmployeesEmployeeIdCertificationsIdBody = {
@@ -4521,11 +4908,722 @@ export type PutApiV1HrmsEmployeesEmployeeIdProfileBody = {
   updated_by?: number
 }
 
+export type PutApiV1HrmsEmployeesEmployeeIdExtras200 = {
+  [key: string]: unknown
+}
+
+/**
+ * @nullable
+ */
+export type PutApiV1HrmsEmployeesEmployeeIdExtrasBodyTitle =
+  | (typeof PutApiV1HrmsEmployeesEmployeeIdExtrasBodyTitle)[keyof typeof PutApiV1HrmsEmployeesEmployeeIdExtrasBodyTitle]
+  | null
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsEmployeesEmployeeIdExtrasBodyTitle = {
+  Mr: 'Mr',
+  Mrs: 'Mrs',
+  Ms: 'Ms',
+  Miss: 'Miss',
+  Dr: 'Dr',
+  Prof: 'Prof',
+} as const
+
+export type PutApiV1HrmsEmployeesEmployeeIdExtrasBodySendLoginDetails =
+  (typeof PutApiV1HrmsEmployeesEmployeeIdExtrasBodySendLoginDetails)[keyof typeof PutApiV1HrmsEmployeesEmployeeIdExtrasBodySendLoginDetails]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsEmployeesEmployeeIdExtrasBodySendLoginDetails = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PutApiV1HrmsEmployeesEmployeeIdExtrasBodyCorporateHealthBenefits =
+  (typeof PutApiV1HrmsEmployeesEmployeeIdExtrasBodyCorporateHealthBenefits)[keyof typeof PutApiV1HrmsEmployeesEmployeeIdExtrasBodyCorporateHealthBenefits]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsEmployeesEmployeeIdExtrasBodyCorporateHealthBenefits =
+  {
+    NUMBER_0: 0,
+    NUMBER_1: 1,
+  } as const
+
+export type PutApiV1HrmsEmployeesEmployeeIdExtrasBody = {
+  corporate_health_benefits?: PutApiV1HrmsEmployeesEmployeeIdExtrasBodyCorporateHealthBenefits
+  /**
+   * @maxItems 10
+   * @nullable
+   */
+  employee_tags?: string[] | null
+  /**
+   * @maxLength 255
+   * @nullable
+   */
+  facebook_url?: string | null
+  /**
+   * @maxLength 255
+   * @nullable
+   */
+  instagram_url?: string | null
+  /**
+   * @maxLength 255
+   * @nullable
+   */
+  linkedin_url?: string | null
+  /**
+   * @maxLength 100
+   * @nullable
+   */
+  pay_group?: string | null
+  /**
+   * @maxLength 2000
+   * @nullable
+   */
+  remarks?: string | null
+  send_login_details?: PutApiV1HrmsEmployeesEmployeeIdExtrasBodySendLoginDetails
+  /** @nullable */
+  title?: PutApiV1HrmsEmployeesEmployeeIdExtrasBodyTitle
+  /**
+   * @maxLength 255
+   * @nullable
+   */
+  twitter_url?: string | null
+}
+
+/**
+ * @nullable
+ */
+export type GetApiV1HrmsEmployeesEmployeeIdExtras200Title =
+  | (typeof GetApiV1HrmsEmployeesEmployeeIdExtras200Title)[keyof typeof GetApiV1HrmsEmployeesEmployeeIdExtras200Title]
+  | null
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsEmployeesEmployeeIdExtras200Title = {
+  Mr: 'Mr',
+  Mrs: 'Mrs',
+  Ms: 'Ms',
+  Miss: 'Miss',
+  Dr: 'Dr',
+  Prof: 'Prof',
+} as const
+
+export type GetApiV1HrmsEmployeesEmployeeIdExtras200SendLoginDetails =
+  (typeof GetApiV1HrmsEmployeesEmployeeIdExtras200SendLoginDetails)[keyof typeof GetApiV1HrmsEmployeesEmployeeIdExtras200SendLoginDetails]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsEmployeesEmployeeIdExtras200SendLoginDetails = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type GetApiV1HrmsEmployeesEmployeeIdExtras200CorporateHealthBenefits =
+  (typeof GetApiV1HrmsEmployeesEmployeeIdExtras200CorporateHealthBenefits)[keyof typeof GetApiV1HrmsEmployeesEmployeeIdExtras200CorporateHealthBenefits]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsEmployeesEmployeeIdExtras200CorporateHealthBenefits = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type GetApiV1HrmsEmployeesEmployeeIdExtras200 = {
+  corporate_health_benefits?: GetApiV1HrmsEmployeesEmployeeIdExtras200CorporateHealthBenefits
+  employee_id?: number
+  /**
+   * @maxItems 10
+   * @nullable
+   */
+  employee_tags?: string[] | null
+  /**
+   * @maxLength 255
+   * @nullable
+   */
+  facebook_url?: string | null
+  /**
+   * @maxLength 255
+   * @nullable
+   */
+  instagram_url?: string | null
+  /**
+   * @maxLength 255
+   * @nullable
+   */
+  linkedin_url?: string | null
+  /**
+   * @maxLength 100
+   * @nullable
+   */
+  pay_group?: string | null
+  /**
+   * @maxLength 2000
+   * @nullable
+   */
+  remarks?: string | null
+  send_login_details?: GetApiV1HrmsEmployeesEmployeeIdExtras200SendLoginDetails
+  /** @nullable */
+  title?: GetApiV1HrmsEmployeesEmployeeIdExtras200Title
+  /**
+   * @maxLength 255
+   * @nullable
+   */
+  twitter_url?: string | null
+}
+
 export type GetApiV1HrmsEmployeesEmployeeIdDetailsParams = {
   /**
    * Comma separated tabs to load: profile, addresses, family, education, experience, certifications, documents, bank. Default: all
    */
   tabs?: string
+}
+
+export type PostApiV1HrmsEmployeesBulkAdd200ErrorsItem = {
+  column?: string
+  message?: string
+  /** Row number in the file (header row is 1) */
+  row?: number
+  value?: string
+}
+
+export type PostApiV1HrmsEmployeesBulkAdd200 = {
+  dry_run?: boolean
+  errors?: PostApiV1HrmsEmployeesBulkAdd200ErrorsItem[]
+  failed_count?: number
+  success_count?: number
+  total_rows?: number
+}
+
+export type PostApiV1HrmsEmployeesBulkAddBody = {
+  /** CSV or XLSX file */
+  file: Blob
+}
+
+export type PostApiV1HrmsEmployeesBulkAddDryRun =
+  (typeof PostApiV1HrmsEmployeesBulkAddDryRun)[keyof typeof PostApiV1HrmsEmployeesBulkAddDryRun]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsEmployeesBulkAddDryRun = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PostApiV1HrmsEmployeesBulkAddParams = {
+  /**
+   * Set to 1 to only validate the file without updating employees
+   */
+  dry_run?: PostApiV1HrmsEmployeesBulkAddDryRun
+}
+
+export type PostApiV1HrmsEmployeesBulkUpload200ErrorsItem = {
+  column?: string
+  message?: string
+  /** Row number in the file (header row is 1) */
+  row?: number
+  value?: string
+}
+
+export type PostApiV1HrmsEmployeesBulkUpload200 = {
+  dry_run?: boolean
+  errors?: PostApiV1HrmsEmployeesBulkUpload200ErrorsItem[]
+  failed_count?: number
+  success_count?: number
+  total_rows?: number
+}
+
+export type PostApiV1HrmsEmployeesBulkUploadBody = {
+  /** CSV or XLSX file */
+  file: Blob
+}
+
+export type PostApiV1HrmsEmployeesBulkUploadDryRun =
+  (typeof PostApiV1HrmsEmployeesBulkUploadDryRun)[keyof typeof PostApiV1HrmsEmployeesBulkUploadDryRun]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsEmployeesBulkUploadDryRun = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PostApiV1HrmsEmployeesBulkUploadParams = {
+  /**
+   * Set to 1 to only validate the file without updating employees
+   */
+  dry_run?: PostApiV1HrmsEmployeesBulkUploadDryRun
+}
+
+export type GetApiV1HrmsEmployeesExportPhoneVerified =
+  (typeof GetApiV1HrmsEmployeesExportPhoneVerified)[keyof typeof GetApiV1HrmsEmployeesExportPhoneVerified]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsEmployeesExportPhoneVerified = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type GetApiV1HrmsEmployeesExportIsActive =
+  (typeof GetApiV1HrmsEmployeesExportIsActive)[keyof typeof GetApiV1HrmsEmployeesExportIsActive]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsEmployeesExportIsActive = {
+  NUMBER_0: '0',
+  NUMBER_1: '1',
+  all: 'all',
+} as const
+
+export type GetApiV1HrmsEmployeesExportEmpContractType =
+  (typeof GetApiV1HrmsEmployeesExportEmpContractType)[keyof typeof GetApiV1HrmsEmployeesExportEmpContractType]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsEmployeesExportEmpContractType = {
+  permanent: 'permanent',
+  temporary: 'temporary',
+} as const
+
+export type GetApiV1HrmsEmployeesExportEmploymentStatus =
+  (typeof GetApiV1HrmsEmployeesExportEmploymentStatus)[keyof typeof GetApiV1HrmsEmployeesExportEmploymentStatus]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsEmployeesExportEmploymentStatus = {
+  unconfirmed: 'unconfirmed',
+  confirmed: 'confirmed',
+} as const
+
+export type GetApiV1HrmsEmployeesExportParams = {
+  /**
+   * Employee name, staff ID or business e-mail
+   */
+  search?: string
+  department_id?: number
+  designation_id?: number
+  office_id?: number
+  paygrade_id?: number
+  employment_status?: GetApiV1HrmsEmployeesExportEmploymentStatus
+  emp_contract_type?: GetApiV1HrmsEmployeesExportEmpContractType
+  /**
+   * 1 = active (default), 0 = inactive / exited, all = both
+   */
+  is_active?: GetApiV1HrmsEmployeesExportIsActive
+  /**
+   * 1 = primary phone verified, 0 = not verified
+   */
+  phone_verified?: GetApiV1HrmsEmployeesExportPhoneVerified
+}
+
+export type GetApiV1HrmsAuditLogsActions200Item = {
+  action?: string
+  module?: string
+}
+
+export type GetApiV1HrmsAuditLogsExportParams = {
+  /**
+   * Initiator or subject name / staff id
+   */
+  search?: string
+  /**
+   * First resource of the route, e.g. employees, leave, exit
+   */
+  module?: string
+  action?: string
+  initiator_id?: number
+  subject_employee_id?: number
+  /**
+   * YYYY-MM-DD, whole day
+   */
+  from_date?: string
+  /**
+   * YYYY-MM-DD, whole day
+   */
+  to_date?: string
+}
+
+export type GetApiV1HrmsAuditLogs200 = {
+  count?: number
+  page?: number
+  pageSize?: number
+  rows?: GetApiV1HrmsAuditLogs200RowsItem[]
+}
+
+/**
+ * @nullable
+ */
+export type GetApiV1HrmsAuditLogs200RowsItemSubject = {
+  code?: string
+  /** @nullable */
+  designation?: string | null
+  employee_name?: string
+  id?: number
+  /** @nullable */
+  profile_image?: string | null
+} | null
+
+/**
+ * @nullable
+ */
+export type GetApiV1HrmsAuditLogs200RowsItemInitiator = {
+  code?: string
+  /** @nullable */
+  designation?: string | null
+  employee_name?: string
+  id?: number
+  /** @nullable */
+  profile_image?: string | null
+} | null
+
+/**
+ * @nullable
+ */
+export type GetApiV1HrmsAuditLogs200RowsItemDetails = {
+  [key: string]: unknown
+} | null
+
+export type GetApiV1HrmsAuditLogs200RowsItem = {
+  action?: string
+  created_at?: string
+  /** @nullable */
+  description?: string | null
+  /** @nullable */
+  details?: GetApiV1HrmsAuditLogs200RowsItemDetails
+  id?: number
+  /** @nullable */
+  initiator?: GetApiV1HrmsAuditLogs200RowsItemInitiator
+  /** @nullable */
+  ip_address?: string | null
+  module?: string
+  /** @nullable */
+  subject?: GetApiV1HrmsAuditLogs200RowsItemSubject
+}
+
+export type GetApiV1HrmsAuditLogsParams = {
+  /**
+   * Initiator or subject name / staff id
+   */
+  search?: string
+  /**
+   * First resource of the route, e.g. employees, leave, exit
+   */
+  module?: string
+  action?: string
+  initiator_id?: number
+  subject_employee_id?: number
+  /**
+   * YYYY-MM-DD, whole day
+   */
+  from_date?: string
+  /**
+   * YYYY-MM-DD, whole day
+   */
+  to_date?: string
+  page?: number
+  pageSize?: number
+}
+
+export type PutApiV1HrmsWorkDays200 = {
+  saved?: number
+}
+
+export type PutApiV1HrmsWorkDaysBodyTargetType =
+  (typeof PutApiV1HrmsWorkDaysBodyTargetType)[keyof typeof PutApiV1HrmsWorkDaysBodyTargetType]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsWorkDaysBodyTargetType = {
+  department: 'department',
+  paygrade: 'paygrade',
+} as const
+
+export type PutApiV1HrmsWorkDaysBodyItemsItemWednesday =
+  (typeof PutApiV1HrmsWorkDaysBodyItemsItemWednesday)[keyof typeof PutApiV1HrmsWorkDaysBodyItemsItemWednesday]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsWorkDaysBodyItemsItemWednesday = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PutApiV1HrmsWorkDaysBodyItemsItemTuesday =
+  (typeof PutApiV1HrmsWorkDaysBodyItemsItemTuesday)[keyof typeof PutApiV1HrmsWorkDaysBodyItemsItemTuesday]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsWorkDaysBodyItemsItemTuesday = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PutApiV1HrmsWorkDaysBodyItemsItemThursday =
+  (typeof PutApiV1HrmsWorkDaysBodyItemsItemThursday)[keyof typeof PutApiV1HrmsWorkDaysBodyItemsItemThursday]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsWorkDaysBodyItemsItemThursday = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PutApiV1HrmsWorkDaysBodyItemsItemSunday =
+  (typeof PutApiV1HrmsWorkDaysBodyItemsItemSunday)[keyof typeof PutApiV1HrmsWorkDaysBodyItemsItemSunday]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsWorkDaysBodyItemsItemSunday = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PutApiV1HrmsWorkDaysBodyItemsItemSaturday =
+  (typeof PutApiV1HrmsWorkDaysBodyItemsItemSaturday)[keyof typeof PutApiV1HrmsWorkDaysBodyItemsItemSaturday]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsWorkDaysBodyItemsItemSaturday = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PutApiV1HrmsWorkDaysBodyItemsItemMonday =
+  (typeof PutApiV1HrmsWorkDaysBodyItemsItemMonday)[keyof typeof PutApiV1HrmsWorkDaysBodyItemsItemMonday]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsWorkDaysBodyItemsItemMonday = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PutApiV1HrmsWorkDaysBodyItemsItemFriday =
+  (typeof PutApiV1HrmsWorkDaysBodyItemsItemFriday)[keyof typeof PutApiV1HrmsWorkDaysBodyItemsItemFriday]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsWorkDaysBodyItemsItemFriday = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PutApiV1HrmsWorkDaysBodyItemsItem = {
+  friday?: PutApiV1HrmsWorkDaysBodyItemsItemFriday
+  monday?: PutApiV1HrmsWorkDaysBodyItemsItemMonday
+  saturday?: PutApiV1HrmsWorkDaysBodyItemsItemSaturday
+  sunday?: PutApiV1HrmsWorkDaysBodyItemsItemSunday
+  target_id: number
+  thursday?: PutApiV1HrmsWorkDaysBodyItemsItemThursday
+  tuesday?: PutApiV1HrmsWorkDaysBodyItemsItemTuesday
+  wednesday?: PutApiV1HrmsWorkDaysBodyItemsItemWednesday
+}
+
+export type PutApiV1HrmsWorkDaysBody = {
+  items: PutApiV1HrmsWorkDaysBodyItemsItem[]
+  target_type: PutApiV1HrmsWorkDaysBodyTargetType
+}
+
+export type GetApiV1HrmsWorkDays200 = {
+  count?: number
+  rows?: GetApiV1HrmsWorkDays200RowsItem[]
+  target_type?: string
+}
+
+export type GetApiV1HrmsWorkDays200RowsItemWednesday =
+  (typeof GetApiV1HrmsWorkDays200RowsItemWednesday)[keyof typeof GetApiV1HrmsWorkDays200RowsItemWednesday]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsWorkDays200RowsItemWednesday = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type GetApiV1HrmsWorkDays200RowsItemTuesday =
+  (typeof GetApiV1HrmsWorkDays200RowsItemTuesday)[keyof typeof GetApiV1HrmsWorkDays200RowsItemTuesday]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsWorkDays200RowsItemTuesday = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type GetApiV1HrmsWorkDays200RowsItemThursday =
+  (typeof GetApiV1HrmsWorkDays200RowsItemThursday)[keyof typeof GetApiV1HrmsWorkDays200RowsItemThursday]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsWorkDays200RowsItemThursday = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type GetApiV1HrmsWorkDays200RowsItemSunday =
+  (typeof GetApiV1HrmsWorkDays200RowsItemSunday)[keyof typeof GetApiV1HrmsWorkDays200RowsItemSunday]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsWorkDays200RowsItemSunday = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type GetApiV1HrmsWorkDays200RowsItemSaturday =
+  (typeof GetApiV1HrmsWorkDays200RowsItemSaturday)[keyof typeof GetApiV1HrmsWorkDays200RowsItemSaturday]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsWorkDays200RowsItemSaturday = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type GetApiV1HrmsWorkDays200RowsItemMonday =
+  (typeof GetApiV1HrmsWorkDays200RowsItemMonday)[keyof typeof GetApiV1HrmsWorkDays200RowsItemMonday]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsWorkDays200RowsItemMonday = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type GetApiV1HrmsWorkDays200RowsItemFriday =
+  (typeof GetApiV1HrmsWorkDays200RowsItemFriday)[keyof typeof GetApiV1HrmsWorkDays200RowsItemFriday]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsWorkDays200RowsItemFriday = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type GetApiV1HrmsWorkDays200RowsItem = {
+  friday?: GetApiV1HrmsWorkDays200RowsItemFriday
+  monday?: GetApiV1HrmsWorkDays200RowsItemMonday
+  name?: string
+  saturday?: GetApiV1HrmsWorkDays200RowsItemSaturday
+  sunday?: GetApiV1HrmsWorkDays200RowsItemSunday
+  target_id?: number
+  thursday?: GetApiV1HrmsWorkDays200RowsItemThursday
+  tuesday?: GetApiV1HrmsWorkDays200RowsItemTuesday
+  wednesday?: GetApiV1HrmsWorkDays200RowsItemWednesday
+}
+
+export type GetApiV1HrmsWorkDaysTargetType =
+  (typeof GetApiV1HrmsWorkDaysTargetType)[keyof typeof GetApiV1HrmsWorkDaysTargetType]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsWorkDaysTargetType = {
+  department: 'department',
+  paygrade: 'paygrade',
+} as const
+
+export type GetApiV1HrmsWorkDaysParams = {
+  target_type: GetApiV1HrmsWorkDaysTargetType
+  search?: string
+}
+
+export type GetApiV1HrmsEmployees200RowsItemIsActive =
+  (typeof GetApiV1HrmsEmployees200RowsItemIsActive)[keyof typeof GetApiV1HrmsEmployees200RowsItemIsActive]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsEmployees200RowsItemIsActive = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+/**
+ * @nullable
+ */
+export type GetApiV1HrmsEmployees200RowsItemEmploymentStatus =
+  | (typeof GetApiV1HrmsEmployees200RowsItemEmploymentStatus)[keyof typeof GetApiV1HrmsEmployees200RowsItemEmploymentStatus]
+  | null
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsEmployees200RowsItemEmploymentStatus = {
+  unconfirmed: 'unconfirmed',
+  confirmed: 'confirmed',
+} as const
+
+export type GetApiV1HrmsEmployees200RowsItem = {
+  code?: string
+  /** @nullable */
+  confirmation_date?: string | null
+  /** @nullable */
+  contract_end_date?: string | null
+  /** @nullable */
+  contract_start_date?: string | null
+  /** @nullable */
+  department?: string | null
+  /** @nullable */
+  designation?: string | null
+  /** @nullable */
+  emp_comm_business_email?: string | null
+  /** @nullable */
+  emp_comm_tel_number?: string | null
+  /** @nullable */
+  emp_contract_type?: string | null
+  /** @nullable */
+  emp_join_date?: string | null
+  employee_name?: string
+  /** @nullable */
+  employment_status?: GetApiV1HrmsEmployees200RowsItemEmploymentStatus
+  id?: number
+  is_active?: GetApiV1HrmsEmployees200RowsItemIsActive
+  /** @nullable */
+  office?: string | null
+  /** @nullable */
+  paygrade?: string | null
+  phone_verified?: boolean
+  /** @nullable */
+  profile_image?: string | null
+}
+
+export type GetApiV1HrmsEmployees200 = {
+  /** Total employees matching the filters */
+  count?: number
+  page?: number
+  pageSize?: number
+  rows?: GetApiV1HrmsEmployees200RowsItem[]
+}
+
+export type GetApiV1HrmsEmployeesPhoneVerified =
+  (typeof GetApiV1HrmsEmployeesPhoneVerified)[keyof typeof GetApiV1HrmsEmployeesPhoneVerified]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsEmployeesPhoneVerified = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type GetApiV1HrmsEmployeesIsActive =
+  (typeof GetApiV1HrmsEmployeesIsActive)[keyof typeof GetApiV1HrmsEmployeesIsActive]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsEmployeesIsActive = {
+  NUMBER_0: '0',
+  NUMBER_1: '1',
+  all: 'all',
+} as const
+
+export type GetApiV1HrmsEmployeesEmpContractType =
+  (typeof GetApiV1HrmsEmployeesEmpContractType)[keyof typeof GetApiV1HrmsEmployeesEmpContractType]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsEmployeesEmpContractType = {
+  permanent: 'permanent',
+  temporary: 'temporary',
+} as const
+
+export type GetApiV1HrmsEmployeesEmploymentStatus =
+  (typeof GetApiV1HrmsEmployeesEmploymentStatus)[keyof typeof GetApiV1HrmsEmployeesEmploymentStatus]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsEmployeesEmploymentStatus = {
+  unconfirmed: 'unconfirmed',
+  confirmed: 'confirmed',
+} as const
+
+export type GetApiV1HrmsEmployeesParams = {
+  page?: number
+  pageSize?: number
+  /**
+   * Employee name, staff ID or business e-mail
+   */
+  search?: string
+  department_id?: number
+  designation_id?: number
+  office_id?: number
+  paygrade_id?: number
+  employment_status?: GetApiV1HrmsEmployeesEmploymentStatus
+  emp_contract_type?: GetApiV1HrmsEmployeesEmpContractType
+  /**
+   * 1 = active (default), 0 = inactive / exited, all = both
+   */
+  is_active?: GetApiV1HrmsEmployeesIsActive
+  /**
+   * 1 = primary phone verified, 0 = not verified
+   */
+  phone_verified?: GetApiV1HrmsEmployeesPhoneVerified
 }
 
 export type PutApiV1HrmsAnnouncementsIdBodyReceiveInAppNotification =
@@ -4873,6 +5971,43 @@ export type GetApiV1HrmsExitOverviewParams = {
   to?: string
 }
 
+export type PostApiV1HrmsEmployeeContractsBulkExtend200ErrorsItem = {
+  column?: string
+  message?: string
+  /** Row number in the file (header row is 1) */
+  row?: number
+  value?: string
+}
+
+export type PostApiV1HrmsEmployeeContractsBulkExtend200 = {
+  dry_run?: boolean
+  errors?: PostApiV1HrmsEmployeeContractsBulkExtend200ErrorsItem[]
+  failed_count?: number
+  success_count?: number
+  total_rows?: number
+}
+
+export type PostApiV1HrmsEmployeeContractsBulkExtendBody = {
+  /** CSV or XLSX file */
+  file: Blob
+}
+
+export type PostApiV1HrmsEmployeeContractsBulkExtendDryRun =
+  (typeof PostApiV1HrmsEmployeeContractsBulkExtendDryRun)[keyof typeof PostApiV1HrmsEmployeeContractsBulkExtendDryRun]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsEmployeeContractsBulkExtendDryRun = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PostApiV1HrmsEmployeeContractsBulkExtendParams = {
+  /**
+   * Set to 1 to only validate the file without saving anything
+   */
+  dry_run?: PostApiV1HrmsEmployeeContractsBulkExtendDryRun
+}
+
 export type PostApiV1HrmsEmployeeContractsBulkUpload200ErrorsItem = {
   column?: string
   message?: string
@@ -4908,6 +6043,153 @@ export type PostApiV1HrmsEmployeeContractsBulkUploadParams = {
    * Set to 1 to only validate the file without updating employees
    */
   dry_run?: PostApiV1HrmsEmployeeContractsBulkUploadDryRun
+}
+
+export type PutApiV1HrmsEmployeeContractsIdBody = {
+  /** @nullable */
+  annual_gross_salary?: number | null
+  /** @nullable */
+  contract_end_date?: string | null
+  contract_start_date?: string
+  contract_type?: string
+  /**
+   * Pay grade (the designation)
+   * @nullable
+   */
+  designation_id?: number | null
+  /** @nullable */
+  employment_start_date?: string | null
+  /**
+   * @maxLength 2000
+   * @nullable
+   */
+  remarks?: string | null
+}
+
+export type PutApiV1HrmsEmployeeContractsEmployeeEmployeeIdEmploymentStartBody =
+  {
+    employment_start_date: string
+  }
+
+export type PutApiV1HrmsEmployeeContractsEmployeeEmployeeIdSupervisorsBody = {
+  /** @nullable */
+  line_manager_id?: number | null
+  /** @nullable */
+  partner_id?: number | null
+}
+
+export type PostApiV1HrmsEmployeeContractsBody = {
+  /** @nullable */
+  annual_gross_salary?: number | null
+  /** @nullable */
+  contract_end_date?: string | null
+  contract_start_date: string
+  /** Title of a contract type */
+  contract_type: string
+  /**
+   * Pay grade (the designation)
+   * @nullable
+   */
+  designation_id?: number | null
+  employee_id: number
+  /** @nullable */
+  employment_start_date?: string | null
+  /**
+   * @maxLength 2000
+   * @nullable
+   */
+  remarks?: string | null
+}
+
+export type GetApiV1HrmsEmployeeContractsScope =
+  (typeof GetApiV1HrmsEmployeeContractsScope)[keyof typeof GetApiV1HrmsEmployeeContractsScope]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsEmployeeContractsScope = {
+  active: 'active',
+  inactive: 'inactive',
+  expiring: 'expiring',
+  all: 'all',
+} as const
+
+export type GetApiV1HrmsEmployeeContractsParams = {
+  search?: string
+  department_id?: number
+  contract_type?: string
+  scope?: GetApiV1HrmsEmployeeContractsScope
+  page?: number
+  pageSize?: number
+}
+
+export type PutApiV1HrmsEmployeeGroupsIdBodyIsActive =
+  (typeof PutApiV1HrmsEmployeeGroupsIdBodyIsActive)[keyof typeof PutApiV1HrmsEmployeeGroupsIdBodyIsActive]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsEmployeeGroupsIdBodyIsActive = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PutApiV1HrmsEmployeeGroupsIdBody = {
+  /** @nullable */
+  department_id?: number | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  description?: string | null
+  employee_ids?: number[]
+  /** @nullable */
+  group_leader_id?: number | null
+  /**
+   * @maxLength 50
+   * @nullable
+   */
+  group_type?: string | null
+  is_active?: PutApiV1HrmsEmployeeGroupsIdBodyIsActive
+  /** @maxLength 150 */
+  name?: string
+  /** @nullable */
+  supervisor_id?: number | null
+}
+
+export type PostApiV1HrmsEmployeeGroupsBodyIsActive =
+  (typeof PostApiV1HrmsEmployeeGroupsBodyIsActive)[keyof typeof PostApiV1HrmsEmployeeGroupsBodyIsActive]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsEmployeeGroupsBodyIsActive = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PostApiV1HrmsEmployeeGroupsBody = {
+  /** @nullable */
+  department_id?: number | null
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  description?: string | null
+  employee_ids?: number[]
+  /** @nullable */
+  group_leader_id?: number | null
+  /**
+   * @maxLength 50
+   * @nullable
+   */
+  group_type?: string | null
+  is_active?: PostApiV1HrmsEmployeeGroupsBodyIsActive
+  /** @maxLength 150 */
+  name: string
+  /** @nullable */
+  supervisor_id?: number | null
+}
+
+export type GetApiV1HrmsEmployeeGroupsParams = {
+  search?: string
+  group_type?: string
+  page?: number
+  pageSize?: number
 }
 
 /**
@@ -7052,42 +8334,6 @@ export type PutApiV1LeaveRequestIdBodyApproverItem = {
   leave_req_id?: number
 }
 
-export type PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor =
-  (typeof PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor)[keyof typeof PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor]
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
-export const PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor = {
-  Self: 'Self',
-  Family: 'Family',
-  Both: 'Both',
-} as const
-
-export type PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy =
-  (typeof PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy)[keyof typeof PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy]
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
-export const PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy = {
-  Company: 'Company',
-  Own: 'Own',
-} as const
-
-export type PutApiV1LeaveRequestIdBodyAirTicketDetailsItem = {
-  /** ID of airlines for refrence */
-  airline_id?: number
-  /** Entitled Sector */
-  entitled_sector?: string
-  /** Number of tickets */
-  entitled_tickets?: number
-  /** ID of leave request for refrence */
-  leave_req_id?: number
-  /** ID of passage for refrence */
-  passage?: number
-  /** Shortage Days */
-  shortage_days?: number
-  ticket_by?: PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy
-  ticket_for?: PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor
-}
-
 export type PutApiV1LeaveRequestIdBody = {
   /** Boolean Value */
   air_ticket?: boolean
@@ -7145,6 +8391,42 @@ export type PutApiV1LeaveRequestIdBody = {
   updated_by?: number
 }
 
+export type PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor =
+  (typeof PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor)[keyof typeof PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor = {
+  Self: 'Self',
+  Family: 'Family',
+  Both: 'Both',
+} as const
+
+export type PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy =
+  (typeof PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy)[keyof typeof PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy = {
+  Company: 'Company',
+  Own: 'Own',
+} as const
+
+export type PutApiV1LeaveRequestIdBodyAirTicketDetailsItem = {
+  /** ID of airlines for refrence */
+  airline_id?: number
+  /** Entitled Sector */
+  entitled_sector?: string
+  /** Number of tickets */
+  entitled_tickets?: number
+  /** ID of leave request for refrence */
+  leave_req_id?: number
+  /** ID of passage for refrence */
+  passage?: number
+  /** Shortage Days */
+  shortage_days?: number
+  ticket_by?: PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy
+  ticket_for?: PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor
+}
+
 export type GetApiV1LeaveRequestParams = {
   page?: number
   pageSize?: number
@@ -7182,6 +8464,42 @@ export type PostApiV1LeaveRequestBodyApproverItem = {
   is_active?: number
   /** ID of query for refrence */
   leave_req_id?: number
+}
+
+export type PostApiV1LeaveRequestBodyAirTicketDetailsItemTicketFor =
+  (typeof PostApiV1LeaveRequestBodyAirTicketDetailsItemTicketFor)[keyof typeof PostApiV1LeaveRequestBodyAirTicketDetailsItemTicketFor]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1LeaveRequestBodyAirTicketDetailsItemTicketFor = {
+  Self: 'Self',
+  Family: 'Family',
+  Both: 'Both',
+} as const
+
+export type PostApiV1LeaveRequestBodyAirTicketDetailsItemTicketBy =
+  (typeof PostApiV1LeaveRequestBodyAirTicketDetailsItemTicketBy)[keyof typeof PostApiV1LeaveRequestBodyAirTicketDetailsItemTicketBy]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1LeaveRequestBodyAirTicketDetailsItemTicketBy = {
+  Company: 'Company',
+  Own: 'Own',
+} as const
+
+export type PostApiV1LeaveRequestBodyAirTicketDetailsItem = {
+  /** ID of airlines for refrence */
+  airline_id?: number
+  /** Entitled Sector */
+  entitled_sector?: string
+  /** Number of tickets */
+  entitled_tickets?: number
+  /** ID of leave request for refrence */
+  leave_req_id?: number
+  /** ID of passage for refrence */
+  passage?: number
+  /** Shortage Days */
+  shortage_days?: number
+  ticket_by?: PostApiV1LeaveRequestBodyAirTicketDetailsItemTicketBy
+  ticket_for?: PostApiV1LeaveRequestBodyAirTicketDetailsItemTicketFor
 }
 
 export type PostApiV1LeaveRequestBody = {
@@ -7245,42 +8563,6 @@ export type PostApiV1LeaveRequestBody = {
   total_days?: number
   updated_at?: string
   updated_by?: number
-}
-
-export type PostApiV1LeaveRequestBodyAirTicketDetailsItemTicketFor =
-  (typeof PostApiV1LeaveRequestBodyAirTicketDetailsItemTicketFor)[keyof typeof PostApiV1LeaveRequestBodyAirTicketDetailsItemTicketFor]
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
-export const PostApiV1LeaveRequestBodyAirTicketDetailsItemTicketFor = {
-  Self: 'Self',
-  Family: 'Family',
-  Both: 'Both',
-} as const
-
-export type PostApiV1LeaveRequestBodyAirTicketDetailsItemTicketBy =
-  (typeof PostApiV1LeaveRequestBodyAirTicketDetailsItemTicketBy)[keyof typeof PostApiV1LeaveRequestBodyAirTicketDetailsItemTicketBy]
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
-export const PostApiV1LeaveRequestBodyAirTicketDetailsItemTicketBy = {
-  Company: 'Company',
-  Own: 'Own',
-} as const
-
-export type PostApiV1LeaveRequestBodyAirTicketDetailsItem = {
-  /** ID of airlines for refrence */
-  airline_id?: number
-  /** Entitled Sector */
-  entitled_sector?: string
-  /** Number of tickets */
-  entitled_tickets?: number
-  /** ID of leave request for refrence */
-  leave_req_id?: number
-  /** ID of passage for refrence */
-  passage?: number
-  /** Shortage Days */
-  shortage_days?: number
-  ticket_by?: PostApiV1LeaveRequestBodyAirTicketDetailsItemTicketBy
-  ticket_for?: PostApiV1LeaveRequestBodyAirTicketDetailsItemTicketFor
 }
 
 export type PutApiV1LeavePlansIdBodyApproverItem = {
@@ -7389,6 +8671,11 @@ export type GetApiV1Health200 = {
 export type SuccessResponse = Success
 
 /**
+ * The caller is not allowed to do this (HR admin only, or not the employee's own record)
+ */
+export type ForbiddenResponse = CommonError
+
+/**
  * Unauthorised access
  */
 export type UnauthorizedAccessResponse = UnauthorizedAccess
@@ -7415,19 +8702,6 @@ export interface Success {
   readonly success?: boolean
 }
 
-/**
- * Amount in KES and optional foreign currency (USD when currency_id is 1).
- */
-export interface PayslipCurrencyAmount {
-  /**
-   * Foreign currency amount; null when currency_id is not 1.
-   * @nullable
-   */
-  foreign?: number | null
-  /** @nullable */
-  kes?: number | null
-}
-
 export type PayslipViewSummary = {
   gross_pay?: PayslipCurrencyAmount
   net_pay?: PayslipCurrencyAmount
@@ -7450,11 +8724,6 @@ export type PayslipViewOrganization = {
   phone?: string
 }
 
-export type PayslipViewEmployerContributions = {
-  housing_levy?: PayslipCurrencyAmount
-  nssf?: PayslipCurrencyAmount
-}
-
 export type PayslipViewEmployee = {
   bank_account?: string
   bank_branch?: string
@@ -7469,29 +8738,6 @@ export type PayslipViewEmployee = {
   payroll_month?: string
   pin?: string
   shif?: string
-}
-
-export interface PayslipLineItem {
-  /** @nullable */
-  foreign?: number | null
-  /** @nullable */
-  kes?: number | null
-  label?: string
-}
-
-export type PayslipViewEarnings = {
-  additional?: PayslipLineItem[]
-  basic_pay?: PayslipCurrencyAmount
-  total_earnings?: PayslipCurrencyAmount
-}
-
-export type PayslipViewDeductions = {
-  additional?: PayslipLineItem[]
-  housing_levy?: PayslipCurrencyAmount
-  nssf?: PayslipCurrencyAmount
-  paye?: PayslipCurrencyAmount
-  shif?: PayslipCurrencyAmount
-  total?: PayslipCurrencyAmount
 }
 
 /**
@@ -7514,6 +8760,47 @@ export interface PayslipView {
   organization?: PayslipViewOrganization
   other_information?: PayslipViewOtherInformation
   summary?: PayslipViewSummary
+}
+
+export interface PayslipLineItem {
+  /** @nullable */
+  foreign?: number | null
+  /** @nullable */
+  kes?: number | null
+  label?: string
+}
+
+/**
+ * Amount in KES and optional foreign currency (USD when currency_id is 1).
+ */
+export interface PayslipCurrencyAmount {
+  /**
+   * Foreign currency amount; null when currency_id is not 1.
+   * @nullable
+   */
+  foreign?: number | null
+  /** @nullable */
+  kes?: number | null
+}
+
+export type PayslipViewEmployerContributions = {
+  housing_levy?: PayslipCurrencyAmount
+  nssf?: PayslipCurrencyAmount
+}
+
+export type PayslipViewEarnings = {
+  additional?: PayslipLineItem[]
+  basic_pay?: PayslipCurrencyAmount
+  total_earnings?: PayslipCurrencyAmount
+}
+
+export type PayslipViewDeductions = {
+  additional?: PayslipLineItem[]
+  housing_levy?: PayslipCurrencyAmount
+  nssf?: PayslipCurrencyAmount
+  paye?: PayslipCurrencyAmount
+  shif?: PayslipCurrencyAmount
+  total?: PayslipCurrencyAmount
 }
 
 export interface UnauthorizedAccess {

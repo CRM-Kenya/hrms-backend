@@ -38,15 +38,27 @@ import type {
   GetApiV1HrmsAdminAccessAdminsParams,
   GetApiV1HrmsAdminAccessParams,
   GetApiV1HrmsAnnouncementsParams,
+  GetApiV1HrmsAuditLogs200,
+  GetApiV1HrmsAuditLogsActions200Item,
+  GetApiV1HrmsAuditLogsExportParams,
+  GetApiV1HrmsAuditLogsParams,
+  GetApiV1HrmsContractTypesParams,
+  GetApiV1HrmsEmployeeContractsParams,
   GetApiV1HrmsEmployeeDocumentTypesActiveParams,
   GetApiV1HrmsEmployeeDocumentTypesParams,
+  GetApiV1HrmsEmployeeGroupsParams,
+  GetApiV1HrmsEmployees200,
   GetApiV1HrmsEmployeesEmployeeIdDetailsParams,
   GetApiV1HrmsEmployeesEmployeeIdDocumentsParams,
+  GetApiV1HrmsEmployeesEmployeeIdExtras200,
   GetApiV1HrmsEmployeesEmployeeIdFamilyParams,
+  GetApiV1HrmsEmployeesExportParams,
+  GetApiV1HrmsEmployeesParams,
   GetApiV1HrmsExitExpiringContractsParams,
   GetApiV1HrmsExitHistoryParams,
   GetApiV1HrmsExitOverviewParams,
   GetApiV1HrmsExitRequestsParams,
+  GetApiV1HrmsExpiryRemindersParams,
   GetApiV1HrmsLeaveAdditionalDaysParams,
   GetApiV1HrmsLeaveBalancesExportParams,
   GetApiV1HrmsLeaveBalancesParams,
@@ -78,11 +90,15 @@ import type {
   GetApiV1HrmsSurveyQuestionsActiveParams,
   GetApiV1HrmsSurveyQuestionsParams,
   GetApiV1HrmsSurveysParams,
+  GetApiV1HrmsWorkDays200,
+  GetApiV1HrmsWorkDaysParams,
   GetApiV1HrmsWorkflowsParams,
   GetApiV1LeavePlansParams,
   GetApiV1LeaveRequestParams,
   GetApiV1MasterHolidaySettingParams,
+  GetApiV1MasterLeaveRequestTypeParams,
   GetApiV1NotificationTemplateParams,
+  GetApiV1ProjectsTotalLeaveCountsParams,
   PostApiV1EmpAdvanceBody,
   PostApiV1EmpCsrDeductionsBody,
   PostApiV1EmpHelbDeductionsBody,
@@ -100,10 +116,22 @@ import type {
   PostApiV1FinalSettlementCalculateBody,
   PostApiV1HrmsAdminAccessBody,
   PostApiV1HrmsAnnouncementsBody,
+  PostApiV1HrmsContractTypesBody,
+  PostApiV1HrmsEmployeeContractsBody,
+  PostApiV1HrmsEmployeeContractsBulkExtend200,
+  PostApiV1HrmsEmployeeContractsBulkExtendBody,
+  PostApiV1HrmsEmployeeContractsBulkExtendParams,
   PostApiV1HrmsEmployeeContractsBulkUpload200,
   PostApiV1HrmsEmployeeContractsBulkUploadBody,
   PostApiV1HrmsEmployeeContractsBulkUploadParams,
   PostApiV1HrmsEmployeeDocumentTypesBody,
+  PostApiV1HrmsEmployeeGroupsBody,
+  PostApiV1HrmsEmployeesBulkAdd200,
+  PostApiV1HrmsEmployeesBulkAddBody,
+  PostApiV1HrmsEmployeesBulkAddParams,
+  PostApiV1HrmsEmployeesBulkUpload200,
+  PostApiV1HrmsEmployeesBulkUploadBody,
+  PostApiV1HrmsEmployeesBulkUploadParams,
   PostApiV1HrmsEmployeesEmployeeIdAddressesBody,
   PostApiV1HrmsEmployeesEmployeeIdCertificationsBody,
   PostApiV1HrmsEmployeesEmployeeIdDocumentsBody,
@@ -114,6 +142,9 @@ import type {
   PostApiV1HrmsExitRequestsBody,
   PostApiV1HrmsExitRequestsIdDecisionBody,
   PostApiV1HrmsExitRequestsIdExitEmployeeBody,
+  PostApiV1HrmsExpiryRemindersBody,
+  PostApiV1HrmsExpiryRemindersIdTestBody,
+  PostApiV1HrmsExpiryRemindersRunBody,
   PostApiV1HrmsLeaveAdditionalDaysBody,
   PostApiV1HrmsLeaveAdditionalDaysBulkActionBody,
   PostApiV1HrmsLeaveAdditionalDaysBulkUploadBody,
@@ -149,6 +180,7 @@ import type {
   PostApiV1LeavePlansBody,
   PostApiV1LeaveRequestBody,
   PostApiV1MasterHolidaySettingBody,
+  PostApiV1MasterLeaveRequestTypeBody,
   PostApiV1NotificationTemplateBody,
   PostApiV1NotificationsBody,
   PostApiV1RulesBody,
@@ -173,16 +205,24 @@ import type {
   PutApiV1HrmsAdminAccessAdminsEmployeeIdBody,
   PutApiV1HrmsAdminAccessIdBody,
   PutApiV1HrmsAnnouncementsIdBody,
+  PutApiV1HrmsContractTypesIdBody,
+  PutApiV1HrmsEmployeeContractsEmployeeEmployeeIdEmploymentStartBody,
+  PutApiV1HrmsEmployeeContractsEmployeeEmployeeIdSupervisorsBody,
+  PutApiV1HrmsEmployeeContractsIdBody,
   PutApiV1HrmsEmployeeDocumentTypesIdBody,
+  PutApiV1HrmsEmployeeGroupsIdBody,
   PutApiV1HrmsEmployeesEmployeeIdAddressesIdBody,
   PutApiV1HrmsEmployeesEmployeeIdCertificationsIdBody,
   PutApiV1HrmsEmployeesEmployeeIdDocumentsIdBody,
   PutApiV1HrmsEmployeesEmployeeIdDocumentsIdVerificationBody,
   PutApiV1HrmsEmployeesEmployeeIdEducationIdBody,
   PutApiV1HrmsEmployeesEmployeeIdExperienceIdBody,
+  PutApiV1HrmsEmployeesEmployeeIdExtras200,
+  PutApiV1HrmsEmployeesEmployeeIdExtrasBody,
   PutApiV1HrmsEmployeesEmployeeIdFamilyIdBody,
   PutApiV1HrmsEmployeesEmployeeIdProfileBody,
   PutApiV1HrmsExitRequestsIdLastWorkingDayBody,
+  PutApiV1HrmsExpiryRemindersIdBody,
   PutApiV1HrmsLeaveAdditionalDaysIdBody,
   PutApiV1HrmsLeaveBlockedDaysIdBody,
   PutApiV1HrmsLeaveMyRequestsIdBody,
@@ -211,10 +251,13 @@ import type {
   PutApiV1HrmsSurveysIdBody,
   PutApiV1HrmsSurveysIdQuestionsOrderBody,
   PutApiV1HrmsSurveysIdQuestionsQuestionIdBody,
+  PutApiV1HrmsWorkDays200,
+  PutApiV1HrmsWorkDaysBody,
   PutApiV1HrmsWorkflowsIdBody,
   PutApiV1LeavePlansIdBody,
   PutApiV1LeaveRequestIdBody,
   PutApiV1MasterHolidaySettingIdBody,
+  PutApiV1MasterLeaveRequestTypeIdBody,
   PutApiV1MasterNotificationsIdBody,
   PutApiV1NotificationTemplateIdBody,
   PutApiV1RulesIdBody,
@@ -2262,10 +2305,204 @@ export const putApiV1HrmsMySurveysIdAnswers = <
 }
 
 /**
+ * Groups with department, supervisor, group leader and member ids. Filters: search (name), group_type; paged. Access: HRMS admins only.
+ * @summary List Employee Groups
+ */
+export const getApiV1HrmsEmployeeGroups = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsEmployeeGroupsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/employee-groups`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Creates a group. The name must be unique (409). The supervisor and the group leader are added to the members automatically; every member must be an active employee. Access: HRMS admins only.
+ * @summary Create Employee Group
+ */
+export const postApiV1HrmsEmployeeGroups = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsEmployeeGroupsBody: PostApiV1HrmsEmployeeGroupsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/employee-groups`,
+    postApiV1HrmsEmployeeGroupsBody,
+    options,
+  )
+}
+
+/**
+ * One group with its members (code, name, designation, department). Access: HRMS admins only.
+ * @summary Get Employee Group
+ */
+export const getApiV1HrmsEmployeeGroupsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/employee-groups/${id}`, options)
+}
+
+/**
+ * Changes the fields sent. When employee_ids is sent the members are replaced. Access: HRMS admins only.
+ * @summary Edit Employee Group
+ */
+export const putApiV1HrmsEmployeeGroupsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsEmployeeGroupsIdBody: PutApiV1HrmsEmployeeGroupsIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/employee-groups/${id}`,
+    putApiV1HrmsEmployeeGroupsIdBody,
+    options,
+  )
+}
+
+/**
+ * Deletes the group and its members. 409 when announcements or surveys use the group as audience. Access: HRMS admins only.
+ * @summary Delete Employee Group
+ */
+export const deleteApiV1HrmsEmployeeGroupsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/employee-groups/${id}`, options)
+}
+
+/**
+ * Employees with their contract type and dates. scope: active (default), inactive, expiring (ends within 60 days) or all. Rows carry state (running, expiring, expired, open_ended) and days_left. Access: HRMS admins only.
+ * @summary List Employee Contracts
+ */
+export const getApiV1HrmsEmployeeContracts = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsEmployeeContractsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/employee-contracts`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Creates the new current contract of an employee (the previous one stays in the history) and updates the employee. The contract type must exist and be active; a type with an end date needs contract_end_date, a type without one must not have it. Access: HRMS admins only.
+ * @summary Start a New Contract
+ */
+export const postApiV1HrmsEmployeeContracts = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsEmployeeContractsBody: PostApiV1HrmsEmployeeContractsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/employee-contracts`,
+    postApiV1HrmsEmployeeContractsBody,
+    options,
+  )
+}
+
+/**
+ * The employee, the current contract (with state and days_left), the supervisors (line manager, head of department of the department, partner) and the contract history. Access: HRMS admins only.
+ * @summary Get Employee Contract
+ */
+export const getApiV1HrmsEmployeeContractsEmployeeEmployeeId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  employeeId: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(
+    `/api/v1/hrms/employee-contracts/employee/${employeeId}`,
+    options,
+  )
+}
+
+/**
+ * Sets the line manager and the partner (the head of department comes from the department). Both must be other active employees. Access: HRMS admins only.
+ * @summary Save Employee Supervisors
+ */
+export const putApiV1HrmsEmployeeContractsEmployeeEmployeeIdSupervisors = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  employeeId: number,
+  putApiV1HrmsEmployeeContractsEmployeeEmployeeIdSupervisorsBody: PutApiV1HrmsEmployeeContractsEmployeeEmployeeIdSupervisorsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/employee-contracts/employee/${employeeId}/supervisors`,
+    putApiV1HrmsEmployeeContractsEmployeeEmployeeIdSupervisorsBody,
+    options,
+  )
+}
+
+/**
+ * Changes the date the time in company is counted from. It cannot be in the future. Access: HRMS admins only.
+ * @summary Update Start Date of Employment
+ */
+export const putApiV1HrmsEmployeeContractsEmployeeEmployeeIdEmploymentStart = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  employeeId: number,
+  putApiV1HrmsEmployeeContractsEmployeeEmployeeIdEmploymentStartBody: PutApiV1HrmsEmployeeContractsEmployeeEmployeeIdEmploymentStartBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/employee-contracts/employee/${employeeId}/employment-start`,
+    putApiV1HrmsEmployeeContractsEmployeeEmployeeIdEmploymentStartBody,
+    options,
+  )
+}
+
+/**
+ * Changes the fields sent of one contract. When it is the current contract the employee is updated too. Access: HRMS admins only.
+ * @summary Edit a Contract
+ */
+export const putApiV1HrmsEmployeeContractsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsEmployeeContractsIdBody: PutApiV1HrmsEmployeeContractsIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/employee-contracts/${id}`,
+    putApiV1HrmsEmployeeContractsIdBody,
+    options,
+  )
+}
+
+/**
+ * Deletes a past contract of the history. The current contract cannot be deleted (409), start a new one instead. Access: HRMS admins only.
+ * @summary Delete a Contract
+ */
+export const deleteApiV1HrmsEmployeeContractsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/employee-contracts/${id}`, options)
+}
+
+/**
  * Updates contract type, contract start date and contract end date of employees from a CSV or XLSX file (max 10MB, 5000 rows).
 Employees are matched by employee code. Columns: "Employee_Code (Staff ID)", "Contract start date (DD/MM/YYYY)",
 "Contract end date (DD/MM/YYYY)", "Contract Type" (permanent / temporary). Contract end date may be empty but must not be before the start date.
 Invalid rows (and every row of an employee code repeated in the file) are skipped and returned in `errors`; valid rows are updated.
+Access: HRMS admins only (403 otherwise).
 
  * @summary Bulk Upload Employee Contract Plan
  */
@@ -2286,7 +2523,7 @@ export const postApiV1HrmsEmployeeContractsBulkUpload = <
 }
 
 /**
- * Downloads the CSV template for the employee contract plan bulk upload
+ * Downloads the CSV template for the employee contract plan bulk upload Access: HRMS admins only.
  * @summary Download Employee Contract Plan Template
  */
 export const getApiV1HrmsEmployeeContractsBulkUploadTemplate = <
@@ -2295,6 +2532,47 @@ export const getApiV1HrmsEmployeeContractsBulkUploadTemplate = <
   options?: AxiosRequestConfig,
 ): Promise<TData> => {
   return axios.get(`/api/v1/hrms/employee-contracts/bulk-upload/template`, {
+    responseType: 'blob',
+    ...options,
+  })
+}
+
+/**
+ * Extends the contract end date of employees from a CSV or XLSX file (max 10MB, 5000 rows). Employees are matched by Staff ID.
+Columns: "Staff ID", "Contract End Date (DD/MM/YYYY)", "Reason", "Approval Workflow (Y/N)", "Letter Template" (all required).
+Approval Workflow Y creates a pending extension request; N applies the new end date at once (the request is stored as effected).
+A contract without an end date (open ended) cannot be extended and the new end date must be later than the current one.
+Invalid rows (and every row of a Staff ID repeated in the file) are skipped and returned in `errors`; valid rows are saved.
+Access: HRMS admins only (403 otherwise).
+
+ * @summary Bulk Extend Employee Contracts
+ */
+export const postApiV1HrmsEmployeeContractsBulkExtend = <
+  TData = AxiosResponse<PostApiV1HrmsEmployeeContractsBulkExtend200>,
+>(
+  postApiV1HrmsEmployeeContractsBulkExtendBody: PostApiV1HrmsEmployeeContractsBulkExtendBody,
+  params?: PostApiV1HrmsEmployeeContractsBulkExtendParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  const formData = new FormData()
+  formData.append('file', postApiV1HrmsEmployeeContractsBulkExtendBody.file)
+
+  return axios.post(`/api/v1/hrms/employee-contracts/bulk-extend`, formData, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Downloads the CSV template for the bulk contract extension. Access: HRMS admins only.
+ * @summary Download Bulk Extend Contracts Template
+ */
+export const getApiV1HrmsEmployeeContractsBulkExtendTemplate = <
+  TData = AxiosResponse<Blob>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/employee-contracts/bulk-extend/template`, {
     responseType: 'blob',
     ...options,
   })
@@ -2567,7 +2845,192 @@ export const getApiV1HrmsAnnouncementsId = <
 }
 
 /**
- * Employee details admin view: profile (incl. HRMS fields, paygrade, origin), addresses, family, education, experience, certifications, documents and bank details. Use `tabs` to load only some tabs.
+ * Paged employee directory with filters for the HRIS employee list and reports. Returns department, designation, office, pay grade, employment status and contract period. Salary, identity numbers and bank details are never returned. Access: HRMS admins only (403 otherwise).
+ * @summary Employee Directory (HRIS)
+ */
+export const getApiV1HrmsEmployees = <
+  TData = AxiosResponse<GetApiV1HrmsEmployees200>,
+>(
+  params?: GetApiV1HrmsEmployeesParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/employees`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Working days of every active department or pay grade. One without a saved row works Monday to Friday. Access: HRMS admins only (403 otherwise).
+ * @summary List Work Days
+ */
+export const getApiV1HrmsWorkDays = <
+  TData = AxiosResponse<GetApiV1HrmsWorkDays200>,
+>(
+  params: GetApiV1HrmsWorkDaysParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/work-days`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Saves the working days of the departments or pay grades sent (Save Settings). Each needs at least one working day (400 otherwise). Access: HRMS admins only.
+ * @summary Save Work Days
+ */
+export const putApiV1HrmsWorkDays = <
+  TData = AxiosResponse<PutApiV1HrmsWorkDays200>,
+>(
+  putApiV1HrmsWorkDaysBody: PutApiV1HrmsWorkDaysBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(`/api/v1/hrms/work-days`, putApiV1HrmsWorkDaysBody, options)
+}
+
+/**
+ * Every successful change made through the HRMS API (POST / PUT / PATCH / DELETE) is stored in hr_audit_logs with who did it, the action, the employee it was about and the sanitised request body. Newest first. Access: HRMS admins only (403 otherwise).
+ * @summary List Audit Trail
+ */
+export const getApiV1HrmsAuditLogs = <
+  TData = AxiosResponse<GetApiV1HrmsAuditLogs200>,
+>(
+  params?: GetApiV1HrmsAuditLogsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/audit-logs`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Excel export (max 5000 rows) of the audit trail with the same filters as the list. Access: HRMS admins only.
+ * @summary Export Audit Trail
+ */
+export const getApiV1HrmsAuditLogsExport = <TData = AxiosResponse<Blob>>(
+  params?: GetApiV1HrmsAuditLogsExportParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/audit-logs/export`, {
+    responseType: 'blob',
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Distinct module / action pairs found in the audit trail, for the filter. Access: HRMS admins only.
+ * @summary List Audit Actions
+ */
+export const getApiV1HrmsAuditLogsActions = <
+  TData = AxiosResponse<GetApiV1HrmsAuditLogsActions200Item[]>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/audit-logs/actions`, options)
+}
+
+/**
+ * Exports the employee directory (same filters as the list, max 5000 employees) as an Excel file. Access: HRMS admins only (403 otherwise).
+ * @summary Export Employees (xlsx)
+ */
+export const getApiV1HrmsEmployeesExport = <TData = AxiosResponse<Blob>>(
+  params?: GetApiV1HrmsEmployeesExportParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/employees/export`, {
+    responseType: 'blob',
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Updates HRMS profile information of employees from a CSV or XLSX file (max 10MB, 5000 rows). Employees are matched by employee code.
+Columns: "Employee_Code (Staff ID)" (required), "Place of birth", "Marital status" (single / married / divorced / widowed / separated),
+"Mother's maiden name", "Spouse phone number", "Blood group" (A+, A-, B+, B-, AB+, AB-, O+, O-),
+"Identity type" (National ID / Passport / Alien ID / Birth Certificate), "Identity number", "Resident status" (resident / non_resident),
+"Person with disability (Yes/No)", "Disability ID", "Allergies", "Country of origin", "County of origin", "Alternate phone number",
+"Pay grade (code or name)", "Employment status" (unconfirmed / confirmed), "Confirmation date (DD/MM/YYYY)".
+An empty cell leaves the current value unchanged. Every row follows the same rules as the profile update (a confirmed employee needs a
+confirmation date, a person with disability needs a Disability ID, the county must belong to the country, the pay grade must be active).
+Invalid rows (and every row of an employee code repeated in the file) are skipped and returned in `errors`; valid rows are updated.
+Access: HRMS admins only (403 otherwise).
+
+ * @summary Bulk Upload Employee Information
+ */
+export const postApiV1HrmsEmployeesBulkUpload = <
+  TData = AxiosResponse<PostApiV1HrmsEmployeesBulkUpload200>,
+>(
+  postApiV1HrmsEmployeesBulkUploadBody: PostApiV1HrmsEmployeesBulkUploadBody,
+  params?: PostApiV1HrmsEmployeesBulkUploadParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  const formData = new FormData()
+  formData.append('file', postApiV1HrmsEmployeesBulkUploadBody.file)
+
+  return axios.post(`/api/v1/hrms/employees/bulk-upload`, formData, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Downloads the CSV template for the employee information bulk upload. Access: HRMS admins only.
+ * @summary Download Employee Information Template
+ */
+export const getApiV1HrmsEmployeesBulkUploadTemplate = <
+  TData = AxiosResponse<string>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/employees/bulk-upload/template`, options)
+}
+
+/**
+ * Creates new employees from a CSV or XLSX file (max 10MB, 5000 rows). The full name is ONE column, "Employee Name" (the employees table
+stores a single employee_name, so there is no first name / surname column).
+Columns: "Employee Name" (required), "Employee Code" (required, unique), "Gender (Male/Female/Other)", "Phone Number", "Email" (unique),
+"Alternate Email", "Job Role" (required, must exist; sets the designation and the default department), "Department",
+"Employment Start Date (DD/MM/YYYY)", "Contract Type (Permanent/Temporary)", "Office (Location/Branch)", "Date of Birth (DD/MM/YYYY)",
+"Marital Status", "Pay grade (code or name)".
+Invalid rows (existing or repeated code/email, unknown job role, department, office or pay grade, bad dates) are skipped and returned in `errors`.
+Access: HRMS admins only (403 otherwise).
+
+ * @summary Bulk Add Employees
+ */
+export const postApiV1HrmsEmployeesBulkAdd = <
+  TData = AxiosResponse<PostApiV1HrmsEmployeesBulkAdd200>,
+>(
+  postApiV1HrmsEmployeesBulkAddBody: PostApiV1HrmsEmployeesBulkAddBody,
+  params?: PostApiV1HrmsEmployeesBulkAddParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  const formData = new FormData()
+  formData.append('file', postApiV1HrmsEmployeesBulkAddBody.file)
+
+  return axios.post(`/api/v1/hrms/employees/bulk-add`, formData, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Downloads the CSV template for the bulk add employees upload. Access: HRMS admins only.
+ * @summary Download Add Employees Template
+ */
+export const getApiV1HrmsEmployeesBulkAddTemplate = <
+  TData = AxiosResponse<string>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/employees/bulk-add/template`, options)
+}
+
+/**
+ * Employee details admin view: profile (incl. HRMS fields, paygrade, origin), addresses, family, education, experience, certifications, documents and bank details. Use `tabs` to load only some tabs. Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary Employee Details (all tabs)
  */
 export const getApiV1HrmsEmployeesEmployeeIdDetails = <
@@ -2584,7 +3047,38 @@ export const getApiV1HrmsEmployeesEmployeeIdDetails = <
 }
 
 /**
- * Updates the personal, identity, origin, contact, paygrade and confirmation fields of the Profile tab. Only the fields sent are changed.
+ * Social profile links, title, tags, corporate health cover, pay group, login-details flag and remarks of an employee. Employees without a saved row get empty values. Access: HRMS admins, or the employee themselves.
+ * @summary Get Extra Profile Fields
+ */
+export const getApiV1HrmsEmployeesEmployeeIdExtras = <
+  TData = AxiosResponse<GetApiV1HrmsEmployeesEmployeeIdExtras200>,
+>(
+  employeeId: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/employees/${employeeId}/extras`, options)
+}
+
+/**
+ * Saves the fields sent (others stay unchanged) and returns the saved values. Social links must be web addresses (https:// is added when missing). Access: HRMS admins, or the employee themselves. Only HR may send employee_tags, corporate_health_benefits, pay_group, send_login_details or remarks (403 otherwise).
+ * @summary Save Extra Profile Fields
+ */
+export const putApiV1HrmsEmployeesEmployeeIdExtras = <
+  TData = AxiosResponse<PutApiV1HrmsEmployeesEmployeeIdExtras200>,
+>(
+  employeeId: number,
+  putApiV1HrmsEmployeesEmployeeIdExtrasBody: PutApiV1HrmsEmployeesEmployeeIdExtrasBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/employees/${employeeId}/extras`,
+    putApiV1HrmsEmployeesEmployeeIdExtrasBody,
+    options,
+  )
+}
+
+/**
+ * Updates the personal, identity, origin, contact, paygrade and confirmation fields of the Profile tab. Only the fields sent are changed. Access: HRMS admins, or the employee themselves. Only HR may send paygrade_id, employment_status or confirmation_date (403 otherwise).
  * @summary Update Employee Profile (HRMS fields)
  */
 export const putApiV1HrmsEmployeesEmployeeIdProfile = <
@@ -2602,7 +3096,7 @@ export const putApiV1HrmsEmployeesEmployeeIdProfile = <
 }
 
 /**
- * Marks the primary phone number as verified (sets phone_verified_at). The number sent must match the employee's current primary phone. OTP delivery is pending clarification, so this is the "Verify" action of an authorised user.
+ * Marks the primary phone number as verified (sets phone_verified_at). The number sent must match the employee's current primary phone. OTP delivery is pending clarification, so this is the "Verify" action of an authorised user. Access: HRMS admins only (403 otherwise).
  * @summary Verify Employee Phone
  */
 export const postApiV1HrmsEmployeesEmployeeIdPhoneVerification = <
@@ -2620,7 +3114,7 @@ export const postApiV1HrmsEmployeesEmployeeIdPhoneVerification = <
 }
 
 /**
- * Active address of the employee
+ * Active address of the employee Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary List Employee Address
  */
 export const getApiV1HrmsEmployeesEmployeeIdAddresses = <
@@ -2633,7 +3127,7 @@ export const getApiV1HrmsEmployeesEmployeeIdAddresses = <
 }
 
 /**
- * Add a address record to the employee
+ * Add a address record to the employee Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary Create Employee Address
  */
 export const postApiV1HrmsEmployeesEmployeeIdAddresses = <
@@ -2651,7 +3145,7 @@ export const postApiV1HrmsEmployeesEmployeeIdAddresses = <
 }
 
 /**
- * Single address record of the employee
+ * Single address record of the employee Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary Get Employee Address
  */
 export const getApiV1HrmsEmployeesEmployeeIdAddressesId = <
@@ -2668,7 +3162,7 @@ export const getApiV1HrmsEmployeesEmployeeIdAddressesId = <
 }
 
 /**
- * Update a address record. Only the fields sent are changed.
+ * Update a address record. Only the fields sent are changed. Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary Update Employee Address
  */
 export const putApiV1HrmsEmployeesEmployeeIdAddressesId = <
@@ -2687,7 +3181,7 @@ export const putApiV1HrmsEmployeesEmployeeIdAddressesId = <
 }
 
 /**
- * Soft delete (is_active = 0) a address record
+ * Soft delete (is_active = 0) a address record Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary Delete Employee Address
  */
 export const deleteApiV1HrmsEmployeesEmployeeIdAddressesId = <
@@ -2704,7 +3198,7 @@ export const deleteApiV1HrmsEmployeesEmployeeIdAddressesId = <
 }
 
 /**
- * Dependants, family members and next of kin of the employee (filter with detail_type)
+ * Dependants, family members and next of kin of the employee (filter with detail_type) Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary List Employee Family Member
  */
 export const getApiV1HrmsEmployeesEmployeeIdFamily = <
@@ -2721,7 +3215,7 @@ export const getApiV1HrmsEmployeesEmployeeIdFamily = <
 }
 
 /**
- * Add a family member record to the employee
+ * Add a family member record to the employee Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary Create Employee Family Member
  */
 export const postApiV1HrmsEmployeesEmployeeIdFamily = <
@@ -2739,7 +3233,7 @@ export const postApiV1HrmsEmployeesEmployeeIdFamily = <
 }
 
 /**
- * Single family member record of the employee
+ * Single family member record of the employee Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary Get Employee Family Member
  */
 export const getApiV1HrmsEmployeesEmployeeIdFamilyId = <
@@ -2753,7 +3247,7 @@ export const getApiV1HrmsEmployeesEmployeeIdFamilyId = <
 }
 
 /**
- * Update a family member record. Only the fields sent are changed.
+ * Update a family member record. Only the fields sent are changed. Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary Update Employee Family Member
  */
 export const putApiV1HrmsEmployeesEmployeeIdFamilyId = <
@@ -2772,7 +3266,7 @@ export const putApiV1HrmsEmployeesEmployeeIdFamilyId = <
 }
 
 /**
- * Soft delete (is_active = 0) a family member record
+ * Soft delete (is_active = 0) a family member record Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary Delete Employee Family Member
  */
 export const deleteApiV1HrmsEmployeesEmployeeIdFamilyId = <
@@ -2789,7 +3283,7 @@ export const deleteApiV1HrmsEmployeesEmployeeIdFamilyId = <
 }
 
 /**
- * Active education of the employee
+ * Active education of the employee Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary List Employee Education
  */
 export const getApiV1HrmsEmployeesEmployeeIdEducation = <
@@ -2802,7 +3296,7 @@ export const getApiV1HrmsEmployeesEmployeeIdEducation = <
 }
 
 /**
- * Add a education record to the employee
+ * Add a education record to the employee Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary Create Employee Education
  */
 export const postApiV1HrmsEmployeesEmployeeIdEducation = <
@@ -2820,7 +3314,7 @@ export const postApiV1HrmsEmployeesEmployeeIdEducation = <
 }
 
 /**
- * Single education record of the employee
+ * Single education record of the employee Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary Get Employee Education
  */
 export const getApiV1HrmsEmployeesEmployeeIdEducationId = <
@@ -2837,7 +3331,7 @@ export const getApiV1HrmsEmployeesEmployeeIdEducationId = <
 }
 
 /**
- * Update a education record. Only the fields sent are changed.
+ * Update a education record. Only the fields sent are changed. Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary Update Employee Education
  */
 export const putApiV1HrmsEmployeesEmployeeIdEducationId = <
@@ -2856,7 +3350,7 @@ export const putApiV1HrmsEmployeesEmployeeIdEducationId = <
 }
 
 /**
- * Soft delete (is_active = 0) a education record
+ * Soft delete (is_active = 0) a education record Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary Delete Employee Education
  */
 export const deleteApiV1HrmsEmployeesEmployeeIdEducationId = <
@@ -2873,7 +3367,7 @@ export const deleteApiV1HrmsEmployeesEmployeeIdEducationId = <
 }
 
 /**
- * Active experience of the employee
+ * Active experience of the employee Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary List Employee Experience
  */
 export const getApiV1HrmsEmployeesEmployeeIdExperience = <
@@ -2886,7 +3380,7 @@ export const getApiV1HrmsEmployeesEmployeeIdExperience = <
 }
 
 /**
- * Add a experience record to the employee
+ * Add a experience record to the employee Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary Create Employee Experience
  */
 export const postApiV1HrmsEmployeesEmployeeIdExperience = <
@@ -2904,7 +3398,7 @@ export const postApiV1HrmsEmployeesEmployeeIdExperience = <
 }
 
 /**
- * Single experience record of the employee
+ * Single experience record of the employee Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary Get Employee Experience
  */
 export const getApiV1HrmsEmployeesEmployeeIdExperienceId = <
@@ -2921,7 +3415,7 @@ export const getApiV1HrmsEmployeesEmployeeIdExperienceId = <
 }
 
 /**
- * Update a experience record. Only the fields sent are changed.
+ * Update a experience record. Only the fields sent are changed. Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary Update Employee Experience
  */
 export const putApiV1HrmsEmployeesEmployeeIdExperienceId = <
@@ -2940,7 +3434,7 @@ export const putApiV1HrmsEmployeesEmployeeIdExperienceId = <
 }
 
 /**
- * Soft delete (is_active = 0) a experience record
+ * Soft delete (is_active = 0) a experience record Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary Delete Employee Experience
  */
 export const deleteApiV1HrmsEmployeesEmployeeIdExperienceId = <
@@ -2957,7 +3451,7 @@ export const deleteApiV1HrmsEmployeesEmployeeIdExperienceId = <
 }
 
 /**
- * Active certification of the employee
+ * Active certification of the employee Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary List Employee Certification
  */
 export const getApiV1HrmsEmployeesEmployeeIdCertifications = <
@@ -2973,7 +3467,7 @@ export const getApiV1HrmsEmployeesEmployeeIdCertifications = <
 }
 
 /**
- * Add a certification record to the employee
+ * Add a certification record to the employee Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary Create Employee Certification
  */
 export const postApiV1HrmsEmployeesEmployeeIdCertifications = <
@@ -2991,7 +3485,7 @@ export const postApiV1HrmsEmployeesEmployeeIdCertifications = <
 }
 
 /**
- * Single certification record of the employee
+ * Single certification record of the employee Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary Get Employee Certification
  */
 export const getApiV1HrmsEmployeesEmployeeIdCertificationsId = <
@@ -3008,7 +3502,7 @@ export const getApiV1HrmsEmployeesEmployeeIdCertificationsId = <
 }
 
 /**
- * Update a certification record. Only the fields sent are changed.
+ * Update a certification record. Only the fields sent are changed. Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary Update Employee Certification
  */
 export const putApiV1HrmsEmployeesEmployeeIdCertificationsId = <
@@ -3027,7 +3521,7 @@ export const putApiV1HrmsEmployeesEmployeeIdCertificationsId = <
 }
 
 /**
- * Soft delete (is_active = 0) a certification record
+ * Soft delete (is_active = 0) a certification record Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary Delete Employee Certification
  */
 export const deleteApiV1HrmsEmployeesEmployeeIdCertificationsId = <
@@ -3044,7 +3538,201 @@ export const deleteApiV1HrmsEmployeesEmployeeIdCertificationsId = <
 }
 
 /**
- * Document types with pagination, column search and sorting
+ * Contract types (Title, Expires = has_end_date, Extendable, Last Updated). Employee Settings > Contract Types.
+ * @summary List Contract Types
+ */
+export const getApiV1HrmsContractTypes = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsContractTypesParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/contract-types`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Title must be unique (409). A type can only be extendable when it has an end date (400). Access: HRMS admins only.
+ * @summary Create Contract Type
+ */
+export const postApiV1HrmsContractTypes = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsContractTypesBody: PostApiV1HrmsContractTypesBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/contract-types`,
+    postApiV1HrmsContractTypesBody,
+    options,
+  )
+}
+
+/**
+ * Single contract type (404 when unknown)
+ * @summary Get Contract Type
+ */
+export const getApiV1HrmsContractTypesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/contract-types/${id}`, options)
+}
+
+/**
+ * Only the fields sent are changed. A type with expiry reminders cannot be made open-ended (409). Access: HRMS admins only.
+ * @summary Update Contract Type
+ */
+export const putApiV1HrmsContractTypesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsContractTypesIdBody: PutApiV1HrmsContractTypesIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/contract-types/${id}`,
+    putApiV1HrmsContractTypesIdBody,
+    options,
+  )
+}
+
+/**
+ * A type used by employee contracts is only deactivated (deactivated=true). An unused type that still has expiry reminders cannot be deleted (409). Access: HRMS admins only.
+ * @summary Delete Contract Type
+ */
+export const deleteApiV1HrmsContractTypesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/contract-types/${id}`, options)
+}
+
+/**
+ * Reminders with their notification blocks and the contract type title. Access: HRMS admins only.
+ * @summary List Expiry Reminders
+ */
+export const getApiV1HrmsExpiryReminders = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsExpiryRemindersParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/expiry-reminders`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * The contract type must be active and have an end date (400). A reporting-line notification needs reporting_line; two identical blocks are rejected (400). Access: HRMS admins only.
+ * @summary Create Expiry Reminder
+ */
+export const postApiV1HrmsExpiryReminders = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsExpiryRemindersBody: PostApiV1HrmsExpiryRemindersBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/expiry-reminders`,
+    postApiV1HrmsExpiryRemindersBody,
+    options,
+  )
+}
+
+/**
+ * With dry_run = 1 (the default) lists the e-mails that are due now without sending or logging anything.
+With dry_run = 0 sends them, exactly as the scheduler does every 15 minutes (Kenya time). A notification block is due once its time of day has passed, and each mail is sent once.
+Mails are only sent in production; elsewhere the items come back as failed with the reason. Access: HRMS admins only.
+
+ * @summary Check or Run Expiry Reminders Now
+ */
+export const postApiV1HrmsExpiryRemindersRun = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsExpiryRemindersRunBody: PostApiV1HrmsExpiryRemindersRunBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/expiry-reminders/run`,
+    postApiV1HrmsExpiryRemindersRunBody,
+    options,
+  )
+}
+
+/**
+ * Sends a sample mail of one notification block of the reminder to the address given, marked [TEST]. It uses a real contract that ends in days_before days when there is one, otherwise a sample employee. Nothing is logged, and nobody else is mailed.
+When the mail service is switched off (non production) the answer is sent = false with the reason. Access: HRMS admins only.
+
+ * @summary Send a Test Expiry Reminder E-mail
+ */
+export const postApiV1HrmsExpiryRemindersIdTest = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  postApiV1HrmsExpiryRemindersIdTestBody: PostApiV1HrmsExpiryRemindersIdTestBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/expiry-reminders/${id}/test`,
+    postApiV1HrmsExpiryRemindersIdTestBody,
+    options,
+  )
+}
+
+/**
+ * Single reminder with its notifications (404 when unknown). Access: HRMS admins only.
+ * @summary Get Expiry Reminder
+ */
+export const getApiV1HrmsExpiryRemindersId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/expiry-reminders/${id}`, options)
+}
+
+/**
+ * Only the fields sent are changed. Access: HRMS admins only.
+ * @summary Update Expiry Reminder
+ */
+export const putApiV1HrmsExpiryRemindersId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsExpiryRemindersIdBody: PutApiV1HrmsExpiryRemindersIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/expiry-reminders/${id}`,
+    putApiV1HrmsExpiryRemindersIdBody,
+    options,
+  )
+}
+
+/**
+ * Deletes the reminder and its notifications. Access: HRMS admins only.
+ * @summary Delete Expiry Reminder
+ */
+export const deleteApiV1HrmsExpiryRemindersId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/expiry-reminders/${id}`, options)
+}
+
+/**
+ * Document types with their settings (description, copies required, accepted formats, expires, template_path). Pagination, column search and sorting. Employee Settings > Documents.
  * @summary List Employee Document Types
  */
 export const getApiV1HrmsEmployeeDocumentTypes = <
@@ -3060,7 +3748,7 @@ export const getApiV1HrmsEmployeeDocumentTypes = <
 }
 
 /**
- * Create a document type. Name and code must be unique.
+ * Add document type. Name and code must be unique (409). Accepted formats are required unless a template file is sent (400). Sent as multipart/form-data (to carry the template); a plain JSON body is accepted too. Access: HRMS admins only (403 otherwise).
  * @summary Create Employee Document Type
  */
 export const postApiV1HrmsEmployeeDocumentTypes = <
@@ -3069,15 +3757,71 @@ export const postApiV1HrmsEmployeeDocumentTypes = <
   postApiV1HrmsEmployeeDocumentTypesBody: PostApiV1HrmsEmployeeDocumentTypesBody,
   options?: AxiosRequestConfig,
 ): Promise<TData> => {
-  return axios.post(
-    `/api/v1/hrms/employee-document-types`,
-    postApiV1HrmsEmployeeDocumentTypesBody,
-    options,
-  )
+  const formData = new FormData()
+  formData.append('name', postApiV1HrmsEmployeeDocumentTypesBody.name)
+  if (postApiV1HrmsEmployeeDocumentTypesBody.code !== undefined) {
+    formData.append('code', postApiV1HrmsEmployeeDocumentTypesBody.code)
+  }
+  if (postApiV1HrmsEmployeeDocumentTypesBody.category !== undefined) {
+    formData.append('category', postApiV1HrmsEmployeeDocumentTypesBody.category)
+  }
+  if (postApiV1HrmsEmployeeDocumentTypesBody.description !== undefined) {
+    formData.append(
+      'description',
+      postApiV1HrmsEmployeeDocumentTypesBody.description,
+    )
+  }
+  if (postApiV1HrmsEmployeeDocumentTypesBody.copies_required !== undefined) {
+    formData.append(
+      'copies_required',
+      postApiV1HrmsEmployeeDocumentTypesBody.copies_required.toString(),
+    )
+  }
+  if (postApiV1HrmsEmployeeDocumentTypesBody.accepted_formats !== undefined) {
+    formData.append(
+      'accepted_formats',
+      postApiV1HrmsEmployeeDocumentTypesBody.accepted_formats,
+    )
+  }
+  if (postApiV1HrmsEmployeeDocumentTypesBody.expires !== undefined) {
+    formData.append(
+      'expires',
+      postApiV1HrmsEmployeeDocumentTypesBody.expires.toString(),
+    )
+  }
+  if (postApiV1HrmsEmployeeDocumentTypesBody.is_mandatory !== undefined) {
+    formData.append(
+      'is_mandatory',
+      postApiV1HrmsEmployeeDocumentTypesBody.is_mandatory.toString(),
+    )
+  }
+  if (postApiV1HrmsEmployeeDocumentTypesBody.allow_multiple !== undefined) {
+    formData.append(
+      'allow_multiple',
+      postApiV1HrmsEmployeeDocumentTypesBody.allow_multiple.toString(),
+    )
+  }
+  if (postApiV1HrmsEmployeeDocumentTypesBody.is_active !== undefined) {
+    formData.append(
+      'is_active',
+      postApiV1HrmsEmployeeDocumentTypesBody.is_active.toString(),
+    )
+  }
+  if (postApiV1HrmsEmployeeDocumentTypesBody.created_by !== undefined) {
+    formData.append(
+      'created_by',
+      postApiV1HrmsEmployeeDocumentTypesBody.created_by.toString(),
+    )
+  }
+  if (postApiV1HrmsEmployeeDocumentTypesBody.template !== undefined) {
+    formData.append('template', postApiV1HrmsEmployeeDocumentTypesBody.template)
+  }
+
+  return axios.post(`/api/v1/hrms/employee-document-types`, formData, options)
 }
 
 /**
- * All active document types (for the upload dropdown)
+ * All active document types with their settings (for the upload dropdown)
  * @summary Active Employee Document Types
  */
 export const getApiV1HrmsEmployeeDocumentTypesActive = <
@@ -3093,7 +3837,7 @@ export const getApiV1HrmsEmployeeDocumentTypesActive = <
 }
 
 /**
- * Single document type
+ * Single document type with its settings (404 when unknown)
  * @summary Get Employee Document Type
  */
 export const getApiV1HrmsEmployeeDocumentTypesId = <
@@ -3106,7 +3850,7 @@ export const getApiV1HrmsEmployeeDocumentTypesId = <
 }
 
 /**
- * Update a document type. Only the fields sent are changed.
+ * Only the fields sent are changed. A new template file replaces the old one; remove_template=1 removes it. The type must keep accepted formats or a template. Access: HRMS admins only (403 otherwise).
  * @summary Update Employee Document Type
  */
 export const putApiV1HrmsEmployeeDocumentTypesId = <
@@ -3116,15 +3860,95 @@ export const putApiV1HrmsEmployeeDocumentTypesId = <
   putApiV1HrmsEmployeeDocumentTypesIdBody: PutApiV1HrmsEmployeeDocumentTypesIdBody,
   options?: AxiosRequestConfig,
 ): Promise<TData> => {
+  const formData = new FormData()
+  if (putApiV1HrmsEmployeeDocumentTypesIdBody.name !== undefined) {
+    formData.append('name', putApiV1HrmsEmployeeDocumentTypesIdBody.name)
+  }
+  if (putApiV1HrmsEmployeeDocumentTypesIdBody.code !== undefined) {
+    formData.append('code', putApiV1HrmsEmployeeDocumentTypesIdBody.code)
+  }
+  if (putApiV1HrmsEmployeeDocumentTypesIdBody.category !== undefined) {
+    formData.append(
+      'category',
+      putApiV1HrmsEmployeeDocumentTypesIdBody.category,
+    )
+  }
+  if (putApiV1HrmsEmployeeDocumentTypesIdBody.description !== undefined) {
+    formData.append(
+      'description',
+      putApiV1HrmsEmployeeDocumentTypesIdBody.description,
+    )
+  }
+  if (putApiV1HrmsEmployeeDocumentTypesIdBody.copies_required !== undefined) {
+    formData.append(
+      'copies_required',
+      putApiV1HrmsEmployeeDocumentTypesIdBody.copies_required.toString(),
+    )
+  }
+  if (putApiV1HrmsEmployeeDocumentTypesIdBody.accepted_formats !== undefined) {
+    formData.append(
+      'accepted_formats',
+      putApiV1HrmsEmployeeDocumentTypesIdBody.accepted_formats,
+    )
+  }
+  if (putApiV1HrmsEmployeeDocumentTypesIdBody.expires !== undefined) {
+    formData.append(
+      'expires',
+      putApiV1HrmsEmployeeDocumentTypesIdBody.expires.toString(),
+    )
+  }
+  if (putApiV1HrmsEmployeeDocumentTypesIdBody.is_mandatory !== undefined) {
+    formData.append(
+      'is_mandatory',
+      putApiV1HrmsEmployeeDocumentTypesIdBody.is_mandatory.toString(),
+    )
+  }
+  if (putApiV1HrmsEmployeeDocumentTypesIdBody.allow_multiple !== undefined) {
+    formData.append(
+      'allow_multiple',
+      putApiV1HrmsEmployeeDocumentTypesIdBody.allow_multiple.toString(),
+    )
+  }
+  if (putApiV1HrmsEmployeeDocumentTypesIdBody.is_active !== undefined) {
+    formData.append(
+      'is_active',
+      putApiV1HrmsEmployeeDocumentTypesIdBody.is_active.toString(),
+    )
+  }
+  if (putApiV1HrmsEmployeeDocumentTypesIdBody.created_by !== undefined) {
+    formData.append(
+      'created_by',
+      putApiV1HrmsEmployeeDocumentTypesIdBody.created_by.toString(),
+    )
+  }
+  if (putApiV1HrmsEmployeeDocumentTypesIdBody.remove_template !== undefined) {
+    formData.append(
+      'remove_template',
+      putApiV1HrmsEmployeeDocumentTypesIdBody.remove_template.toString(),
+    )
+  }
+  if (putApiV1HrmsEmployeeDocumentTypesIdBody.updated_by !== undefined) {
+    formData.append(
+      'updated_by',
+      putApiV1HrmsEmployeeDocumentTypesIdBody.updated_by.toString(),
+    )
+  }
+  if (putApiV1HrmsEmployeeDocumentTypesIdBody.template !== undefined) {
+    formData.append(
+      'template',
+      putApiV1HrmsEmployeeDocumentTypesIdBody.template,
+    )
+  }
+
   return axios.put(
     `/api/v1/hrms/employee-document-types/${id}`,
-    putApiV1HrmsEmployeeDocumentTypesIdBody,
+    formData,
     options,
   )
 }
 
 /**
- * Deletes an unused document type. A type already used by employee documents is deactivated instead.
+ * Unused types are deleted. A type already used by employee documents is only deactivated (response deactivated=true). Access: HRMS admins only.
  * @summary Delete Employee Document Type
  */
 export const deleteApiV1HrmsEmployeeDocumentTypesId = <
@@ -3137,7 +3961,7 @@ export const deleteApiV1HrmsEmployeeDocumentTypesId = <
 }
 
 /**
- * Active documents of the employee with their type and verification status, plus `missing_mandatory`: mandatory document types the employee has not uploaded yet.
+ * Active documents of the employee with their type and verification status, plus `missing_mandatory`: mandatory document types the employee has not uploaded yet. Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary List Employee Documents
  */
 export const getApiV1HrmsEmployeesEmployeeIdDocuments = <
@@ -3154,7 +3978,7 @@ export const getApiV1HrmsEmployeesEmployeeIdDocuments = <
 }
 
 /**
- * Uploads one typed document (stored in S3 under uploads/employee/{code}). When the type does not allow multiple documents, the previous active document of that type is deactivated.
+ * Uploads one typed document (stored in S3 under uploads/employee/{code}). When the type does not allow multiple documents, the previous active document of that type is deactivated. Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary Upload Employee Document
  */
 export const postApiV1HrmsEmployeesEmployeeIdDocuments = <
@@ -3179,7 +4003,7 @@ export const postApiV1HrmsEmployeesEmployeeIdDocuments = <
 }
 
 /**
- * Change the document type of an uploaded document (verification is reset to pending)
+ * Change the document type of an uploaded document (verification is reset to pending) Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary Update Employee Document
  */
 export const putApiV1HrmsEmployeesEmployeeIdDocumentsId = <
@@ -3198,7 +4022,7 @@ export const putApiV1HrmsEmployeesEmployeeIdDocumentsId = <
 }
 
 /**
- * Soft delete (is_active = 0) a document
+ * Soft delete (is_active = 0) a document Access: HRMS admins, or the employee themselves (403 otherwise).
  * @summary Delete Employee Document
  */
 export const deleteApiV1HrmsEmployeesEmployeeIdDocumentsId = <
@@ -3215,7 +4039,7 @@ export const deleteApiV1HrmsEmployeesEmployeeIdDocumentsId = <
 }
 
 /**
- * Verify or reject an uploaded document. Remarks are required when rejecting.
+ * Verify or reject an uploaded document. Remarks are required when rejecting. Access: HRMS admins only (403 otherwise).
  * @summary Verify Employee Document
  */
 export const putApiV1HrmsEmployeesEmployeeIdDocumentsIdVerification = <
@@ -4880,6 +5704,122 @@ export const getApiV1EmpOtherDeductionsLeavesEmpId = <
   })
 }
 
+/**
+ * Active values of an HRMS dropdown master (leave-status, leave-request-type). Other `master` values are served by crm-api.
+ * @summary HRMS dropdown masters
+ */
+export const getApiV1MasterDropMaster = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  master: 'leave-status' | 'leave-request-type',
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/master/drop/${master}`, options)
+}
+
+/**
+ * Create Leave Request Type
+ * @summary Create Leave Request Type
+ */
+export const postApiV1MasterLeaveRequestType = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1MasterLeaveRequestTypeBody: PostApiV1MasterLeaveRequestTypeBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/master/leave-request-type`,
+    postApiV1MasterLeaveRequestTypeBody,
+    options,
+  )
+}
+
+/**
+ * Retrieve a list of Leave Request Type
+ * @summary List of Request Type
+ */
+export const getApiV1MasterLeaveRequestType = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1MasterLeaveRequestTypeParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/master/leave-request-type`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Edit Leave Request Type
+ * @summary Edit Leave Request Type
+ */
+export const putApiV1MasterLeaveRequestTypeId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: string,
+  putApiV1MasterLeaveRequestTypeIdBody: PutApiV1MasterLeaveRequestTypeIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/master/leave-request-type/${id}`,
+    putApiV1MasterLeaveRequestTypeIdBody,
+    options,
+  )
+}
+
+/**
+ * Retrieve information about a single Leave Request Type by their ID
+ * @summary Get a single Leave Request Type
+ */
+export const getApiV1MasterLeaveRequestTypeId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/master/leave-request-type/${id}`, options)
+}
+
+/**
+ * @summary Attachments of a leave request
+ */
+export const getApiV1UploadsLeaveRequestLeaveRequestId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  leaveRequestId: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/uploads/leave-request/${leaveRequestId}`, options)
+}
+
+/**
+ * @summary Attachments of a leave plan
+ */
+export const getApiV1UploadsLeavePlansLeavePlanId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  leavePlanId: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/uploads/leave-plans/${leavePlanId}`, options)
+}
+
+/**
+ * @summary Total leave counts for the project dashboard
+ */
+export const getApiV1ProjectsTotalLeaveCounts = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1ProjectsTotalLeaveCountsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/projects/total-leave-counts`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
 export type GetApiV1HealthResult = AxiosResponse<GetApiV1Health200>
 export type PostApiV1LeavePlansResult = AxiosResponse<SuccessResponse>
 export type GetApiV1LeavePlansResult = AxiosResponse<SuccessResponse>
@@ -5062,9 +6002,32 @@ export type GetApiV1HrmsMySurveysResult = AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsMySurveysIdResult = AxiosResponse<SuccessResponse>
 export type PutApiV1HrmsMySurveysIdAnswersResult =
   AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsEmployeeGroupsResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsEmployeeGroupsResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsEmployeeGroupsIdResult = AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsEmployeeGroupsIdResult = AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsEmployeeGroupsIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsEmployeeContractsResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsEmployeeContractsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsEmployeeContractsEmployeeEmployeeIdResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsEmployeeContractsEmployeeEmployeeIdSupervisorsResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsEmployeeContractsEmployeeEmployeeIdEmploymentStartResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsEmployeeContractsIdResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsEmployeeContractsIdResult =
+  AxiosResponse<SuccessResponse>
 export type PostApiV1HrmsEmployeeContractsBulkUploadResult =
   AxiosResponse<PostApiV1HrmsEmployeeContractsBulkUpload200>
 export type GetApiV1HrmsEmployeeContractsBulkUploadTemplateResult =
+  AxiosResponse<Blob>
+export type PostApiV1HrmsEmployeeContractsBulkExtendResult =
+  AxiosResponse<PostApiV1HrmsEmployeeContractsBulkExtend200>
+export type GetApiV1HrmsEmployeeContractsBulkExtendTemplateResult =
   AxiosResponse<Blob>
 export type GetApiV1HrmsExitOverviewResult = AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsExitMastersResult = AxiosResponse<SuccessResponse>
@@ -5090,8 +6053,30 @@ export type PostApiV1HrmsAnnouncementsResult = AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsAnnouncementsResult = AxiosResponse<SuccessResponse>
 export type PutApiV1HrmsAnnouncementsIdResult = AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsAnnouncementsIdResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsEmployeesResult =
+  AxiosResponse<GetApiV1HrmsEmployees200>
+export type GetApiV1HrmsWorkDaysResult = AxiosResponse<GetApiV1HrmsWorkDays200>
+export type PutApiV1HrmsWorkDaysResult = AxiosResponse<PutApiV1HrmsWorkDays200>
+export type GetApiV1HrmsAuditLogsResult =
+  AxiosResponse<GetApiV1HrmsAuditLogs200>
+export type GetApiV1HrmsAuditLogsExportResult = AxiosResponse<Blob>
+export type GetApiV1HrmsAuditLogsActionsResult = AxiosResponse<
+  GetApiV1HrmsAuditLogsActions200Item[]
+>
+export type GetApiV1HrmsEmployeesExportResult = AxiosResponse<Blob>
+export type PostApiV1HrmsEmployeesBulkUploadResult =
+  AxiosResponse<PostApiV1HrmsEmployeesBulkUpload200>
+export type GetApiV1HrmsEmployeesBulkUploadTemplateResult =
+  AxiosResponse<string>
+export type PostApiV1HrmsEmployeesBulkAddResult =
+  AxiosResponse<PostApiV1HrmsEmployeesBulkAdd200>
+export type GetApiV1HrmsEmployeesBulkAddTemplateResult = AxiosResponse<string>
 export type GetApiV1HrmsEmployeesEmployeeIdDetailsResult =
   AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsEmployeesEmployeeIdExtrasResult =
+  AxiosResponse<GetApiV1HrmsEmployeesEmployeeIdExtras200>
+export type PutApiV1HrmsEmployeesEmployeeIdExtrasResult =
+  AxiosResponse<PutApiV1HrmsEmployeesEmployeeIdExtras200>
 export type PutApiV1HrmsEmployeesEmployeeIdProfileResult =
   AxiosResponse<SuccessResponse>
 export type PostApiV1HrmsEmployeesEmployeeIdPhoneVerificationResult =
@@ -5145,6 +6130,22 @@ export type GetApiV1HrmsEmployeesEmployeeIdCertificationsIdResult =
 export type PutApiV1HrmsEmployeesEmployeeIdCertificationsIdResult =
   AxiosResponse<SuccessResponse>
 export type DeleteApiV1HrmsEmployeesEmployeeIdCertificationsIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsContractTypesResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsContractTypesResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsContractTypesIdResult = AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsContractTypesIdResult = AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsContractTypesIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsExpiryRemindersResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsExpiryRemindersResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsExpiryRemindersRunResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsExpiryRemindersIdTestResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsExpiryRemindersIdResult = AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsExpiryRemindersIdResult = AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsExpiryRemindersIdResult =
   AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsEmployeeDocumentTypesResult =
   AxiosResponse<SuccessResponse>
@@ -5329,4 +6330,19 @@ export type PutApiV1HrmsLeavePublicHolidaysIdResult =
 export type DeleteApiV1HrmsLeavePublicHolidaysIdResult =
   AxiosResponse<SuccessResponse>
 export type GetApiV1EmpOtherDeductionsLeavesEmpIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1MasterDropMasterResult = AxiosResponse<SuccessResponse>
+export type PostApiV1MasterLeaveRequestTypeResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1MasterLeaveRequestTypeResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1MasterLeaveRequestTypeIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1MasterLeaveRequestTypeIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1UploadsLeaveRequestLeaveRequestIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1UploadsLeavePlansLeavePlanIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1ProjectsTotalLeaveCountsResult =
   AxiosResponse<SuccessResponse>

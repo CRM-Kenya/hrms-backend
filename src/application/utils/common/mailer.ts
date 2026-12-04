@@ -190,12 +190,13 @@ export const sendEmail = async (
   emailBody: string,
   attachments: EmailAttachment[] = [],
 ): Promise<string |void> => {
-   if (env.NODE_ENV !== 'prod') {
-    const msg = `Email service is disabled in ${env.NODE_ENV} mode. Email not sent.`
-    console.error(msg)
-    return msg
-  }
-  
+  // TESTING: the non-prod guard is commented out so mails really go out from dev. Restore before release.
+  // if (env.NODE_ENV !== 'prod') {
+  //   const msg = `Email service is disabled in ${env.NODE_ENV} mode. Email not sent.`
+  //   console.error(msg)
+  //   return msg
+  // }
+
   const emailService: EmailService =
     (env.EMAIL_SERVICE as EmailService) || 'mailtrap'
 

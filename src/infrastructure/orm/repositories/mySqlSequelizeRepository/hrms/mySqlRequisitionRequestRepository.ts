@@ -1,3 +1,4 @@
+import { CRM_SCHEMA } from '@/infrastructure/orm/sqlize/crmSchema'
 import { Op, QueryTypes, Transaction, WhereOptions } from 'sequelize'
 import {
   mySqlRequisitionRequestRepoPort,
@@ -574,7 +575,7 @@ export const MySqlRequisitionRequestRepository: mySqlRequisitionRequestRepoPort<
       )
       const perPolicy = await run(
         `select p.id as policy_id, p.title, p.policy_type, count(*) as total
-       from requisition_requests r join hr_policies p on p.id = r.policy_id
+       from requisition_requests r join ${CRM_SCHEMA}.hr_policies p on p.id = r.policy_id
        where 1 = 1${requestRange} group by p.id, p.title, p.policy_type order by total desc limit 12`,
       )
       const amountPerMonth = await run(
@@ -587,7 +588,7 @@ export const MySqlRequisitionRequestRepository: mySqlRequisitionRequestRepoPort<
       )
       const departments = await run(
         `select d.id as department_id, d.name, count(*) as total, coalesce(sum(r.amount), 0) as amount
-       from requisition_requests r join employees e on e.id = r.employee_id left join m_department d on d.id = e.emp_department_id
+       from requisition_requests r join ${CRM_SCHEMA}.employees e on e.id = r.employee_id left join ${CRM_SCHEMA}.m_department d on d.id = e.emp_department_id
        where r.request_type = 'expense'${requestRange} group by d.id, d.name order by total desc limit 8`,
       )
       return {

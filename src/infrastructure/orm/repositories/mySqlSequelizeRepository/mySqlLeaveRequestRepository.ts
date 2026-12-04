@@ -1,3 +1,4 @@
+import { CRM_SCHEMA } from '@/infrastructure/orm/sqlize/crmSchema'
 import { FindAndCountOptions, Op, QueryTypes, Sequelize, Transaction } from 'sequelize'
 import {
   PostApiV1LeaveRequestBody,
@@ -484,10 +485,10 @@ export const mySqlLeaveRequestRepository: mySqlLeaveRequestRepoPort<Transaction>
       const [start, end] = yearRange(year)
       const sql = {
         policy: `select t.id as \`key\`, t.name as name, count(lr.id) as total
-          from leave_request lr join m_leave_request_type t on t.id = lr.req_type_id
+          from leave_request lr join ${CRM_SCHEMA}.m_leave_request_type t on t.id = lr.req_type_id
           where lr.from_date between :start and :end group by t.id, t.name order by total desc`,
         status: `select s.id as \`key\`, s.name as name, count(lr.id) as total
-          from leave_request lr join m_leave_status s on s.id = lr.status_id
+          from leave_request lr join ${CRM_SCHEMA}.m_leave_status s on s.id = lr.status_id
           where lr.from_date between :start and :end group by s.id, s.name order by s.id`,
         month: `select month(lr.from_date) as \`key\`, null as name, count(lr.id) as total
           from leave_request lr where lr.from_date between :start and :end group by month(lr.from_date) order by \`key\``,

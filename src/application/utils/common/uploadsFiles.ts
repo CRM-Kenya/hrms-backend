@@ -1,4 +1,4 @@
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
+import { DeleteObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
 import path from 'path'
 import fs from 'fs'
 import { Transaction } from 'sequelize'
@@ -29,6 +29,14 @@ const s3 = new S3Client({
     secretAccessKey: env.S3_SECRET || '',
   },
 })
+
+/** Deletes one object from the bucket. `path` may be the stored full URL or the bare key. */
+export const deleteFileFromS3 = async (path?: string | null) => {
+  if (!path) return
+  const bucket = env.S3_BUCKET || 'crmke'
+  const key = path.replace(/^https?:\/\/[^/]+\//, '')
+  await s3.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }))
+}
 
 /* -------------------------------------------------------------------------- */
 /*                                   TYPES                                    */

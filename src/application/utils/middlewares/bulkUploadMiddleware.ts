@@ -8,7 +8,11 @@ import { BULK_UPLOAD_EXTENSIONS } from '@/application/services/bulkUpload/bulkUp
 const BULK_UPLOAD_MAX_FILE_SIZE = 10 * 1024 * 1024 // 10MB
 
 const badRequest = (tag: string) =>
-  new HttpError({ statusCode: StatusCodes.BAD_REQUEST, message: { tag }, description: tag })
+  new HttpError({
+    statusCode: StatusCodes.BAD_REQUEST,
+    message: { tag },
+    description: tag,
+  })
 
 type TBulkUploadOptions = {
   /** Maximum file size in MB (default 10) */
@@ -26,7 +30,11 @@ const bulkUpload = (maxFileSize: number, extensions: string[]) =>
       if (extensions.includes(path.extname(file.originalname).toLowerCase())) {
         cb(null, true)
       } else {
-        cb(badRequest(`Unsupported file type, allowed types: ${extensions.join(', ')}`))
+        cb(
+          badRequest(
+            `Unsupported file type, allowed types: ${extensions.join(', ')}`,
+          ),
+        )
       }
     },
   })
@@ -38,8 +46,14 @@ const bulkUpload = (maxFileSize: number, extensions: string[]) =>
 export const bulkUploadFile =
   (fieldName = 'file', options: TBulkUploadOptions = {}) =>
   (req: Request, res: Response, next: NextFunction) => {
-    const maxFileSize = (options.maxFileSizeMb ?? BULK_UPLOAD_MAX_FILE_SIZE / (1024 * 1024)) * 1024 * 1024
-    bulkUpload(maxFileSize, options.extensions ?? BULK_UPLOAD_EXTENSIONS).single(fieldName)(req, res, (error: unknown) => {
+    const maxFileSize =
+      (options.maxFileSizeMb ?? BULK_UPLOAD_MAX_FILE_SIZE / (1024 * 1024)) *
+      1024 *
+      1024
+    bulkUpload(
+      maxFileSize,
+      options.extensions ?? BULK_UPLOAD_EXTENSIONS,
+    ).single(fieldName)(req, res, (error: unknown) => {
       if (error instanceof multer.MulterError) {
         const message =
           error.code === 'LIMIT_FILE_SIZE'

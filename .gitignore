@@ -148,3 +148,16 @@ uploads
 postman/
 # env
 .env
+
+# Unit tests and test tooling (mocha / sinon / nyc)
+# test/utils/common.ts and test/utils/constants.ts stay tracked: src/infrastructure/helpers/validator.ts imports them
+test/unit/
+test/utils/setup.ts
+test/utils/employeeFixtures.ts
+mocha.unit.config.json
+.mocharc*
+.nycrc*
+nyc.config.js
+coverage/
+.nyc_output/
+*.lcov

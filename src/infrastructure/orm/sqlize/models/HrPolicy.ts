@@ -1,4 +1,3 @@
-import { CRM_SCHEMA } from '@/infrastructure/orm/sqlize/crmSchema'
 import { BelongsTo, Column, DataType, ForeignKey, HasMany, HasOne, Table } from 'sequelize-typescript'
 import { CommonModel } from '../commonModel'
 import { ApprovalRequest } from './ApprovalRequest'
@@ -32,7 +31,6 @@ import { RequisitionRequest } from './RequisitionRequest'
  */
 @Table({
   tableName: 'hr_policies',
-  schema: CRM_SCHEMA,
   timestamps: true,
   underscored: true,
 })

@@ -1,3 +1,4 @@
+import { CRM_SCHEMA } from '@/infrastructure/orm/sqlize/crmSchema'
 /**
  * Shared SQL fragments for employee payroll report (working-day counts).
  * Keeps mySqlEmpPayRollRepository maintainable — one definition per pattern.
@@ -24,7 +25,7 @@ export function payrollSqlWorkingDaysCount(start: string, end: string): string {
 ) all_days
 WHERE DAYOFWEEK(work_date) NOT IN (6, 7)
   AND work_date NOT IN (
-    SELECT holiday_from FROM holidays_setting
+    SELECT holiday_from FROM ${CRM_SCHEMA}.holidays_setting
     WHERE holiday_from BETWEEN '${start}' AND '${end}'
   ))`
 }
@@ -43,7 +44,7 @@ export function payrollSqlWorkingDaysCountJoinProrated(
 ) all_days
 WHERE DAYOFWEEK(work_date) NOT IN (6, 7)
   AND work_date NOT IN (
-    SELECT holiday_from FROM holidays_setting
+    SELECT holiday_from FROM ${CRM_SCHEMA}.holidays_setting
     WHERE holiday_from BETWEEN GREATEST(Employee.emp_join_date, '${start}') AND '${end}'
   ))`
 }

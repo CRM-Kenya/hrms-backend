@@ -1,3 +1,4 @@
+import { CRM_SCHEMA } from '@/infrastructure/orm/sqlize/crmSchema'
 import { Op, QueryTypes, Sequelize, Transaction } from 'sequelize'
 import { sequelize } from '../../sqlize'
 import dayjs from 'dayjs'
@@ -404,7 +405,7 @@ export const MySqlEmployeePayrollReportRepository: MySqlEmployeePayrollReportRep
           'nssf',
           [
             Sequelize.literal(
-              `(SELECT ebd.bank_id FROM employee_bank_details ebd WHERE ebd.employee_id = Employee.id ORDER BY ebd.id ASC LIMIT 1)`,
+              `(SELECT ebd.bank_id FROM ${CRM_SCHEMA}.employee_bank_details ebd WHERE ebd.employee_id = Employee.id ORDER BY ebd.id ASC LIMIT 1)`,
             ),
             'primary_bank_id',
           ],
@@ -448,20 +449,20 @@ export const MySqlEmployeePayrollReportRepository: MySqlEmployeePayrollReportRep
             Sequelize.literal(
               `(SELECT IFNULL(SUM(
   CASE WHEN esd.currency_id = ${USD_CURRENCY_ID} THEN esd.amount * ${rateSql} ELSE esd.amount END
-), 0) FROM employee_salary_details esd WHERE esd.emp_id = Employee.id)`,
+), 0) FROM ${CRM_SCHEMA}.employee_salary_details esd WHERE esd.emp_id = Employee.id)`,
             ),
             'total_salary',
           ],
           [
             Sequelize.literal(
-              `(SELECT esd.currency_id FROM employee_salary_details esd WHERE esd.emp_id = Employee.id ORDER BY esd.id ASC LIMIT 1)`,
+              `(SELECT esd.currency_id FROM ${CRM_SCHEMA}.employee_salary_details esd WHERE esd.emp_id = Employee.id ORDER BY esd.id ASC LIMIT 1)`,
             ),
             'currency_id',
           ],
           [
             Sequelize.literal(
               `CASE WHEN (
-  SELECT esd.currency_id FROM employee_salary_details esd WHERE esd.emp_id = Employee.id ORDER BY esd.id ASC LIMIT 1
+  SELECT esd.currency_id FROM ${CRM_SCHEMA}.employee_salary_details esd WHERE esd.emp_id = Employee.id ORDER BY esd.id ASC LIMIT 1
 ) = ${USD_CURRENCY_ID} THEN ${rateSql} ELSE 1 END`,
             ),
             'exchange_rate',
@@ -470,8 +471,8 @@ export const MySqlEmployeePayrollReportRepository: MySqlEmployeePayrollReportRep
             Sequelize.literal(
               `(SELECT IFNULL(SUM(
   CASE WHEN esd.currency_id = ${USD_CURRENCY_ID} THEN esd.amount * ${rateSql} ELSE esd.amount END
-), 0) FROM employee_salary_details esd
-  INNER JOIN m_allowance ma ON ma.id = esd.allowance_id
+), 0) FROM ${CRM_SCHEMA}.employee_salary_details esd
+  INNER JOIN ${CRM_SCHEMA}.m_allowance ma ON ma.id = esd.allowance_id
   WHERE esd.emp_id = Employee.id
   AND LOWER(TRIM(COALESCE(ma.allowance, ''))) <> 'car')`,
             ),
@@ -480,8 +481,8 @@ export const MySqlEmployeePayrollReportRepository: MySqlEmployeePayrollReportRep
           [
             Sequelize.literal(
               `(SELECT COUNT(DISTINCT ts_project_date.project_date)
-      FROM ts_project_date
-      INNER JOIN timesheet_project
+      FROM ${CRM_SCHEMA}.ts_project_date
+      INNER JOIN ${CRM_SCHEMA}.timesheet_project
         ON ts_project_date.timesheet_id = timesheet_project.id
       WHERE timesheet_project.status_id = '3'
         AND ts_project_date.project_date BETWEEN 
@@ -489,7 +490,7 @@ export const MySqlEmployeePayrollReportRepository: MySqlEmployeePayrollReportRep
             AND '${options.end_date}'
         AND DAYOFWEEK(ts_project_date.project_date) NOT IN (6, 7)
         AND ts_project_date.project_date NOT IN (
-            SELECT holiday_from FROM holidays_setting
+            SELECT holiday_from FROM ${CRM_SCHEMA}.holidays_setting
             WHERE holiday_from BETWEEN '${options.start_date}' AND '${options.end_date}'
         )
         AND timesheet_project.employee_id = Employee.id
@@ -584,8 +585,8 @@ export const MySqlEmployeePayrollReportRepository: MySqlEmployeePayrollReportRep
           - 
           (
             (SELECT COUNT(DISTINCT ts_project_date.project_date)
-              FROM ts_project_date
-              INNER JOIN timesheet_project
+              FROM ${CRM_SCHEMA}.ts_project_date
+              INNER JOIN ${CRM_SCHEMA}.timesheet_project
                 ON ts_project_date.timesheet_id = timesheet_project.id
               WHERE timesheet_project.status_id = '3'
                 AND ts_project_date.project_date BETWEEN '${
@@ -593,7 +594,7 @@ export const MySqlEmployeePayrollReportRepository: MySqlEmployeePayrollReportRep
                 }' AND '${options.end_date}'
                 AND DAYOFWEEK(ts_project_date.project_date) NOT IN (6, 7)
                 AND ts_project_date.project_date NOT IN (
-                    SELECT holiday_from FROM holidays_setting
+                    SELECT holiday_from FROM ${CRM_SCHEMA}.holidays_setting
                     WHERE holiday_from BETWEEN '${options.start_date}' AND '${
               options.end_date
             }'
@@ -610,14 +611,14 @@ export const MySqlEmployeePayrollReportRepository: MySqlEmployeePayrollReportRep
             Sequelize.literal(`
         ( 
           (SELECT COUNT(DISTINCT ts_project_date.project_date)
-            FROM ts_project_date
-            INNER JOIN timesheet_project
+            FROM ${CRM_SCHEMA}.ts_project_date
+            INNER JOIN ${CRM_SCHEMA}.timesheet_project
               ON ts_project_date.timesheet_id = timesheet_project.id
             WHERE timesheet_project.status_id = '3'
               AND ts_project_date.project_date BETWEEN '${options.start_date}' AND '${options.end_date}'
               AND DAYOFWEEK(ts_project_date.project_date) NOT IN (6, 7)
               AND ts_project_date.project_date NOT IN (
-                  SELECT holiday_from FROM holidays_setting
+                  SELECT holiday_from FROM ${CRM_SCHEMA}.holidays_setting
                   WHERE holiday_from BETWEEN '${options.start_date}' AND '${options.end_date}'
               )
               AND timesheet_project.employee_id = Employee.id

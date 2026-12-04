@@ -1,11 +1,9 @@
-import { CRM_SCHEMA } from '@/infrastructure/orm/sqlize/crmSchema'
 import { Table, Column, ForeignKey, BelongsTo } from 'sequelize-typescript'
 import { CommonModelMasters } from '../commonModel'
 import { LeavePlan } from './LeavePlan'
 
 @Table({
   tableName: 'assign_leave_plan_attachment',
-  schema: CRM_SCHEMA,
   timestamps: false,
 })
 export class AssignLeavePlanAttachment extends CommonModelMasters {

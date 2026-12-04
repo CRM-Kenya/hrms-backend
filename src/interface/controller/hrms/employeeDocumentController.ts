@@ -5,19 +5,9 @@ import { successResponse } from '@/infrastructure/helpers/response'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
 import {
   GetApiV1HrmsEmployeesEmployeeIdDocumentsParams,
-  PostApiV1HrmsEmployeeDocumentTypesBody,
-  PutApiV1HrmsEmployeeDocumentTypesIdBody,
   PutApiV1HrmsEmployeesEmployeeIdDocumentsIdBody,
   PutApiV1HrmsEmployeesEmployeeIdDocumentsIdVerificationBody,
 } from '@/domain/types/models/api.schemas'
-import {
-  employeeDocumentTypeActiveListUseCase,
-  employeeDocumentTypeCreateUseCase,
-  employeeDocumentTypeDeleteUseCase,
-  employeeDocumentTypeEditUseCase,
-  employeeDocumentTypeListUseCase,
-  getEmployeeDocumentTypeUseCase,
-} from '@/application/useCase/hrms/employeeDocumentTypeUseCase'
 import {
   employeeDocumentDeleteUseCase,
   employeeDocumentEditUseCase,
@@ -52,57 +42,6 @@ const s3Uploader: FileUploader = async (file, employeeCode) => {
   if (!key) throw new Error('Document upload to storage failed')
   return key
 }
-
-/* -------------------------------------------------------------------------- */
-/*                            DOCUMENT TYPES (MASTER)                         */
-/* -------------------------------------------------------------------------- */
-
-export const employeeDocumentTypeListController = (req: Request, res: Response, next: NextFunction) => {
-  const { page = 1, pageSize = 10, searchQuery, sortDirection, is_active = '', category = '' } = req.query
-  return run(res, next, (t) =>
-    employeeDocumentTypeListUseCase(
-      parseInt(page as string),
-      parseInt(pageSize as string),
-      searchQuery as string,
-      sortDirection as string,
-      is_active as string,
-      category as string,
-      MySqlEmployeeDocumentTypeRepository,
-      t,
-    ),
-  )
-}
-
-export const employeeDocumentTypeActiveListController = (req: Request, res: Response, next: NextFunction) =>
-  run(res, next, (t) =>
-    employeeDocumentTypeActiveListUseCase(
-      req.query.category as string | undefined,
-      MySqlEmployeeDocumentTypeRepository,
-      t,
-    ),
-  )
-
-export const getEmployeeDocumentTypeController = (req: Request, res: Response, next: NextFunction) =>
-  run(res, next, (t) => getEmployeeDocumentTypeUseCase(Number(req.params.id), MySqlEmployeeDocumentTypeRepository, t))
-
-export const employeeDocumentTypeCreateController = (req: Request, res: Response, next: NextFunction) => {
-  const input = req.body as PostApiV1HrmsEmployeeDocumentTypesBody
-  input.created_by = userOf(req)
-  return run(res, next, (t) => employeeDocumentTypeCreateUseCase(input, MySqlEmployeeDocumentTypeRepository, t))
-}
-
-export const employeeDocumentTypeEditController = (req: Request, res: Response, next: NextFunction) => {
-  const input = req.body as PutApiV1HrmsEmployeeDocumentTypesIdBody
-  input.updated_by = userOf(req)
-  return run(res, next, (t) =>
-    employeeDocumentTypeEditUseCase(Number(req.params.id), input, MySqlEmployeeDocumentTypeRepository, t),
-  )
-}
-
-export const employeeDocumentTypeDeleteController = (req: Request, res: Response, next: NextFunction) =>
-  run(res, next, (t) =>
-    employeeDocumentTypeDeleteUseCase(Number(req.params.id), userOf(req), MySqlEmployeeDocumentTypeRepository, t),
-  )
 
 /* -------------------------------------------------------------------------- */
 /*                              EMPLOYEE DOCUMENTS                            */

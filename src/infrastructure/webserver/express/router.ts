@@ -20,7 +20,9 @@ import { empPayRollRoute } from '@/interface/router/empPayRollRoute'
 import { payrollReportsRoute } from '@/interface/router/payrollReportsRoute'
 import { empPayRollTimeSheetRoute } from '@/interface/router/empPayRollTimeSheetRoute'
 import { settlementRoute } from '@/interface/router/empFinalSettlementRoute'
+import { auditTrailMiddleware } from '@/application/services/audit/auditTrail'
 import { hrmsRoute } from '@/interface/router/hrmsRoute'
+import { hrmsMasterDropRoute, leaveCountsRoute, leaveRequestTypeRoute, leaveUploadsRoute } from '@/interface/router/leaveReferenceRoute'
 import { employeeLeaveBalanceRoute } from '@/interface/router/employeeLeaveBalanceRoute'
 import { payrollSendEmailRoute } from '@/interface/router/payrollSendEmailRoute'
 
@@ -38,6 +40,9 @@ export class V1Routes {
     router.get(`${this.basePath}/health`, async (req, res) => {
       res.send({ status: 'Healthy' })
     })
+
+    // HRIS > Audit: every successful change (POST / PUT / PATCH / DELETE) is stored in hr_audit_logs
+    router.use(auditTrailMiddleware)
 
     router.use(`${this.basePath}/leave-plans`, checkIdleTime, authorize, leavePlanRoute)
     router.use(`${this.basePath}/leave-request`, checkIdleTime, authorize, leaveRequestRoute)
@@ -58,6 +63,12 @@ export class V1Routes {
 
     // /employee/:id/leave-balance* (employee screens, leave balance part is owned by HRMS)
     router.use(`${this.basePath}/employee`, checkIdleTime, authorize, employeeLeaveBalanceRoute)
+
+    // leave request type master, leave attachments and dashboard leave totals (paths that crm-api forwards here)
+    router.use(`${this.basePath}/master/leave-request-type`, checkIdleTime, authorize, leaveRequestTypeRoute)
+    router.use(`${this.basePath}/master/drop`, checkIdleTime, authorize, hrmsMasterDropRoute)
+    router.use(`${this.basePath}/uploads`, checkIdleTime, authorize, leaveUploadsRoute)
+    router.use(`${this.basePath}/projects`, checkIdleTime, authorize, leaveCountsRoute)
 
     // payslip mails (/send-email/payslip, /payslip-bulk, /payroll-conformation)
     router.use(`${this.basePath}/send-email`, checkIdleTime, authorize, payrollSendEmailRoute)

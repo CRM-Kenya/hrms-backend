@@ -1,4 +1,3 @@
-import { CRM_SCHEMA } from '@/infrastructure/orm/sqlize/crmSchema'
 import { BelongsTo, Column, DataType, ForeignKey, HasMany, Table } from 'sequelize-typescript'
 import { CommonModel } from '../commonModel'
 import { Employee } from './Employee'
@@ -15,7 +14,6 @@ import { Template } from './Template'
  */
 @Table({
   tableName: 'hr_generated_letters',
-  schema: CRM_SCHEMA,
   timestamps: true,
   underscored: true,
 })

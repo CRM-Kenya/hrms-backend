@@ -35,7 +35,7 @@ const ensureExists = async (id: number, repo: Pick<Repo, 'getSingle'>, transacti
 }
 
 export const employeeDocumentTypeCreateUseCase = async (
-  input: PostApiV1HrmsEmployeeDocumentTypesBody,
+  input: PostApiV1HrmsEmployeeDocumentTypesBody & { code: string },
   repo: Pick<Repo, 'create' | 'findByNameOrCode'>,
   transaction: Transaction,
 ) => {

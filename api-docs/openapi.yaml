@@ -4555,10 +4555,28 @@ paths:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-surveys~1{id}"
   /api/v1/hrms/my-surveys/{id}/answers:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-surveys~1{id}~1answers"
+  /api/v1/hrms/employee-groups:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-groups"
+  /api/v1/hrms/employee-groups/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-groups~1{id}"
+  /api/v1/hrms/employee-contracts:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts"
+  /api/v1/hrms/employee-contracts/employee/{employee_id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts~1employee~1{employee_id}"
+  /api/v1/hrms/employee-contracts/employee/{employee_id}/supervisors:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts~1employee~1{employee_id}~1supervisors"
+  /api/v1/hrms/employee-contracts/employee/{employee_id}/employment-start:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts~1employee~1{employee_id}~1employment-start"
+  /api/v1/hrms/employee-contracts/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts~1{id}"
   /api/v1/hrms/employee-contracts/bulk-upload:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts~1bulk-upload"
   /api/v1/hrms/employee-contracts/bulk-upload/template:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts~1bulk-upload~1template"
+  /api/v1/hrms/employee-contracts/bulk-extend:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts~1bulk-extend"
+  /api/v1/hrms/employee-contracts/bulk-extend/template:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts~1bulk-extend~1template"
   /api/v1/hrms/exit/overview:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1overview"
   /api/v1/hrms/exit/masters:
@@ -4587,8 +4605,30 @@ paths:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1announcements"
   /api/v1/hrms/announcements/{id}:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1announcements~1{id}"
+  /api/v1/hrms/employees:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees"
+  /api/v1/hrms/work-days:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1work-days"
+  /api/v1/hrms/audit-logs:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1audit-logs"
+  /api/v1/hrms/audit-logs/export:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1audit-logs~1export"
+  /api/v1/hrms/audit-logs/actions:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1audit-logs~1actions"
+  /api/v1/hrms/employees/export:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees~1export"
+  /api/v1/hrms/employees/bulk-upload:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees~1bulk-upload"
+  /api/v1/hrms/employees/bulk-upload/template:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees~1bulk-upload~1template"
+  /api/v1/hrms/employees/bulk-add:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees~1bulk-add"
+  /api/v1/hrms/employees/bulk-add/template:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees~1bulk-add~1template"
   /api/v1/hrms/employees/{employee_id}/details:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees~1{employee_id}~1details"
+  /api/v1/hrms/employees/{employee_id}/extras:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees~1{employee_id}~1extras"
   /api/v1/hrms/employees/{employee_id}/profile:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees~1{employee_id}~1profile"
   /api/v1/hrms/employees/{employee_id}/phone-verification:
@@ -4613,6 +4653,18 @@ paths:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees~1{employee_id}~1certifications"
   /api/v1/hrms/employees/{employee_id}/certifications/{id}:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employees~1{employee_id}~1certifications~1{id}"
+  /api/v1/hrms/contract-types:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1contract-types"
+  /api/v1/hrms/contract-types/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1contract-types~1{id}"
+  /api/v1/hrms/expiry-reminders:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1expiry-reminders"
+  /api/v1/hrms/expiry-reminders/run:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1expiry-reminders~1run"
+  /api/v1/hrms/expiry-reminders/{id}/test:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1expiry-reminders~1{id}~1test"
+  /api/v1/hrms/expiry-reminders/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1expiry-reminders~1{id}"
   /api/v1/hrms/employee-document-types:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-document-types"
   /api/v1/hrms/employee-document-types/active:
@@ -4798,6 +4850,245 @@ paths:
           $ref: "#/components/responses/ValidationError"
         "500":
           $ref: "#/components/responses/CommonError"
+  /api/v1/master/drop/{master}:
+    get:
+      tags:
+        - Leave Request Type
+      security:
+        - bearerAuth: []
+      summary: HRMS dropdown masters
+      description: Active values of an HRMS dropdown master (leave-status, leave-request-type). Other `master` values are served by crm-api.
+      parameters:
+        - in: path
+          name: master
+          required: true
+          schema:
+            type: string
+            enum:
+              - leave-status
+              - leave-request-type
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/master/leave-request-type:
+    post:
+      tags:
+        - Leave Request Type
+      security:
+        - bearerAuth: []
+      summary: Create Leave Request Type
+      description: Create Leave Request Type
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: Name of the Leave Request Type
+                is_active:
+                  type: integer
+                  default: 1
+                  description: Leave Request Type is active or not active
+                entitlement:
+                  type: array
+                  description: Entitlement and Number of days for request type
+                  items:
+                    type: object
+                    properties:
+                      leave_type_id:
+                        type: integer
+                        description: ID of currency for refrence
+                      entitlement_desc:
+                        type: string
+                        description: Entitlement description
+                      days:
+                        type: string
+                        description: Number of days alloted
+                    required:
+                      - leave_type_id
+                      - days
+              required:
+                - name
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - Leave Request Type
+      security:
+        - bearerAuth: []
+      summary: List of Request Type
+      description: Retrieve a list of Leave Request Type
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            description: "Page number for pagination (default:1)"
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            description: "Number of items per page (default: 10)"
+        - in: query
+          name: searchQuery
+          schema:
+            type: string
+            description: Search query to filter Leave Request Type (optional)
+        - in: query
+          name: sortDirection
+          schema:
+            type: string
+            description: Sort direction for sorting Leave Request Type (optional)
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/master/leave-request-type/{id}:
+    put:
+      tags:
+        - Leave Request Type
+      security:
+        - bearerAuth: []
+      summary: Edit Leave Request Type
+      description: Edit Leave Request Type
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID of the Leave Request Type to be updated
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: Name of the Leave Request Type
+                is_active:
+                  type: integer
+                  default: 1
+                  description: Leave Request Type is active or not active
+                entitlement:
+                  type: array
+                  description: Entitlement and Number of days for request type
+                  items:
+                    type: object
+                    properties:
+                      leave_type_id:
+                        type: integer
+                        description: ID of currency for refrence
+                      entitlement_desc:
+                        type: string
+                        description: Entitlement description
+                      days:
+                        type: string
+                        description: Number of days alloted
+              required:
+                - id
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+    get:
+      tags:
+        - Leave Request Type
+      security:
+        - bearerAuth: []
+      summary: Get a single Leave Request Type
+      description: Retrieve information about a single Leave Request Type by their ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          description: ID of the Leave Request Type to retrieve
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/uploads/leave-request/{leave_request_id}:
+    get:
+      tags:
+        - Leave Request
+      security:
+        - bearerAuth: []
+      summary: Attachments of a leave request
+      parameters:
+        - name: leave_request_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/uploads/leave-plans/{leave_plan_id}:
+    get:
+      tags:
+        - Leave Plans
+      security:
+        - bearerAuth: []
+      summary: Attachments of a leave plan
+      parameters:
+        - name: leave_plan_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/projects/total-leave-counts:
+    get:
+      tags:
+        - Leave Request
+      security:
+        - bearerAuth: []
+      summary: Total leave counts for the project dashboard
+      parameters:
+        - name: emp_id
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "500":
+          $ref: "#/components/responses/CommonError"
 components:
   securitySchemes:
     bearerAuth: # arbitrary name for the security scheme
@@ -4823,6 +5114,12 @@ components:
         application/json:
           schema:
             $ref: "#/components/schemas/UnauthorizedAccess"
+    Forbidden:
+      description: The caller is not allowed to do this (HR admin only, or not the employee's own record)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/CommonError"
     Success:
       description: Success Response
       content:

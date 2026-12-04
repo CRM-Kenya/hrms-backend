@@ -12,6 +12,8 @@ import {
   employeeProfileUpdateUseCase,
   getEmployeeDetailsUseCase,
 } from '@/application/useCase/hrms/employeeProfileUseCase'
+import { employeeExtraGetUseCase, employeeExtraSaveUseCase } from '@/application/useCase/hrms/employeeExtraUseCase'
+import { MySqlEmployeeExtraRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlEmployeeExtraRepository'
 import { MySqlEmployeeProfileRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlEmployeeProfileRepository'
 import {
   MySqlEmployeeAddressRepository,
@@ -78,6 +80,37 @@ export const employeePhoneVerifyController = async (
   try {
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(async (transaction) => {
       return await employeePhoneVerifyUseCase(employeeId, input, MySqlEmployeeProfileRepository, transaction)
+    })
+    successResponse(res, StatusCodes.OK, result)
+  } catch (error) {
+    next(error)
+  }
+}
+
+export const employeeExtraGetController = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const result = await MySQLCommonRepository.wrapInWorkUnitCtx(async (transaction) => {
+      return await employeeExtraGetUseCase(
+        Number(req.params.employee_id),
+        { extraRepo: MySqlEmployeeExtraRepository, profileRepo: MySqlEmployeeProfileRepository },
+        transaction,
+      )
+    })
+    successResponse(res, StatusCodes.OK, result)
+  } catch (error) {
+    next(error)
+  }
+}
+
+export const employeeExtraSaveController = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const result = await MySQLCommonRepository.wrapInWorkUnitCtx(async (transaction) => {
+      return await employeeExtraSaveUseCase(
+        Number(req.params.employee_id),
+        { ...req.body, updated_by: req?.user?.employee_id },
+        { extraRepo: MySqlEmployeeExtraRepository, profileRepo: MySqlEmployeeProfileRepository },
+        transaction,
+      )
     })
     successResponse(res, StatusCodes.OK, result)
   } catch (error) {

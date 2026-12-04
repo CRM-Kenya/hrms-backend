@@ -34,5 +34,7 @@
     "strictPropertyInitialization": false,
     "typeRoots": ["./node_modules/@types", "./src/types"]
   },
-  "extends": "./tsconfig.paths.json"
+  "extends": "./tsconfig.paths.json",
+  /* ts-node must load the global type augmentations (Express Request.user) that start:dev gets through tsconfig */
+  "ts-node": { "files": true }
 }

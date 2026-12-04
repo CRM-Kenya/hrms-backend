@@ -1,3 +1,4 @@
+import { CRM_SCHEMA } from '@/infrastructure/orm/sqlize/crmSchema'
 import { MySqlEmpFinalSettlementRepoPort } from '@/application/port/mysql/mySqlEmpFinalSettlementRepoPort'
 import {
   PostApiV1FinalSettlementBody,
@@ -174,7 +175,7 @@ export const MySqlEmpFinalSettlementRepository: MySqlEmpFinalSettlementRepoPort<
           ) all_days
           WHERE DAYOFWEEK(work_date) NOT IN (6, 7)
             AND work_date NOT IN (
-              SELECT holiday_from FROM holidays_setting
+              SELECT holiday_from FROM ${CRM_SCHEMA}.holidays_setting
               WHERE holiday_from BETWEEN '${startDay}' AND '${endDay}'
             )
           )
@@ -186,14 +187,14 @@ export const MySqlEmpFinalSettlementRepository: MySqlEmpFinalSettlementRepoPort<
           Sequelize.literal(`
         ( 
           (SELECT COUNT(DISTINCT ts_project_date.project_date)
-            FROM ts_project_date
-            INNER JOIN timesheet_project
+            FROM ${CRM_SCHEMA}.ts_project_date
+            INNER JOIN ${CRM_SCHEMA}.timesheet_project
               ON ts_project_date.timesheet_id = timesheet_project.id
             WHERE timesheet_project.status_id = '3'
               AND ts_project_date.project_date BETWEEN '${startDay}' AND '${endDay}'
               AND DAYOFWEEK(ts_project_date.project_date) NOT IN (6, 7)
               AND ts_project_date.project_date NOT IN (
-                  SELECT holiday_from FROM holidays_setting
+                  SELECT holiday_from FROM ${CRM_SCHEMA}.holidays_setting
                   WHERE holiday_from BETWEEN '${startDay}' AND '${endDay}'
               )
               AND timesheet_project.employee_id = Employee.id

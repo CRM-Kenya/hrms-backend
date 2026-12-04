@@ -1,4 +1,3 @@
-import { CRM_SCHEMA } from '@/infrastructure/orm/sqlize/crmSchema'
 import {
   Table,
   Column,
@@ -18,7 +17,6 @@ import { HrBulkUploadLog } from './HrBulkUploadLog'
 
 @Table({
   tableName: 'leave_request',
-  schema: CRM_SCHEMA,
   timestamps: false,
 })
 export class LeaveRequest extends CommonModel {

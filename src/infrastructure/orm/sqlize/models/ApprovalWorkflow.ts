@@ -1,4 +1,3 @@
-import { CRM_SCHEMA } from '@/infrastructure/orm/sqlize/crmSchema'
 import { Column, DataType, HasMany, Table } from 'sequelize-typescript'
 import { CommonModel } from '../commonModel'
 import { ApprovalRequest } from './ApprovalRequest'
@@ -15,7 +14,6 @@ import { HrPolicy } from './HrPolicy'
  */
 @Table({
   tableName: 'approval_workflows',
-  schema: CRM_SCHEMA,
   timestamps: true,
   underscored: true,
 })
