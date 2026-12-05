@@ -59,6 +59,7 @@ import type {
   GetApiV1HrmsExitOverviewParams,
   GetApiV1HrmsExitRequestsParams,
   GetApiV1HrmsExpiryRemindersParams,
+  GetApiV1HrmsHrisDashboardParams,
   GetApiV1HrmsLeaveAdditionalDaysParams,
   GetApiV1HrmsLeaveBalancesExportParams,
   GetApiV1HrmsLeaveBalancesParams,
@@ -2305,6 +2306,22 @@ export const putApiV1HrmsMySurveysIdAnswers = <
 }
 
 /**
+ * Workforce analytics of the ACTIVE employees: totals, average age, average length of service (years), counts by department, location (office), contract type, gender and age group, and redeployment requests by status (Pending, Approved incl. effected, Declined; cancelled are left out). Optional filters department_id and office_id. Also returns the department and office options for the filters. Employees without a date of birth or join date are left out of the averages and age groups; age_known and service_known say how many were used. Access: HRMS admins only.
+ * @summary HRIS Dashboard Analytics
+ */
+export const getApiV1HrmsHrisDashboard = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsHrisDashboardParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/hris/dashboard`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
  * Groups with department, supervisor, group leader and member ids. Filters: search (name), group_type; paged. Access: HRMS admins only.
  * @summary List Employee Groups
  */
@@ -2845,7 +2862,7 @@ export const getApiV1HrmsAnnouncementsId = <
 }
 
 /**
- * Paged employee directory with filters for the HRIS employee list and reports. Returns department, designation, office, pay grade, employment status and contract period. Salary, identity numbers and bank details are never returned. Access: HRMS admins only (403 otherwise).
+ * Paged employee directory with filters for the HRIS employee list and reports. Returns department, designation, office, employment status and contract period. Salary, identity numbers and bank details are never returned. Access: HRMS admins only (403 otherwise).
  * @summary Employee Directory (HRIS)
  */
 export const getApiV1HrmsEmployees = <
@@ -6002,6 +6019,7 @@ export type GetApiV1HrmsMySurveysResult = AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsMySurveysIdResult = AxiosResponse<SuccessResponse>
 export type PutApiV1HrmsMySurveysIdAnswersResult =
   AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsHrisDashboardResult = AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsEmployeeGroupsResult = AxiosResponse<SuccessResponse>
 export type PostApiV1HrmsEmployeeGroupsResult = AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsEmployeeGroupsIdResult = AxiosResponse<SuccessResponse>

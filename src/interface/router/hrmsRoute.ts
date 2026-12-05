@@ -222,6 +222,7 @@ import {
   employeeProfileUpdateSchema,
   employeeExtraGetSchema,
   employeeGroupListSchema,
+  hrisDashboardSchema,
   employeeGroupCreateSchema,
   employeeGroupEditSchema,
   hrisContractListSchema,
@@ -259,6 +260,7 @@ import {
 } from '../controller/hrms/employeeDirectoryController'
 import {
   employeeGroupCreateController,
+  hrisDashboardController,
   employeeGroupDeleteController,
   employeeGroupEditController,
   employeeGroupGetController,
@@ -562,6 +564,9 @@ routes.get('/expiry-reminders/:id', hr, expiryReminderGetController)
 routes.post('/expiry-reminders/:id/test', hr, validation(expiryReminderTestSchema), expiryReminderTestController)
 routes.put('/expiry-reminders/:id', hr, validation(expiryReminderEditSchema), expiryReminderEditController)
 routes.delete('/expiry-reminders/:id', hr, expiryReminderDeleteController)
+
+// HRIS dashboard analytics (HR only)
+routes.get('/hris/dashboard', hr, validation(hrisDashboardSchema), hrisDashboardController)
 
 // Employee module (B102): HRIS directory, report export and bulk upload of employee information (HR only)
 routes.get(

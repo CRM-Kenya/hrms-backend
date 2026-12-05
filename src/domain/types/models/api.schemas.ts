@@ -3995,22 +3995,6 @@ export type PostApiV1HrmsExpiryRemindersRunBody = {
   reminder_id?: number
 }
 
-export type PostApiV1HrmsExpiryRemindersBody = {
-  /** A contract type with an end date */
-  contract_type_id: number
-  /** @maxLength 255 */
-  description?: string
-  is_active?: PostApiV1HrmsExpiryRemindersBodyIsActive
-  /**
-   * Who gets notified. Sending the array on update replaces the existing blocks.
-   * @minItems 1
-   * @maxItems 10
-   */
-  notifications: PostApiV1HrmsExpiryRemindersBodyNotificationsItem[]
-  /** @maxLength 191 */
-  title: string
-}
-
 /**
  * Required for notify_type reporting_line
  * @nullable
@@ -4070,6 +4054,22 @@ export const PostApiV1HrmsExpiryRemindersBodyIsActive = {
   NUMBER_0: 0,
   NUMBER_1: 1,
 } as const
+
+export type PostApiV1HrmsExpiryRemindersBody = {
+  /** A contract type with an end date */
+  contract_type_id: number
+  /** @maxLength 255 */
+  description?: string
+  is_active?: PostApiV1HrmsExpiryRemindersBodyIsActive
+  /**
+   * Who gets notified. Sending the array on update replaces the existing blocks.
+   * @minItems 1
+   * @maxItems 10
+   */
+  notifications: PostApiV1HrmsExpiryRemindersBodyNotificationsItem[]
+  /** @maxLength 191 */
+  title: string
+}
 
 export type GetApiV1HrmsExpiryRemindersParams = {
   search?: string
@@ -5234,13 +5234,6 @@ export type GetApiV1HrmsAuditLogsExportParams = {
   to_date?: string
 }
 
-export type GetApiV1HrmsAuditLogs200 = {
-  count?: number
-  page?: number
-  pageSize?: number
-  rows?: GetApiV1HrmsAuditLogs200RowsItem[]
-}
-
 /**
  * @nullable
  */
@@ -5289,6 +5282,13 @@ export type GetApiV1HrmsAuditLogs200RowsItem = {
   module?: string
   /** @nullable */
   subject?: GetApiV1HrmsAuditLogs200RowsItemSubject
+}
+
+export type GetApiV1HrmsAuditLogs200 = {
+  count?: number
+  page?: number
+  pageSize?: number
+  rows?: GetApiV1HrmsAuditLogs200RowsItem[]
 }
 
 export type GetApiV1HrmsAuditLogsParams = {
@@ -6190,6 +6190,11 @@ export type GetApiV1HrmsEmployeeGroupsParams = {
   group_type?: string
   page?: number
   pageSize?: number
+}
+
+export type GetApiV1HrmsHrisDashboardParams = {
+  department_id?: number
+  office_id?: number
 }
 
 /**

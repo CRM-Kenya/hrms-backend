@@ -564,3 +564,8 @@ export const hrisSupervisorsSchema = joi
   .object({ ...employeeParam, line_manager_id: id.allow(null), partner_id: id.allow(null) })
   .min(2)
 export const hrisEmploymentStartSchema = joi.object({ ...employeeParam, employment_start_date: date.required() })
+
+export const hrisDashboardSchema = joi.object({
+  department_id: joi.number().integer().min(1),
+  office_id: joi.number().integer().min(1),
+})

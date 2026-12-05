@@ -4555,6 +4555,8 @@ paths:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-surveys~1{id}"
   /api/v1/hrms/my-surveys/{id}/answers:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-surveys~1{id}~1answers"
+  /api/v1/hrms/hris/dashboard:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1hris~1dashboard"
   /api/v1/hrms/employee-groups:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-groups"
   /api/v1/hrms/employee-groups/{id}:

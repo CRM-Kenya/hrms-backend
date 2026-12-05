@@ -19,6 +19,8 @@ import {
   hrisEmploymentStartUseCase,
   hrisSupervisorsSaveUseCase,
 } from '@/application/useCase/hrms/hrisContractUseCase'
+import { hrisDashboardUseCase } from '@/application/useCase/hrms/hrisDashboardUseCase'
+import { MySqlHrisDashboardRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlHrisDashboardRepository'
 import { MySqlEmployeeGroupRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlEmployeeGroupRepository'
 import { MySqlHrisContractRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlHrisContractRepository'
 
@@ -62,3 +64,8 @@ export const hrisSupervisorsSaveController = (req: Request, res: Response, next:
   run(res, next, (t) => hrisSupervisorsSaveUseCase(employeeOf(req), req.body, userOf(req), MySqlHrisContractRepository, t))
 export const hrisEmploymentStartController = (req: Request, res: Response, next: NextFunction) =>
   run(res, next, (t) => hrisEmploymentStartUseCase(employeeOf(req), req.body.employment_start_date, userOf(req), MySqlHrisContractRepository, t))
+
+/* ---------------------------------- DASHBOARD ---------------------------------- */
+
+export const hrisDashboardController = (req: Request, res: Response, next: NextFunction) =>
+  run(res, next, (t) => hrisDashboardUseCase(req.query as never, MySqlHrisDashboardRepository, t))

@@ -9946,6 +9946,50 @@
         }
       }
     },
+    "/api/v1/hrms/hris/dashboard": {
+      "get": {
+        "tags": [
+          "HRMS HRIS Dashboard"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "HRIS Dashboard Analytics",
+        "description": "Workforce analytics of the ACTIVE employees: totals, average age, average length of service (years), counts by department, location (office), contract type, gender and age group, and redeployment requests by status (Pending, Approved incl. effected, Declined; cancelled are left out). Optional filters department_id and office_id. Also returns the department and office options for the filters. Employees without a date of birth or join date are left out of the averages and age groups; age_known and service_known say how many were used. Access: HRMS admins only.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "department_id",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "office_id",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
     "/api/v1/hrms/employee-groups": {
       "get": {
         "tags": [
@@ -12034,7 +12078,7 @@
           }
         ],
         "summary": "Employee Directory (HRIS)",
-        "description": "Paged employee directory with filters for the HRIS employee list and reports. Returns department, designation, office, pay grade, employment status and contract period. Salary, identity numbers and bank details are never returned. Access: HRMS admins only (403 otherwise).",
+        "description": "Paged employee directory with filters for the HRIS employee list and reports. Returns department, designation, office, employment status and contract period. Salary, identity numbers and bank details are never returned. Access: HRMS admins only (403 otherwise).",
         "parameters": [
           {
             "in": "query",
