@@ -27,5 +27,6 @@ export type mySqlWorkflowRepoPort<T> = {
   saveSteps: (workflowId: number, steps: PostApiV1HrmsWorkflowsBodyStepsItem[], userId: number | undefined, transaction: T) => Promise<void>
   findExistingReferenceIds: (reference: TWorkflowStepReference, ids: number[], transaction: T) => Promise<number[]>
   countUsages: (id: number, transaction: T) => Promise<number>
+  activeUsages: (id: number, transaction: T) => Promise<{ area: string; names: string[] }[]>
   delete: (id: number, transaction: T) => Promise<number>
 }

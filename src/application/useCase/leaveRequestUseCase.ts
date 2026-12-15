@@ -92,8 +92,10 @@ import {
   nudgeApprover,
   rerouteStep,
   startApproval,
+  stepLabel,
   TApprovalOutcome,
 } from './hrms/approvalEngine'
+import { resolveApprovalWorkflow } from './hrms/approvalRoutingUseCase'
 import { sendHrNotification } from './hrms/hrNotificationUseCase'
 import { loadLeaveSettings, TLeaveSettings } from './hrms/leaveSettingUseCase'
 import {
@@ -1246,17 +1248,22 @@ const finalizeLeaveDecision = async (
 /** Starts the policy workflow (after the relief officer accepted, when required) */
 const startLeaveWorkflow = async (requestId: number, actorId: number, deps: TLeaveDeps, transaction: Transaction) => {
   const request = (await deps.requestRepo.getRequest(requestId, transaction)) as TPolicyRequest
-  if (!request.policy.approval_workflow_id) {
-    // PENDING CONFIRMATION: a policy without approval workflow is approved at once
-    await finalizeLeaveDecision(requestId, 'approved', actorId, deps, transaction)
-    return { status: 'approved' as const, currentStep: null }
+  // routing rules choose the workflow by policy, days, department, paygrade, ...; else the workflow of the policy is used
+  const route = await resolveApprovalWorkflow(
+    LEAVE_MODULE_CODES.request,
+    { employee: request.employee, policyId: request.policy_id, days: request.duration != null ? Number(request.duration) : request.total_days ?? null },
+    request.policy.approval_workflow_id,
+    transaction,
+  )
+  if (!route.workflowId) {
+    throw badRequestError('No approval workflow is set for this leave and the People & Culture workflow is missing', `Leave policy ${request.policy_id} has no approval workflow, no routing rule matched and the default workflow does not exist`)
   }
   const outcome = await startApproval(
     {
       moduleCode: LEAVE_MODULE_CODES.request,
       entityType: LEAVE_ENTITY.request,
       entityId: requestId,
-      workflowId: request.policy.approval_workflow_id,
+      workflowId: route.workflowId,
       policyId: request.policy_id,
       requesterId: request.emp_id,
       initiatedBy: actorId,
@@ -2345,4 +2352,33 @@ export const myEligibleLeavePoliciesUseCase = async (employeeId: number, deps: T
         handover_note_required: paygrade?.handover_note_required ?? 0,
       }
     })
+}
+
+/**
+ * Before the employee submits: which routing rule (if any) applies to this application. The apply screen shows a
+ * confirmation popup when a rule matched; without a rule the policy workflow (or People & Culture) is used silently.
+ */
+export const leaveRoutingPreviewUseCase = async (
+  employeeId: number,
+  body: { policy_id: number; duration: number },
+  deps: TLeaveDeps,
+  transaction: Transaction,
+) => {
+  const ctx = await buildLeaveContext(employeeId, body.policy_id, deps, transaction)
+  const employee = (await deps.approvalRepo.getEmployee(employeeId, transaction))!
+  const route = await resolveApprovalWorkflow(
+    LEAVE_MODULE_CODES.request,
+    { employee, policyId: body.policy_id, days: Number(body.duration) },
+    ctx.policy.approval_workflow_id,
+    transaction,
+  )
+  const workflow = route.workflowId ? await deps.approvalRepo.getWorkflowWithSteps(route.workflowId, transaction) : null
+  const steps = [...(workflow?.approval_workflow_steps ?? [])].sort((a, b) => a.step_order - b.step_order).map((st) => stepLabel(st))
+  return {
+    rule_matched: route.source === 'rule',
+    rule_name: route.ruleName,
+    source: route.source,
+    workflow_name: workflow?.name ?? null,
+    steps,
+  }
 }

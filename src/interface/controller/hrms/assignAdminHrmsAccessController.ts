@@ -11,11 +11,16 @@ import {
   assignAdminHrmsAccessEditUseCase,
   assignAdminHrmsAccessListUseCase,
   getSingleAssignAdminHrmsAccessUseCase,
+  hrmsAdminCopyUseCase,
   hrmsAdminDeleteUseCase,
   hrmsAdminDetailUseCase,
   hrmsAdminListUseCase,
   hrmsAdminSaveUseCase,
 } from '@/application/useCase/hrms/assignAdminHrmsAccessUseCase'
+import { adminListExportUseCase, ADMIN_LIST_MAIL_SUBJECT, adminListMailHtml } from '@/application/useCase/hrms/adminListExportUseCase'
+import { sendEmail } from '@/application/utils/common/mailer'
+import { env } from '@/infrastructure/env/env'
+import { logger } from '@/infrastructure/helpers/logger'
 import { MySqlAssignAdminHrmsAccessRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlAssignAdminHrmsAccessRepository'
 import { MySqlHrmsRoleRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlHrmsRoleRepository'
 import {
@@ -173,3 +178,33 @@ export const hrmsAdminDeleteController = (req: Request, res: Response, next: Nex
   runAdminUseCase(res, next, (transaction) =>
     hrmsAdminDeleteUseCase(Number(req.params.employee_id), MySqlAssignAdminHrmsAccessRepository, transaction),
   )
+
+export const hrmsAdminCopyController = (req: Request, res: Response, next: NextFunction) =>
+  runAdminUseCase(res, next, (transaction) =>
+    hrmsAdminCopyUseCase(
+      Number(req.params.employee_id),
+      { target_employee_ids: req.body.target_employee_ids, mode: req.body.mode ?? 'merge', created_by: req.user?.employee_id },
+      MySqlAssignAdminHrmsAccessRepository,
+      MySqlHrmsRoleRepository,
+      transaction,
+    ),
+  )
+
+/**
+ * POST /hrms/admin-access/admins/export: builds the admin list report and e-mails it (CSV attached) to the
+ * employee who asked for it. The answer comes at once; the mail is sent in the background.
+ */
+export const hrmsAdminExportController = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const report = await MySQLCommonRepository.wrapInWorkUnitCtx((transaction) =>
+      adminListExportUseCase(Number(req.user?.employee_id), (req.body?.search as string) || undefined, transaction),
+    )
+    const sender = process.env['HR_SENDER_EMAIL'] || env.DEFAULT_SENDER_EMAIL_PROJECT || ''
+    void sendEmail(sender, [report.email], ADMIN_LIST_MAIL_SUBJECT, adminListMailHtml(report.generatedAt), [
+      { filename: 'admin_list_report.csv', content: Buffer.from(report.csv, 'utf-8').toString('base64'), contentType: 'text/csv' },
+    ]).catch((error) => logger.error(`Admin list export mail to ${report.email} failed: ${error instanceof Error ? error.message : error}`))
+    successResponse(res, StatusCodes.OK, { success: true, email: report.email, admins: report.count })
+  } catch (error) {
+    next(error)
+  }
+}

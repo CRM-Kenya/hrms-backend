@@ -60,7 +60,7 @@ export const MySqlApprovalRequestRepository: mySqlApprovalRequestRepoPort<Transa
 
   getEmployee: async (id: number, transaction: Transaction) => {
     const employee = await Employee.findByPk(id, {
-      attributes: ['id', 'employee_name', 'emp_direct_supervisor_name_id', 'emp_department_id', 'emp_designation_id', 'job_role_id'],
+      attributes: ['id', 'employee_name', 'emp_direct_supervisor_name_id', 'emp_department_id', 'emp_designation_id', 'job_role_id', 'partner_employee_id'],
       raw: true,
       transaction,
     })
@@ -72,6 +72,7 @@ export const MySqlApprovalRequestRepository: mySqlApprovalRequestRepoPort<Transa
           emp_department_id: employee.emp_department_id ?? null,
           emp_designation_id: employee.emp_designation_id ?? null,
           job_role_id: employee.job_role_id ?? null,
+          partner_employee_id: employee.partner_employee_id ?? null,
         }
       : null
   },

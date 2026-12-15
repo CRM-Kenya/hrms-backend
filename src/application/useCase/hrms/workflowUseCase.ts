@@ -181,12 +181,24 @@ export const workflowEditUseCase = async (
   input: PutApiV1HrmsWorkflowsIdBody,
   workflowRepo: Pick<
     mySqlWorkflowRepoPort<Transaction>,
-    'edit' | 'findByName' | 'getSingle' | 'saveSteps' | 'findExistingReferenceIds'
+    'edit' | 'findByName' | 'getSingle' | 'saveSteps' | 'findExistingReferenceIds' | 'activeUsages'
   >,
   transaction: Transaction,
 ) => {
-  await ensureWorkflowExists(id, workflowRepo, transaction)
+  const existing = await ensureWorkflowExists(id, workflowRepo, transaction)
   const data = normalizeWorkflow(input)
+  // making a workflow inactive would break the places that pick it: they must be changed first
+  if (existing.is_active && !data.is_active) {
+    const usages = await workflowRepo.activeUsages(id, transaction)
+    if (usages.length) {
+      const where = usages.map((u) => `${u.area}: ${u.names.join(', ')}`).join(' | ')
+      throw new HttpError({
+        statusCode: StatusCodes.CONFLICT,
+        message: { tag: `This workflow is used in ${where}. Change the approval workflow there first, then make it inactive.` },
+        description: `Workflow ${id} is used in ${where}`,
+      })
+    }
+  }
   await ensureUniqueWorkflowName(data.name, workflowRepo, transaction, id)
   await ensureStepReferencesExist(data.steps, workflowRepo, transaction)
   await workflowRepo.edit(id, data, transaction)

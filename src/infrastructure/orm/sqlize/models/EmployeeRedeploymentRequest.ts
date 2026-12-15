@@ -58,8 +58,42 @@ export class EmployeeRedeploymentRequest extends CommonModel {
 
   /** Proposed location */
   @ForeignKey(() => MLocation)
-  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: false })
-  location_id: number
+  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
+  location_id: number | null
+
+  /** New location (branch) used by the bulk redeployment sheet */
+  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
+  proposed_office_id: number | null
+
+  /** New company (inter-subsidiary redeployment) */
+  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
+  proposed_organization_id: number | null
+
+  @Column({ type: DataType.STRING(20), allowNull: true })
+  contract_type: string | null
+
+  @Column({ type: DataType.DATEONLY, allowNull: true })
+  contract_end_date: string | null
+
+  @Column({ type: DataType.STRING(100), allowNull: true })
+  cost_center: string | null
+
+  /** 1 = the employee keeps the confirmation status */
+  @Column({ type: DataType.TINYINT, allowNull: true })
+  retain_confirmation: number | null
+
+  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
+  countersigning_id: number | null
+
+  /** 1 = goes through the approval workflow of the redeployment settings, 0 = applied at once */
+  @Column({ type: DataType.TINYINT, allowNull: false, defaultValue: 1 })
+  approval_required: number
+
+  @Column({ type: DataType.TINYINT, allowNull: false, defaultValue: 0 })
+  notify_employee: number
+
+  @Column({ type: DataType.STRING(150), allowNull: true })
+  letter_template: string | null
 
   /** Proposed pay group (shown on the comparison screen) */
   @ForeignKey(() => Designation)

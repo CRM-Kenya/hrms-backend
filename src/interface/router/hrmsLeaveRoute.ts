@@ -55,6 +55,7 @@ import {
   myLeaveApplyController,
   myLeaveApprovalsController,
   myLeaveCalculateController,
+  myLeaveRoutingCheckController,
   myLeaveCancelController,
   myLeaveEditController,
   myLeavePoliciesController,
@@ -133,6 +134,7 @@ routes.put('/requests/:id/relief-officer', hr, validation(leaveReliefOfficerSche
 routes.get('/my/policies', myLeavePoliciesController)
 routes.get('/my/balances', myLeaveBalancesController)
 routes.post('/my/requests/calculate', validation(leaveCalculateSchema), myLeaveCalculateController)
+routes.post('/my/requests/routing-check', validation(leaveCalculateSchema), myLeaveRoutingCheckController)
 routes.get('/my/requests', myLeaveRequestListController)
 routes.post('/my/requests', proofUpload, validation(leaveApplySchema), myLeaveApplyController)
 routes.put('/my/requests/:id', proofUpload, validation(leaveEditSchema), myLeaveEditController)

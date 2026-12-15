@@ -27,3 +27,9 @@ export const hrmsAdminSaveSchema = joi.object({
     .unique('organization_id')
     .required(),
 })
+
+/** POST /hrms/admin-access/admins/:employee_id/copy (the source admin is the path employee) */
+export const hrmsAdminCopySchema = joi.object({
+  target_employee_ids: joi.array().items(joi.number().integer().positive()).min(1).max(100).required(),
+  mode: joi.string().valid('replace', 'merge').default('merge'),
+})

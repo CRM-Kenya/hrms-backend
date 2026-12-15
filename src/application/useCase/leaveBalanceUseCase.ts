@@ -386,7 +386,11 @@ export const buildBalanceSnapshot = (input: {
   row?: TBalanceRow | null
   previousRow?: TBalanceRow | null
 }): TPolicyBalanceSnapshot => {
-  const { policy, employee, year, today, row, previousRow } = input
+  const { policy, employee, year, today } = input
+  // stored rows come from the database as model instances: their attributes are getters that a spread would drop
+  const plain = (r?: TBalanceRow | null) => (r && typeof (r as { get?: unknown }).get === 'function' ? ((r as unknown as { get: (o: object) => TBalanceRow }).get({ plain: true })) : r)
+  const row = plain(input.row)
+  const previousRow = plain(input.previousRow)
   const isAccrued = Boolean(policy.is_accrued)
   const entitled = row ? toNumber(row.entitled_days) : policyEntitlementFor(policy, employee, year)
   const previousAvailable = previousRow

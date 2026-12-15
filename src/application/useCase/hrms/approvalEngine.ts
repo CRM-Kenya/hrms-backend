@@ -69,7 +69,7 @@ const today = () => dayjs().format('YYYY-MM-DD')
 
 const unique = (ids: (number | null | undefined)[]) => [...new Set(ids.filter((id): id is number => Boolean(id)))]
 
-const stepLabel = (step: ApprovalWorkflowStep) => {
+export const stepLabel = (step: ApprovalWorkflowStep) => {
   if (step.approver_type === 'reporting_line' && step.reporting_line_type) return REPORTING_LINE_LABELS[step.reporting_line_type]
   if (step.approver_type === 'employee') return step.employee?.employee_name ?? 'Approver'
   return step.job_role?.name ?? step.designation?.name ?? step.department?.name ?? 'Admin'
@@ -95,7 +95,11 @@ const resolveStepApprovers = async (
   } else if (step.reporting_line_type === 'hod') {
     ids = [requester.emp_department_id ? (await repo.findDepartmentHod(requester.emp_department_id, transaction)) ?? 0 : 0]
   } else if (step.reporting_line_type) {
-    ids = await repo.findEmployeesByDesignationNames(REPORTING_LINE_DESIGNATIONS[step.reporting_line_type], transaction)
+    // the partner step goes to the employee's own partner when one is set (profile), else to every partner
+    if (step.reporting_line_type === 'partner' && requester.partner_employee_id) {
+      ids = await repo.filterActiveEmployeeIds([requester.partner_employee_id], transaction)
+    }
+    if (!ids.length) ids = await repo.findEmployeesByDesignationNames(REPORTING_LINE_DESIGNATIONS[step.reporting_line_type], transaction)
   }
   // inactive employees (left the company) can never approve
   const active = await repo.filterActiveEmployeeIds(unique(ids), transaction)

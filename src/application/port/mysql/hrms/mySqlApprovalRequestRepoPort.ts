@@ -9,6 +9,8 @@ export type TApprovalEmployee = {
   emp_department_id: number | null
   emp_designation_id: number | null
   job_role_id: number | null
+  /** Partner responsible for the employee (employees.partner_employee_id) */
+  partner_employee_id?: number | null
 }
 
 export type TApprovalRoleFilter = {

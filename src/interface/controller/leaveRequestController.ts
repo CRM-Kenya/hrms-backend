@@ -32,6 +32,7 @@ import {
   applyForLeaveUseCase,
   approveLeaveRequestUseCase,
   calculateLeaveRequestUseCase,
+  leaveRoutingPreviewUseCase,
   cancelLeaveRequestUseCase,
   editMyLeaveRequestUseCase,
   declineLeaveRequestUseCase,
@@ -349,6 +350,11 @@ export const myLeaveCalculateController = (
   res: Response,
   next: NextFunction,
 ) => runLeaveUseCase(res, next, (transaction) => calculateLeaveRequestUseCase(employeeIdOf(req), req.body, leaveDeps, transaction))
+
+export const myLeaveRoutingCheckController = (req: Request, res: Response, next: NextFunction) =>
+  runLeaveUseCase(res, next, (transaction) =>
+    leaveRoutingPreviewUseCase(employeeIdOf(req), { policy_id: Number(req.body.policy_id), duration: Number(req.body.duration) }, leaveDeps, transaction),
+  )
 
 export const myLeaveApplyController = (req: Request, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (transaction) => {

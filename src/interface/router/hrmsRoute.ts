@@ -8,6 +8,7 @@ import {
   assignAdminHrmsAccessCreateSchema,
   assignAdminHrmsAccessEditSchema,
   hrmsAdminSaveSchema,
+  hrmsAdminCopySchema,
 } from '../validation/hrms/assignAdminHrmsAccessSchema'
 import {
   workflowCreateSchema,
@@ -60,6 +61,8 @@ import {
   hrmsAdminDetailController,
   hrmsAdminListController,
   hrmsAdminSaveController,
+  hrmsAdminCopyController,
+  hrmsAdminExportController,
 } from '../controller/hrms/assignAdminHrmsAccessController'
 import {
   getWorkflowController,
@@ -119,6 +122,22 @@ import {
   employeeContractExtendTemplateController,
   employeeContractBulkUploadController,
 } from '../controller/hrms/employeeContractController'
+import {
+  redeploymentBulkTemplateController,
+  redeploymentBulkUploadController,
+  redeploymentSettingsGetController,
+  redeploymentSettingsSaveController,
+} from '../controller/hrms/redeploymentController'
+import { redeploymentSettingsSchema } from '../validation/hrms/redeploymentSchema'
+import {
+  approvalOverviewController,
+  routingRuleCreateController,
+  routingRuleDeleteController,
+  routingRuleEditController,
+  routingRuleListController,
+  routingRuleTestController,
+} from '../controller/hrms/approvalRoutingController'
+import { routingRuleListSchema, routingRuleSchema, routingRuleTestSchema } from '../validation/hrms/approvalRoutingSchema'
 import { bulkUploadFile } from '@/application/utils/middlewares/bulkUploadMiddleware'
 import { announcementSchema } from '../validation/hrms/announcementSchema'
 import {
@@ -351,6 +370,15 @@ routes.put(
   validation(hrmsAdminSaveSchema),
   hrmsAdminSaveController,
 )
+// Export Admin List: the report is e-mailed to the requester
+routes.post('/admin-access/admins/export', requireSystemControl, hrmsAdminExportController)
+// Copy permission: copy this admin's roles to other employees
+routes.post(
+  '/admin-access/admins/:employee_id/copy',
+  requireSystemControl,
+  validation(hrmsAdminCopySchema),
+  hrmsAdminCopyController,
+)
 routes.delete('/admin-access/admins/:employee_id', hrmsAdminDeleteController)
 routes.get('/admin-access/:id', getAssignAdminHrmsAccessController)
 routes.put(
@@ -367,6 +395,13 @@ routes.post(
   validation(workflowCreateSchema),
   workflowCreateController,
 )
+// Workflow routing rules (dynamic workflow per request); declared before /workflows/:id
+routes.get('/workflows/approval-requests', hr, approvalOverviewController)
+routes.get('/workflows/routing-rules', validation(routingRuleListSchema), routingRuleListController)
+routes.post('/workflows/routing-rules', requireSystemControl, validation(routingRuleSchema), routingRuleCreateController)
+routes.post('/workflows/routing-rules/test', requireSystemControl, validation(routingRuleTestSchema), routingRuleTestController)
+routes.put('/workflows/routing-rules/:id', requireSystemControl, validation(routingRuleSchema), routingRuleEditController)
+routes.delete('/workflows/routing-rules/:id', requireSystemControl, routingRuleDeleteController)
 routes.get('/workflows', workflowListController)
 routes.get('/workflows/active', workflowActiveListController)
 routes.get('/workflows/:id', getWorkflowController)
@@ -497,6 +532,12 @@ routes.post(
 // Bulk extend employee contracts
 routes.get('/employee-contracts/bulk-extend/template', hr, employeeContractExtendTemplateController)
 routes.post('/employee-contracts/bulk-extend', hr, bulkUploadFile(), employeeContractExtendController)
+
+// HRIS: redeployment settings and bulk redeployment
+routes.get('/hris/redeployment/settings', hr, redeploymentSettingsGetController)
+routes.put('/hris/redeployment/settings', hr, validation(redeploymentSettingsSchema), redeploymentSettingsSaveController)
+routes.get('/hris/redeployment/bulk-upload/template', hr, redeploymentBulkTemplateController)
+routes.post('/hris/redeployment/bulk-upload', hr, bulkUploadFile(), redeploymentBulkUploadController)
 
 // HRIS: employee groups
 routes.get('/employee-groups', hr, validation(employeeGroupListSchema), employeeGroupListController)

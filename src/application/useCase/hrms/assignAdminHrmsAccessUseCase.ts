@@ -295,3 +295,41 @@ export const hrmsAdminDeleteUseCase = async (
   if (!removed) throw notFoundError('HRMS admin', employeeId)
   return { success: true }
 }
+
+/**
+ * POST /hrms/admin-access/admins/:employee_id/copy: copies the HRMS roles (per company) of one admin to other employees.
+ * replace: the target keeps only the copied roles; merge: copied roles are added to the roles the target already has.
+ */
+export const hrmsAdminCopyUseCase = async (
+  sourceEmployeeId: number,
+  input: { target_employee_ids: number[]; mode: 'replace' | 'merge'; created_by?: number },
+  adminAccessRepo: Pick<TAdminRepo, 'listByEmployee' | 'replaceForEmployee'>,
+  hrmsRoleRepo: Pick<mySqlHrmsRoleRepoPort<Transaction>, 'listActive'>,
+  transaction: Transaction,
+) => {
+  const targetIds = [...new Set(input.target_employee_ids)]
+  if (targetIds.includes(sourceEmployeeId)) {
+    throw badRequestError('The source admin cannot be a target', 'Source employee is in the target list')
+  }
+  const activeRoleIds = new Set((await hrmsRoleRepo.listActive(transaction)).map((role) => role.id))
+  const copied = (await adminAccessRepo.listByEmployee(sourceEmployeeId, [], transaction))
+    .filter((row) => row.organization_id && activeRoleIds.has(row.roles_id))
+    .map((row) => ({ organization_id: row.organization_id as number, roles_id: row.roles_id }))
+  if (!copied.length) throw badRequestError('This admin has no active HRMS role to copy', `Employee ${sourceEmployeeId} has no roles`)
+
+  const targets = await Employee.findAll({ attributes: ['id'], where: { id: { [Op.in]: targetIds }, is_active: 1 }, transaction })
+  const missing = targetIds.filter((id) => !targets.some((target) => target.id === id))
+  if (missing.length) throw badRequestError('Some employees were not found or are inactive', `Targets not found: ${missing.join(', ')}`)
+
+  for (const targetId of targetIds) {
+    const pairs = new Map(copied.map((row) => [`${row.organization_id}:${row.roles_id}`, row]))
+    if (input.mode === 'merge') {
+      const existing = await adminAccessRepo.listByEmployee(targetId, [], transaction)
+      existing.forEach((row) => {
+        if (row.organization_id) pairs.set(`${row.organization_id}:${row.roles_id}`, { organization_id: row.organization_id, roles_id: row.roles_id })
+      })
+    }
+    await adminAccessRepo.replaceForEmployee(targetId, [...pairs.values()], input.created_by, transaction)
+  }
+  return { success: true, roles_copied: copied.length, employees: targetIds.length }
+}
