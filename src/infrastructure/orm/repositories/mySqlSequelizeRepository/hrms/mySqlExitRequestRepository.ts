@@ -11,6 +11,7 @@ import { Department } from '@/infrastructure/orm/sqlize/models/Department'
 import { HrExitPolicyDetail } from '@/infrastructure/orm/sqlize/models/HrExitPolicyDetail'
 import { HrPolicy } from '@/infrastructure/orm/sqlize/models/HrPolicy'
 import { HrExitPolicyInitiator } from '@/infrastructure/orm/sqlize/models/HrExitPolicyInitiator'
+import { HrPolicyDesignation } from '@/infrastructure/orm/sqlize/models/HrPolicyDesignation'
 import { EmpFinalSettlement } from '@/infrastructure/orm/sqlize/models/EmpFinalSettlement'
 
 const OPEN_STATUSES = ['pending', 'approved', 'ongoing']
@@ -227,20 +228,26 @@ export const MySqlExitRequestRepository: mySqlExitRequestRepoPort<Transaction> =
     })
   },
 
-  findExitPolicy: async (exitModeId: number, transaction: Transaction) => {
-    return HrExitPolicyDetail.findOne({
+  findExitPolicy: async (exitModeId: number, transaction: Transaction, designationId?: number | null) => {
+    const rows = await HrExitPolicyDetail.findAll({
       where: { exit_mode_id: exitModeId },
       include: [
         {
           model: HrPolicy,
           as: 'policy',
           where: { policy_type: 'exit', is_active: 1 },
-          include: [{ model: HrExitPolicyInitiator, as: 'hr_exit_policy_initiators' }],
+          include: [
+            { model: HrExitPolicyInitiator, as: 'hr_exit_policy_initiators' },
+            { model: HrPolicyDesignation, as: 'hr_policy_designations' },
+          ],
         },
       ],
       order: [['id', 'DESC']],
       transaction,
     })
+    const covers = ({ policy }: HrExitPolicyDetail) =>
+      Boolean(policy.apply_all_paygrades) || (policy.hr_policy_designations ?? []).some((d) => d.designation_id === designationId)
+    return rows.find(covers) ?? rows.find(({ policy }) => !policy.hr_policy_designations?.length) ?? null
   },
 
   findFinalSettlement: async (employeeId: number, transaction: Transaction) => {

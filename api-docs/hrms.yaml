@@ -36,6 +36,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   post:
@@ -71,6 +73,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/roles/active:
@@ -84,6 +88,8 @@
     responses:
       "200":
         $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/roles/{id}:
@@ -105,6 +111,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   put:
@@ -141,6 +149,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   delete:
@@ -161,6 +171,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/admin-access:
@@ -200,6 +212,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   post:
@@ -237,6 +251,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/admin-access/employee/{employee_id}:
@@ -256,6 +272,8 @@
     responses:
       "200":
         $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/admin-access/admins:
@@ -316,6 +334,8 @@
                         example: [Super Admin, System Control]
                       company_count:
                         type: integer
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/admin-access/admins/{employee_id}:
@@ -361,6 +381,8 @@
                         type: array
                         items:
                           type: integer
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "404":
         description: Employee not found
       "500":
@@ -410,6 +432,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "404":
         description: Employee not found
       "500":
@@ -430,6 +454,8 @@
     responses:
       "200":
         $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "404":
         description: The employee has no HRMS role
       "500":
@@ -453,6 +479,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   put:
@@ -493,6 +521,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   delete:
@@ -513,6 +543,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/workflows:
@@ -641,6 +673,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/workflows/active:
@@ -771,6 +805,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   delete:
@@ -791,6 +827,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/survey-categories:
@@ -831,6 +869,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   post:
@@ -865,6 +905,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/survey-categories/active:
@@ -880,6 +922,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/survey-categories/{id}:
@@ -901,6 +945,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   put:
@@ -941,6 +987,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   delete:
@@ -961,6 +1009,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/survey-questions:
@@ -1005,6 +1055,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   post:
@@ -1061,6 +1113,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/survey-questions/active:
@@ -1081,6 +1135,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/survey-questions/{id}:
@@ -1102,6 +1158,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   put:
@@ -1164,6 +1222,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   delete:
@@ -1184,6 +1244,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/surveys:
@@ -1229,6 +1291,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   post:
@@ -1268,6 +1332,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/surveys/{id}:
@@ -1289,6 +1355,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   put:
@@ -1334,6 +1402,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   delete:
@@ -1354,6 +1424,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/surveys/{id}/administrations:
@@ -1375,6 +1447,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   post:
@@ -1440,6 +1514,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/surveys/{id}/administrations/{administration_id}:
@@ -1466,6 +1542,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   put:
@@ -1536,6 +1614,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   delete:
@@ -1561,6 +1641,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/surveys/{id}/administrations/{administration_id}/responses:
@@ -1587,6 +1669,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/surveys/{id}/questions:
@@ -1608,6 +1692,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   post:
@@ -1644,6 +1730,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/surveys/{id}/questions/copy:
@@ -1684,6 +1772,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/surveys/{id}/questions/order:
@@ -1721,6 +1811,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/surveys/{id}/questions/{question_id}:
@@ -1758,6 +1850,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   delete:
@@ -1783,6 +1877,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/my-surveys:
@@ -2497,6 +2593,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   get:
@@ -2640,6 +2738,8 @@
         $ref: "./openapi.yaml#/components/responses/Success"
       "400":
         $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
   get:
@@ -9939,6 +10039,8 @@
       - { in: query, name: to, schema: { type: string, format: date }, description: Request date / last day of work to }
     responses:
       "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
 /api/v1/hrms/exit/masters:
   get:
@@ -9962,6 +10064,8 @@
       - { in: query, name: to, schema: { type: string, format: date } }
     responses:
       "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
 /api/v1/hrms/exit/expiring-contracts:
   get:
@@ -9976,6 +10080,8 @@
       - { in: query, name: days, schema: { type: integer, default: 30 } }
     responses:
       "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
 /api/v1/hrms/exit/requests:
   get:
@@ -9991,6 +10097,8 @@
       - { in: query, name: scope, schema: { type: string, enum: [requests, scheduled] } }
     responses:
       "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
   post:
     tags: [HRMS Exit Management]
@@ -10018,6 +10126,8 @@
     responses:
       "200": { $ref: "./openapi.yaml#/components/responses/Success" }
       "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
 /api/v1/hrms/exit/requests/{id}:
   get:
@@ -10029,6 +10139,8 @@
       - { in: path, name: id, required: true, schema: { type: integer } }
     responses:
       "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "404": { $ref: "./openapi.yaml#/components/responses/CommonError" }
 /api/v1/hrms/exit/requests/{id}/financial-statement:
   get:
@@ -10040,6 +10152,8 @@
       - { in: path, name: id, required: true, schema: { type: integer } }
     responses:
       "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
       "404": { $ref: "./openapi.yaml#/components/responses/CommonError" }
 /api/v1/hrms/exit/requests/{id}/decision:
   post:
@@ -10062,6 +10176,8 @@
     responses:
       "200": { $ref: "./openapi.yaml#/components/responses/Success" }
       "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
 /api/v1/hrms/exit/requests/{id}/nudge:
   post:
     tags: [HRMS Exit Management]
@@ -10072,6 +10188,8 @@
     responses:
       "200": { $ref: "./openapi.yaml#/components/responses/Success" }
       "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
 /api/v1/hrms/exit/requests/{id}/last-working-day:
   put:
     tags: [HRMS Exit Management]
@@ -10092,6 +10210,8 @@
     responses:
       "200": { $ref: "./openapi.yaml#/components/responses/Success" }
       "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
 /api/v1/hrms/exit/requests/{id}/cancel:
   put:
     tags: [HRMS Exit Management]
@@ -10102,6 +10222,8 @@
     responses:
       "200": { $ref: "./openapi.yaml#/components/responses/Success" }
       "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
 /api/v1/hrms/exit/requests/{id}/exit-employee:
   post:
     tags: [HRMS Exit Management]
@@ -10120,3 +10242,509 @@
     responses:
       "200": { $ref: "./openapi.yaml#/components/responses/Success" }
       "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+
+/api/v1/hrms/admin-access/admins/export:
+  post:
+    tags:
+      - HRMS Admin Access
+    security:
+      - bearerAuth: []
+    summary: "E-mail the admin list to the requester"
+    description: "Access: HRMS admins and Admin Panel users."
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/admin-access/admins/{employee_id}/copy:
+  post:
+    tags:
+      - HRMS Admin Access
+    security:
+      - bearerAuth: []
+    summary: "Copy this admin's roles to other employees"
+    description: "Access: HRMS admins and Admin Panel users."
+    parameters:
+      - {"name": "employee_id", "in": "path", "schema": {"type": "integer"}, "required": true}
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {"type": "object", "properties": {"target_employee_ids": {"type": "array", "items": {"type": "integer"}, "minItems": 1, "maxItems": 100}, "mode": {"type": "string", "enum": ["replace", "merge"], "default": "merge"}}, "required": ["target_employee_ids"]}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/workflows/approval-requests:
+  get:
+    tags:
+      - HRMS Workflows
+    security:
+      - bearerAuth: []
+    summary: "Approval requests overview"
+    description: "Access: HRMS admins only."
+    parameters:
+      - {"name": "status", "in": "query", "schema": {"type": "string"}}
+      - {"name": "module_id", "in": "query", "schema": {"type": "integer"}}
+      - {"name": "search", "in": "query", "schema": {"type": "string"}}
+      - {"name": "page", "in": "query", "schema": {"type": "integer"}}
+      - {"name": "pageSize", "in": "query", "schema": {"type": "integer"}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/workflows/routing-rules:
+  post:
+    tags:
+      - HRMS Workflows
+    security:
+      - bearerAuth: []
+    summary: "Create a routing rule"
+    description: "Access: HRMS admins and Admin Panel users."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {"type": "object", "properties": {"module_code": {"type": "string"}, "name": {"type": "string"}, "priority": {"type": "integer"}, "workflow_id": {"type": "integer"}, "policy_id": {"type": "integer", "nullable": true}, "min_days": {"type": "number", "nullable": true}, "max_days": {"type": "number", "nullable": true}, "department_id": {"type": "integer", "nullable": true}, "designation_id": {"type": "integer", "nullable": true}, "job_role_id": {"type": "integer", "nullable": true}, "is_active": {"type": "boolean"}}, "required": ["module_code", "name", "workflow_id"]}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/workflows/routing-rules/test:
+  post:
+    tags:
+      - HRMS Workflows
+    security:
+      - bearerAuth: []
+    summary: "Test which workflow a request would follow"
+    description: "Access: HRMS admins and Admin Panel users."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {"type": "object", "properties": {"module_code": {"type": "string"}, "employee_id": {"type": "integer"}, "policy_id": {"type": "integer", "nullable": true}, "days": {"type": "number", "nullable": true}}, "required": ["module_code", "employee_id"]}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/workflows/routing-rules/{id}:
+  put:
+    tags:
+      - HRMS Workflows
+    security:
+      - bearerAuth: []
+    summary: "Edit a routing rule"
+    description: "Access: HRMS admins and Admin Panel users."
+    parameters:
+      - {"name": "id", "in": "path", "schema": {"type": "integer"}, "required": true}
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {"type": "object", "properties": {"module_code": {"type": "string"}, "name": {"type": "string"}, "priority": {"type": "integer"}, "workflow_id": {"type": "integer"}, "policy_id": {"type": "integer", "nullable": true}, "min_days": {"type": "number", "nullable": true}, "max_days": {"type": "number", "nullable": true}, "department_id": {"type": "integer", "nullable": true}, "designation_id": {"type": "integer", "nullable": true}, "job_role_id": {"type": "integer", "nullable": true}, "is_active": {"type": "boolean"}}, "required": ["module_code", "name", "workflow_id"]}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+  delete:
+    tags:
+      - HRMS Workflows
+    security:
+      - bearerAuth: []
+    summary: "Delete a routing rule"
+    description: "Access: HRMS admins and Admin Panel users."
+    parameters:
+      - {"name": "id", "in": "path", "schema": {"type": "integer"}, "required": true}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/hris/redeployment/settings:
+  get:
+    tags:
+      - HRMS Redeployment
+    security:
+      - bearerAuth: []
+    summary: "Redeployment settings"
+    description: "Access: HRMS admins only."
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+  put:
+    tags:
+      - HRMS Redeployment
+    security:
+      - bearerAuth: []
+    summary: "Save redeployment settings"
+    description: "Access: HRMS admins only."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {"type": "object", "properties": {"intra_enabled": {"type": "boolean"}, "intra_approval_workflow_id": {"type": "integer", "nullable": true}, "inter_enabled": {"type": "boolean"}, "inter_approval_workflow_id": {"type": "integer", "nullable": true}, "salary_edit_allowed": {"type": "boolean"}}, "required": ["intra_enabled", "inter_enabled", "salary_edit_allowed"]}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/hris/redeployment/bulk-upload/template:
+  get:
+    tags:
+      - HRMS Redeployment
+    security:
+      - bearerAuth: []
+    summary: "Download the bulk redeployment CSV template"
+    description: "Access: HRMS admins only."
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/hris/redeployment/bulk-upload:
+  post:
+    tags:
+      - HRMS Redeployment
+    security:
+      - bearerAuth: []
+    summary: "Redeploy employees in bulk (CSV)"
+    description: "Access: HRMS admins only."
+    parameters:
+      - {"name": "dry_run", "in": "query", "schema": {"type": "boolean"}}
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema: {"type": "object", "properties": {"file": {"type": "string", "format": "binary"}}, "required": ["file"]}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/promotions/overview:
+  get:
+    tags:
+      - HRMS Promotions
+    security:
+      - bearerAuth: []
+    summary: "Promotion overview"
+    description: "Access: HRMS admins only."
+    parameters:
+      - {"name": "range", "in": "query", "schema": {"type": "string"}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/promotions/masters:
+  get:
+    tags:
+      - HRMS Promotions
+    security:
+      - bearerAuth: []
+    summary: "Masters of the promotion form"
+    description: "Access: HRMS admins only."
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/promotions/settings:
+  get:
+    tags:
+      - HRMS Promotions
+    security:
+      - bearerAuth: []
+    summary: "Promotion settings"
+    description: "Access: HRMS admins only."
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+  put:
+    tags:
+      - HRMS Promotions
+    security:
+      - bearerAuth: []
+    summary: "Save promotion settings"
+    description: "Access: HRMS admins only."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {"type": "object", "properties": {"approval_workflow_id": {"type": "integer", "nullable": true}}, "required": ["approval_workflow_id"]}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/promotions/bulk-upload/template:
+  get:
+    tags:
+      - HRMS Promotions
+    security:
+      - bearerAuth: []
+    summary: "Download the bulk promotion CSV template"
+    description: "Access: HRMS admins only."
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/promotions/bulk-upload:
+  post:
+    tags:
+      - HRMS Promotions
+    security:
+      - bearerAuth: []
+    summary: "Promote employees in bulk (CSV)"
+    description: "Access: HRMS admins only."
+    parameters:
+      - {"name": "dry_run", "in": "query", "schema": {"type": "boolean"}}
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema: {"type": "object", "properties": {"file": {"type": "string", "format": "binary"}}, "required": ["file"]}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/promotions/employee/{employee_id}:
+  get:
+    tags:
+      - HRMS Promotions
+    security:
+      - bearerAuth: []
+    summary: "Current position of an employee for promotion"
+    description: "Access: HRMS admins only."
+    parameters:
+      - {"name": "employee_id", "in": "path", "schema": {"type": "integer"}, "required": true}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/promotions:
+  get:
+    tags:
+      - HRMS Promotions
+    security:
+      - bearerAuth: []
+    summary: "Promotion history"
+    description: "Access: HRMS admins only."
+    parameters:
+      - {"name": "page", "in": "query", "schema": {"type": "integer"}}
+      - {"name": "pageSize", "in": "query", "schema": {"type": "integer"}}
+      - {"name": "search", "in": "query", "schema": {"type": "string"}}
+      - {"name": "status", "in": "query", "schema": {"type": "string"}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+  post:
+    tags:
+      - HRMS Promotions
+    security:
+      - bearerAuth: []
+    summary: "Create a promotion"
+    description: "Access: HRMS admins only."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {"type": "object", "properties": {"employee_id": {"type": "integer"}, "new_designation_id": {"type": "integer", "nullable": true}, "new_annual_gross": {"type": "number", "nullable": true}, "effective_date": {"type": "string", "format": "date"}, "notify_employee": {"type": "boolean"}, "letter_template_id": {"type": "integer", "nullable": true}}, "required": ["employee_id", "effective_date"]}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/promotions/{id}:
+  get:
+    tags:
+      - HRMS Promotions
+    security:
+      - bearerAuth: []
+    summary: "Promotion details"
+    description: "Access: HRMS admins only."
+    parameters:
+      - {"name": "id", "in": "path", "schema": {"type": "integer"}, "required": true}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+
+/api/v1/hrms/promotions/{id}/cancel:
+  post:
+    tags:
+      - HRMS Promotions
+    security:
+      - bearerAuth: []
+    summary: "Cancel a promotion"
+    description: "Access: HRMS admins only."
+    parameters:
+      - {"name": "id", "in": "path", "schema": {"type": "integer"}, "required": true}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/exit/setup/options:
+  get: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Dropdown options of the exit setup screens", "description": "Dropdown options of the exit setup screens. HR only.", "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/exit/modes:
+  get: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Exit mode master", "description": "Exit mode master. HR only.", "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+  post: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Add an exit mode", "description": "Add an exit mode. HR only.", "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"name": {"type": "string"}, "is_active": {"type": "integer"}}, "required": ["name"]}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/exit/modes/selection:
+  put: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Set the exit modes applicable to the organisation", "description": "Set the exit modes applicable to the organisation. HR only.", "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"active_ids": {"type": "array", "items": {"type": "integer"}}}, "required": ["active_ids"]}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/exit/modes/{id}:
+  put: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Edit an exit mode", "description": "Edit an exit mode. HR only.", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"name": {"type": "string"}, "is_active": {"type": "integer"}}, "required": ["name"]}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/exit/reasons:
+  get: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Exit reasons", "description": "Exit reasons. HR only.", "parameters": [{"in": "query", "name": "page", "schema": {"type": "integer"}}, {"in": "query", "name": "pageSize", "schema": {"type": "integer"}}, {"in": "query", "name": "search", "schema": {"type": "string"}}], "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+  post: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Add an exit reason", "description": "Add an exit reason. HR only.", "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/exit/reasons/bulk:
+  post: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Bulk upload exit reasons", "description": "Bulk upload exit reasons. HR only.", "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"names": {"type": "array", "items": {"type": "string"}}}, "required": ["names"]}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/exit/reasons/delete:
+  post: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Delete exit reasons", "description": "Delete exit reasons. HR only.", "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"ids": {"type": "array", "items": {"type": "integer"}}}, "required": ["ids"]}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/exit/reasons/{id}:
+  put: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Edit an exit reason", "description": "Edit an exit reason. HR only.", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/exit/benefits:
+  get: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Exit benefits", "description": "Exit benefits. HR only.", "parameters": [{"in": "query", "name": "page", "schema": {"type": "integer"}}, {"in": "query", "name": "pageSize", "schema": {"type": "integer"}}, {"in": "query", "name": "search", "schema": {"type": "string"}}, {"in": "query", "name": "category", "schema": {"type": "string"}}], "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+  post: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Add an exit benefit", "description": "Add an exit benefit. HR only.", "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"category": {"type": "string", "enum": ["general", "other"]}, "benefit_type": {"type": "string", "nullable": true}, "title": {"type": "string"}, "description": {"type": "string", "nullable": true}, "basis": {"type": "string", "enum": ["percent_basic", "percent_gross", "fixed_amount", "days_of_basic"]}, "value": {"type": "number"}, "combine_mode": {"type": "string", "enum": ["combine", "override"]}}, "required": ["category", "title", "basis", "value"]}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/exit/benefits/{id}:
+  put: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Edit an exit benefit", "description": "Edit an exit benefit. HR only.", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"category": {"type": "string", "enum": ["general", "other"]}, "benefit_type": {"type": "string", "nullable": true}, "title": {"type": "string"}, "description": {"type": "string", "nullable": true}, "basis": {"type": "string", "enum": ["percent_basic", "percent_gross", "fixed_amount", "days_of_basic"]}, "value": {"type": "number"}, "combine_mode": {"type": "string", "enum": ["combine", "override"]}}, "required": ["category", "title", "basis", "value"]}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+  delete: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Delete an exit benefit", "description": "Delete an exit benefit. HR only.", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/exit/activities:
+  get: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Exit activities", "description": "Exit activities. HR only.", "parameters": [{"in": "query", "name": "page", "schema": {"type": "integer"}}, {"in": "query", "name": "pageSize", "schema": {"type": "integer"}}, {"in": "query", "name": "search", "schema": {"type": "string"}}, {"in": "query", "name": "exit_mode_id", "schema": {"type": "integer"}}, {"in": "query", "name": "activity_type", "schema": {"type": "string"}}], "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+  post: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Add an exit activity", "description": "Add an exit activity. HR only.", "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"activity_type": {"type": "string", "enum": ["exit_survey", "clearance", "return_assets", "exit_interview"]}, "title": {"type": "string"}, "description": {"type": "string", "nullable": true}, "exit_mode_ids": {"type": "array", "items": {"type": "integer"}}, "dependency_ids": {"type": "array", "items": {"type": "integer"}}, "clearance_type": {"type": "string", "nullable": true}, "survey_id": {"type": "integer", "nullable": true}, "require_proof_upload": {"type": "boolean"}, "assignee": {"type": "object", "properties": {"line_manager": {"type": "boolean"}, "hod": {"type": "boolean"}, "self": {"type": "boolean"}, "admin_role_ids": {"type": "array", "items": {"type": "integer"}}, "employee_group_ids": {"type": "array", "items": {"type": "integer"}}, "employee_ids": {"type": "array", "items": {"type": "integer"}}}}, "completion_timing": {"type": "string", "enum": ["last_working_day", "days_before_last_working_day"]}, "completion_offset_days": {"type": "integer", "nullable": true}, "assignee_can_confirm": {"type": "boolean"}, "admin_can_confirm": {"type": "boolean"}, "confirm_admin": {"type": "object", "properties": {"line_manager": {"type": "boolean"}, "hod": {"type": "boolean"}, "self": {"type": "boolean"}, "admin_role_ids": {"type": "array", "items": {"type": "integer"}}, "employee_group_ids": {"type": "array", "items": {"type": "integer"}}, "employee_ids": {"type": "array", "items": {"type": "integer"}}}}, "employee_comment_enabled": {"type": "boolean"}, "employee_comment_required": {"type": "boolean"}, "assignee_comment_enabled": {"type": "boolean"}, "assignee_comment_required": {"type": "boolean"}, "reminder_enabled": {"type": "boolean"}, "reminder": {"type": "object", "properties": {"line_manager": {"type": "boolean"}, "hod": {"type": "boolean"}, "self": {"type": "boolean"}, "admin_role_ids": {"type": "array", "items": {"type": "integer"}}, "employee_group_ids": {"type": "array", "items": {"type": "integer"}}, "employee_ids": {"type": "array", "items": {"type": "integer"}}}}, "remind_assignee": {"type": "boolean"}, "reminder_days_before": {"type": "integer", "nullable": true}, "reminder_frequency": {"type": "string", "enum": ["daily", "weekly"], "nullable": true}, "escalate": {"type": "boolean"}, "reminders_before_escalation": {"type": "integer", "nullable": true}, "escalation": {"type": "object", "properties": {"line_manager": {"type": "boolean"}, "hod": {"type": "boolean"}, "self": {"type": "boolean"}, "admin_role_ids": {"type": "array", "items": {"type": "integer"}}, "employee_group_ids": {"type": "array", "items": {"type": "integer"}}, "employee_ids": {"type": "array", "items": {"type": "integer"}}}}}, "required": ["activity_type", "title", "exit_mode_ids", "completion_timing"]}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/exit/activities/{id}:
+  get: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Exit activity detail", "description": "Exit activity detail. HR only.", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+  put: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Edit an exit activity", "description": "Edit an exit activity. HR only.", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"activity_type": {"type": "string", "enum": ["exit_survey", "clearance", "return_assets", "exit_interview"]}, "title": {"type": "string"}, "description": {"type": "string", "nullable": true}, "exit_mode_ids": {"type": "array", "items": {"type": "integer"}}, "dependency_ids": {"type": "array", "items": {"type": "integer"}}, "clearance_type": {"type": "string", "nullable": true}, "survey_id": {"type": "integer", "nullable": true}, "require_proof_upload": {"type": "boolean"}, "assignee": {"type": "object", "properties": {"line_manager": {"type": "boolean"}, "hod": {"type": "boolean"}, "self": {"type": "boolean"}, "admin_role_ids": {"type": "array", "items": {"type": "integer"}}, "employee_group_ids": {"type": "array", "items": {"type": "integer"}}, "employee_ids": {"type": "array", "items": {"type": "integer"}}}}, "completion_timing": {"type": "string", "enum": ["last_working_day", "days_before_last_working_day"]}, "completion_offset_days": {"type": "integer", "nullable": true}, "assignee_can_confirm": {"type": "boolean"}, "admin_can_confirm": {"type": "boolean"}, "confirm_admin": {"type": "object", "properties": {"line_manager": {"type": "boolean"}, "hod": {"type": "boolean"}, "self": {"type": "boolean"}, "admin_role_ids": {"type": "array", "items": {"type": "integer"}}, "employee_group_ids": {"type": "array", "items": {"type": "integer"}}, "employee_ids": {"type": "array", "items": {"type": "integer"}}}}, "employee_comment_enabled": {"type": "boolean"}, "employee_comment_required": {"type": "boolean"}, "assignee_comment_enabled": {"type": "boolean"}, "assignee_comment_required": {"type": "boolean"}, "reminder_enabled": {"type": "boolean"}, "reminder": {"type": "object", "properties": {"line_manager": {"type": "boolean"}, "hod": {"type": "boolean"}, "self": {"type": "boolean"}, "admin_role_ids": {"type": "array", "items": {"type": "integer"}}, "employee_group_ids": {"type": "array", "items": {"type": "integer"}}, "employee_ids": {"type": "array", "items": {"type": "integer"}}}}, "remind_assignee": {"type": "boolean"}, "reminder_days_before": {"type": "integer", "nullable": true}, "reminder_frequency": {"type": "string", "enum": ["daily", "weekly"], "nullable": true}, "escalate": {"type": "boolean"}, "reminders_before_escalation": {"type": "integer", "nullable": true}, "escalation": {"type": "object", "properties": {"line_manager": {"type": "boolean"}, "hod": {"type": "boolean"}, "self": {"type": "boolean"}, "admin_role_ids": {"type": "array", "items": {"type": "integer"}}, "employee_group_ids": {"type": "array", "items": {"type": "integer"}}, "employee_ids": {"type": "array", "items": {"type": "integer"}}}}}, "required": ["activity_type", "title", "exit_mode_ids", "completion_timing"]}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+  delete: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Delete an exit activity", "description": "Delete an exit activity. HR only.", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/exit/activities/{id}/duplicate:
+  post: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Copy an exit activity", "description": "Copy an exit activity. HR only.", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/exit/settings:
+  get: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Exit general settings", "description": "Exit general settings. HR only.", "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+  put: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Save exit general settings", "description": "Save exit general settings. HR only.", "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"settings": {"type": "object", "additionalProperties": {"type": "boolean"}}, "reinstate_workflow_id": {"type": "integer", "nullable": true}}, "required": ["settings"]}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/exit/notification-settings:
+  get: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Exit notification recipients", "description": "Exit notification recipients. HR only.", "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+  put: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Save exit notification recipients", "description": "Save exit notification recipients. HR only.", "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"events": {"type": "array", "items": {"type": "object", "properties": {"event_key": {"type": "string", "enum": ["exit.application", "exit.approval", "exit.activity_completed", "exit.last_pay_day", "exit.admin_exit"]}, "recipients": {"type": "object", "properties": {"line_manager": {"type": "boolean"}, "hod": {"type": "boolean"}, "self": {"type": "boolean"}, "admin_role_ids": {"type": "array", "items": {"type": "integer"}}, "employee_group_ids": {"type": "array", "items": {"type": "integer"}}, "employee_ids": {"type": "array", "items": {"type": "integer"}}}}}, "required": ["event_key", "recipients"]}}}, "required": ["events"]}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/exit/policies:
+  get: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Exit policies", "description": "Exit policies. HR only.", "parameters": [{"in": "query", "name": "page", "schema": {"type": "integer"}}, {"in": "query", "name": "pageSize", "schema": {"type": "integer"}}, {"in": "query", "name": "search", "schema": {"type": "string"}}, {"in": "query", "name": "exit_mode_id", "schema": {"type": "integer"}}], "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+  post: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Create an exit policy", "description": "Create an exit policy. HR only.", "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"title": {"type": "string"}, "description": {"type": "string", "nullable": true}, "employee_category": {"type": "string", "enum": ["confirmed", "unconfirmed", "both"]}, "exit_mode_id": {"type": "integer"}, "initiators": {"type": "array", "items": {"type": "object", "properties": {"initiator_type": {"type": "string", "enum": ["employee", "line_manager", "hod", "administrator"]}, "approval_workflow_id": {"type": "integer", "nullable": true}, "bypass_approval": {"type": "boolean"}, "admins": {"type": "object", "properties": {"line_manager": {"type": "boolean"}, "hod": {"type": "boolean"}, "self": {"type": "boolean"}, "admin_role_ids": {"type": "array", "items": {"type": "integer"}}, "employee_group_ids": {"type": "array", "items": {"type": "integer"}}, "employee_ids": {"type": "array", "items": {"type": "integer"}}}}}, "required": ["initiator_type"]}}, "apply_all_paygrades": {"type": "boolean"}, "paygrades": {"type": "array", "items": {"type": "object", "properties": {"designation_id": {"type": "integer"}, "notice_period_days": {"type": "integer", "nullable": true}, "pay_in_lieu_of_notice": {"type": "boolean"}}, "required": ["designation_id"]}}, "allow_cash_leave_balance": {"type": "boolean"}, "attach_benefits": {"type": "boolean"}, "send_certificate_of_service": {"type": "boolean"}, "certificate_template_id": {"type": "integer", "nullable": true}, "prorate_annual_allowance": {"type": "boolean"}}, "required": ["title", "employee_category", "exit_mode_id", "initiators", "apply_all_paygrades"]}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/exit/policies/{id}:
+  get: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Exit policy detail", "description": "Exit policy detail. HR only.", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+  put: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Edit an exit policy", "description": "Edit an exit policy. HR only.", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"title": {"type": "string"}, "description": {"type": "string", "nullable": true}, "employee_category": {"type": "string", "enum": ["confirmed", "unconfirmed", "both"]}, "exit_mode_id": {"type": "integer"}, "initiators": {"type": "array", "items": {"type": "object", "properties": {"initiator_type": {"type": "string", "enum": ["employee", "line_manager", "hod", "administrator"]}, "approval_workflow_id": {"type": "integer", "nullable": true}, "bypass_approval": {"type": "boolean"}, "admins": {"type": "object", "properties": {"line_manager": {"type": "boolean"}, "hod": {"type": "boolean"}, "self": {"type": "boolean"}, "admin_role_ids": {"type": "array", "items": {"type": "integer"}}, "employee_group_ids": {"type": "array", "items": {"type": "integer"}}, "employee_ids": {"type": "array", "items": {"type": "integer"}}}}}, "required": ["initiator_type"]}}, "apply_all_paygrades": {"type": "boolean"}, "paygrades": {"type": "array", "items": {"type": "object", "properties": {"designation_id": {"type": "integer"}, "notice_period_days": {"type": "integer", "nullable": true}, "pay_in_lieu_of_notice": {"type": "boolean"}}, "required": ["designation_id"]}}, "allow_cash_leave_balance": {"type": "boolean"}, "attach_benefits": {"type": "boolean"}, "send_certificate_of_service": {"type": "boolean"}, "certificate_template_id": {"type": "integer", "nullable": true}, "prorate_annual_allowance": {"type": "boolean"}}, "required": ["title", "employee_category", "exit_mode_id", "initiators", "apply_all_paygrades"]}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+  delete: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Delete an exit policy", "description": "Delete an exit policy. HR only.", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/exit/certificate-images:
+  post: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Upload a letterhead, watermark or signature image", "description": "Upload a letterhead, watermark or signature image. HR only.", "requestBody": {"required": true, "content": {"multipart/form-data": {"schema": {"type": "object", "properties": {"file": {"type": "string", "format": "binary"}}, "required": ["file"]}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/exit/certificate-templates:
+  get: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Certificate of service templates", "description": "Certificate of service templates. HR only.", "parameters": [{"in": "query", "name": "page", "schema": {"type": "integer"}}, {"in": "query", "name": "pageSize", "schema": {"type": "integer"}}, {"in": "query", "name": "search", "schema": {"type": "string"}}], "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+  post: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Create a certificate template", "description": "Create a certificate template. HR only.", "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"name": {"type": "string"}, "description": {"type": "string", "nullable": true}, "content": {"type": "string"}, "background_image": {"type": "string"}, "background_image_usage": {"type": "string", "enum": ["letterhead", "watermark"]}, "signatory_employee_id": {"type": "integer", "nullable": true}, "stakeholder_ids": {"type": "array", "items": {"type": "integer"}}, "signature_image": {"type": "string", "nullable": true}, "requires_approval": {"type": "boolean"}, "approval_workflow_id": {"type": "integer", "nullable": true}, "page_margin": {"type": "string", "nullable": true}}, "required": ["name", "content", "background_image", "background_image_usage"]}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/exit/certificate-templates/{id}:
+  get: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Certificate template detail", "description": "Certificate template detail. HR only.", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+  put: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Edit a certificate template", "description": "Edit a certificate template. HR only.", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"name": {"type": "string"}, "description": {"type": "string", "nullable": true}, "content": {"type": "string"}, "background_image": {"type": "string"}, "background_image_usage": {"type": "string", "enum": ["letterhead", "watermark"]}, "signatory_employee_id": {"type": "integer", "nullable": true}, "stakeholder_ids": {"type": "array", "items": {"type": "integer"}}, "signature_image": {"type": "string", "nullable": true}, "requires_approval": {"type": "boolean"}, "approval_workflow_id": {"type": "integer", "nullable": true}, "page_margin": {"type": "string", "nullable": true}}, "required": ["name", "content", "background_image", "background_image_usage"]}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+  delete: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Delete a certificate template", "description": "Delete a certificate template. HR only.", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/exit/certificates:
+  get: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Certificate of service records", "description": "Certificate of service records. HR only.", "parameters": [{"in": "query", "name": "page", "schema": {"type": "integer"}}, {"in": "query", "name": "pageSize", "schema": {"type": "integer"}}, {"in": "query", "name": "search", "schema": {"type": "string"}}, {"in": "query", "name": "status", "schema": {"type": "string"}}], "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+  post: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Prepare a certificate of service", "description": "Prepare a certificate of service. HR only.", "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"employee_id": {"type": "integer"}, "template_id": {"type": "integer"}}, "required": ["employee_id", "template_id"]}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/exit/certificates/{id}:
+  put: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Approve, decline, cancel or send a certificate", "description": "Approve, decline, cancel or send a certificate. HR only.", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"action": {"type": "string", "enum": ["approve", "decline", "cancel", "send"]}}, "required": ["action"]}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/exit/reinstated:
+  get: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Re-instated employees", "description": "Re-instated employees. HR only.", "parameters": [{"in": "query", "name": "page", "schema": {"type": "integer"}}, {"in": "query", "name": "pageSize", "schema": {"type": "integer"}}, {"in": "query", "name": "search", "schema": {"type": "string"}}], "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/exit/history/upload:
+  post: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Upload past exits", "description": "Upload past exits. HR only.", "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"rows": {"type": "array", "items": {"type": "object", "properties": {"employee_code": {"type": "string"}, "exit_mode": {"type": "string"}, "last_working_day": {"type": "string", "format": "date"}}, "required": ["employee_code", "exit_mode", "last_working_day"]}}}, "required": ["rows"]}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/exit/history/{id}/exit-mode:
+  put: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Change the exit mode of an exited employee", "description": "Change the exit mode of an exited employee. HR only.", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"exit_mode_id": {"type": "integer"}, "reason": {"type": "string", "nullable": true}}, "required": ["exit_mode_id"]}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/exit/history/{id}/reinstate:
+  post: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Re-instate an exited employee", "description": "Re-instate an exited employee. HR only.", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"remark": {"type": "string"}, "contract": {"type": "string", "enum": ["maintained", "new"]}}, "required": ["remark", "contract"]}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}

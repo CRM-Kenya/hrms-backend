@@ -9,6 +9,24 @@ servers:
 tags:
   - name: health
     description: Health Check
+  - name: Emp Payroll
+    description: Emp Payroll
+  - name: Emp Payroll Timesheet
+    description: Emp Payroll Timesheet
+  - name: Final Settlement
+    description: Final Settlement
+  - name: HRMS Admin Access
+    description: HRMS Admin Access
+  - name: HRMS Promotions
+    description: HRMS Promotions
+  - name: HRMS Redeployment
+    description: HRMS Redeployment
+  - name: HRMS Workflows
+    description: HRMS Workflows
+  - name: Leave Request
+    description: Leave Request
+  - name: Payroll Reports
+    description: Payroll Reports
 paths:
   /api/v1/health:
     get:
@@ -160,6 +178,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
   /api/v1/leave-plans/{id}:
@@ -251,6 +271,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
     get:
@@ -273,6 +295,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
   /api/v1/leave-request:
@@ -481,6 +505,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
   /api/v1/leave-request/{id}:
@@ -501,6 +527,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
     put:
@@ -654,6 +682,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
   /api/v1/employee/{id}/leave-balance:
@@ -698,6 +728,8 @@ paths:
                     example: 1697529600000
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "404":
           description: Employee or leave balance not found
         "500":
@@ -752,6 +784,8 @@ paths:
                     example: "Leave balance initialized with 4.64 days (pro-rated from joining date)"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "404":
           description: Employee not found
         "500":
@@ -815,6 +849,8 @@ paths:
                     example: "Leave balance updated successfully"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "404":
           description: Employee or leave balance not found
         "500":
@@ -909,6 +945,8 @@ paths:
                     example: "Final settlement calculated: 15 + 1.86 = 16.86 days"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "404":
           description: Employee or leave balance not found
         "500":
@@ -1630,6 +1668,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
     get:
@@ -1666,6 +1706,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
 
@@ -1718,6 +1760,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
     get:
@@ -1740,6 +1784,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
 
@@ -1785,6 +1831,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
     get:
@@ -1816,6 +1864,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
   /api/v1/emp-welfare-deductions:
@@ -1860,6 +1910,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
     get:
@@ -1891,6 +1943,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
   /api/v1/emp-welfare-deductions/{id}:
@@ -1934,6 +1988,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
     get:
@@ -1955,6 +2011,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
 
@@ -1999,6 +2057,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
     get:
@@ -2020,6 +2080,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
 
@@ -2065,6 +2127,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
     get:
@@ -2096,6 +2160,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
   /api/v1/emp-helb-deductions/{id}:
@@ -2139,6 +2205,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
     get:
@@ -2160,6 +2228,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
 
@@ -2205,6 +2275,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
     get:
@@ -2236,6 +2308,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
   /api/v1/emp-hfcl-deductions/{id}:
@@ -2279,6 +2353,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
     get:
@@ -2300,6 +2376,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
 
@@ -2345,6 +2423,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
     get:
@@ -2376,6 +2456,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
   /api/v1/emp-mhasibu-sacco-deductions/{id}:
@@ -2419,6 +2501,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
     get:
@@ -2440,6 +2524,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
 
@@ -2490,6 +2576,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
     get:
@@ -2526,6 +2614,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
 
@@ -2578,6 +2668,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
     get:
@@ -2600,6 +2692,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
   /api/v1/emp-loans:
@@ -2683,6 +2777,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
     get:
@@ -2719,6 +2815,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
 
@@ -2775,6 +2873,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
     get:
@@ -2797,6 +2897,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError" 
 
@@ -2938,6 +3040,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
     get:
@@ -2971,6 +3075,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
 
@@ -3194,6 +3300,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
     get:
@@ -3226,6 +3334,8 @@ paths:
                         $ref: "#/components/schemas/PayslipView"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
   /api/v1/emp-payroll/user/{emp_id}:
@@ -3273,6 +3383,8 @@ paths:
                           $ref: "#/components/schemas/PayslipView"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
   /api/v1/emp-payroll/bulk-edit:
@@ -3317,6 +3429,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"          
   /api/v1/emp-other-allowance:
@@ -3366,6 +3480,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
     get:
@@ -3402,6 +3518,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
 
@@ -3454,6 +3572,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
     get:
@@ -3476,6 +3596,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"  
   /api/v1/send-email/payslip:
@@ -3549,6 +3671,8 @@ paths:
           $ref: "./openapi.yaml#/components/responses/Success"
         "400":
           $ref: "./openapi.yaml#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "./openapi.yaml#/components/responses/CommonError"
   /api/v1/send-email/payslip-bulk:
@@ -3619,6 +3743,8 @@ paths:
           $ref: "./openapi.yaml#/components/responses/Success"
         "400":
           $ref: "./openapi.yaml#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "./openapi.yaml#/components/responses/CommonError"
   /api/v1/emp-payroll-timesheet:
@@ -3672,6 +3798,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
     get:
@@ -3708,6 +3836,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
 
@@ -3766,6 +3896,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
     get:
@@ -3788,6 +3920,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"  
   /api/v1/emp-payroll-timesheet/employee-timesheet:
@@ -3825,6 +3959,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
   /api/v1/final-settlement:
@@ -4010,6 +4146,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
     get:
@@ -4049,6 +4187,8 @@ paths:
                   $ref: "#/components/schemas/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
   /api/v1/final-settlement/calculate:
@@ -4196,6 +4336,8 @@ paths:
                         type: object
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
   /api/v1/final-settlement/{id}:
@@ -4219,6 +4361,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
     put:
@@ -4421,6 +4565,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
   /api/v1/send-email/payroll-conformation:
@@ -4495,6 +4641,8 @@ paths:
           $ref: "./openapi.yaml#/components/responses/Success"
         "400":
           $ref: "./openapi.yaml#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "./openapi.yaml#/components/responses/CommonError"
   /api/v1/hrms/roles:
@@ -4579,6 +4727,58 @@ paths:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts~1bulk-extend"
   /api/v1/hrms/employee-contracts/bulk-extend/template:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts~1bulk-extend~1template"
+  /api/v1/hrms/exit/setup/options:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1setup~1options"
+  /api/v1/hrms/exit/modes:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1modes"
+  /api/v1/hrms/exit/modes/selection:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1modes~1selection"
+  /api/v1/hrms/exit/modes/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1modes~1{id}"
+  /api/v1/hrms/exit/reasons:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1reasons"
+  /api/v1/hrms/exit/reasons/bulk:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1reasons~1bulk"
+  /api/v1/hrms/exit/reasons/delete:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1reasons~1delete"
+  /api/v1/hrms/exit/reasons/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1reasons~1{id}"
+  /api/v1/hrms/exit/benefits:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1benefits"
+  /api/v1/hrms/exit/benefits/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1benefits~1{id}"
+  /api/v1/hrms/exit/activities:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1activities"
+  /api/v1/hrms/exit/activities/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1activities~1{id}"
+  /api/v1/hrms/exit/activities/{id}/duplicate:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1activities~1{id}~1duplicate"
+  /api/v1/hrms/exit/settings:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1settings"
+  /api/v1/hrms/exit/notification-settings:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1notification-settings"
+  /api/v1/hrms/exit/policies:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1policies"
+  /api/v1/hrms/exit/policies/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1policies~1{id}"
+  /api/v1/hrms/exit/certificate-images:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1certificate-images"
+  /api/v1/hrms/exit/certificate-templates:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1certificate-templates"
+  /api/v1/hrms/exit/certificate-templates/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1certificate-templates~1{id}"
+  /api/v1/hrms/exit/certificates:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1certificates"
+  /api/v1/hrms/exit/certificates/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1certificates~1{id}"
+  /api/v1/hrms/exit/reinstated:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1reinstated"
+  /api/v1/hrms/exit/history/upload:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1history~1upload"
+  /api/v1/hrms/exit/history/{id}/exit-mode:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1history~1{id}~1exit-mode"
+  /api/v1/hrms/exit/history/{id}/reinstate:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1history~1{id}~1reinstate"
   /api/v1/hrms/exit/overview:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1overview"
   /api/v1/hrms/exit/masters:
@@ -4850,6 +5050,8 @@ paths:
           $ref: "#/components/responses/Success"
         "400":
           $ref: "#/components/responses/ValidationError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
         "500":
           $ref: "#/components/responses/CommonError"
   /api/v1/master/drop/{master}:
@@ -5091,6 +5293,480 @@ paths:
           $ref: "#/components/responses/ValidationError"
         "500":
           $ref: "#/components/responses/CommonError"
+  /api/v1/final-settlement/employees/{emp_id}:
+    get:
+      tags:
+        - Final Settlement
+      security:
+        - bearerAuth: []
+      summary: "Working days of an employee"
+      description: "Access: Final Settlement permission."
+      parameters:
+        - {"name": "emp_id", "in": "path", "schema": {"type": "integer"}, "required": true}
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/emp-payroll/employee-payroll-report:
+    get:
+      tags:
+        - Emp Payroll
+      security:
+        - bearerAuth: []
+      summary: "Payroll report of employees"
+      description: "Access: Payroll permission (same as the menu)."
+      parameters:
+        - {"name": "page", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "pageSize", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "searchQuery", "in": "query", "schema": {"type": "string"}}
+        - {"name": "sortDirection", "in": "query", "schema": {"type": "string"}}
+        - {"name": "is_active", "in": "query", "schema": {"type": "string"}}
+        - {"name": "is_trainee", "in": "query", "schema": {"type": "string"}}
+        - {"name": "start_date", "in": "query", "schema": {"type": "string"}}
+        - {"name": "end_date", "in": "query", "schema": {"type": "string"}}
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/emp-payroll/employee-list:
+    get:
+      tags:
+        - Emp Payroll
+      security:
+        - bearerAuth: []
+      summary: "Employee list of the payroll and deduction screens"
+      description: "Access: payroll or any deduction / allowance permission, or HR."
+      parameters:
+        - {"name": "is_active", "in": "query", "schema": {"type": "string"}}
+        - {"name": "start_date", "in": "query", "schema": {"type": "string"}}
+        - {"name": "end_date", "in": "query", "schema": {"type": "string"}}
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/emp-payroll/preview/{id}:
+    get:
+      tags:
+        - Emp Payroll
+      security:
+        - bearerAuth: []
+      summary: "Preview a payslip"
+      description: "Access: the owner of the payslip, or Payroll permission."
+      parameters:
+        - {"name": "id", "in": "path", "schema": {"type": "integer"}, "required": true}
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/emp-payroll/run-payroll/{effective_month}:
+    get:
+      tags:
+        - Emp Payroll
+      security:
+        - bearerAuth: []
+      summary: "Payroll run of a month"
+      description: "Access: payroll or any deduction / allowance permission, or HR."
+      parameters:
+        - {"name": "effective_month", "in": "path", "schema": {"type": "string"}, "required": true}
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/emp-payroll-timesheet/run-timesheet/{effective_month}:
+    get:
+      tags:
+        - Emp Payroll Timesheet
+      security:
+        - bearerAuth: []
+      summary: "Timesheet run of a month"
+      description: "Access: Timesheet Approval or Payroll permission."
+      parameters:
+        - {"name": "effective_month", "in": "path", "schema": {"type": "string"}, "required": true}
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/leave-request/all:
+    get:
+      tags:
+        - Leave Request
+      security:
+        - bearerAuth: []
+      summary: "Leave days of an employee in a period"
+      description: "Access: the employee, their supervisor, HRMS admins or Timesheet Approval permission."
+      parameters:
+        - {"name": "emp_id", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "start_date", "in": "query", "schema": {"type": "string"}}
+        - {"name": "end_date", "in": "query", "schema": {"type": "string"}}
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/payroll-reports/csr-deductions:
+    get:
+      tags:
+        - Payroll Reports
+      security:
+        - bearerAuth: []
+      summary: "Payroll report: csr deductions"
+      description: "Access: permission of this report, or Payroll permission."
+      parameters:
+        - {"name": "page", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "pageSize", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "searchQuery", "in": "query", "schema": {"type": "string"}}
+        - {"name": "sortDirection", "in": "query", "schema": {"type": "string"}}
+        - {"name": "start_date", "in": "query", "schema": {"type": "string"}}
+        - {"name": "end_date", "in": "query", "schema": {"type": "string"}}
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/payroll-reports/helb-deductions:
+    get:
+      tags:
+        - Payroll Reports
+      security:
+        - bearerAuth: []
+      summary: "Payroll report: helb deductions"
+      description: "Access: permission of this report, or Payroll permission."
+      parameters:
+        - {"name": "page", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "pageSize", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "searchQuery", "in": "query", "schema": {"type": "string"}}
+        - {"name": "sortDirection", "in": "query", "schema": {"type": "string"}}
+        - {"name": "start_date", "in": "query", "schema": {"type": "string"}}
+        - {"name": "end_date", "in": "query", "schema": {"type": "string"}}
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/payroll-reports/hfcl-deductions:
+    get:
+      tags:
+        - Payroll Reports
+      security:
+        - bearerAuth: []
+      summary: "Payroll report: hfcl deductions"
+      description: "Access: permission of this report, or Payroll permission."
+      parameters:
+        - {"name": "page", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "pageSize", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "searchQuery", "in": "query", "schema": {"type": "string"}}
+        - {"name": "sortDirection", "in": "query", "schema": {"type": "string"}}
+        - {"name": "start_date", "in": "query", "schema": {"type": "string"}}
+        - {"name": "end_date", "in": "query", "schema": {"type": "string"}}
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/payroll-reports/welfare-deductions:
+    get:
+      tags:
+        - Payroll Reports
+      security:
+        - bearerAuth: []
+      summary: "Payroll report: welfare deductions"
+      description: "Access: permission of this report, or Payroll permission."
+      parameters:
+        - {"name": "page", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "pageSize", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "searchQuery", "in": "query", "schema": {"type": "string"}}
+        - {"name": "sortDirection", "in": "query", "schema": {"type": "string"}}
+        - {"name": "start_date", "in": "query", "schema": {"type": "string"}}
+        - {"name": "end_date", "in": "query", "schema": {"type": "string"}}
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/payroll-reports/mhasibu-sacco-deductions:
+    get:
+      tags:
+        - Payroll Reports
+      security:
+        - bearerAuth: []
+      summary: "Payroll report: mhasibu sacco deductions"
+      description: "Access: permission of this report, or Payroll permission."
+      parameters:
+        - {"name": "page", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "pageSize", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "searchQuery", "in": "query", "schema": {"type": "string"}}
+        - {"name": "sortDirection", "in": "query", "schema": {"type": "string"}}
+        - {"name": "start_date", "in": "query", "schema": {"type": "string"}}
+        - {"name": "end_date", "in": "query", "schema": {"type": "string"}}
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/payroll-reports/nssf:
+    get:
+      tags:
+        - Payroll Reports
+      security:
+        - bearerAuth: []
+      summary: "Payroll report: nssf"
+      description: "Access: permission of this report, or Payroll permission."
+      parameters:
+        - {"name": "page", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "pageSize", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "searchQuery", "in": "query", "schema": {"type": "string"}}
+        - {"name": "sortDirection", "in": "query", "schema": {"type": "string"}}
+        - {"name": "start_date", "in": "query", "schema": {"type": "string"}}
+        - {"name": "end_date", "in": "query", "schema": {"type": "string"}}
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/payroll-reports/shif:
+    get:
+      tags:
+        - Payroll Reports
+      security:
+        - bearerAuth: []
+      summary: "Payroll report: shif"
+      description: "Access: permission of this report, or Payroll permission."
+      parameters:
+        - {"name": "page", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "pageSize", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "searchQuery", "in": "query", "schema": {"type": "string"}}
+        - {"name": "sortDirection", "in": "query", "schema": {"type": "string"}}
+        - {"name": "start_date", "in": "query", "schema": {"type": "string"}}
+        - {"name": "end_date", "in": "query", "schema": {"type": "string"}}
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/payroll-reports/pension:
+    get:
+      tags:
+        - Payroll Reports
+      security:
+        - bearerAuth: []
+      summary: "Payroll report: pension"
+      description: "Access: permission of this report, or Payroll permission."
+      parameters:
+        - {"name": "page", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "pageSize", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "searchQuery", "in": "query", "schema": {"type": "string"}}
+        - {"name": "sortDirection", "in": "query", "schema": {"type": "string"}}
+        - {"name": "start_date", "in": "query", "schema": {"type": "string"}}
+        - {"name": "end_date", "in": "query", "schema": {"type": "string"}}
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/payroll-reports/bank-pay:
+    get:
+      tags:
+        - Payroll Reports
+      security:
+        - bearerAuth: []
+      summary: "Payroll report: bank pay"
+      description: "Access: permission of this report, or Payroll permission."
+      parameters:
+        - {"name": "page", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "pageSize", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "searchQuery", "in": "query", "schema": {"type": "string"}}
+        - {"name": "sortDirection", "in": "query", "schema": {"type": "string"}}
+        - {"name": "start_date", "in": "query", "schema": {"type": "string"}}
+        - {"name": "end_date", "in": "query", "schema": {"type": "string"}}
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/payroll-reports/nita:
+    get:
+      tags:
+        - Payroll Reports
+      security:
+        - bearerAuth: []
+      summary: "Payroll report: nita"
+      description: "Access: permission of this report, or Payroll permission."
+      parameters:
+        - {"name": "page", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "pageSize", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "searchQuery", "in": "query", "schema": {"type": "string"}}
+        - {"name": "sortDirection", "in": "query", "schema": {"type": "string"}}
+        - {"name": "start_date", "in": "query", "schema": {"type": "string"}}
+        - {"name": "end_date", "in": "query", "schema": {"type": "string"}}
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/payroll-reports/designation-cost:
+    get:
+      tags:
+        - Payroll Reports
+      security:
+        - bearerAuth: []
+      summary: "Payroll report: designation cost"
+      description: "Access: permission of this report, or Payroll permission."
+      parameters:
+        - {"name": "page", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "pageSize", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "searchQuery", "in": "query", "schema": {"type": "string"}}
+        - {"name": "sortDirection", "in": "query", "schema": {"type": "string"}}
+        - {"name": "start_date", "in": "query", "schema": {"type": "string"}}
+        - {"name": "end_date", "in": "query", "schema": {"type": "string"}}
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/payroll-reports/department-cost:
+    get:
+      tags:
+        - Payroll Reports
+      security:
+        - bearerAuth: []
+      summary: "Payroll report: department cost"
+      description: "Access: permission of this report, or Payroll permission."
+      parameters:
+        - {"name": "page", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "pageSize", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "searchQuery", "in": "query", "schema": {"type": "string"}}
+        - {"name": "sortDirection", "in": "query", "schema": {"type": "string"}}
+        - {"name": "start_date", "in": "query", "schema": {"type": "string"}}
+        - {"name": "end_date", "in": "query", "schema": {"type": "string"}}
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/payroll-reports/cross-selling-bonus:
+    get:
+      tags:
+        - Payroll Reports
+      security:
+        - bearerAuth: []
+      summary: "Payroll report: cross selling bonus"
+      description: "Access: permission of this report, or Payroll permission."
+      parameters:
+        - {"name": "page", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "pageSize", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "searchQuery", "in": "query", "schema": {"type": "string"}}
+        - {"name": "sortDirection", "in": "query", "schema": {"type": "string"}}
+        - {"name": "start_date", "in": "query", "schema": {"type": "string"}}
+        - {"name": "end_date", "in": "query", "schema": {"type": "string"}}
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/payroll-reports/paye:
+    get:
+      tags:
+        - Payroll Reports
+      security:
+        - bearerAuth: []
+      summary: "Payroll report: paye"
+      description: "Access: permission of this report, or Payroll permission."
+      parameters:
+        - {"name": "page", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "pageSize", "in": "query", "schema": {"type": "integer"}}
+        - {"name": "searchQuery", "in": "query", "schema": {"type": "string"}}
+        - {"name": "sortDirection", "in": "query", "schema": {"type": "string"}}
+        - {"name": "start_date", "in": "query", "schema": {"type": "string"}}
+        - {"name": "end_date", "in": "query", "schema": {"type": "string"}}
+      responses:
+        "200":
+          $ref: "#/components/responses/Success"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "500":
+          $ref: "#/components/responses/CommonError"
+  /api/v1/hrms/admin-access/admins/export:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1admin-access~1admins~1export"
+  /api/v1/hrms/admin-access/admins/{employee_id}/copy:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1admin-access~1admins~1{employee_id}~1copy"
+  /api/v1/hrms/workflows/approval-requests:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1workflows~1approval-requests"
+  /api/v1/hrms/workflows/routing-rules:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1workflows~1routing-rules"
+  /api/v1/hrms/workflows/routing-rules/test:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1workflows~1routing-rules~1test"
+  /api/v1/hrms/workflows/routing-rules/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1workflows~1routing-rules~1{id}"
+  /api/v1/hrms/hris/redeployment/settings:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1hris~1redeployment~1settings"
+  /api/v1/hrms/hris/redeployment/bulk-upload/template:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1hris~1redeployment~1bulk-upload~1template"
+  /api/v1/hrms/hris/redeployment/bulk-upload:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1hris~1redeployment~1bulk-upload"
+  /api/v1/hrms/promotions/overview:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1promotions~1overview"
+  /api/v1/hrms/promotions/masters:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1promotions~1masters"
+  /api/v1/hrms/promotions/settings:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1promotions~1settings"
+  /api/v1/hrms/promotions/bulk-upload/template:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1promotions~1bulk-upload~1template"
+  /api/v1/hrms/promotions/bulk-upload:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1promotions~1bulk-upload"
+  /api/v1/hrms/promotions/employee/{employee_id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1promotions~1employee~1{employee_id}"
+  /api/v1/hrms/promotions:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1promotions"
+  /api/v1/hrms/promotions/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1promotions~1{id}"
+  /api/v1/hrms/promotions/{id}/cancel:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1promotions~1{id}~1cancel"
 components:
   securitySchemes:
     bearerAuth: # arbitrary name for the security scheme
@@ -5117,7 +5793,7 @@ components:
           schema:
             $ref: "#/components/schemas/UnauthorizedAccess"
     Forbidden:
-      description: The caller is not allowed to do this (HR admin only, or not the employee's own record)
+      description: The caller is not allowed to do this (no HR / payroll permission for it, and not the employee's own record)
       content:
         application/json:
           schema:

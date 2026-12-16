@@ -358,31 +358,35 @@ const routes = Router()
 // HRMS Roles (master)
 routes.post(
   '/roles',
+  requireSystemControl,
   validation(hrmsRoleCreateSchema),
   hrmsRoleCreateController,
 )
-routes.get('/roles', hrmsRoleListController)
-routes.get('/roles/active', hrmsRoleActiveListController)
-routes.get('/roles/:id', getHrmsRoleController)
-routes.put('/roles/:id', validation(hrmsRoleEditSchema), hrmsRoleEditController)
-routes.delete('/roles/:id', hrmsRoleDeleteController)
+routes.get('/roles', requireSystemControl, hrmsRoleListController)
+routes.get('/roles/active', requireSystemControl, hrmsRoleActiveListController)
+routes.get('/roles/:id', requireSystemControl, getHrmsRoleController)
+routes.put('/roles/:id', requireSystemControl, validation(hrmsRoleEditSchema), hrmsRoleEditController)
+routes.delete('/roles/:id', requireSystemControl, hrmsRoleDeleteController)
 
 // Assign Admin HRMS Access
 routes.post(
   '/admin-access',
+  requireSystemControl,
   validation(assignAdminHrmsAccessCreateSchema),
   assignAdminHrmsAccessCreateController,
 )
-routes.get('/admin-access', assignAdminHrmsAccessListController)
+routes.get('/admin-access', requireSystemControl, assignAdminHrmsAccessListController)
 routes.get(
   '/admin-access/employee/:employee_id',
+  requireSystemControl,
   assignAdminHrmsAccessByEmployeeController,
 )
 // System Control > Admins: all roles of an admin per company
-routes.get('/admin-access/admins', hrmsAdminListController)
-routes.get('/admin-access/admins/:employee_id', hrmsAdminDetailController)
+routes.get('/admin-access/admins', requireSystemControl, hrmsAdminListController)
+routes.get('/admin-access/admins/:employee_id', requireSystemControl, hrmsAdminDetailController)
 routes.put(
   '/admin-access/admins/:employee_id',
+  requireSystemControl,
   validation(hrmsAdminSaveSchema),
   hrmsAdminSaveController,
 )
@@ -395,14 +399,15 @@ routes.post(
   validation(hrmsAdminCopySchema),
   hrmsAdminCopyController,
 )
-routes.delete('/admin-access/admins/:employee_id', hrmsAdminDeleteController)
-routes.get('/admin-access/:id', getAssignAdminHrmsAccessController)
+routes.delete('/admin-access/admins/:employee_id', requireSystemControl, hrmsAdminDeleteController)
+routes.get('/admin-access/:id', requireSystemControl, getAssignAdminHrmsAccessController)
 routes.put(
   '/admin-access/:id',
+  requireSystemControl,
   validation(assignAdminHrmsAccessEditSchema),
   assignAdminHrmsAccessEditController,
 )
-routes.delete('/admin-access/:id', assignAdminHrmsAccessDeleteController)
+routes.delete('/admin-access/:id', requireSystemControl, assignAdminHrmsAccessDeleteController)
 
 // Workflows (master)
 routes.post(
@@ -432,94 +437,109 @@ routes.delete('/workflows/:id', requireSystemControl, workflowDeleteController)
 // Survey Question Categories (master)
 routes.post(
   '/survey-categories',
+  hr,
   validation(surveyQuestionCategoryCreateSchema),
   surveyQuestionCategoryCreateController,
 )
-routes.get('/survey-categories', surveyQuestionCategoryListController)
+routes.get('/survey-categories', hr, surveyQuestionCategoryListController)
 routes.get(
   '/survey-categories/active',
+  hr,
   surveyQuestionCategoryActiveListController,
 )
-routes.get('/survey-categories/:id', getSurveyQuestionCategoryController)
+routes.get('/survey-categories/:id', hr, getSurveyQuestionCategoryController)
 routes.put(
   '/survey-categories/:id',
+  hr,
   validation(surveyQuestionCategoryEditSchema),
   surveyQuestionCategoryEditController,
 )
-routes.delete('/survey-categories/:id', surveyQuestionCategoryDeleteController)
+routes.delete('/survey-categories/:id', hr, surveyQuestionCategoryDeleteController)
 
 // Survey Questions Library (master)
 routes.post(
   '/survey-questions',
+  hr,
   validation(surveyQuestionCreateSchema),
   surveyQuestionCreateController,
 )
-routes.get('/survey-questions', surveyQuestionListController)
-routes.get('/survey-questions/active', surveyQuestionActiveListController)
-routes.get('/survey-questions/:id', getSurveyQuestionController)
+routes.get('/survey-questions', hr, surveyQuestionListController)
+routes.get('/survey-questions/active', hr, surveyQuestionActiveListController)
+routes.get('/survey-questions/:id', hr, getSurveyQuestionController)
 routes.put(
   '/survey-questions/:id',
+  hr,
   validation(surveyQuestionEditSchema),
   surveyQuestionEditController,
 )
-routes.delete('/survey-questions/:id', surveyQuestionDeleteController)
+routes.delete('/survey-questions/:id', hr, surveyQuestionDeleteController)
 
 // Surveys
-routes.post('/surveys', validation(surveyCreateSchema), surveyCreateController)
-routes.get('/surveys', surveyListController)
-routes.get('/surveys/:id', getSurveyController)
-routes.put('/surveys/:id', validation(surveyEditSchema), surveyEditController)
-routes.delete('/surveys/:id', surveyDeleteController)
+routes.post('/surveys', hr, validation(surveyCreateSchema), surveyCreateController)
+routes.get('/surveys', hr, surveyListController)
+routes.get('/surveys/:id', hr, getSurveyController)
+routes.put('/surveys/:id', hr, validation(surveyEditSchema), surveyEditController)
+routes.delete('/surveys/:id', hr, surveyDeleteController)
 
 // Survey Administrations (participants, duration, anonymity) and their responses
-routes.get('/surveys/:id/administrations', surveyAdministrationListController)
+routes.get('/surveys/:id/administrations', hr, surveyAdministrationListController)
 routes.post(
   '/surveys/:id/administrations',
+  hr,
   validation(surveyAdministrationCreateSchema),
   surveyAdministrationCreateController,
 )
 routes.get(
   '/surveys/:id/administrations/:administration_id',
+  hr,
   getSurveyAdministrationController,
 )
 routes.put(
   '/surveys/:id/administrations/:administration_id',
+  hr,
   validation(surveyAdministrationEditSchema),
   surveyAdministrationEditController,
 )
 routes.delete(
   '/surveys/:id/administrations/:administration_id',
+  hr,
   surveyAdministrationDeleteController,
 )
 routes.get(
   '/surveys/:id/administrations/:administration_id/responses',
+  hr,
   getSurveyAdministrationResponsesController,
 )
 
 // Survey Questions & Question Order
-routes.get('/surveys/:id/questions', surveyAssignedQuestionListController)
+routes.get('/surveys/:id/questions', hr, surveyAssignedQuestionListController)
 routes.post(
   '/surveys/:id/questions',
+  hr,
   validation(surveyAssignedQuestionAddSchema),
   surveyAssignedQuestionAddController,
 )
 routes.post(
   '/surveys/:id/questions/copy',
+  hr,
   validation(surveyAssignedQuestionCopySchema),
   surveyAssignedQuestionCopyController,
 )
 routes.put(
   '/surveys/:id/questions/order',
+  hr,
   validation(surveyAssignedQuestionOrderSchema),
   surveyAssignedQuestionOrderController,
 )
 routes.put(
   '/surveys/:id/questions/:question_id',
+  hr,
   validation(surveyAssignedQuestionCompulsorySchema),
   surveyAssignedQuestionCompulsoryController,
 )
 routes.delete(
   '/surveys/:id/questions/:question_id',
+  hr,
   surveyAssignedQuestionRemoveController,
 )
 
@@ -590,12 +610,14 @@ routes.delete('/employee-contracts/:id', hr, hrisContractDeleteController)
 routes.get('/announcements', announcementListController)
 routes.post(
   '/announcements',
+  hr,
   validation(announcementSchema),
   announcementCreateController,
 )
 routes.get('/announcements/:id', getannouncementController)
 routes.put(
   '/announcements/:id',
+  hr,
   validation(announcementSchema),
   announcementEditController,
 )

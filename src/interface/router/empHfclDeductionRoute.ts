@@ -1,3 +1,4 @@
+import { MODULE, requireAccessTo } from '@/application/utils/middlewares/requirePayrollAccess'
 import { Router } from 'express'
 import { validation } from '@/infrastructure/helpers/validator'
 import {
@@ -12,8 +13,8 @@ import {
 } from '../controller/empHfclDeductionController'
 
 const routes = Router()
-routes.get('/', empHfclDeductionListController)
-routes.post('/', validation(empHfclDeductionSchema), empHfclDeductionCreateController)
-routes.get('/:id', getSingleEmpHfclDeductionController)
-routes.put('/:id', validation(empHfclDeductionEditSchema), empHfclDeductionEditController)
+routes.get('/', requireAccessTo({ modules: [MODULE.HFCL_DEDUCTIONS, MODULE.DEDUCTIONS, MODULE.PAYROLL] }), empHfclDeductionListController)
+routes.post('/', requireAccessTo({ modules: [MODULE.HFCL_DEDUCTIONS, MODULE.DEDUCTIONS, MODULE.PAYROLL] }), validation(empHfclDeductionSchema), empHfclDeductionCreateController)
+routes.get('/:id', requireAccessTo({ modules: [MODULE.HFCL_DEDUCTIONS, MODULE.DEDUCTIONS, MODULE.PAYROLL] }), getSingleEmpHfclDeductionController)
+routes.put('/:id', requireAccessTo({ modules: [MODULE.HFCL_DEDUCTIONS, MODULE.DEDUCTIONS, MODULE.PAYROLL] }), validation(empHfclDeductionEditSchema), empHfclDeductionEditController)
 export const empHfclDeductionRoute = routes

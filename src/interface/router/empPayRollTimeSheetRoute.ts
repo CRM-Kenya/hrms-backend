@@ -1,3 +1,4 @@
+import { MODULE, requireAccessTo } from '@/application/utils/middlewares/requirePayrollAccess'
 import { Router } from 'express'
 import { validation } from '@/infrastructure/helpers/validator'
 import { empPayRollTimeSheetSchema } from '../validation/empPayRollTimeSheetSchema'
@@ -11,10 +12,10 @@ import {
 } from '../controller/empPayRollTimeSheetController'
 
 const routes = Router()
-routes.get('/', payRollTimeSheetListController)
-routes.post('/', validation(empPayRollTimeSheetSchema), empPayRollTimeSheetCreateController)
-routes.get('/employee-timesheet', employeePayrollTimeSheetController)
-routes.get('/:id', getSinglePayRollTimeSheetController)
-routes.get('/run-timesheet/:effective_month', getRunSinglePayRollTimeSheetController)
-routes.put('/:id', validation(empPayRollTimeSheetSchema), payRollTimeSheetEditController)
+routes.get('/', requireAccessTo({ modules: [MODULE.TIMESHEET_APPROVAL_PAGE, MODULE.PAYROLL] }), payRollTimeSheetListController)
+routes.post('/', requireAccessTo({ modules: [MODULE.TIMESHEET_APPROVAL_PAGE, MODULE.PAYROLL] }), validation(empPayRollTimeSheetSchema), empPayRollTimeSheetCreateController)
+routes.get('/employee-timesheet', requireAccessTo({ modules: [MODULE.TIMESHEET_APPROVAL_PAGE, MODULE.PAYROLL] }), employeePayrollTimeSheetController)
+routes.get('/:id', requireAccessTo({ modules: [MODULE.TIMESHEET_APPROVAL_PAGE, MODULE.PAYROLL] }), getSinglePayRollTimeSheetController)
+routes.get('/run-timesheet/:effective_month', requireAccessTo({ modules: [MODULE.TIMESHEET_APPROVAL_PAGE, MODULE.PAYROLL] }), getRunSinglePayRollTimeSheetController)
+routes.put('/:id', requireAccessTo({ modules: [MODULE.TIMESHEET_APPROVAL_PAGE, MODULE.PAYROLL] }), validation(empPayRollTimeSheetSchema), payRollTimeSheetEditController)
 export const empPayRollTimeSheetRoute = routes

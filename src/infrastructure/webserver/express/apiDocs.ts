@@ -3,8 +3,6 @@ import fs from 'node:fs'
 import type { JsonObject } from 'swagger-ui-express'
 import swaggerUI from 'swagger-ui-express'
 
-const STATIC_BEARER_TOKEN =
-  'fts-gtcrmnOdR=eP0hL0BExem8XHNa0ye2LyD54m857YVlR8mkQbfeyy6=jY0LiI/Q4XDoE?Bvu/mrDgu0u?18VpEulyxePilHj2Ti5cGsv!w!TYu7DTIIgjfsNiDvEo'
 
 const HRMS_PATH_PREFIX = '/api/v1/hrms'
 
@@ -50,25 +48,11 @@ export const apiDocs = (router: Express.Router) => {
   router.get('/api-docs/hrms/openapi.json', (_req, res) => res.json(hrmsSwaggerDocument))
   router.use('/api-docs/special/openapi.json', Express.static(openAPIExternalJsonFile))
 
-  const externalSwaggerOptions: any = {
-    customJsStr: `
-      window.addEventListener('load', function() {
-        const token = '${STATIC_BEARER_TOKEN}';
-        var interval = setInterval(function() {
-          if (window.ui && window.ui.preauthorizeApiKey) {
-            window.ui.preauthorizeApiKey('bearerAuth', token);
-            clearInterval(interval);
-          }
-        }, 200);
-      });
-    `,
-  }
-
   // Serves Special Swagger UI for External Partner at /api-docs/special
   router.use(
     '/api-docs/special',
-    swaggerUI.serveFiles(swaggerExternalDocument, externalSwaggerOptions),
-    swaggerUI.setup(swaggerExternalDocument, externalSwaggerOptions),
+    swaggerUI.serveFiles(swaggerExternalDocument),
+    swaggerUI.setup(swaggerExternalDocument),
   )
 
   // Serves HRMS module Swagger UI at /api-docs/hrms

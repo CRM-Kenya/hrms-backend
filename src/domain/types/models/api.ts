@@ -19,6 +19,8 @@ import type {
   GetApiV1EmpOtherAllowanceParams,
   GetApiV1EmpOtherDeductionsLeavesEmpIdParams,
   GetApiV1EmpOtherDeductionsParams,
+  GetApiV1EmpPayrollEmployeeListParams,
+  GetApiV1EmpPayrollEmployeePayrollReportParams,
   GetApiV1EmpPayrollId200,
   GetApiV1EmpPayrollMy200Item,
   GetApiV1EmpPayrollMyParams,
@@ -54,9 +56,16 @@ import type {
   GetApiV1HrmsEmployeesEmployeeIdFamilyParams,
   GetApiV1HrmsEmployeesExportParams,
   GetApiV1HrmsEmployeesParams,
+  GetApiV1HrmsExitActivitiesParams,
+  GetApiV1HrmsExitBenefitsParams,
+  GetApiV1HrmsExitCertificateTemplatesParams,
+  GetApiV1HrmsExitCertificatesParams,
   GetApiV1HrmsExitExpiringContractsParams,
   GetApiV1HrmsExitHistoryParams,
   GetApiV1HrmsExitOverviewParams,
+  GetApiV1HrmsExitPoliciesParams,
+  GetApiV1HrmsExitReasonsParams,
+  GetApiV1HrmsExitReinstatedParams,
   GetApiV1HrmsExitRequestsParams,
   GetApiV1HrmsExpiryRemindersParams,
   GetApiV1HrmsHrisDashboardParams,
@@ -80,6 +89,8 @@ import type {
   GetApiV1HrmsLeaveReservedDaysParams,
   GetApiV1HrmsLeaveResumptionRequestsParams,
   GetApiV1HrmsMySurveysParams,
+  GetApiV1HrmsPromotionsOverviewParams,
+  GetApiV1HrmsPromotionsParams,
   GetApiV1HrmsRequisitionDashboardParams,
   GetApiV1HrmsRequisitionMyPoliciesParams,
   GetApiV1HrmsRequisitionMyRequestsParams,
@@ -93,12 +104,28 @@ import type {
   GetApiV1HrmsSurveysParams,
   GetApiV1HrmsWorkDays200,
   GetApiV1HrmsWorkDaysParams,
+  GetApiV1HrmsWorkflowsApprovalRequestsParams,
   GetApiV1HrmsWorkflowsParams,
   GetApiV1LeavePlansParams,
+  GetApiV1LeaveRequestAllParams,
   GetApiV1LeaveRequestParams,
   GetApiV1MasterHolidaySettingParams,
   GetApiV1MasterLeaveRequestTypeParams,
   GetApiV1NotificationTemplateParams,
+  GetApiV1PayrollReportsBankPayParams,
+  GetApiV1PayrollReportsCrossSellingBonusParams,
+  GetApiV1PayrollReportsCsrDeductionsParams,
+  GetApiV1PayrollReportsDepartmentCostParams,
+  GetApiV1PayrollReportsDesignationCostParams,
+  GetApiV1PayrollReportsHelbDeductionsParams,
+  GetApiV1PayrollReportsHfclDeductionsParams,
+  GetApiV1PayrollReportsMhasibuSaccoDeductionsParams,
+  GetApiV1PayrollReportsNitaParams,
+  GetApiV1PayrollReportsNssfParams,
+  GetApiV1PayrollReportsPayeParams,
+  GetApiV1PayrollReportsPensionParams,
+  GetApiV1PayrollReportsShifParams,
+  GetApiV1PayrollReportsWelfareDeductionsParams,
   GetApiV1ProjectsTotalLeaveCountsParams,
   PostApiV1EmpAdvanceBody,
   PostApiV1EmpCsrDeductionsBody,
@@ -115,6 +142,7 @@ import type {
   PostApiV1FinalSettlementBody,
   PostApiV1FinalSettlementCalculate200,
   PostApiV1FinalSettlementCalculateBody,
+  PostApiV1HrmsAdminAccessAdminsEmployeeIdCopyBody,
   PostApiV1HrmsAdminAccessBody,
   PostApiV1HrmsAnnouncementsBody,
   PostApiV1HrmsContractTypesBody,
@@ -140,12 +168,26 @@ import type {
   PostApiV1HrmsEmployeesEmployeeIdExperienceBody,
   PostApiV1HrmsEmployeesEmployeeIdFamilyBody,
   PostApiV1HrmsEmployeesEmployeeIdPhoneVerificationBody,
+  PostApiV1HrmsExitActivitiesBody,
+  PostApiV1HrmsExitBenefitsBody,
+  PostApiV1HrmsExitCertificateImagesBody,
+  PostApiV1HrmsExitCertificateTemplatesBody,
+  PostApiV1HrmsExitCertificatesBody,
+  PostApiV1HrmsExitHistoryIdReinstateBody,
+  PostApiV1HrmsExitHistoryUploadBody,
+  PostApiV1HrmsExitModesBody,
+  PostApiV1HrmsExitPoliciesBody,
+  PostApiV1HrmsExitReasonsBody,
+  PostApiV1HrmsExitReasonsBulkBody,
+  PostApiV1HrmsExitReasonsDeleteBody,
   PostApiV1HrmsExitRequestsBody,
   PostApiV1HrmsExitRequestsIdDecisionBody,
   PostApiV1HrmsExitRequestsIdExitEmployeeBody,
   PostApiV1HrmsExpiryRemindersBody,
   PostApiV1HrmsExpiryRemindersIdTestBody,
   PostApiV1HrmsExpiryRemindersRunBody,
+  PostApiV1HrmsHrisRedeploymentBulkUploadBody,
+  PostApiV1HrmsHrisRedeploymentBulkUploadParams,
   PostApiV1HrmsLeaveAdditionalDaysBody,
   PostApiV1HrmsLeaveAdditionalDaysBulkActionBody,
   PostApiV1HrmsLeaveAdditionalDaysBulkUploadBody,
@@ -164,6 +206,9 @@ import type {
   PostApiV1HrmsLeavePublicHolidaysBody,
   PostApiV1HrmsLeaveReservedDaysBody,
   PostApiV1HrmsLeaveReservedDaysBulkActionBody,
+  PostApiV1HrmsPromotionsBody,
+  PostApiV1HrmsPromotionsBulkUploadBody,
+  PostApiV1HrmsPromotionsBulkUploadParams,
   PostApiV1HrmsRequisitionMyRequestsBody,
   PostApiV1HrmsRequisitionPoliciesBody,
   PostApiV1HrmsRequisitionRequestsIdCommentsBody,
@@ -178,6 +223,8 @@ import type {
   PostApiV1HrmsSurveysIdQuestionsBody,
   PostApiV1HrmsSurveysIdQuestionsCopyBody,
   PostApiV1HrmsWorkflowsBody,
+  PostApiV1HrmsWorkflowsRoutingRulesBody,
+  PostApiV1HrmsWorkflowsRoutingRulesTestBody,
   PostApiV1LeavePlansBody,
   PostApiV1LeaveRequestBody,
   PostApiV1MasterHolidaySettingBody,
@@ -222,8 +269,20 @@ import type {
   PutApiV1HrmsEmployeesEmployeeIdExtrasBody,
   PutApiV1HrmsEmployeesEmployeeIdFamilyIdBody,
   PutApiV1HrmsEmployeesEmployeeIdProfileBody,
+  PutApiV1HrmsExitActivitiesIdBody,
+  PutApiV1HrmsExitBenefitsIdBody,
+  PutApiV1HrmsExitCertificateTemplatesIdBody,
+  PutApiV1HrmsExitCertificatesIdBody,
+  PutApiV1HrmsExitHistoryIdExitModeBody,
+  PutApiV1HrmsExitModesIdBody,
+  PutApiV1HrmsExitModesSelectionBody,
+  PutApiV1HrmsExitNotificationSettingsBody,
+  PutApiV1HrmsExitPoliciesIdBody,
+  PutApiV1HrmsExitReasonsIdBody,
   PutApiV1HrmsExitRequestsIdLastWorkingDayBody,
+  PutApiV1HrmsExitSettingsBody,
   PutApiV1HrmsExpiryRemindersIdBody,
+  PutApiV1HrmsHrisRedeploymentSettingsBody,
   PutApiV1HrmsLeaveAdditionalDaysIdBody,
   PutApiV1HrmsLeaveBlockedDaysIdBody,
   PutApiV1HrmsLeaveMyRequestsIdBody,
@@ -243,6 +302,7 @@ import type {
   PutApiV1HrmsLeaveResumptionRequestsIdBody,
   PutApiV1HrmsLeaveSettingsBody,
   PutApiV1HrmsMySurveysIdAnswersBody,
+  PutApiV1HrmsPromotionsSettingsBody,
   PutApiV1HrmsRequisitionMyRequestsIdRecallBody,
   PutApiV1HrmsRequisitionPoliciesIdBody,
   PutApiV1HrmsRolesIdBody,
@@ -255,6 +315,7 @@ import type {
   PutApiV1HrmsWorkDays200,
   PutApiV1HrmsWorkDaysBody,
   PutApiV1HrmsWorkflowsIdBody,
+  PutApiV1HrmsWorkflowsRoutingRulesIdBody,
   PutApiV1LeavePlansIdBody,
   PutApiV1LeaveRequestIdBody,
   PutApiV1MasterHolidaySettingIdBody,
@@ -2593,6 +2654,665 @@ export const getApiV1HrmsEmployeeContractsBulkExtendTemplate = <
     responseType: 'blob',
     ...options,
   })
+}
+
+/**
+ * Dropdown options of the exit setup screens. HR only.
+ * @summary Dropdown options of the exit setup screens
+ */
+export const getApiV1HrmsExitSetupOptions = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/exit/setup/options`, options)
+}
+
+/**
+ * Exit mode master. HR only.
+ * @summary Exit mode master
+ */
+export const getApiV1HrmsExitModes = <TData = AxiosResponse<SuccessResponse>>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/exit/modes`, options)
+}
+
+/**
+ * Add an exit mode. HR only.
+ * @summary Add an exit mode
+ */
+export const postApiV1HrmsExitModes = <TData = AxiosResponse<SuccessResponse>>(
+  postApiV1HrmsExitModesBody: PostApiV1HrmsExitModesBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/exit/modes`,
+    postApiV1HrmsExitModesBody,
+    options,
+  )
+}
+
+/**
+ * Set the exit modes applicable to the organisation. HR only.
+ * @summary Set the exit modes applicable to the organisation
+ */
+export const putApiV1HrmsExitModesSelection = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  putApiV1HrmsExitModesSelectionBody: PutApiV1HrmsExitModesSelectionBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/exit/modes/selection`,
+    putApiV1HrmsExitModesSelectionBody,
+    options,
+  )
+}
+
+/**
+ * Edit an exit mode. HR only.
+ * @summary Edit an exit mode
+ */
+export const putApiV1HrmsExitModesId = <TData = AxiosResponse<SuccessResponse>>(
+  id: number,
+  putApiV1HrmsExitModesIdBody: PutApiV1HrmsExitModesIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/exit/modes/${id}`,
+    putApiV1HrmsExitModesIdBody,
+    options,
+  )
+}
+
+/**
+ * Exit reasons. HR only.
+ * @summary Exit reasons
+ */
+export const getApiV1HrmsExitReasons = <TData = AxiosResponse<SuccessResponse>>(
+  params?: GetApiV1HrmsExitReasonsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/exit/reasons`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Add an exit reason. HR only.
+ * @summary Add an exit reason
+ */
+export const postApiV1HrmsExitReasons = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsExitReasonsBody: PostApiV1HrmsExitReasonsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/exit/reasons`,
+    postApiV1HrmsExitReasonsBody,
+    options,
+  )
+}
+
+/**
+ * Bulk upload exit reasons. HR only.
+ * @summary Bulk upload exit reasons
+ */
+export const postApiV1HrmsExitReasonsBulk = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsExitReasonsBulkBody: PostApiV1HrmsExitReasonsBulkBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/exit/reasons/bulk`,
+    postApiV1HrmsExitReasonsBulkBody,
+    options,
+  )
+}
+
+/**
+ * Delete exit reasons. HR only.
+ * @summary Delete exit reasons
+ */
+export const postApiV1HrmsExitReasonsDelete = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsExitReasonsDeleteBody: PostApiV1HrmsExitReasonsDeleteBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/exit/reasons/delete`,
+    postApiV1HrmsExitReasonsDeleteBody,
+    options,
+  )
+}
+
+/**
+ * Edit an exit reason. HR only.
+ * @summary Edit an exit reason
+ */
+export const putApiV1HrmsExitReasonsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsExitReasonsIdBody: PutApiV1HrmsExitReasonsIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/exit/reasons/${id}`,
+    putApiV1HrmsExitReasonsIdBody,
+    options,
+  )
+}
+
+/**
+ * Exit benefits. HR only.
+ * @summary Exit benefits
+ */
+export const getApiV1HrmsExitBenefits = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsExitBenefitsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/exit/benefits`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Add an exit benefit. HR only.
+ * @summary Add an exit benefit
+ */
+export const postApiV1HrmsExitBenefits = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsExitBenefitsBody: PostApiV1HrmsExitBenefitsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/exit/benefits`,
+    postApiV1HrmsExitBenefitsBody,
+    options,
+  )
+}
+
+/**
+ * Edit an exit benefit. HR only.
+ * @summary Edit an exit benefit
+ */
+export const putApiV1HrmsExitBenefitsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsExitBenefitsIdBody: PutApiV1HrmsExitBenefitsIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/exit/benefits/${id}`,
+    putApiV1HrmsExitBenefitsIdBody,
+    options,
+  )
+}
+
+/**
+ * Delete an exit benefit. HR only.
+ * @summary Delete an exit benefit
+ */
+export const deleteApiV1HrmsExitBenefitsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/exit/benefits/${id}`, options)
+}
+
+/**
+ * Exit activities. HR only.
+ * @summary Exit activities
+ */
+export const getApiV1HrmsExitActivities = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsExitActivitiesParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/exit/activities`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Add an exit activity. HR only.
+ * @summary Add an exit activity
+ */
+export const postApiV1HrmsExitActivities = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsExitActivitiesBody: PostApiV1HrmsExitActivitiesBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/exit/activities`,
+    postApiV1HrmsExitActivitiesBody,
+    options,
+  )
+}
+
+/**
+ * Exit activity detail. HR only.
+ * @summary Exit activity detail
+ */
+export const getApiV1HrmsExitActivitiesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/exit/activities/${id}`, options)
+}
+
+/**
+ * Edit an exit activity. HR only.
+ * @summary Edit an exit activity
+ */
+export const putApiV1HrmsExitActivitiesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsExitActivitiesIdBody: PutApiV1HrmsExitActivitiesIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/exit/activities/${id}`,
+    putApiV1HrmsExitActivitiesIdBody,
+    options,
+  )
+}
+
+/**
+ * Delete an exit activity. HR only.
+ * @summary Delete an exit activity
+ */
+export const deleteApiV1HrmsExitActivitiesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/exit/activities/${id}`, options)
+}
+
+/**
+ * Copy an exit activity. HR only.
+ * @summary Copy an exit activity
+ */
+export const postApiV1HrmsExitActivitiesIdDuplicate = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/exit/activities/${id}/duplicate`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * Exit general settings. HR only.
+ * @summary Exit general settings
+ */
+export const getApiV1HrmsExitSettings = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/exit/settings`, options)
+}
+
+/**
+ * Save exit general settings. HR only.
+ * @summary Save exit general settings
+ */
+export const putApiV1HrmsExitSettings = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  putApiV1HrmsExitSettingsBody: PutApiV1HrmsExitSettingsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/exit/settings`,
+    putApiV1HrmsExitSettingsBody,
+    options,
+  )
+}
+
+/**
+ * Exit notification recipients. HR only.
+ * @summary Exit notification recipients
+ */
+export const getApiV1HrmsExitNotificationSettings = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/exit/notification-settings`, options)
+}
+
+/**
+ * Save exit notification recipients. HR only.
+ * @summary Save exit notification recipients
+ */
+export const putApiV1HrmsExitNotificationSettings = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  putApiV1HrmsExitNotificationSettingsBody: PutApiV1HrmsExitNotificationSettingsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/exit/notification-settings`,
+    putApiV1HrmsExitNotificationSettingsBody,
+    options,
+  )
+}
+
+/**
+ * Exit policies. HR only.
+ * @summary Exit policies
+ */
+export const getApiV1HrmsExitPolicies = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsExitPoliciesParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/exit/policies`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Create an exit policy. HR only.
+ * @summary Create an exit policy
+ */
+export const postApiV1HrmsExitPolicies = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsExitPoliciesBody: PostApiV1HrmsExitPoliciesBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/exit/policies`,
+    postApiV1HrmsExitPoliciesBody,
+    options,
+  )
+}
+
+/**
+ * Exit policy detail. HR only.
+ * @summary Exit policy detail
+ */
+export const getApiV1HrmsExitPoliciesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/exit/policies/${id}`, options)
+}
+
+/**
+ * Edit an exit policy. HR only.
+ * @summary Edit an exit policy
+ */
+export const putApiV1HrmsExitPoliciesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsExitPoliciesIdBody: PutApiV1HrmsExitPoliciesIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/exit/policies/${id}`,
+    putApiV1HrmsExitPoliciesIdBody,
+    options,
+  )
+}
+
+/**
+ * Delete an exit policy. HR only.
+ * @summary Delete an exit policy
+ */
+export const deleteApiV1HrmsExitPoliciesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/exit/policies/${id}`, options)
+}
+
+/**
+ * Upload a letterhead, watermark or signature image. HR only.
+ * @summary Upload a letterhead, watermark or signature image
+ */
+export const postApiV1HrmsExitCertificateImages = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsExitCertificateImagesBody: PostApiV1HrmsExitCertificateImagesBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  const formData = new FormData()
+  formData.append('file', postApiV1HrmsExitCertificateImagesBody.file)
+
+  return axios.post(`/api/v1/hrms/exit/certificate-images`, formData, options)
+}
+
+/**
+ * Certificate of service templates. HR only.
+ * @summary Certificate of service templates
+ */
+export const getApiV1HrmsExitCertificateTemplates = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsExitCertificateTemplatesParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/exit/certificate-templates`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Create a certificate template. HR only.
+ * @summary Create a certificate template
+ */
+export const postApiV1HrmsExitCertificateTemplates = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsExitCertificateTemplatesBody: PostApiV1HrmsExitCertificateTemplatesBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/exit/certificate-templates`,
+    postApiV1HrmsExitCertificateTemplatesBody,
+    options,
+  )
+}
+
+/**
+ * Certificate template detail. HR only.
+ * @summary Certificate template detail
+ */
+export const getApiV1HrmsExitCertificateTemplatesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/exit/certificate-templates/${id}`, options)
+}
+
+/**
+ * Edit a certificate template. HR only.
+ * @summary Edit a certificate template
+ */
+export const putApiV1HrmsExitCertificateTemplatesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsExitCertificateTemplatesIdBody: PutApiV1HrmsExitCertificateTemplatesIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/exit/certificate-templates/${id}`,
+    putApiV1HrmsExitCertificateTemplatesIdBody,
+    options,
+  )
+}
+
+/**
+ * Delete a certificate template. HR only.
+ * @summary Delete a certificate template
+ */
+export const deleteApiV1HrmsExitCertificateTemplatesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/exit/certificate-templates/${id}`, options)
+}
+
+/**
+ * Certificate of service records. HR only.
+ * @summary Certificate of service records
+ */
+export const getApiV1HrmsExitCertificates = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsExitCertificatesParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/exit/certificates`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Prepare a certificate of service. HR only.
+ * @summary Prepare a certificate of service
+ */
+export const postApiV1HrmsExitCertificates = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsExitCertificatesBody: PostApiV1HrmsExitCertificatesBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/exit/certificates`,
+    postApiV1HrmsExitCertificatesBody,
+    options,
+  )
+}
+
+/**
+ * Approve, decline, cancel or send a certificate. HR only.
+ * @summary Approve, decline, cancel or send a certificate
+ */
+export const putApiV1HrmsExitCertificatesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsExitCertificatesIdBody: PutApiV1HrmsExitCertificatesIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/exit/certificates/${id}`,
+    putApiV1HrmsExitCertificatesIdBody,
+    options,
+  )
+}
+
+/**
+ * Re-instated employees. HR only.
+ * @summary Re-instated employees
+ */
+export const getApiV1HrmsExitReinstated = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsExitReinstatedParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/exit/reinstated`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Upload past exits. HR only.
+ * @summary Upload past exits
+ */
+export const postApiV1HrmsExitHistoryUpload = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsExitHistoryUploadBody: PostApiV1HrmsExitHistoryUploadBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/exit/history/upload`,
+    postApiV1HrmsExitHistoryUploadBody,
+    options,
+  )
+}
+
+/**
+ * Change the exit mode of an exited employee. HR only.
+ * @summary Change the exit mode of an exited employee
+ */
+export const putApiV1HrmsExitHistoryIdExitMode = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsExitHistoryIdExitModeBody: PutApiV1HrmsExitHistoryIdExitModeBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/exit/history/${id}/exit-mode`,
+    putApiV1HrmsExitHistoryIdExitModeBody,
+    options,
+  )
+}
+
+/**
+ * Re-instate an exited employee. HR only.
+ * @summary Re-instate an exited employee
+ */
+export const postApiV1HrmsExitHistoryIdReinstate = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  postApiV1HrmsExitHistoryIdReinstateBody: PostApiV1HrmsExitHistoryIdReinstateBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/exit/history/${id}/reinstate`,
+    postApiV1HrmsExitHistoryIdReinstateBody,
+    options,
+  )
 }
 
 /**
@@ -5837,6 +6557,667 @@ export const getApiV1ProjectsTotalLeaveCounts = <
   })
 }
 
+/**
+ * Access: Final Settlement permission.
+ * @summary Working days of an employee
+ */
+export const getApiV1FinalSettlementEmployeesEmpId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  empId: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/final-settlement/employees/${empId}`, options)
+}
+
+/**
+ * Access: Payroll permission (same as the menu).
+ * @summary Payroll report of employees
+ */
+export const getApiV1EmpPayrollEmployeePayrollReport = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1EmpPayrollEmployeePayrollReportParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/emp-payroll/employee-payroll-report`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Access: payroll or any deduction / allowance permission, or HR.
+ * @summary Employee list of the payroll and deduction screens
+ */
+export const getApiV1EmpPayrollEmployeeList = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1EmpPayrollEmployeeListParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/emp-payroll/employee-list`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Access: the owner of the payslip, or Payroll permission.
+ * @summary Preview a payslip
+ */
+export const getApiV1EmpPayrollPreviewId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/emp-payroll/preview/${id}`, options)
+}
+
+/**
+ * Access: payroll or any deduction / allowance permission, or HR.
+ * @summary Payroll run of a month
+ */
+export const getApiV1EmpPayrollRunPayrollEffectiveMonth = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  effectiveMonth: string,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/emp-payroll/run-payroll/${effectiveMonth}`, options)
+}
+
+/**
+ * Access: Timesheet Approval or Payroll permission.
+ * @summary Timesheet run of a month
+ */
+export const getApiV1EmpPayrollTimesheetRunTimesheetEffectiveMonth = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  effectiveMonth: string,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(
+    `/api/v1/emp-payroll-timesheet/run-timesheet/${effectiveMonth}`,
+    options,
+  )
+}
+
+/**
+ * Access: the employee, their supervisor, HRMS admins or Timesheet Approval permission.
+ * @summary Leave days of an employee in a period
+ */
+export const getApiV1LeaveRequestAll = <TData = AxiosResponse<SuccessResponse>>(
+  params?: GetApiV1LeaveRequestAllParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/leave-request/all`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Access: permission of this report, or Payroll permission.
+ * @summary Payroll report: csr deductions
+ */
+export const getApiV1PayrollReportsCsrDeductions = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1PayrollReportsCsrDeductionsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/payroll-reports/csr-deductions`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Access: permission of this report, or Payroll permission.
+ * @summary Payroll report: helb deductions
+ */
+export const getApiV1PayrollReportsHelbDeductions = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1PayrollReportsHelbDeductionsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/payroll-reports/helb-deductions`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Access: permission of this report, or Payroll permission.
+ * @summary Payroll report: hfcl deductions
+ */
+export const getApiV1PayrollReportsHfclDeductions = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1PayrollReportsHfclDeductionsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/payroll-reports/hfcl-deductions`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Access: permission of this report, or Payroll permission.
+ * @summary Payroll report: welfare deductions
+ */
+export const getApiV1PayrollReportsWelfareDeductions = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1PayrollReportsWelfareDeductionsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/payroll-reports/welfare-deductions`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Access: permission of this report, or Payroll permission.
+ * @summary Payroll report: mhasibu sacco deductions
+ */
+export const getApiV1PayrollReportsMhasibuSaccoDeductions = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1PayrollReportsMhasibuSaccoDeductionsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/payroll-reports/mhasibu-sacco-deductions`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Access: permission of this report, or Payroll permission.
+ * @summary Payroll report: nssf
+ */
+export const getApiV1PayrollReportsNssf = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1PayrollReportsNssfParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/payroll-reports/nssf`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Access: permission of this report, or Payroll permission.
+ * @summary Payroll report: shif
+ */
+export const getApiV1PayrollReportsShif = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1PayrollReportsShifParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/payroll-reports/shif`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Access: permission of this report, or Payroll permission.
+ * @summary Payroll report: pension
+ */
+export const getApiV1PayrollReportsPension = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1PayrollReportsPensionParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/payroll-reports/pension`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Access: permission of this report, or Payroll permission.
+ * @summary Payroll report: bank pay
+ */
+export const getApiV1PayrollReportsBankPay = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1PayrollReportsBankPayParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/payroll-reports/bank-pay`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Access: permission of this report, or Payroll permission.
+ * @summary Payroll report: nita
+ */
+export const getApiV1PayrollReportsNita = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1PayrollReportsNitaParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/payroll-reports/nita`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Access: permission of this report, or Payroll permission.
+ * @summary Payroll report: designation cost
+ */
+export const getApiV1PayrollReportsDesignationCost = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1PayrollReportsDesignationCostParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/payroll-reports/designation-cost`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Access: permission of this report, or Payroll permission.
+ * @summary Payroll report: department cost
+ */
+export const getApiV1PayrollReportsDepartmentCost = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1PayrollReportsDepartmentCostParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/payroll-reports/department-cost`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Access: permission of this report, or Payroll permission.
+ * @summary Payroll report: cross selling bonus
+ */
+export const getApiV1PayrollReportsCrossSellingBonus = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1PayrollReportsCrossSellingBonusParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/payroll-reports/cross-selling-bonus`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Access: permission of this report, or Payroll permission.
+ * @summary Payroll report: paye
+ */
+export const getApiV1PayrollReportsPaye = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1PayrollReportsPayeParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/payroll-reports/paye`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Access: HRMS admins and Admin Panel users.
+ * @summary E-mail the admin list to the requester
+ */
+export const postApiV1HrmsAdminAccessAdminsExport = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/admin-access/admins/export`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * Access: HRMS admins and Admin Panel users.
+ * @summary Copy this admin's roles to other employees
+ */
+export const postApiV1HrmsAdminAccessAdminsEmployeeIdCopy = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  employeeId: number,
+  postApiV1HrmsAdminAccessAdminsEmployeeIdCopyBody: PostApiV1HrmsAdminAccessAdminsEmployeeIdCopyBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/admin-access/admins/${employeeId}/copy`,
+    postApiV1HrmsAdminAccessAdminsEmployeeIdCopyBody,
+    options,
+  )
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Approval requests overview
+ */
+export const getApiV1HrmsWorkflowsApprovalRequests = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsWorkflowsApprovalRequestsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/workflows/approval-requests`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Access: HRMS admins and Admin Panel users.
+ * @summary Create a routing rule
+ */
+export const postApiV1HrmsWorkflowsRoutingRules = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsWorkflowsRoutingRulesBody: PostApiV1HrmsWorkflowsRoutingRulesBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/workflows/routing-rules`,
+    postApiV1HrmsWorkflowsRoutingRulesBody,
+    options,
+  )
+}
+
+/**
+ * Access: HRMS admins and Admin Panel users.
+ * @summary Test which workflow a request would follow
+ */
+export const postApiV1HrmsWorkflowsRoutingRulesTest = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsWorkflowsRoutingRulesTestBody: PostApiV1HrmsWorkflowsRoutingRulesTestBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/workflows/routing-rules/test`,
+    postApiV1HrmsWorkflowsRoutingRulesTestBody,
+    options,
+  )
+}
+
+/**
+ * Access: HRMS admins and Admin Panel users.
+ * @summary Edit a routing rule
+ */
+export const putApiV1HrmsWorkflowsRoutingRulesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsWorkflowsRoutingRulesIdBody: PutApiV1HrmsWorkflowsRoutingRulesIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/workflows/routing-rules/${id}`,
+    putApiV1HrmsWorkflowsRoutingRulesIdBody,
+    options,
+  )
+}
+
+/**
+ * Access: HRMS admins and Admin Panel users.
+ * @summary Delete a routing rule
+ */
+export const deleteApiV1HrmsWorkflowsRoutingRulesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/workflows/routing-rules/${id}`, options)
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Redeployment settings
+ */
+export const getApiV1HrmsHrisRedeploymentSettings = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/hris/redeployment/settings`, options)
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Save redeployment settings
+ */
+export const putApiV1HrmsHrisRedeploymentSettings = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  putApiV1HrmsHrisRedeploymentSettingsBody: PutApiV1HrmsHrisRedeploymentSettingsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/hris/redeployment/settings`,
+    putApiV1HrmsHrisRedeploymentSettingsBody,
+    options,
+  )
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Download the bulk redeployment CSV template
+ */
+export const getApiV1HrmsHrisRedeploymentBulkUploadTemplate = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(
+    `/api/v1/hrms/hris/redeployment/bulk-upload/template`,
+    options,
+  )
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Redeploy employees in bulk (CSV)
+ */
+export const postApiV1HrmsHrisRedeploymentBulkUpload = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsHrisRedeploymentBulkUploadBody: PostApiV1HrmsHrisRedeploymentBulkUploadBody,
+  params?: PostApiV1HrmsHrisRedeploymentBulkUploadParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  const formData = new FormData()
+  formData.append('file', postApiV1HrmsHrisRedeploymentBulkUploadBody.file)
+
+  return axios.post(`/api/v1/hrms/hris/redeployment/bulk-upload`, formData, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Promotion overview
+ */
+export const getApiV1HrmsPromotionsOverview = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsPromotionsOverviewParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/promotions/overview`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Masters of the promotion form
+ */
+export const getApiV1HrmsPromotionsMasters = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/promotions/masters`, options)
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Promotion settings
+ */
+export const getApiV1HrmsPromotionsSettings = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/promotions/settings`, options)
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Save promotion settings
+ */
+export const putApiV1HrmsPromotionsSettings = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  putApiV1HrmsPromotionsSettingsBody: PutApiV1HrmsPromotionsSettingsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/promotions/settings`,
+    putApiV1HrmsPromotionsSettingsBody,
+    options,
+  )
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Download the bulk promotion CSV template
+ */
+export const getApiV1HrmsPromotionsBulkUploadTemplate = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/promotions/bulk-upload/template`, options)
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Promote employees in bulk (CSV)
+ */
+export const postApiV1HrmsPromotionsBulkUpload = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsPromotionsBulkUploadBody: PostApiV1HrmsPromotionsBulkUploadBody,
+  params?: PostApiV1HrmsPromotionsBulkUploadParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  const formData = new FormData()
+  formData.append('file', postApiV1HrmsPromotionsBulkUploadBody.file)
+
+  return axios.post(`/api/v1/hrms/promotions/bulk-upload`, formData, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Current position of an employee for promotion
+ */
+export const getApiV1HrmsPromotionsEmployeeEmployeeId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  employeeId: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/promotions/employee/${employeeId}`, options)
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Promotion history
+ */
+export const getApiV1HrmsPromotions = <TData = AxiosResponse<SuccessResponse>>(
+  params?: GetApiV1HrmsPromotionsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/promotions`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Create a promotion
+ */
+export const postApiV1HrmsPromotions = <TData = AxiosResponse<SuccessResponse>>(
+  postApiV1HrmsPromotionsBody: PostApiV1HrmsPromotionsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/promotions`,
+    postApiV1HrmsPromotionsBody,
+    options,
+  )
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Promotion details
+ */
+export const getApiV1HrmsPromotionsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/promotions/${id}`, options)
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Cancel a promotion
+ */
+export const postApiV1HrmsPromotionsIdCancel = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(`/api/v1/hrms/promotions/${id}/cancel`, undefined, options)
+}
+
 export type GetApiV1HealthResult = AxiosResponse<GetApiV1Health200>
 export type PostApiV1LeavePlansResult = AxiosResponse<SuccessResponse>
 export type GetApiV1LeavePlansResult = AxiosResponse<SuccessResponse>
@@ -6047,6 +7428,64 @@ export type PostApiV1HrmsEmployeeContractsBulkExtendResult =
   AxiosResponse<PostApiV1HrmsEmployeeContractsBulkExtend200>
 export type GetApiV1HrmsEmployeeContractsBulkExtendTemplateResult =
   AxiosResponse<Blob>
+export type GetApiV1HrmsExitSetupOptionsResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsExitModesResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsExitModesResult = AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsExitModesSelectionResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsExitModesIdResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsExitReasonsResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsExitReasonsResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsExitReasonsBulkResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsExitReasonsDeleteResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsExitReasonsIdResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsExitBenefitsResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsExitBenefitsResult = AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsExitBenefitsIdResult = AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsExitBenefitsIdResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsExitActivitiesResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsExitActivitiesResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsExitActivitiesIdResult = AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsExitActivitiesIdResult = AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsExitActivitiesIdResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsExitActivitiesIdDuplicateResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsExitSettingsResult = AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsExitSettingsResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsExitNotificationSettingsResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsExitNotificationSettingsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsExitPoliciesResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsExitPoliciesResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsExitPoliciesIdResult = AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsExitPoliciesIdResult = AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsExitPoliciesIdResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsExitCertificateImagesResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsExitCertificateTemplatesResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsExitCertificateTemplatesResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsExitCertificateTemplatesIdResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsExitCertificateTemplatesIdResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsExitCertificateTemplatesIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsExitCertificatesResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsExitCertificatesResult = AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsExitCertificatesIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsExitReinstatedResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsExitHistoryUploadResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsExitHistoryIdExitModeResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsExitHistoryIdReinstateResult =
+  AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsExitOverviewResult = AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsExitMastersResult = AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsExitHistoryResult = AxiosResponse<SuccessResponse>
@@ -6363,4 +7802,78 @@ export type GetApiV1UploadsLeaveRequestLeaveRequestIdResult =
 export type GetApiV1UploadsLeavePlansLeavePlanIdResult =
   AxiosResponse<SuccessResponse>
 export type GetApiV1ProjectsTotalLeaveCountsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1FinalSettlementEmployeesEmpIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1EmpPayrollEmployeePayrollReportResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1EmpPayrollEmployeeListResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1EmpPayrollPreviewIdResult = AxiosResponse<SuccessResponse>
+export type GetApiV1EmpPayrollRunPayrollEffectiveMonthResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1EmpPayrollTimesheetRunTimesheetEffectiveMonthResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1LeaveRequestAllResult = AxiosResponse<SuccessResponse>
+export type GetApiV1PayrollReportsCsrDeductionsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1PayrollReportsHelbDeductionsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1PayrollReportsHfclDeductionsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1PayrollReportsWelfareDeductionsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1PayrollReportsMhasibuSaccoDeductionsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1PayrollReportsNssfResult = AxiosResponse<SuccessResponse>
+export type GetApiV1PayrollReportsShifResult = AxiosResponse<SuccessResponse>
+export type GetApiV1PayrollReportsPensionResult = AxiosResponse<SuccessResponse>
+export type GetApiV1PayrollReportsBankPayResult = AxiosResponse<SuccessResponse>
+export type GetApiV1PayrollReportsNitaResult = AxiosResponse<SuccessResponse>
+export type GetApiV1PayrollReportsDesignationCostResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1PayrollReportsDepartmentCostResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1PayrollReportsCrossSellingBonusResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1PayrollReportsPayeResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsAdminAccessAdminsExportResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsAdminAccessAdminsEmployeeIdCopyResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsWorkflowsApprovalRequestsResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsWorkflowsRoutingRulesResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsWorkflowsRoutingRulesTestResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsWorkflowsRoutingRulesIdResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsWorkflowsRoutingRulesIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsHrisRedeploymentSettingsResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsHrisRedeploymentSettingsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsHrisRedeploymentBulkUploadTemplateResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsHrisRedeploymentBulkUploadResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPromotionsOverviewResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPromotionsMastersResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPromotionsSettingsResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsPromotionsSettingsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPromotionsBulkUploadTemplateResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPromotionsBulkUploadResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPromotionsEmployeeEmployeeIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPromotionsResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPromotionsResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPromotionsIdResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPromotionsIdCancelResult =
   AxiosResponse<SuccessResponse>

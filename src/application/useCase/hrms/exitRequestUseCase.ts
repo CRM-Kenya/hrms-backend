@@ -211,7 +211,7 @@ export const exitRequestCreateUseCase = async (input: TExitRequestCreateInput, a
     if (invalid.length) throw badRequest(`Invalid exit reason id(s): ${invalid.join(', ')}`)
   }
 
-  const policy = await deps.exitRepo.findExitPolicy(input.exit_mode_id, transaction)
+  const policy = await deps.exitRepo.findExitPolicy(input.exit_mode_id, transaction, employee.emp_designation_id)
   const initiator = policy?.policy?.hr_exit_policy_initiators?.find((i) => i.initiator_type === 'administrator')
   const created = await deps.exitRepo.create(
     {

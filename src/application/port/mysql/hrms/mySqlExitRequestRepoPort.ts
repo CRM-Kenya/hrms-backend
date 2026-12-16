@@ -74,7 +74,7 @@ export type mySqlExitRequestRepoPort<T> = {
     transaction: T,
   ) => Promise<TPagedEmployees>
   /** exit policy of an exit mode (active exit policies only) */
-  findExitPolicy: (exitModeId: number, transaction: T) => Promise<HrExitPolicyDetail | null>
+  findExitPolicy: (exitModeId: number, transaction: T, designationId?: number | null) => Promise<HrExitPolicyDetail | null>
   /** latest final settlement of the employee */
   findFinalSettlement: (employeeId: number, transaction: T) => Promise<EmpFinalSettlement | null>
   listExitModes: (transaction: T) => Promise<{ id: number; name: string }[]>

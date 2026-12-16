@@ -12,8 +12,8 @@ declare global {
   }
 }
 
-const STATIC_BEARER_TOKEN =
-  'fts-gtcrmnOdR=eP0hL0BExem8XHNa0ye2LyD54m857YVlR8mkQbfeyy6=jY0LiI/Q4XDoE?Bvu/mrDgu0u?18VpEulyxePilHj2Ti5cGsv!w!TYu7DTIIgjfsNiDvEo'
+// external partner / cron token; when the variable is not set, static token access is off
+const STATIC_BEARER_TOKEN = process.env.STATIC_BEARER_TOKEN || undefined
 
 const authorize = (req: Request, res: Response, next: NextFunction): void => {
   const token: string | undefined =

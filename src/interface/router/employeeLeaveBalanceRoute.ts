@@ -1,3 +1,5 @@
+import { MODULE, requireAccessTo } from '@/application/utils/middlewares/requirePayrollAccess'
+import { fromParam } from '@/application/utils/middlewares/recordAccessGuard'
 import { Router } from 'express'
 import { validation } from '@/infrastructure/helpers/validator'
 import {
@@ -18,11 +20,12 @@ import {
  */
 const routes = Router()
 
-routes.get('/:id/leave-balance', validation(leaveBalanceParamsSchema), getLeaveBalanceController)
-routes.get('/:id/leave-balance/final-settlement', validation(finalSettlementSchema), calculateFinalSettlementController)
-routes.post('/:id/leave-balance/initialize', validation(leaveBalanceParamsSchema), initializeLeaveBalanceController)
+routes.get('/:id/leave-balance', requireAccessTo({ self: true, supervisor: true, subject: fromParam('id'), hr: true, modules: [MODULE.FINAL_SETTLEMENT, MODULE.PAYROLL] }), validation(leaveBalanceParamsSchema), getLeaveBalanceController)
+routes.get('/:id/leave-balance/final-settlement', requireAccessTo({ hr: true, modules: [MODULE.FINAL_SETTLEMENT, MODULE.PAYROLL] }), validation(finalSettlementSchema), calculateFinalSettlementController)
+routes.post('/:id/leave-balance/initialize', requireAccessTo({ hr: true }), validation(leaveBalanceParamsSchema), initializeLeaveBalanceController)
 routes.put(
   '/:id/leave-balance/update',
+  requireAccessTo({ hr: true }),
   validation(leaveBalanceParamsSchema),
   validation(updateLeaveBalanceSchema),
   updateLeaveBalanceController,

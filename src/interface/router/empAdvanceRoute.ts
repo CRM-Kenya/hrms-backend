@@ -1,3 +1,4 @@
+import { MODULE, requireAccessTo } from '@/application/utils/middlewares/requirePayrollAccess'
 import { Router } from 'express'
 import { validation } from '@/infrastructure/helpers/validator'
 import {
@@ -9,8 +10,8 @@ import {
 import { empAdvanceEditSchema, empAdvanceSchema } from '../validation/empAdvanceSchema'
 
 const routes = Router()
-routes.get('/', advanceListController)
-routes.post('/', validation(empAdvanceSchema), advanceCreateController)
-routes.get('/:id', getSingleAdvanceController)
-routes.put('/:id', validation(empAdvanceEditSchema), advanceEditController)
+routes.get('/', requireAccessTo({ modules: [MODULE.HR, MODULE.STAFF_WARDROBE_LOAN, MODULE.PAYROLL] }), advanceListController)
+routes.post('/', requireAccessTo({ modules: [MODULE.HR, MODULE.STAFF_WARDROBE_LOAN, MODULE.PAYROLL] }), validation(empAdvanceSchema), advanceCreateController)
+routes.get('/:id', requireAccessTo({ modules: [MODULE.HR, MODULE.STAFF_WARDROBE_LOAN, MODULE.PAYROLL] }), getSingleAdvanceController)
+routes.put('/:id', requireAccessTo({ modules: [MODULE.HR, MODULE.STAFF_WARDROBE_LOAN, MODULE.PAYROLL] }), validation(empAdvanceEditSchema), advanceEditController)
 export const empAdvanceRoute = routes

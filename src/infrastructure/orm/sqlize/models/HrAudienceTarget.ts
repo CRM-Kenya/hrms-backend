@@ -29,8 +29,8 @@ export class HrAudienceTarget extends Model {
   purpose: string
 
   /** Kind of target */
-  @Column({ type: DataType.ENUM('all', 'employee', 'department', 'designation', 'job_role', 'paygrade', 'employee_group', 'office', 'location', 'line_manager', 'hod', 'self'), allowNull: false })
-  target_type: 'all' | 'employee' | 'department' | 'designation' | 'job_role' | 'paygrade' | 'employee_group' | 'office' | 'location' | 'line_manager' | 'hod' | 'self'
+  @Column({ type: DataType.ENUM('all', 'employee', 'department', 'designation', 'job_role', 'paygrade', 'employee_group', 'office', 'location', 'line_manager', 'hod', 'self', 'admin_role'), allowNull: false })
+  target_type: 'all' | 'employee' | 'department' | 'designation' | 'job_role' | 'paygrade' | 'employee_group' | 'office' | 'location' | 'line_manager' | 'hod' | 'self' | 'admin_role'
 
   /** PK in the target master (NULL for all / line_manager / hod / self) */
   @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
