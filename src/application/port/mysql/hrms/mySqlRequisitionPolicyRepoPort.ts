@@ -24,7 +24,7 @@ export type TRequisitionPolicyHeader = Pick<
 
 export type TRequisitionPolicyChildren = {
   paygrades: {
-    paygrade_id: number
+    designation_id: number
     amount: number | null
     min_amount: number | null
     max_amount: number | null
@@ -50,7 +50,7 @@ export type TRequisitionLookupReference =
 
 /** employee fields that decide which policies are available */
 export type TPolicyAudience = {
-  paygrade_id: number | null
+  designation_id: number | null
   department_id: number | null
   employment_status: 'confirmed' | 'unconfirmed' | null
 }
@@ -106,7 +106,7 @@ export type mySqlRequisitionPolicyRepoPort<T> = {
   ) => Promise<void>
   delete: (id: number, transaction: T) => Promise<void>
   lookups: (transaction: T) => Promise<{
-    paygrades: { id: number; name: string; code: string | null }[]
+    paygrades: { id: number; name: string }[]
     departments: { id: number; name: string }[]
     currencies: {
       id: number

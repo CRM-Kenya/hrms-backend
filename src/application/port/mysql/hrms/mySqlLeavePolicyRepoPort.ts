@@ -5,7 +5,7 @@ import {
 } from '@/domain/types/models/api.schemas'
 import { HrPolicy } from '@/infrastructure/orm/sqlize/models/HrPolicy'
 import { HrLeavePolicyDetail } from '@/infrastructure/orm/sqlize/models/HrLeavePolicyDetail'
-import { MPaygrade } from '@/infrastructure/orm/sqlize/models/MPaygrade'
+import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
 import { MLeaveRequestType } from '@/infrastructure/orm/sqlize/models/MLeaveRequestType'
 import { ApprovalWorkflow } from '@/infrastructure/orm/sqlize/models/ApprovalWorkflow'
 
@@ -76,8 +76,8 @@ export type mySqlLeavePolicyRepoPort<T> = {
   getActiveWorkflow: (id: number, transaction: T) => Promise<ApprovalWorkflow | null>
   findWorkflowsByNames: (names: string[], transaction: T) => Promise<ApprovalWorkflow[]>
   findExistingPaygradeIds: (ids: number[], transaction: T) => Promise<number[]>
-  findPaygradesByCodes: (codes: string[], transaction: T) => Promise<MPaygrade[]>
-  listPaygrades: (options: FindAndCountOptions) => Promise<{ rows: MPaygrade[]; count: number }>
+  findPaygradesByNames: (names: string[], transaction: T) => Promise<Designation[]>
+  listPaygrades: (options: FindAndCountOptions) => Promise<{ rows: Designation[]; count: number }>
   countUsages: (id: number, transaction: T) => Promise<TLeavePolicyUsage>
   delete: (id: number, transaction: T) => Promise<void>
 }

@@ -131,8 +131,8 @@ export const intervalPeriod = (
 /** entitlement of the employee's paygrade under an expense policy (null = no limit configured) */
 const paygradeLimit = (policy: HrPolicy, paygradeId: number | null) => {
   if (policy.apply_all_paygrades) return null
-  const row = policy.hr_policy_paygrades?.find(
-    (p) => p.paygrade_id === paygradeId,
+  const row = policy.hr_policy_designations?.find(
+    (p) => p.designation_id === paygradeId,
   )
   if (!row) return null
   return {
@@ -150,7 +150,7 @@ const expenseBalance = async (
   transaction: Transaction,
 ) => {
   const detail = policy.hr_expense_policy_details?.[0]
-  const limit = paygradeLimit(policy, employee.paygrade_id)
+  const limit = paygradeLimit(policy, employee.emp_designation_id ?? null)
   const entitled = limit
     ? detail?.amount_type === 'range'
       ? limit.max_amount
@@ -428,7 +428,7 @@ const renderLetter = async (
       : '',
     Gender: employee.emp_per_gender ?? '',
     'Gender pronoun': GENDER_PRONOUN[gender] ?? 'they',
-    Paygrade: employee.paygrade?.name ?? '',
+    Paygrade: employee.empDesignation?.name ?? '',
     'Employment start date': formatDate(
       contract?.employment_start_date ?? employee.emp_join_date,
     ),
@@ -925,7 +925,7 @@ export const requisitionDashboardUseCase = async (
 /* -------------------------------------------------------------------------- */
 
 const audienceOf = (employee: Employee) => ({
-  paygrade_id: employee.paygrade_id ?? null,
+  designation_id: employee.emp_designation_id ?? null,
   department_id: employee.emp_department_id ?? null,
   employment_status: employee.employment_status ?? null,
 })
@@ -952,7 +952,7 @@ export const myRequisitionPoliciesUseCase = async (
       Boolean(policy.hr_expense_policy_details?.[0]?.show_balance_to_employee)
     const limit =
       policyType === 'expense'
-        ? paygradeLimit(policy, employee.paygrade_id)
+        ? paygradeLimit(policy, employee.emp_designation_id ?? null)
         : null
     result.push({
       id: policy.id,
@@ -1045,7 +1045,7 @@ export const myRequisitionCreateUseCase = async (
     finalCurrencyId = currencyId ?? attached[0] ?? null
     if (currencyId && attached.length && !attached.includes(currencyId))
       throw badRequest('This currency is not attached to the policy')
-    const limit = paygradeLimit(policy, employee.paygrade_id)
+    const limit = paygradeLimit(policy, employee.emp_designation_id ?? null)
     if (limit && expense?.amount_type === 'range') {
       if (limit.min_amount !== null && amount < limit.min_amount)
         throw badRequest(

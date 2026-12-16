@@ -352,8 +352,8 @@ const toNumber = (value: number | string | null | undefined) => roundDays(Number
 export const formatBalanceDisplay = (available: number, total: number) =>
   `${available.toFixed(2)} day(s) of ${total.toFixed(2)} days`
 
-const paygradeSettingOf = (policy: HrPolicy, employee: Pick<TLeaveEmployee, 'paygrade_id'>) =>
-  policy.hr_policy_paygrades?.find((p) => p.paygrade_id === employee.paygrade_id)
+const paygradeSettingOf = (policy: HrPolicy, employee: Pick<TLeaveEmployee, 'emp_designation_id'>) =>
+  policy.hr_policy_designations?.find((p) => p.designation_id === employee.emp_designation_id)
 
 /** Entitlement of the employee for the policy and year (paygrade duration or policy default, prorated when configured) */
 export const policyEntitlementFor = (policy: HrPolicy, employee: TLeaveEmployee, year: number) => {
@@ -514,7 +514,7 @@ export const eligibleLeavePolicies = (policies: HrPolicy[], employee: TLeaveEmpl
       !checkLeaveEligibility({
         policy,
         detail: policy.leave_detail,
-        paygradeIds: (policy.hr_policy_paygrades ?? []).map((p) => p.paygrade_id),
+        paygradeIds: (policy.hr_policy_designations ?? []).map((p) => p.designation_id),
         employee,
         today,
       }).length,

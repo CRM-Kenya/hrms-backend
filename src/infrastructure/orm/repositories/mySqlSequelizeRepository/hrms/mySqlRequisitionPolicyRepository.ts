@@ -5,7 +5,7 @@ import {
   TRequisitionPolicyType,
 } from '@/application/port/mysql/hrms/mySqlRequisitionPolicyRepoPort'
 import { HrPolicy } from '@/infrastructure/orm/sqlize/models/HrPolicy'
-import { HrPolicyPaygrade } from '@/infrastructure/orm/sqlize/models/HrPolicyPaygrade'
+import { HrPolicyDesignation } from '@/infrastructure/orm/sqlize/models/HrPolicyDesignation'
 import { HrPolicyDepartment } from '@/infrastructure/orm/sqlize/models/HrPolicyDepartment'
 import { HrPolicyCurrency } from '@/infrastructure/orm/sqlize/models/HrPolicyCurrency'
 import { HrPolicyMetadata } from '@/infrastructure/orm/sqlize/models/HrPolicyMetadata'
@@ -14,12 +14,12 @@ import { HrExpensePolicyDetail } from '@/infrastructure/orm/sqlize/models/HrExpe
 import { HrServicePolicyDetail } from '@/infrastructure/orm/sqlize/models/HrServicePolicyDetail'
 import { RequisitionRequest } from '@/infrastructure/orm/sqlize/models/RequisitionRequest'
 import { ApprovalWorkflow } from '@/infrastructure/orm/sqlize/models/ApprovalWorkflow'
-import { MPaygrade } from '@/infrastructure/orm/sqlize/models/MPaygrade'
+import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
 import { Department } from '@/infrastructure/orm/sqlize/models/Department'
 import { Currency } from '@/infrastructure/orm/sqlize/models/Currency'
 
 const referenceModels = {
-  paygrade: MPaygrade,
+  paygrade: Designation,
   department: Department,
   currency: Currency,
   workflow: ApprovalWorkflow,
@@ -27,11 +27,11 @@ const referenceModels = {
 
 const detailIncludes = [
   {
-    model: HrPolicyPaygrade,
-    as: 'hr_policy_paygrades',
-    attributes: ['id', 'paygrade_id', 'amount', 'min_amount', 'max_amount'],
+    model: HrPolicyDesignation,
+    as: 'hr_policy_designations',
+    attributes: ['id', 'designation_id', 'amount', 'min_amount', 'max_amount'],
     include: [
-      { model: MPaygrade, as: 'paygrade', attributes: ['id', 'name', 'code'] },
+      { model: Designation, as: 'designation', attributes: ['id', 'name'] },
     ],
   },
   {
@@ -173,7 +173,7 @@ export const MySqlRequisitionPolicyRepository: mySqlRequisitionPolicyRepoPort<Tr
 
     saveChildren: async (policyId, children, userId, transaction) => {
       const where = { policy_id: policyId }
-      await HrPolicyPaygrade.destroy({ where, transaction })
+      await HrPolicyDesignation.destroy({ where, transaction })
       await HrPolicyDepartment.destroy({ where, transaction })
       await HrPolicyCurrency.destroy({ where, transaction })
       await HrPolicyMetadata.destroy({ where, transaction })
@@ -182,7 +182,7 @@ export const MySqlRequisitionPolicyRepository: mySqlRequisitionPolicyRepoPort<Tr
 
       const stamp = { policy_id: policyId, created_by: userId }
       if (children.paygrades.length)
-        await HrPolicyPaygrade.bulkCreate(
+        await HrPolicyDesignation.bulkCreate(
           children.paygrades.map((p) => ({ ...p, ...stamp })),
           { transaction },
         )
@@ -286,7 +286,7 @@ export const MySqlRequisitionPolicyRepository: mySqlRequisitionPolicyRepoPort<Tr
 
     delete: async (id, transaction) => {
       const where = { policy_id: id }
-      await HrPolicyPaygrade.destroy({ where, transaction })
+      await HrPolicyDesignation.destroy({ where, transaction })
       await HrPolicyDepartment.destroy({ where, transaction })
       await HrPolicyCurrency.destroy({ where, transaction })
       await HrPolicyMetadata.destroy({ where, transaction })
@@ -298,13 +298,10 @@ export const MySqlRequisitionPolicyRepository: mySqlRequisitionPolicyRepoPort<Tr
 
     lookups: async (transaction) => {
       // one after another: queries of one transaction share a single connection
-      const paygrades = await MPaygrade.findAll({
+      const paygrades = await Designation.findAll({
         where: { is_active: 1 },
-        attributes: ['id', 'name', 'code'],
-        order: [
-          ['rank_order', 'ASC'],
-          ['name', 'ASC'],
-        ],
+        attributes: ['id', 'name'],
+        order: [['name', 'ASC']],
         raw: true,
         transaction,
       })
@@ -336,7 +333,7 @@ export const MySqlRequisitionPolicyRepository: mySqlRequisitionPolicyRepoPort<Tr
       audience,
       transaction,
     ) => {
-      const paygradeId = Number(audience.paygrade_id) || 0
+      const paygradeId = Number(audience.designation_id) || 0
       const departmentId = Number(audience.department_id) || 0
       const categories = audience.employment_status
         ? ['both', audience.employment_status]
@@ -351,7 +348,7 @@ export const MySqlRequisitionPolicyRepository: mySqlRequisitionPolicyRepoPort<Tr
             {
               [Op.and]: [
                 literal(
-                  `(HrPolicy.apply_all_paygrades = 1 or exists (select 1 from hr_policy_paygrades pp where pp.policy_id = HrPolicy.id and pp.paygrade_id = ${paygradeId}))`,
+                  `(HrPolicy.apply_all_paygrades = 1 or exists (select 1 from hr_policy_designations pp where pp.policy_id = HrPolicy.id and pp.designation_id = ${paygradeId}))`,
                 ),
                 literal(
                   `(HrPolicy.apply_all_departments = 1 or exists (select 1 from hr_policy_departments pd where pd.policy_id = HrPolicy.id and pd.department_id = ${departmentId}))`,

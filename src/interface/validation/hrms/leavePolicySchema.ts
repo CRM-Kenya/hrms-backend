@@ -21,7 +21,7 @@ const notification = joi.object({
 })
 
 const paygrade = joi.object({
-  paygrade_id: joi.number().integer().positive().required(),
+  designation_id: joi.number().integer().positive().required(),
   duration_days: optionalDays,
   notice_period_days: joi.number().integer().min(0).max(365).optional().allow(null),
   rollover_days: optionalDays,

@@ -35,7 +35,7 @@ const listParams = {
 }
 
 const paygrade = joi.object({
-  paygrade_id: id.required(),
+  designation_id: id.required(),
   amount: amount.optional(),
   min_amount: amount.optional(),
   max_amount: amount.optional(),
@@ -75,7 +75,7 @@ const policyFields = {
   is_active: flag,
   apply_all_paygrades: flag,
   apply_all_departments: flag,
-  paygrades: joi.array().items(paygrade).unique('paygrade_id').optional(),
+  paygrades: joi.array().items(paygrade).unique('designation_id').optional(),
   department_ids: joi.array().items(id).unique().optional(),
   currency_ids: joi.array().items(id).unique().optional(),
   metadata: joi

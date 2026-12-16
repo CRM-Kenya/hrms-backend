@@ -67,7 +67,6 @@ export const employeeProfileUpdateSchema = joi
     emp_comm_tel_number: optText(50),
     alternate_phone_number: optText(20),
     emp_comm_personal_email: joi.string().trim().email().allow('', null),
-    paygrade_id: id.allow(null),
     employment_status: joi
       .string()
       .valid(

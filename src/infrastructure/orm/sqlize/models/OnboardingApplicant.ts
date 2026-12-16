@@ -1,4 +1,5 @@
 import { CRM_SCHEMA } from '@/infrastructure/orm/sqlize/crmSchema'
+import { Designation } from './Designation'
 import { BelongsTo, Column, DataType, ForeignKey, HasMany, Table } from 'sequelize-typescript'
 import { CommonModel } from '../commonModel'
 import { Department } from './Department'
@@ -9,7 +10,6 @@ import { MCity } from './MCity'
 import { MCountries } from './MCountries'
 import { MJobRoles } from './MJobRoles'
 import { MOffices } from './MOffices'
-import { MPaygrade } from './MPaygrade'
 import { MState } from './MState'
 import { OnboardingBatchApplicant } from './OnboardingBatchApplicant'
 
@@ -81,15 +81,15 @@ export class OnboardingApplicant extends CommonModel {
   @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
   job_role_id: number | null
 
+  /** Pay grade = pay group (designation) */
+  @ForeignKey(() => Designation)
+  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
+  designation_id: number | null
+
   /** Reporting line */
   @ForeignKey(() => Employee)
   @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
   reporting_line_id: number | null
-
-  /** Paygrade */
-  @ForeignKey(() => MPaygrade)
-  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
-  paygrade_id: number | null
 
   /** Department */
   @ForeignKey(() => Department)
@@ -184,9 +184,6 @@ export class OnboardingApplicant extends CommonModel {
   @BelongsTo(() => Employee, 'reporting_line_id')
   reporting_line: Employee
 
-  @BelongsTo(() => MPaygrade, 'paygrade_id')
-  paygrade: MPaygrade
-
   @BelongsTo(() => Department, 'department_id')
   department: Department
 
@@ -204,4 +201,7 @@ export class OnboardingApplicant extends CommonModel {
 
   @HasMany(() => OnboardingBatchApplicant, 'applicant_id')
   onboarding_batch_applicants: OnboardingBatchApplicant[]
+
+  @BelongsTo(() => Designation, 'designation_id')
+  designation: Designation
 }

@@ -75,7 +75,7 @@ const normalizePolicy = (
           badRequest(`Paygrade ${index + 1}: ${reason}`)
         if (!isExpense)
           return {
-            paygrade_id: row.paygrade_id,
+            designation_id: row.designation_id,
             amount: null,
             min_amount: null,
             max_amount: null,
@@ -84,7 +84,7 @@ const normalizePolicy = (
           if (row.amount === undefined || row.amount === null)
             throw fail('amount is required for a fixed requisition amount')
           return {
-            paygrade_id: row.paygrade_id,
+            designation_id: row.designation_id,
             amount: Number(row.amount),
             min_amount: null,
             max_amount: null,
@@ -103,7 +103,7 @@ const normalizePolicy = (
         if (Number(row.min_amount) > Number(row.max_amount))
           throw fail('min amount cannot be more than max amount')
         return {
-          paygrade_id: row.paygrade_id,
+          designation_id: row.designation_id,
           amount: null,
           min_amount: Number(row.min_amount),
           max_amount: Number(row.max_amount),
@@ -214,7 +214,7 @@ const ensureReferencesExist = async (
       'workflow',
       header.approval_workflow_id ? [header.approval_workflow_id] : [],
     ],
-    ['paygrade', children.paygrades.map((p) => p.paygrade_id)],
+    ['paygrade', children.paygrades.map((p) => p.designation_id)],
     ['department', children.department_ids],
     ['currency', children.currency_ids],
   ]
@@ -275,7 +275,7 @@ export const formatRequisitionPolicy = (policy: HrPolicy) => {
   const {
     hr_expense_policy_details,
     hr_service_policy_details,
-    hr_policy_paygrades,
+    hr_policy_designations,
     hr_policy_departments,
     hr_policy_currencies,
     ...rest
@@ -284,9 +284,9 @@ export const formatRequisitionPolicy = (policy: HrPolicy) => {
     ...rest,
     expense: hr_expense_policy_details?.[0] ?? null,
     service: hr_service_policy_details?.[0] ?? null,
-    paygrades: (hr_policy_paygrades ?? []).map((p) => ({
-      paygrade_id: p.paygrade_id,
-      name: p.paygrade?.name ?? null,
+    paygrades: (hr_policy_designations ?? []).map((p) => ({
+      designation_id: p.designation_id,
+      name: p.designation?.name ?? null,
       amount: p.amount === null ? null : Number(p.amount),
       min_amount: p.min_amount === null ? null : Number(p.min_amount),
       max_amount: p.max_amount === null ? null : Number(p.max_amount),

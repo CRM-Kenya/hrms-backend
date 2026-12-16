@@ -182,13 +182,12 @@ export const redeploymentBulkUploadUseCase = async (
   })
   const findEmployee = (code: string) => employeeByCode.get(norm(code)) ?? employeeByCode.get(norm(code).replace(/^0+/, ''))
 
-  const [departments, jobRoles, offices, organizations, designations, paygrades, reasons] = await Promise.all([
+  const [departments, jobRoles, offices, organizations, designations, reasons] = await Promise.all([
     repo.findDepartments(column('department'), transaction),
     repo.findJobRoles(column('job_role'), transaction),
     repo.findOffices(column('location'), transaction),
     repo.findOrganizations(column('company'), transaction),
-    repo.findDesignations(column('pay_group'), transaction),
-    repo.findPaygrades(column('pay_grade'), transaction),
+    repo.findDesignations([...column('pay_group'), ...column('pay_grade')], transaction),
     repo.findReasons(column('reason'), transaction),
   ])
   const openRequests = new Set(await repo.findEmployeesWithOpenRequest(employees.map((e) => e.id), transaction))
@@ -242,8 +241,13 @@ export const redeploymentBulkUploadUseCase = async (
 
     const office = lookup(offices, text(row, 'location'), 'location', 'Location', true)!
     const reason = lookup(reasons, text(row, 'reason'), 'reason', 'Reason for redeployment', true)!
-    const designation = lookup(designations, text(row, 'pay_group'), 'pay_group', 'Pay group')
-    const paygrade = lookup(paygrades, text(row, 'pay_grade'), 'pay_grade', 'Pay grade')
+    // a pay grade is the same thing as the pay group; when both columns are filled they must agree
+    const groupName = text(row, 'pay_group')
+    const gradeName = text(row, 'pay_grade')
+    if (groupName && gradeName && norm(groupName) !== norm(gradeName)) {
+      throw new BulkUploadRowError('The pay group and pay grade must be the same', header('pay_grade'), gradeName)
+    }
+    const designation = lookup(designations, groupName ?? gradeName, groupName ? 'pay_group' : 'pay_grade', 'Pay group')
     const startDate = bulkCell.date(row.values.start_date, header('start_date'), DATE_FORMATS, true)!
 
     const salary = bulkCell.number(row.values.gross_salary, header('gross_salary'))
@@ -287,7 +291,6 @@ export const redeploymentBulkUploadUseCase = async (
       proposed_supervisor_id: supervisorId,
       countersigning_id: countersigningId,
       proposed_designation_id: designation?.id ?? null,
-      proposed_paygrade_id: paygrade?.id ?? null,
       proposed_gross_salary: salary,
       proposed_start_date: startDate,
       reason_id: reason.id,

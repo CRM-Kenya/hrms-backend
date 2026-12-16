@@ -321,7 +321,7 @@ export type TLeaveEligibilityInput = {
   /** Paygrades selected on the policy */
   paygradeIds: number[]
   employee: {
-    paygrade_id?: number | null
+    emp_designation_id?: number | null
     employment_status?: 'confirmed' | 'unconfirmed' | null
     emp_per_gender?: string | null
     emp_join_date?: Date | string | null
@@ -339,8 +339,8 @@ export const checkLeaveEligibility = ({ policy, detail, paygradeIds, employee, t
 
   const paygradeEligible =
     Boolean(policy.apply_all_paygrades) ||
-    Boolean(employee.paygrade_id && paygradeIds.includes(employee.paygrade_id))
-  if (!policy.is_visible_to_all && !paygradeEligible) reasons.push('Your paygrade is not eligible for this leave policy')
+    Boolean(employee.emp_designation_id && paygradeIds.includes(employee.emp_designation_id))
+  if (!policy.is_visible_to_all && !paygradeEligible) reasons.push('Your pay grade is not eligible for this leave policy')
 
   const status = employee.employment_status ?? 'unconfirmed'
   if (policy.employee_category !== 'both' && policy.employee_category !== status) {

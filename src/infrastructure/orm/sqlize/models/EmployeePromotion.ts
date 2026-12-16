@@ -5,7 +5,6 @@ import { Designation } from './Designation'
 import { Employee } from './Employee'
 import { HrGeneratedLetter } from './HrGeneratedLetter'
 import { HrPolicy } from './HrPolicy'
-import { MPaygrade } from './MPaygrade'
 import { Template } from './Template'
 
 /**
@@ -42,11 +41,6 @@ export class EmployeePromotion extends CommonModel {
   @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
   current_designation_id: number | null
 
-  /** Current Pay Grade */
-  @ForeignKey(() => MPaygrade)
-  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
-  current_paygrade_id: number | null
-
   /** Current Annual Gross */
   @Column({ type: DataType.DECIMAL(15,2), allowNull: true })
   current_annual_gross: number | null
@@ -55,11 +49,6 @@ export class EmployeePromotion extends CommonModel {
   @ForeignKey(() => Designation)
   @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
   new_designation_id: number | null
-
-  /** New Pay Grade */
-  @ForeignKey(() => MPaygrade)
-  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: false })
-  new_paygrade_id: number
 
   /** New Annual Gross */
   @Column({ type: DataType.DECIMAL(15,2), allowNull: true })
@@ -100,14 +89,8 @@ export class EmployeePromotion extends CommonModel {
   @BelongsTo(() => Designation, 'current_designation_id')
   current_designation: Designation
 
-  @BelongsTo(() => MPaygrade, 'current_paygrade_id')
-  current_paygrade: MPaygrade
-
   @BelongsTo(() => Designation, 'new_designation_id')
   new_designation: Designation
-
-  @BelongsTo(() => MPaygrade, 'new_paygrade_id')
-  new_paygrade: MPaygrade
 
   @BelongsTo(() => Template, 'letter_template_id')
   letter_template: Template

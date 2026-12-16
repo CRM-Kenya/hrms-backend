@@ -20,7 +20,6 @@ import { MNationality } from '@/infrastructure/orm/sqlize/models/MNationality'
 import { MOffices } from '@/infrastructure/orm/sqlize/models/MOffices'
 import { MCountries } from '@/infrastructure/orm/sqlize/models/MCountries'
 import { MState } from '@/infrastructure/orm/sqlize/models/MState'
-import { MPaygrade } from '@/infrastructure/orm/sqlize/models/MPaygrade'
 import {
   badRequestError,
   ensureEmployeeExists,
@@ -49,7 +48,6 @@ const PROFILE_FIELDS: (keyof PutApiV1HrmsEmployeesEmployeeIdProfileBody)[] = [
   'emp_comm_tel_number',
   'alternate_phone_number',
   'emp_comm_personal_email',
-  'paygrade_id',
   'employment_status',
   'confirmation_date',
 ]
@@ -70,24 +68,10 @@ type ProfileUpdateInput = Partial<PutApiV1HrmsEmployeesEmployeeIdProfileBody>
 export const resolveProfileUpdate = async (
   employee: Awaited<ReturnType<ProfileRepo['getEmployee']>> & object,
   input: ProfileUpdateInput,
-  profileRepo: Pick<ProfileRepo, 'getPaygrade' | 'getState'>,
+  profileRepo: Pick<ProfileRepo, 'getState'>,
   transaction: Transaction,
 ) => {
   const data = pickDefined(input, PROFILE_FIELDS)
-
-  // paygrade must exist and be active
-  if (input.paygrade_id) {
-    const paygrade = await profileRepo.getPaygrade(
-      input.paygrade_id,
-      transaction,
-    )
-    if (!paygrade || Number(paygrade.is_active) !== 1) {
-      throw badRequestError(
-        'Paygrade not found or inactive',
-        `Paygrade ${input.paygrade_id} not found or inactive`,
-      )
-    }
-  }
 
   // county of origin must belong to the country of origin
   const countryId =
@@ -156,7 +140,7 @@ export const employeeProfileUpdateUseCase = async (
   input: PutApiV1HrmsEmployeesEmployeeIdProfileBody,
   profileRepo: Pick<
     ProfileRepo,
-    'getEmployee' | 'updateEmployee' | 'getPaygrade' | 'getState'
+    'getEmployee' | 'updateEmployee' | 'getState'
   >,
   transaction: Transaction,
 ) => {
@@ -257,11 +241,6 @@ export const profileInclude = [
   { model: MOffices, as: 'office', attributes: ['id', 'name'] },
   { model: MCountries, as: 'origin_country', attributes: ['id', 'name'] },
   { model: MState, as: 'origin_state', attributes: ['id', 'name'] },
-  {
-    model: MPaygrade,
-    as: 'paygrade',
-    attributes: ['id', 'name', 'code', 'designation_id'],
-  },
 ]
 
 export type EmployeeDetailRepos = {

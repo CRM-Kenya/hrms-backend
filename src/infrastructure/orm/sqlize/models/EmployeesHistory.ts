@@ -12,7 +12,6 @@ import { Employee } from './Employee'
 import { Designation } from './Designation'
 import { Department } from './Department'
 import { EmpSalaryDetailsHistory } from './EmpSalaryDetailsHistory'
-import { MPaygrade } from './MPaygrade'
 import { EmployeePromotion } from './EmployeePromotion'
 
 @Table({
@@ -78,10 +77,6 @@ export class EmployeesHistory extends CommonModel {
     employeeHistory!: EmpSalaryDetailsHistory[]
 
   // ---- HRMS (CRM_HRMS_CONSOLIDATED_DATABASE_WORKBOOK) ----
-  /** Paygrade at the time of the snapshot */
-  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
-  paygrade_id: number | null
-
   /** Why the snapshot was taken */
   @Column({ type: DataType.ENUM('promotion', 'redeployment', 'salary_revision', 'confirmation', 'other'), allowNull: true })
   change_type: 'promotion' | 'redeployment' | 'salary_revision' | 'confirmation' | 'other' | null
@@ -89,9 +84,6 @@ export class EmployeesHistory extends CommonModel {
   /** Promotion that produced the snapshot */
   @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
   promotion_id: number | null
-
-  @BelongsTo(() => MPaygrade, 'paygrade_id')
-  paygrade: MPaygrade
 
   @BelongsTo(() => EmployeePromotion, 'promotion_id')
   promotion: EmployeePromotion

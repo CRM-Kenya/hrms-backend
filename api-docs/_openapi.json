@@ -9145,13 +9145,12 @@
                             "office",
                             "designation",
                             "job_role",
-                            "paygrade",
                             "employee_group"
                           ]
                         },
                         "target_id": {
                           "type": "integer",
-                          "description": "ID of the employee / department / office (m_offices.id) / designation / job role / paygrade / employee group"
+                          "description": "ID of the employee / department / office (m_offices.id) / designation / job role / employee group"
                         }
                       },
                       "required": [
@@ -9305,13 +9304,12 @@
                             "office",
                             "designation",
                             "job_role",
-                            "paygrade",
                             "employee_group"
                           ]
                         },
                         "target_id": {
                           "type": "integer",
-                          "description": "ID of the employee / department / office (m_offices.id) / designation / job role / paygrade / employee group"
+                          "description": "ID of the employee / department / office (m_offices.id) / designation / job role / employee group"
                         }
                       },
                       "required": [
@@ -9783,7 +9781,7 @@
           }
         ],
         "summary": "My Surveys",
-        "description": "Survey administrations assigned to the logged-in employee (everyone, or matched by employee / department / office / designation / job role / paygrade / employee group) of active surveys, with question count and state (upcoming, pending, in_progress, completed or expired). id of each row is the administration id.",
+        "description": "Survey administrations assigned to the logged-in employee (everyone, or matched by employee / department / office / designation / job role / employee group) of active surveys, with question count and state (upcoming, pending, in_progress, completed or expired). id of each row is the administration id.",
         "parameters": [
           {
             "in": "query",
@@ -12130,13 +12128,6 @@
           },
           {
             "in": "query",
-            "name": "paygrade_id",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
             "name": "employment_status",
             "schema": {
               "type": "string",
@@ -12936,13 +12927,6 @@
           },
           {
             "in": "query",
-            "name": "paygrade_id",
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
             "name": "employment_status",
             "schema": {
               "type": "string",
@@ -13582,7 +13566,7 @@
           }
         ],
         "summary": "Update Employee Profile (HRMS fields)",
-        "description": "Updates the personal, identity, origin, contact, paygrade and confirmation fields of the Profile tab. Only the fields sent are changed. Access: HRMS admins, or the employee themselves. Only HR may send paygrade_id, employment_status or confirmation_date (403 otherwise).",
+        "description": "Updates the personal, identity, origin, contact and confirmation fields of the Profile tab. Only the fields sent are changed. Access: HRMS admins, or the employee themselves. Only HR may send employment_status or confirmation_date (403 otherwise).",
         "parameters": [
           {
             "in": "path",
@@ -13703,11 +13687,6 @@
                     "type": "string",
                     "description": "Personal e-mail",
                     "format": "email",
-                    "nullable": true
-                  },
-                  "paygrade_id": {
-                    "type": "integer",
-                    "description": "Paygrade (m_paygrade.id); must be active",
                     "nullable": true
                   },
                   "employment_status": {
@@ -17359,7 +17338,7 @@
                     "items": {
                       "type": "object",
                       "properties": {
-                        "paygrade_id": {
+                        "designation_id": {
                           "type": "integer"
                         },
                         "amount": {
@@ -17376,7 +17355,7 @@
                         }
                       },
                       "required": [
-                        "paygrade_id"
+                        "designation_id"
                       ]
                     }
                   },
@@ -17752,7 +17731,7 @@
                     "items": {
                       "type": "object",
                       "properties": {
-                        "paygrade_id": {
+                        "designation_id": {
                           "type": "integer"
                         },
                         "amount": {
@@ -17769,7 +17748,7 @@
                         }
                       },
                       "required": [
-                        "paygrade_id"
+                        "designation_id"
                       ]
                     }
                   },
@@ -19456,9 +19435,9 @@
                     "items": {
                       "type": "object",
                       "properties": {
-                        "paygrade_id": {
+                        "designation_id": {
                           "type": "integer",
-                          "description": "m_paygrade.id"
+                          "description": "Pay grade = pay group (m_designation.id)"
                         },
                         "duration_days": {
                           "type": "number",
@@ -19493,7 +19472,7 @@
                         }
                       },
                       "required": [
-                        "paygrade_id"
+                        "designation_id"
                       ]
                     },
                     "description": "Paygrades step (replaces the saved list)"
@@ -20123,9 +20102,9 @@
                     "items": {
                       "type": "object",
                       "properties": {
-                        "paygrade_id": {
+                        "designation_id": {
                           "type": "integer",
-                          "description": "m_paygrade.id"
+                          "description": "Pay grade = pay group (m_designation.id)"
                         },
                         "duration_days": {
                           "type": "number",
@@ -20160,7 +20139,7 @@
                         }
                       },
                       "required": [
-                        "paygrade_id"
+                        "designation_id"
                       ]
                     },
                     "description": "Paygrades step (replaces the saved list)"

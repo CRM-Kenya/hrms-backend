@@ -61,7 +61,7 @@ const employeeGuards = buildEmployeeAccessGuards(isHrAdmin, wrapInTransaction)
 /** /hrms/employees/:employee_id/...: HRMS admins, or the employee themselves */
 export const requireHrAdminOrSelf = employeeGuards.hrOrSelf
 
-/** Profile update: pay grade, employment status and confirmation date are HR only */
+/** Profile update: employment status and confirmation date are HR only */
 export const requireHrForProfileHrFields = employeeGuards.hrOnlyFields(
   HR_ONLY_PROFILE_FIELDS,
 )

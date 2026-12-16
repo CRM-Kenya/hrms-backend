@@ -7,7 +7,7 @@ import { badRequestError, notFoundError } from './employeeCommon'
 
 /** Request facts a rule can look at */
 export type TRoutingContext = {
-  employee: { emp_department_id?: number | null; emp_designation_id?: number | null; paygrade_id?: number | null; job_role_id?: number | null }
+  employee: { emp_department_id?: number | null; emp_designation_id?: number | null; job_role_id?: number | null }
   policyId?: number | null
   days?: number | null
 }
@@ -28,7 +28,6 @@ type TRuleBody = {
   max_days?: number | null
   department_id?: number | null
   designation_id?: number | null
-  paygrade_id?: number | null
   job_role_id?: number | null
   is_active?: boolean | number
 }
@@ -38,12 +37,11 @@ const num = (v: unknown) => (v === null || v === undefined || v === '' ? null : 
 /** The table is created by db/approval_routing_setup.sql: until it exists every request uses the policy workflow */
 const isMissingTable = (error: unknown) => (error as { original?: { code?: string } })?.original?.code === 'ER_NO_SUCH_TABLE'
 
-export const ruleMatches = (rule: Pick<ApprovalRoutingRule, 'policy_id' | 'min_days' | 'max_days' | 'department_id' | 'designation_id' | 'paygrade_id' | 'job_role_id'>, ctx: TRoutingContext) => {
+export const ruleMatches = (rule: Pick<ApprovalRoutingRule, 'policy_id' | 'min_days' | 'max_days' | 'department_id' | 'designation_id' | 'job_role_id'>, ctx: TRoutingContext) => {
   const same = (want: number | null | undefined, have: number | null | undefined) => want == null || Number(want) === Number(have ?? -1)
   if (!same(rule.policy_id, ctx.policyId)) return false
   if (!same(rule.department_id, ctx.employee.emp_department_id)) return false
   if (!same(rule.designation_id, ctx.employee.emp_designation_id)) return false
-  if (!same(rule.paygrade_id, ctx.employee.paygrade_id)) return false
   if (!same(rule.job_role_id, ctx.employee.job_role_id)) return false
   if (rule.min_days != null || rule.max_days != null) {
     if (ctx.days == null) return false
@@ -91,7 +89,7 @@ const validate = async (body: TRuleBody, transaction: Transaction) => {
   const max = num(body.max_days)
   if (min != null && max != null && max < min) throw badRequestError('Maximum days must not be below the minimum days')
   if (body.policy_id && !(await HrPolicy.count({ where: { id: body.policy_id, policy_type: 'leave' }, transaction }))) throw badRequestError('Leave policy not found')
-  const filled = [body.policy_id, min, max, body.department_id, body.designation_id, body.paygrade_id, body.job_role_id].some((v) => v != null)
+  const filled = [body.policy_id, min, max, body.department_id, body.designation_id, body.job_role_id].some((v) => v != null)
   if (!filled) throw badRequestError('Add at least one condition, or set the workflow on the leave policy instead')
 }
 
@@ -105,7 +103,6 @@ const toData = (body: TRuleBody, userId: number | undefined) => ({
   max_days: num(body.max_days),
   department_id: num(body.department_id),
   designation_id: num(body.designation_id),
-  paygrade_id: num(body.paygrade_id),
   job_role_id: num(body.job_role_id),
   is_active: body.is_active === undefined ? 1 : body.is_active ? 1 : 0,
   updated_by: userId,
@@ -151,7 +148,7 @@ export const routingRuleTestUseCase = async (
   input: { module_code: string; employee_id: number; policy_id?: number | null; days?: number | null },
   transaction: Transaction,
 ) => {
-  const employee = await Employee.findByPk(input.employee_id, { attributes: ['id', 'employee_name', 'emp_department_id', 'emp_designation_id', 'paygrade_id', 'job_role_id'], raw: true, transaction })
+  const employee = await Employee.findByPk(input.employee_id, { attributes: ['id', 'employee_name', 'emp_department_id', 'emp_designation_id', 'job_role_id'], raw: true, transaction })
   if (!employee) throw notFoundError('Employee', input.employee_id)
   const policy = input.policy_id ? await HrPolicy.findByPk(input.policy_id, { attributes: ['id', 'title', 'approval_workflow_id'], transaction }) : null
   const resolved = await resolveApprovalWorkflow(input.module_code, { employee, policyId: input.policy_id ?? null, days: input.days ?? null }, policy?.approval_workflow_id ?? null, transaction)

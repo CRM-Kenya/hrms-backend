@@ -37,9 +37,6 @@ export class ApprovalRoutingRule extends CommonModel {
   designation_id: number | null
 
   @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
-  paygrade_id: number | null
-
-  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
   job_role_id: number | null
 
   @Column({ type: DataType.TINYINT, allowNull: false, defaultValue: 1 })

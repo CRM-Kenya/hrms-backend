@@ -130,6 +130,22 @@ import {
 } from '../controller/hrms/redeploymentController'
 import { redeploymentSettingsSchema } from '../validation/hrms/redeploymentSchema'
 import {
+  promotionBulkTemplateController,
+  promotionBulkUploadController,
+  promotionCancelController,
+  promotionCreateController,
+  promotionDecisionController,
+  promotionEmployeeController,
+  promotionGetController,
+  promotionListController,
+  promotionMastersController,
+  promotionMineController,
+  promotionOverviewController,
+  promotionSettingsGetController,
+  promotionSettingsSaveController,
+} from '../controller/hrms/promotionController'
+import { promotionCreateSchema, promotionDecisionSchema, promotionSettingsSchema } from '../validation/hrms/promotionSchema'
+import {
   approvalOverviewController,
   routingRuleCreateController,
   routingRuleDeleteController,
@@ -538,6 +554,21 @@ routes.get('/hris/redeployment/settings', hr, redeploymentSettingsGetController)
 routes.put('/hris/redeployment/settings', hr, validation(redeploymentSettingsSchema), redeploymentSettingsSaveController)
 routes.get('/hris/redeployment/bulk-upload/template', hr, redeploymentBulkTemplateController)
 routes.post('/hris/redeployment/bulk-upload', hr, bulkUploadFile(), redeploymentBulkUploadController)
+
+// Promotions & Salary Reviews (admin side; /mine is the employee's own list; the approval engine checks who may decide)
+routes.get('/promotions/mine', promotionMineController)
+routes.get('/promotions/overview', hr, promotionOverviewController)
+routes.get('/promotions/masters', hr, promotionMastersController)
+routes.get('/promotions/settings', hr, promotionSettingsGetController)
+routes.put('/promotions/settings', hr, validation(promotionSettingsSchema), promotionSettingsSaveController)
+routes.get('/promotions/bulk-upload/template', hr, promotionBulkTemplateController)
+routes.post('/promotions/bulk-upload', hr, bulkUploadFile(), promotionBulkUploadController)
+routes.get('/promotions/employee/:employee_id', hr, promotionEmployeeController)
+routes.get('/promotions', hr, promotionListController)
+routes.post('/promotions', hr, validation(promotionCreateSchema), promotionCreateController)
+routes.get('/promotions/:id', hr, promotionGetController)
+routes.post('/promotions/:id/decision', validation(promotionDecisionSchema), promotionDecisionController)
+routes.post('/promotions/:id/cancel', hr, promotionCancelController)
 
 // HRIS: employee groups
 routes.get('/employee-groups', hr, validation(employeeGroupListSchema), employeeGroupListController)

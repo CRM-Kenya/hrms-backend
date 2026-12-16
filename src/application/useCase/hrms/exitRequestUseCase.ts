@@ -90,7 +90,7 @@ const employeeProfile = (employee: Employee | undefined | null, lastWorkingDay?:
         employee_name: employee.employee_name,
         designation: employee.empDesignation?.name ?? null,
         department: employee.empDepartment?.name ?? null,
-        paygrade: employee.paygrade?.name ?? null,
+        paygrade: employee.empDesignation?.name ?? null,
         email: employee.emp_comm_business_email || employee.emp_comm_personal_email || null,
         line_manager: employee.empSupervisorName?.employee_name ?? null,
         join_date: employee.emp_join_date ?? null,

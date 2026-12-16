@@ -20,7 +20,6 @@ const surveyParticipantTargetTypes = [
   'office',
   'designation',
   'job_role',
-  'paygrade',
   'employee_group',
 ]
 

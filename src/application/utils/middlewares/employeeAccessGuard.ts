@@ -7,7 +7,7 @@ import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
  * Access rules of the HRMS employee APIs (/hrms/employees/:employee_id/...):
  *  - an HRMS admin may read and change any employee;
  *  - an employee may read and change only their own records (Self Service > My Profile);
- *  - HR-owned fields (pay grade, employment status, confirmation date) and document verification are HR only.
+ *  - HR-owned fields (employment status, confirmation date) and document verification are HR only.
  *
  * The decision logic does not touch the database: the HR check and the transaction runner are injected,
  * so the rules can be unit tested.
@@ -31,7 +31,6 @@ const forbidden = (tag: string, req: Request) =>
 
 /** Profile fields only HR may change (an employee must not confirm or re-grade themselves) */
 export const HR_ONLY_PROFILE_FIELDS = [
-  'paygrade_id',
   'employment_status',
   'confirmation_date',
 ] as const

@@ -1484,6 +1484,8 @@ export const PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired =
   } as const
 
 export type PutApiV1HrmsLeavePoliciesIdBodyPaygradesItem = {
+  /** Pay grade = pay group (m_designation.id) */
+  designation_id: number
   /**
    * Leave duration for confirmed staff
    * @nullable
@@ -1496,8 +1498,6 @@ export type PutApiV1HrmsLeavePoliciesIdBodyPaygradesItem = {
    * @nullable
    */
   notice_period_days?: number | null
-  /** m_paygrade.id */
-  paygrade_id: number
   /**
    * Maximum days rolled over to the next year
    * @nullable
@@ -2141,6 +2141,8 @@ export const PostApiV1HrmsLeavePoliciesBodyPaygradesItemHandoverNoteRequired = {
 } as const
 
 export type PostApiV1HrmsLeavePoliciesBodyPaygradesItem = {
+  /** Pay grade = pay group (m_designation.id) */
+  designation_id: number
   /**
    * Leave duration for confirmed staff
    * @nullable
@@ -2153,8 +2155,6 @@ export type PostApiV1HrmsLeavePoliciesBodyPaygradesItem = {
    * @nullable
    */
   notice_period_days?: number | null
-  /** m_paygrade.id */
-  paygrade_id: number
   /**
    * Maximum days rolled over to the next year
    * @nullable
@@ -2962,11 +2962,11 @@ export const PutApiV1HrmsRequisitionPoliciesIdBodyPolicyType = {
 export type PutApiV1HrmsRequisitionPoliciesIdBodyPaygradesItem = {
   /** @nullable */
   amount?: number | null
+  designation_id: number
   /** @nullable */
   max_amount?: number | null
   /** @nullable */
   min_amount?: number | null
-  paygrade_id: number
 }
 
 export type PutApiV1HrmsRequisitionPoliciesIdBodyMetadataItem = {
@@ -3301,11 +3301,11 @@ export const PostApiV1HrmsRequisitionPoliciesBodyPolicyType = {
 export type PostApiV1HrmsRequisitionPoliciesBodyPaygradesItem = {
   /** @nullable */
   amount?: number | null
+  designation_id: number
   /** @nullable */
   max_amount?: number | null
   /** @nullable */
   min_amount?: number | null
-  paygrade_id: number
 }
 
 export type PostApiV1HrmsRequisitionPoliciesBodyMetadataItem = {
@@ -4883,11 +4883,6 @@ export type PutApiV1HrmsEmployeesEmployeeIdProfileBody = {
    */
   origin_state_id?: number | null
   /**
-   * Paygrade (m_paygrade.id); must be active
-   * @nullable
-   */
-  paygrade_id?: number | null
-  /**
    * Place of birth
    * @maxLength 100
    * @nullable
@@ -5194,7 +5189,6 @@ export type GetApiV1HrmsEmployeesExportParams = {
   department_id?: number
   designation_id?: number
   office_id?: number
-  paygrade_id?: number
   employment_status?: GetApiV1HrmsEmployeesExportEmploymentStatus
   emp_contract_type?: GetApiV1HrmsEmployeesExportEmpContractType
   /**
@@ -5613,7 +5607,6 @@ export type GetApiV1HrmsEmployeesParams = {
   department_id?: number
   designation_id?: number
   office_id?: number
-  paygrade_id?: number
   employment_status?: GetApiV1HrmsEmployeesEmploymentStatus
   emp_contract_type?: GetApiV1HrmsEmployeesEmpContractType
   /**
@@ -6275,13 +6268,12 @@ export const PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipant
     office: 'office',
     designation: 'designation',
     job_role: 'job_role',
-    paygrade: 'paygrade',
     employee_group: 'employee_group',
   } as const
 
 export type PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipantsItem =
   {
-    /** ID of the employee / department / office (m_offices.id) / designation / job role / paygrade / employee group */
+    /** ID of the employee / department / office (m_offices.id) / designation / job role / employee group */
     target_id: number
     target_type: PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipantsItemTargetType
   }
@@ -6336,12 +6328,11 @@ export const PostApiV1HrmsSurveysIdAdministrationsBodyParticipantsItemTargetType
     office: 'office',
     designation: 'designation',
     job_role: 'job_role',
-    paygrade: 'paygrade',
     employee_group: 'employee_group',
   } as const
 
 export type PostApiV1HrmsSurveysIdAdministrationsBodyParticipantsItem = {
-  /** ID of the employee / department / office (m_offices.id) / designation / job role / paygrade / employee group */
+  /** ID of the employee / department / office (m_offices.id) / designation / job role / employee group */
   target_id: number
   target_type: PostApiV1HrmsSurveysIdAdministrationsBodyParticipantsItemTargetType
 }

@@ -2263,7 +2263,7 @@ export const deleteApiV1HrmsSurveysIdQuestionsQuestionId = <
 }
 
 /**
- * Survey administrations assigned to the logged-in employee (everyone, or matched by employee / department / office / designation / job role / paygrade / employee group) of active surveys, with question count and state (upcoming, pending, in_progress, completed or expired). id of each row is the administration id.
+ * Survey administrations assigned to the logged-in employee (everyone, or matched by employee / department / office / designation / job role / employee group) of active surveys, with question count and state (upcoming, pending, in_progress, completed or expired). id of each row is the administration id.
  * @summary My Surveys
  */
 export const getApiV1HrmsMySurveys = <TData = AxiosResponse<SuccessResponse>>(
@@ -3095,7 +3095,7 @@ export const putApiV1HrmsEmployeesEmployeeIdExtras = <
 }
 
 /**
- * Updates the personal, identity, origin, contact, paygrade and confirmation fields of the Profile tab. Only the fields sent are changed. Access: HRMS admins, or the employee themselves. Only HR may send paygrade_id, employment_status or confirmation_date (403 otherwise).
+ * Updates the personal, identity, origin, contact and confirmation fields of the Profile tab. Only the fields sent are changed. Access: HRMS admins, or the employee themselves. Only HR may send employment_status or confirmation_date (403 otherwise).
  * @summary Update Employee Profile (HRMS fields)
  */
 export const putApiV1HrmsEmployeesEmployeeIdProfile = <

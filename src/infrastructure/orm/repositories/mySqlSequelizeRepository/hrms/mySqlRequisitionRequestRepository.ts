@@ -25,7 +25,6 @@ import { MBanks } from '@/infrastructure/orm/sqlize/models/MBanks'
 import { Department } from '@/infrastructure/orm/sqlize/models/Department'
 import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
 import { MJobRoles } from '@/infrastructure/orm/sqlize/models/MJobRoles'
-import { MPaygrade } from '@/infrastructure/orm/sqlize/models/MPaygrade'
 import { Currency } from '@/infrastructure/orm/sqlize/models/Currency'
 
 const employeeAttributes = ['id', 'code', 'employee_name', 'profile_image', 'emp_comm_business_email']
@@ -255,7 +254,6 @@ export const MySqlRequisitionRequestRepository: mySqlRequisitionRequestRepoPort<
             as: 'employeeJobRoles',
             attributes: ['id', 'name'],
           },
-          { model: MPaygrade, as: 'paygrade', attributes: ['id', 'name'] },
           {
             model: EmployeeBankDetails,
             as: 'bankDetails',

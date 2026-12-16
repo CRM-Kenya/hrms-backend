@@ -23,7 +23,7 @@ import { Designation } from '../../sqlize/models/Designation'
 import { Department } from '../../sqlize/models/Department'
 import { HrPolicy } from '../../sqlize/models/HrPolicy'
 import { HrLeavePolicyDetail } from '../../sqlize/models/HrLeavePolicyDetail'
-import { HrPolicyPaygrade } from '../../sqlize/models/HrPolicyPaygrade'
+import { HrPolicyDesignation } from '../../sqlize/models/HrPolicyDesignation'
 import { MLeaveRequestType } from '../../sqlize/models/MLeaveRequestType'
 import { WeekdaySetting } from '../../sqlize/models/WeekdaySetting'
 import { WeekendSetting } from '../../sqlize/models/WeekendSetting'
@@ -41,7 +41,6 @@ const LEAVE_EMPLOYEE_ATTRIBUTES = [
   'employee_name',
   'profile_image',
   'emp_comm_business_email',
-  'paygrade_id',
   'employment_status',
   'emp_per_gender',
   'emp_join_date',
@@ -403,7 +402,7 @@ export const mySqlLeaveRequestRepository: mySqlLeaveRequestRepoPort<Transaction>
             as: 'policy',
             include: [
               { model: HrLeavePolicyDetail, as: 'leave_detail' },
-              { model: HrPolicyPaygrade, as: 'hr_policy_paygrades', separate: true },
+              { model: HrPolicyDesignation, as: 'hr_policy_designations', separate: true },
             ],
           },
           { model: MLeaveRequestType, as: 'requestType', attributes: ['id', 'name'] },

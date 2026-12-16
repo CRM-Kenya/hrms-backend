@@ -4,7 +4,6 @@ import { Currency } from './Currency'
 import { Designation } from './Designation'
 import { Employee } from './Employee'
 import { EmployeeContractRequest } from './EmployeeContractRequest'
-import { MPaygrade } from './MPaygrade'
 
 /**
  * B202 - HRIS Management
@@ -42,11 +41,6 @@ export class EmployeeContract extends CommonModel {
   @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
   designation_id: number | null
 
-  /** Pay Grade */
-  @ForeignKey(() => MPaygrade)
-  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
-  paygrade_id: number | null
-
   /** Annual/Gross Salary */
   @Column({ type: DataType.DECIMAL(15,2), allowNull: true })
   annual_gross_salary: number | null
@@ -72,9 +66,6 @@ export class EmployeeContract extends CommonModel {
 
   @BelongsTo(() => Designation, 'designation_id')
   designation: Designation
-
-  @BelongsTo(() => MPaygrade, 'paygrade_id')
-  paygrade: MPaygrade
 
   @BelongsTo(() => Currency, 'currency_id')
   currency: Currency

@@ -10,7 +10,6 @@ import { Department } from '@/infrastructure/orm/sqlize/models/Department'
 import { MOffices } from '@/infrastructure/orm/sqlize/models/MOffices'
 import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
 import { MJobRoles } from '@/infrastructure/orm/sqlize/models/MJobRoles'
-import { MPaygrade } from '@/infrastructure/orm/sqlize/models/MPaygrade'
 import { MEmployeeGroup } from '@/infrastructure/orm/sqlize/models/MEmployeeGroup'
 import { EmployeeGroupMember } from '@/infrastructure/orm/sqlize/models/EmployeeGroupMember'
 
@@ -23,7 +22,6 @@ const referenceSources = {
   office: { model: MOffices, nameColumn: 'name' },
   designation: { model: Designation, nameColumn: 'name' },
   job_role: { model: MJobRoles, nameColumn: 'name' },
-  paygrade: { model: MPaygrade, nameColumn: 'name' },
   employee_group: { model: MEmployeeGroup, nameColumn: 'name' },
 }
 
@@ -76,7 +74,7 @@ export const MySqlSurveyParticipantRepository: mySqlSurveyParticipantRepoPort<Tr
 
   findAdministrationIdsForEmployee: async (employeeId: number, transaction: Transaction) => {
     const employee = await Employee.findByPk(employeeId, {
-      attributes: ['id', 'emp_department_id', 'emp_designation_id', 'job_role_id', 'office_id', 'paygrade_id'],
+      attributes: ['id', 'emp_department_id', 'emp_designation_id', 'job_role_id', 'office_id'],
       raw: true,
       transaction,
     })
@@ -93,7 +91,6 @@ export const MySqlSurveyParticipantRepository: mySqlSurveyParticipantRepoPort<Tr
       { target_type: 'designation', target_id: employee.emp_designation_id },
       { target_type: 'job_role', target_id: employee.job_role_id },
       { target_type: 'office', target_id: employee.office_id },
-      { target_type: 'paygrade', target_id: employee.paygrade_id },
       ...groups.map((g) => ({ target_type: 'employee_group', target_id: g.group_id })),
     ].filter((m) => m.target_id)
     const rows = await HrAudienceTarget.findAll({

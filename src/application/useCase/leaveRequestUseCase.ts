@@ -1085,13 +1085,13 @@ const eligibilityReasons = (ctx: Pick<TLeaveContext, 'policy' | 'detail' | 'empl
   checkLeaveEligibility({
     policy: ctx.policy,
     detail: ctx.detail,
-    paygradeIds: (ctx.policy.hr_policy_paygrades ?? []).map((p) => p.paygrade_id),
+    paygradeIds: (ctx.policy.hr_policy_designations ?? []).map((p) => p.designation_id),
     employee: ctx.employee,
     today: ctx.today,
   })
 
 const paygradeSettingOf = (ctx: Pick<TLeaveContext, 'policy' | 'employee'>) =>
-  ctx.policy.hr_policy_paygrades?.find((p) => p.paygrade_id === ctx.employee.paygrade_id)
+  ctx.policy.hr_policy_designations?.find((p) => p.designation_id === ctx.employee.emp_designation_id)
 
 /** Requested duration in days and the leave period (dates use half-day steps) */
 const calculatePeriod = (ctx: TLeaveContext, body: PostApiV1HrmsLeaveMyRequestsCalculateBody) =>

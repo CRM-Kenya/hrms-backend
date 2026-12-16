@@ -184,9 +184,7 @@ export const employeeBulkUploadUseCase = async (
     bulkRepo.listStates(transaction),
   ])
   // The profile rules read the county from this list, so a row costs no extra query.
-  // The pay grade is the designation, so the bulk file never sets paygrade_id.
   const lookups = {
-    getPaygrade: async () => null,
     getState: async (id: number) =>
       states.find((s) => Number(s.id) === Number(id)) ?? null,
   }

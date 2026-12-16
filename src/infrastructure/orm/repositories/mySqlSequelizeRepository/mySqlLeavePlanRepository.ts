@@ -13,7 +13,7 @@ import { LeavePlanApprover } from '../../sqlize/models/LeavePlanApprover'
 import { Employee } from '../../sqlize/models/Employee'
 import { HrPolicy } from '../../sqlize/models/HrPolicy'
 import { HrLeavePolicyDetail } from '../../sqlize/models/HrLeavePolicyDetail'
-import { HrPolicyPaygrade } from '../../sqlize/models/HrPolicyPaygrade'
+import { HrPolicyDesignation } from '../../sqlize/models/HrPolicyDesignation'
 
 const planInclude = () => [
   { model: Employee, as: 'requestedBy', attributes: ['id', 'code', 'employee_name', 'profile_image', 'emp_department_id', 'emp_direct_supervisor_name_id'] },
@@ -23,7 +23,7 @@ const planInclude = () => [
     attributes: ['id', 'code', 'title', 'approval_workflow_id', 'is_splittable'],
     include: [
       { model: HrLeavePolicyDetail, as: 'leave_detail' },
-      { model: HrPolicyPaygrade, as: 'hr_policy_paygrades', separate: true },
+      { model: HrPolicyDesignation, as: 'hr_policy_designations', separate: true },
     ],
   },
   { model: MLeaveStatus, as: 'leaveStatus', attributes: ['id', 'name'] },

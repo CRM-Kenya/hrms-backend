@@ -2,10 +2,9 @@ import { FindAndCountOptions, Op, Transaction, WhereOptions } from 'sequelize'
 import { mySqlLeavePolicyRepoPort } from '@/application/port/mysql/hrms/mySqlLeavePolicyRepoPort'
 import { HrPolicy } from '@/infrastructure/orm/sqlize/models/HrPolicy'
 import { HrLeavePolicyDetail } from '@/infrastructure/orm/sqlize/models/HrLeavePolicyDetail'
-import { HrPolicyPaygrade } from '@/infrastructure/orm/sqlize/models/HrPolicyPaygrade'
+import { HrPolicyDesignation } from '@/infrastructure/orm/sqlize/models/HrPolicyDesignation'
 import { HrNotificationSetting } from '@/infrastructure/orm/sqlize/models/HrNotificationSetting'
 import { HrAudienceTarget } from '@/infrastructure/orm/sqlize/models/HrAudienceTarget'
-import { MPaygrade } from '@/infrastructure/orm/sqlize/models/MPaygrade'
 import { MLeaveRequestType } from '@/infrastructure/orm/sqlize/models/MLeaveRequestType'
 import { ApprovalWorkflow } from '@/infrastructure/orm/sqlize/models/ApprovalWorkflow'
 import { ApprovalWorkflowStep } from '@/infrastructure/orm/sqlize/models/ApprovalWorkflowStep'
@@ -74,17 +73,10 @@ export const MySqlLeavePolicyRepository: mySqlLeavePolicyRepoPort<Transaction> =
           ],
         },
         {
-          model: HrPolicyPaygrade,
-          as: 'hr_policy_paygrades',
+          model: HrPolicyDesignation,
+          as: 'hr_policy_designations',
           separate: true,
-          include: [
-            {
-              model: MPaygrade,
-              as: 'paygrade',
-              attributes: ['id', 'name', 'code', 'designation_id'],
-              include: [{ model: Designation, as: 'designation', attributes: ['id', 'name'] }],
-            },
-          ],
+          include: [{ model: Designation, as: 'designation', attributes: ['id', 'name'] }],
         },
         { model: HrNotificationSetting, as: 'hr_notification_settings', separate: true, where: { is_active: 1 } },
       ],
@@ -113,7 +105,7 @@ export const MySqlLeavePolicyRepository: mySqlLeavePolicyRepoPort<Transaction> =
       }),
       include: [
         { model: HrLeavePolicyDetail, as: 'leave_detail', required: true },
-        { model: HrPolicyPaygrade, as: 'hr_policy_paygrades', separate: true },
+        { model: HrPolicyDesignation, as: 'hr_policy_designations', separate: true },
       ],
       order: [['title', 'ASC']],
       transaction,
@@ -158,9 +150,9 @@ export const MySqlLeavePolicyRepository: mySqlLeavePolicyRepoPort<Transaction> =
   },
 
   savePaygrades: async (policyId: number, paygrades, userId: number | undefined, transaction: Transaction) => {
-    await HrPolicyPaygrade.destroy({ where: { policy_id: policyId }, transaction })
+    await HrPolicyDesignation.destroy({ where: { policy_id: policyId }, transaction })
     if (!paygrades.length) return
-    await HrPolicyPaygrade.bulkCreate(
+    await HrPolicyDesignation.bulkCreate(
       paygrades.map((p) => ({ ...p, policy_id: policyId, created_by: userId })),
       { transaction },
     )
@@ -231,17 +223,17 @@ export const MySqlLeavePolicyRepository: mySqlLeavePolicyRepoPort<Transaction> =
 
   findExistingPaygradeIds: async (ids: number[], transaction: Transaction) => {
     if (!ids.length) return []
-    const rows = await MPaygrade.findAll({ where: { id: { [Op.in]: ids } }, attributes: ['id'], raw: true, transaction })
+    const rows = await Designation.findAll({ where: { id: { [Op.in]: ids } }, attributes: ['id'], raw: true, transaction })
     return rows.map((r) => r.id)
   },
 
-  findPaygradesByCodes: async (codes: string[], transaction: Transaction) => {
-    if (!codes.length) return []
-    return MPaygrade.findAll({ where: { code: { [Op.in]: codes } }, attributes: ['id', 'code'], transaction })
+  findPaygradesByNames: async (names: string[], transaction: Transaction) => {
+    if (!names.length) return []
+    return Designation.findAll({ where: { name: { [Op.in]: names }, is_active: 1 }, attributes: ['id', 'name'], transaction })
   },
 
   listPaygrades: async (options: FindAndCountOptions) => {
-    return MPaygrade.findAndCountAll(options)
+    return Designation.findAndCountAll(options)
   },
 
   countUsages: async (id: number, transaction: Transaction) => {
@@ -267,7 +259,7 @@ export const MySqlLeavePolicyRepository: mySqlLeavePolicyRepoPort<Transaction> =
       })
       await HrNotificationSetting.destroy({ where: { policy_id: id }, transaction })
     }
-    await HrPolicyPaygrade.destroy({ where: { policy_id: id }, transaction })
+    await HrPolicyDesignation.destroy({ where: { policy_id: id }, transaction })
     await HrLeavePolicyDetail.destroy({ where: { policy_id: id }, transaction })
     await HrPolicy.destroy({ where: { id }, transaction })
   },

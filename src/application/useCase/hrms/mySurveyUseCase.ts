@@ -52,7 +52,7 @@ export const getSurveyState = (
 
 /**
  * Returns the administration when its survey is active (or closed) and it is assigned to the employee
- * (everyone, or matched by employee / department / office / designation / job role / paygrade / group).
+ * (everyone, or matched by employee / department / office / designation / job role / group).
  */
 const getAssignedAdministration = async (
   administrationId: number,

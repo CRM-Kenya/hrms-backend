@@ -80,7 +80,7 @@ export type mySqlRequisitionRequestRepoPort<T> = {
     employeeIds: number[],
     transaction: T,
   ) => Promise<void>
-  /** employee with department, designation, job role, paygrade, supervisor and current contract / bank details */
+  /** employee with department, designation, job role, supervisor and current contract / bank details */
   getEmployee: (id: number, transaction: T) => Promise<Employee | null>
   /** current contract (annual gross salary, contract type and dates for letter shortcodes) */
   getCurrentContract: (

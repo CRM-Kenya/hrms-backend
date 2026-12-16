@@ -89,7 +89,7 @@ export const ensureSurveyExists = async (
 
 /**
  * Administrations with their participants (each with the name of the employee / department / office /
- * designation / job role / paygrade / employee group it refers to), current status and response counts.
+ * designation / job role / employee group it refers to), current status and response counts.
  */
 export const listAdministrationsWithDetails = async (
   administrations: SurveyAdministration[],

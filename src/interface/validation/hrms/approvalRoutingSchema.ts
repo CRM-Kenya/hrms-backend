@@ -14,7 +14,6 @@ const ruleFields = {
   max_days: optionalDays,
   department_id: optionalId,
   designation_id: optionalId,
-  paygrade_id: optionalId,
   job_role_id: optionalId,
   is_active: joi.boolean(),
 }

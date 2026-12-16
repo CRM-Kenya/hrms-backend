@@ -8,7 +8,6 @@ import { MSeparationMaster } from '@/infrastructure/orm/sqlize/models/MSeparatio
 import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
 import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
 import { Department } from '@/infrastructure/orm/sqlize/models/Department'
-import { MPaygrade } from '@/infrastructure/orm/sqlize/models/MPaygrade'
 import { HrExitPolicyDetail } from '@/infrastructure/orm/sqlize/models/HrExitPolicyDetail'
 import { HrPolicy } from '@/infrastructure/orm/sqlize/models/HrPolicy'
 import { HrExitPolicyInitiator } from '@/infrastructure/orm/sqlize/models/HrExitPolicyInitiator'
@@ -28,13 +27,12 @@ const EMPLOYEE_ATTRIBUTES = [
   'emp_comm_business_email',
   'emp_comm_personal_email',
   'emp_basic_salary',
-  'paygrade_id',
   'is_active',
   'final_settlement_date',
   'separation_master_id',
 ]
 
-/** employee with designation, department, paygrade and line manager */
+/** employee with designation, department and line manager */
 const employeeInclude = (as?: string): Includeable => ({
   model: Employee,
   ...(as ? { as } : {}),
@@ -42,7 +40,6 @@ const employeeInclude = (as?: string): Includeable => ({
   include: [
     { model: Designation, as: 'empDesignation', attributes: ['id', 'name'] },
     { model: Department, as: 'empDepartment', attributes: ['id', 'name'] },
-    { model: MPaygrade, as: 'paygrade', attributes: ['id', 'name'] },
     { model: Employee, as: 'empSupervisorName', attributes: ['id', 'employee_name'] },
   ],
 })

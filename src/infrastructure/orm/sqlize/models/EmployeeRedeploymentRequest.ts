@@ -6,7 +6,6 @@ import { Employee } from './Employee'
 import { MJobRoles } from './MJobRoles'
 import { MLocation } from './MLocation'
 import { MOffices } from './MOffices'
-import { MPaygrade } from './MPaygrade'
 import { MRedeploymentReason } from './MRedeploymentReason'
 
 /**
@@ -100,11 +99,6 @@ export class EmployeeRedeploymentRequest extends CommonModel {
   @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
   proposed_designation_id: number | null
 
-  /** Proposed pay grade */
-  @ForeignKey(() => MPaygrade)
-  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
-  proposed_paygrade_id: number | null
-
   /** Proposed gross salary */
   @Column({ type: DataType.DECIMAL(15,2), allowNull: true })
   proposed_gross_salary: number | null
@@ -165,9 +159,6 @@ export class EmployeeRedeploymentRequest extends CommonModel {
 
   @BelongsTo(() => Designation, 'proposed_designation_id')
   proposed_designation: Designation
-
-  @BelongsTo(() => MPaygrade, 'proposed_paygrade_id')
-  proposed_paygrade: MPaygrade
 
   @BelongsTo(() => MRedeploymentReason, 'reason_id')
   reason: MRedeploymentReason

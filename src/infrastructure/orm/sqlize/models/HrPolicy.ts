@@ -18,7 +18,6 @@ import { HrPolicyCustomField } from './HrPolicyCustomField'
 import { HrPolicyDepartment } from './HrPolicyDepartment'
 import { HrPolicyDesignation } from './HrPolicyDesignation'
 import { HrPolicyMetadata } from './HrPolicyMetadata'
-import { HrPolicyPaygrade } from './HrPolicyPaygrade'
 import { HrServicePolicyDetail } from './HrServicePolicyDetail'
 import { LeaveDayAdjustmentEmployee } from './LeaveDayAdjustmentEmployee'
 import { LeaveDayAdjustmentPolicy } from './LeaveDayAdjustmentPolicy'
@@ -96,9 +95,6 @@ export class HrPolicy extends CommonModel {
 
   @HasMany(() => ApprovalRequest, 'policy_id')
   approval_requests: ApprovalRequest[]
-
-  @HasMany(() => HrPolicyPaygrade, 'policy_id')
-  hr_policy_paygrades: HrPolicyPaygrade[]
 
   @HasMany(() => HrPolicyDepartment, 'policy_id')
   hr_policy_departments: HrPolicyDepartment[]

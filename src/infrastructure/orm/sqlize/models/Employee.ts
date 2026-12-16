@@ -41,7 +41,6 @@ import { EmployeeCertification } from './EmployeeCertification'
 import { AssignEmployeeAttachment } from './AssignEmployeeAttachment'
 import { MCountries } from './MCountries'
 import { MState } from './MState'
-import { MPaygrade } from './MPaygrade'
 
 @Table({
   tableName: 'employees',
@@ -351,10 +350,6 @@ export class Employee extends CommonModel {
   @Column({ type: DataType.DATE, allowNull: true })
   phone_verified_at: Date | null
 
-  /** Current paygrade (pay group is derived from emp_designation_id) */
-  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
-  paygrade_id: number | null
-
   /** Confirmation status used by every policy ("confirmed / unconfirmed / both") */
   @Column({ type: DataType.ENUM('unconfirmed', 'confirmed'), allowNull: false, defaultValue: 'unconfirmed' })
   employment_status: 'unconfirmed' | 'confirmed'
@@ -368,9 +363,6 @@ export class Employee extends CommonModel {
 
   @BelongsTo(() => MState, 'origin_state_id')
   origin_state: MState
-
-  @BelongsTo(() => MPaygrade, 'paygrade_id')
-  paygrade: MPaygrade
 
   // Profile extras (HRIS): social links, title, tags, health cover, pay group, login-details flag, remarks, partner
   @Column({ type: DataType.STRING(255), allowNull: true })

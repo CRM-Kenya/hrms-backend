@@ -8,7 +8,6 @@ import { HrModuleSetting } from '@/infrastructure/orm/sqlize/models/HrModuleSett
 import { MJobRoles } from '@/infrastructure/orm/sqlize/models/MJobRoles'
 import { Module } from '@/infrastructure/orm/sqlize/models/Module'
 import { MOffices } from '@/infrastructure/orm/sqlize/models/MOffices'
-import { MPaygrade } from '@/infrastructure/orm/sqlize/models/MPaygrade'
 import { MRedeploymentReason } from '@/infrastructure/orm/sqlize/models/MRedeploymentReason'
 import { Organization } from '@/infrastructure/orm/sqlize/models/Organization'
 import { ApprovalWorkflow } from '@/infrastructure/orm/sqlize/models/ApprovalWorkflow'
@@ -26,7 +25,6 @@ export type TRedeploymentCreate = {
   proposed_supervisor_id: number | null
   countersigning_id: number | null
   proposed_designation_id: number | null
-  proposed_paygrade_id: number | null
   proposed_gross_salary: number | null
   proposed_start_date: string
   reason_id: number
@@ -75,7 +73,6 @@ export const MySqlRedeploymentRepository = {
         'job_role_id',
         'office_id',
         'emp_designation_id',
-        'paygrade_id',
         'emp_direct_supervisor_name_id',
         'emp_gross_salary',
         'emp_basic_salary',
@@ -98,8 +95,6 @@ export const MySqlRedeploymentRepository = {
     byName(await Organization.findAll({ where: { name: { [Op.in]: names } }, attributes: ['id', 'name'], transaction })),
   findDesignations: async (names: string[], transaction: Transaction) =>
     byName(await Designation.findAll({ where: { name: { [Op.in]: names } }, attributes: ['id', 'name'], transaction })),
-  findPaygrades: async (names: string[], transaction: Transaction) =>
-    byName(await MPaygrade.findAll({ where: { name: { [Op.in]: names }, is_active: 1 }, attributes: ['id', 'name'], transaction })),
   findReasons: async (names: string[], transaction: Transaction) =>
     byName(await MRedeploymentReason.findAll({ where: { name: { [Op.in]: names }, is_active: 1 }, attributes: ['id', 'name'], transaction })),
 
@@ -136,7 +131,6 @@ export const MySqlRedeploymentRepository = {
         supervisor_id: employee.emp_direct_supervisor_name_id ?? null,
         basic_salary: employee.emp_basic_salary ?? null,
         gross_salary: employee.emp_gross_salary ?? null,
-        paygrade_id: employee.paygrade_id ?? null,
         effective_end_date: input.proposed_start_date,
         change_type: 'redeployment',
         created_by: input.requested_by,
@@ -151,7 +145,6 @@ export const MySqlRedeploymentRepository = {
     }
     if (input.proposed_supervisor_id) changes.emp_direct_supervisor_name_id = input.proposed_supervisor_id
     if (input.proposed_designation_id) changes.emp_designation_id = input.proposed_designation_id
-    if (input.proposed_paygrade_id) changes.paygrade_id = input.proposed_paygrade_id
     if (allowSalary && input.proposed_gross_salary !== null) changes.emp_gross_salary = String(input.proposed_gross_salary)
     if (input.contract_type) changes.emp_contract_type = input.contract_type as Contract_Type
     if (input.contract_end_date) changes.contract_end_date = input.contract_end_date

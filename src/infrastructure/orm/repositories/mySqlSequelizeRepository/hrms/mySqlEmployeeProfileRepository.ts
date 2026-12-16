@@ -1,7 +1,6 @@
 import { Includeable, Transaction } from 'sequelize'
 import { mySqlEmployeeProfileRepoPort } from '@/application/port/mysql/hrms/mySqlEmployeeProfileRepoPort'
 import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
-import { MPaygrade } from '@/infrastructure/orm/sqlize/models/MPaygrade'
 import { MState } from '@/infrastructure/orm/sqlize/models/MState'
 import { EmployeeBankDetails } from '@/infrastructure/orm/sqlize/models/EmployeeBankDetails'
 
@@ -18,9 +17,6 @@ export const MySqlEmployeeProfileRepository: mySqlEmployeeProfileRepoPort<Transa
     await Employee.update(data, { where: { id }, transaction })
   },
 
-  getPaygrade: async (id: number, transaction: Transaction) => {
-    return MPaygrade.findByPk(id, { transaction })
-  },
 
   getState: async (id: number, transaction: Transaction) => {
     return MState.findByPk(id, { transaction })

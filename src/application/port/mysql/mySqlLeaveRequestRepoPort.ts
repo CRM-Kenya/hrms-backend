@@ -32,7 +32,6 @@ export type TLeaveEmployee = Pick<
   | 'employee_name'
   | 'profile_image'
   | 'emp_comm_business_email'
-  | 'paygrade_id'
   | 'employment_status'
   | 'emp_per_gender'
   | 'emp_join_date'

@@ -19,7 +19,6 @@ import {
 import { HrPolicy } from '@/infrastructure/orm/sqlize/models/HrPolicy'
 import { HrLeavePolicyDetail } from '@/infrastructure/orm/sqlize/models/HrLeavePolicyDetail'
 import { ApprovalWorkflow } from '@/infrastructure/orm/sqlize/models/ApprovalWorkflow'
-import { MPaygrade } from '@/infrastructure/orm/sqlize/models/MPaygrade'
 import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
 import {
   BulkUploadRowError,
@@ -75,7 +74,7 @@ export const normalizeLeavePolicy = (input: TPolicyBody): TNormalizedLeavePolicy
   if (paymentEnabled && !input.payment_integration) throw badRequestError('Select the leave payment method')
 
   const paygrades = input.paygrades ?? []
-  const paygradeIds = paygrades.map((p) => p.paygrade_id)
+  const paygradeIds = paygrades.map((p) => p.designation_id)
   if (new Set(paygradeIds).size !== paygradeIds.length) throw badRequestError('A paygrade is selected more than once')
   if (!applyAllPaygrades && !paygrades.length) {
     throw badRequestError('Select at least one paygrade or apply the policy to all paygrades')
@@ -153,7 +152,7 @@ export const normalizeLeavePolicy = (input: TPolicyBody): TNormalizedLeavePolicy
     detail,
     leaveTypeId: input.leave_type_id ?? null,
     paygrades: paygrades.map((p) => ({
-      paygrade_id: p.paygrade_id,
+      designation_id: p.designation_id,
       duration_days: p.duration_days ?? null,
       notice_period_days: p.notice_period_days ?? null,
       rollover_days: p.rollover_days ?? null,
@@ -187,10 +186,10 @@ const validateReferences = async (
     if (dependentId === policyId) throw badRequestError('A policy cannot depend on itself')
     if (!(await repo.getSingle(dependentId, transaction))) throw badRequestError('Dependent leave policy not found')
   }
-  const paygradeIds = data.paygrades.map((p) => p.paygrade_id)
+  const paygradeIds = data.paygrades.map((p) => p.designation_id)
   const existing = new Set(await repo.findExistingPaygradeIds(paygradeIds, transaction))
   const missing = paygradeIds.filter((id) => !existing.has(id))
-  if (missing.length) throw badRequestError(`Invalid paygrade id(s): ${missing.join(', ')}`)
+  if (missing.length) throw badRequestError(`Invalid pay grade id(s): ${missing.join(', ')}`)
 }
 
 /** A policy maps 1:1 to a leave type so old requests keep working; the type is created from the title when not given */
@@ -369,16 +368,8 @@ export const leavePaygradeListUseCase = async (
   const parsedSearch: SearchParams = query.searchQuery ? JSON.parse(query.searchQuery) : {}
   const multipleSort: TSort = query.sortDirection ? JSON.parse(query.sortDirection) : []
   const whereClause: TWhereClause = { [Op.and]: [{ is_active: 1 }] }
-  if (query.search) {
-    whereClause[Op.and].push({
-      [Op.or]: [
-        { name: { [Op.like]: `%${query.search}%` } },
-        { code: { [Op.like]: `%${query.search}%` } },
-        { '$designation.name$': { [Op.like]: `%${query.search}%` } },
-      ],
-    })
-  }
-  const attributes = Object.keys(MPaygrade.getAttributes()).filter((column) => !removedColumnsFromList.includes(column))
+  if (query.search) whereClause[Op.and].push({ name: { [Op.like]: `%${query.search}%` } })
+  const attributes = ['id', 'name']
   return searchSortAndPaginate(
     parsedSearch,
     query.page,
@@ -387,7 +378,7 @@ export const leavePaygradeListUseCase = async (
     attributes,
     { list: repo.listPaygrades },
     transaction,
-    [{ model: Designation, as: 'designation', attributes: ['id', 'name'] }],
+    [],
     '',
     '',
     '',
@@ -438,7 +429,7 @@ export const LEAVE_POLICY_BULK_COLUMNS: TBulkUploadColumn<TPolicyColumnKey>[] = 
   { key: 'weekends_count', header: 'Weekends Count As Leave Days (Yes/No)' },
   { key: 'public_holidays_count', header: 'Public Holidays Count As Leave Days (Yes/No)' },
   { key: 'disable_relief_officer', header: 'Disable Relief Officer (Yes/No)' },
-  { key: 'paygrades', header: 'Paygrade Codes (separated by ; or ALL)', required: true },
+  { key: 'paygrades', header: 'Pay Grades (names separated by ; or ALL)', required: true },
   { key: 'duration_days', header: 'Duration Days', required: true },
   { key: 'notice_period_days', header: 'Notice Period Days' },
   { key: 'rollover_days', header: 'Rollover Days' },
@@ -473,13 +464,13 @@ export const leavePolicyBulkUploadUseCase = async (
   const workflowNames = rows.map((r) => bulkCell.text(r.values.approval_workflow, policyHeader('approval_workflow'))).filter((n): n is string => Boolean(n))
   const workflows = new Map((await repo.findWorkflowsByNames(workflowNames, transaction)).map((w) => [w.name.toLowerCase(), w.id]))
 
-  const paygradeCodes = rows.flatMap((r) =>
+  const paygradeNames = rows.flatMap((r) =>
     (bulkCell.text(r.values.paygrades, policyHeader('paygrades')) ?? '')
       .split(';')
       .map((c) => c.trim())
       .filter((c) => c && c.toUpperCase() !== 'ALL'),
   )
-  const paygrades = new Map((await repo.findPaygradesByCodes(paygradeCodes, transaction)).map((p) => [p.code.toLowerCase(), p.id]))
+  const paygrades = new Map((await repo.findPaygradesByNames(paygradeNames, transaction)).map((p) => [p.name.toLowerCase(), p.id]))
 
   const mapRow = (row: TBulkUploadRow<TPolicyColumnKey>) => {
     const { values } = row
@@ -495,7 +486,7 @@ export const leavePolicyBulkUploadUseCase = async (
     const applyAll = paygradeText.trim().toUpperCase() === 'ALL'
     const codes = applyAll ? [] : paygradeText.split(';').map((c) => c.trim()).filter(Boolean)
     const missing = codes.filter((c) => !paygrades.has(c.toLowerCase()))
-    if (missing.length) throw new BulkUploadRowError(`Paygrade code(s) not found: ${missing.join(', ')}`, policyHeader('paygrades'), paygradeText)
+    if (missing.length) throw new BulkUploadRowError(`Pay grade(s) not found: ${missing.join(', ')}`, policyHeader('paygrades'), paygradeText)
 
     const durationDays = bulkCell.number(values.duration_days, policyHeader('duration_days'), true)!
     if (durationDays < 0) throw new BulkUploadRowError('Duration Days must not be negative', policyHeader('duration_days'), values.duration_days)
@@ -530,7 +521,7 @@ export const leavePolicyBulkUploadUseCase = async (
       apply_all_paygrades: (applyAll ? 1 : 0) as PostApiV1HrmsLeavePoliciesBody['apply_all_paygrades'],
       default_duration_days: applyAll ? durationDays : null,
       paygrades: codes.map((code) => ({
-        paygrade_id: paygrades.get(code.toLowerCase())!,
+        designation_id: paygrades.get(code.toLowerCase())!,
         duration_days: durationDays,
         notice_period_days: noticeDays,
         rollover_days: rolloverDays,
