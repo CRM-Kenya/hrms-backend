@@ -1748,6 +1748,46 @@ export const PutApiV1HrmsLeavePoliciesIdBodyPaymentIntegration = {
   time_tracking: 'time_tracking',
 } as const
 
+/**
+ * Make handover note required
+ */
+export type PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired =
+  (typeof PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired)[keyof typeof PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired =
+  {
+    NUMBER_0: 0,
+    NUMBER_1: 1,
+  } as const
+
+export type PutApiV1HrmsLeavePoliciesIdBodyPaygradesItem = {
+  /** Pay grade = pay group (m_designation.id) */
+  designation_id: number
+  /**
+   * Leave duration for confirmed staff
+   * @nullable
+   */
+  duration_days?: number | null
+  /** Make handover note required */
+  handover_note_required?: PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired
+  /**
+   * Days of notice before the start date
+   * @nullable
+   */
+  notice_period_days?: number | null
+  /**
+   * Maximum days rolled over to the next year
+   * @nullable
+   */
+  rollover_days?: number | null
+  /**
+   * Rollover expiry
+   * @nullable
+   */
+  rollover_expiry_date?: string | null
+}
+
 export type PutApiV1HrmsLeavePoliciesIdBody = {
   /**
    * [PENDING CONFIRMATION] accrual calculation
@@ -1865,46 +1905,6 @@ export type PutApiV1HrmsLeavePoliciesIdBody = {
   updated_by?: number
   /** Weekends count as leave days */
   weekends_count?: PutApiV1HrmsLeavePoliciesIdBodyWeekendsCount
-}
-
-/**
- * Make handover note required
- */
-export type PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired =
-  (typeof PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired)[keyof typeof PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired]
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
-export const PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired =
-  {
-    NUMBER_0: 0,
-    NUMBER_1: 1,
-  } as const
-
-export type PutApiV1HrmsLeavePoliciesIdBodyPaygradesItem = {
-  /** Pay grade = pay group (m_designation.id) */
-  designation_id: number
-  /**
-   * Leave duration for confirmed staff
-   * @nullable
-   */
-  duration_days?: number | null
-  /** Make handover note required */
-  handover_note_required?: PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired
-  /**
-   * Days of notice before the start date
-   * @nullable
-   */
-  notice_period_days?: number | null
-  /**
-   * Maximum days rolled over to the next year
-   * @nullable
-   */
-  rollover_days?: number | null
-  /**
-   * Rollover expiry
-   * @nullable
-   */
-  rollover_expiry_date?: string | null
 }
 
 /**
@@ -2445,125 +2445,6 @@ export type PostApiV1HrmsLeavePoliciesBodyPaygradesItem = {
   rollover_expiry_date?: string | null
 }
 
-export type PostApiV1HrmsLeavePoliciesBody = {
-  /**
-   * [PENDING CONFIRMATION] accrual calculation
-   * @nullable
-   */
-  accrual_frequency?: PostApiV1HrmsLeavePoliciesBodyAccrualFrequency
-  /** Accrued: can apply for more days than accrued */
-  allow_apply_beyond_accrued?: PostApiV1HrmsLeavePoliciesBodyAllowApplyBeyondAccrued
-  /** Accrued: can apply in hours */
-  allow_apply_in_hours?: PostApiV1HrmsLeavePoliciesBodyAllowApplyInHours
-  /** Employees can backdate requests */
-  allow_backdate?: PostApiV1HrmsLeavePoliciesBodyAllowBackdate
-  /** Splittable: allow application to span two years */
-  allow_span_two_years?: PostApiV1HrmsLeavePoliciesBodyAllowSpanTwoYears
-  /** Policy applies to all paygrades (paygrades step not required) */
-  apply_all_paygrades?: PostApiV1HrmsLeavePoliciesBodyApplyAllPaygrades
-  /**
-   * Approval workflow (approval_workflows.id)
-   * @nullable
-   */
-  approval_workflow_id?: number | null
-  /** Set by the server from the logged-in user */
-  created_by?: number
-  /**
-   * Entitlement when the policy applies to all paygrades or the paygrade has no duration
-   * @nullable
-   */
-  default_duration_days?: number | null
-  /**
-   * Set when "Is this policy dependent on other policy?" = Yes
-   * @nullable
-   */
-  dependent_policy_id?: number | null
-  /** @maxLength 250 */
-  description: string
-  /** Disable relief officer option */
-  disable_relief_officer?: PostApiV1HrmsLeavePoliciesBodyDisableReliefOfficer
-  eligible_gender?: PostApiV1HrmsLeavePoliciesBodyEligibleGender
-  /** Eligible employee category */
-  employee_category?: PostApiV1HrmsLeavePoliciesBodyEmployeeCategory
-  /** [PENDING CONFIRMATION] Set up an allowance (flag only) */
-  has_allowance?: PostApiV1HrmsLeavePoliciesBodyHasAllowance
-  /** Add Length of Service Eligibility */
-  has_los_eligibility?: PostApiV1HrmsLeavePoliciesBodyHasLosEligibility
-  /** Accrued */
-  is_accrued?: PostApiV1HrmsLeavePoliciesBodyIsAccrued
-  is_active?: PostApiV1HrmsLeavePoliciesBodyIsActive
-  /** Prorated */
-  is_prorated?: PostApiV1HrmsLeavePoliciesBodyIsProrated
-  /** Splittable */
-  is_splittable?: PostApiV1HrmsLeavePoliciesBodyIsSplittable
-  /** Visible to all employees */
-  is_visible_to_all?: PostApiV1HrmsLeavePoliciesBodyIsVisibleToAll
-  /**
-   * Existing leave type (m_leave_request_type) represented by the policy; created automatically from the title when empty
-   * @nullable
-   */
-  leave_type_id?: number | null
-  /** Limit monthly/yearly application for this leave */
-  limit_applications?: PostApiV1HrmsLeavePoliciesBodyLimitApplications
-  /**
-   * Maximum applications in the period
-   * @nullable
-   */
-  limit_count?: number | null
-  /** @nullable */
-  limit_period?: PostApiV1HrmsLeavePoliciesBodyLimitPeriod
-  /**
-   * Length of service in months
-   * @nullable
-   */
-  los_months?: number | null
-  /** @nullable */
-  los_operator?: PostApiV1HrmsLeavePoliciesBodyLosOperator
-  /** Approval step: Resumption and Leave Commencement Notifications (replaces the saved list) */
-  notifications?: PostApiV1HrmsLeavePoliciesBodyNotificationsItem[]
-  /**
-   * [PENDING CONFIRMATION] e.g. Full Pay
-   * @maxLength 30
-   * @nullable
-   */
-  pay_type?: string | null
-  /** Paygrades step (replaces the saved list) */
-  paygrades?: PostApiV1HrmsLeavePoliciesBodyPaygradesItem[]
-  /**
-   * Direct Leave-Payroll Integration / Leave via Time Tracking to Payroll. Cannot change once saved
-   * @nullable
-   */
-  payment_integration?: PostApiV1HrmsLeavePoliciesBodyPaymentIntegration
-  /** Leave Payment Method toggle */
-  payment_method_enabled?: PostApiV1HrmsLeavePoliciesBodyPaymentMethodEnabled
-  /**
-   * Prorated: how to prorate
-   * @nullable
-   */
-  prorate_basis?: PostApiV1HrmsLeavePoliciesBodyProrateBasis
-  /** Public holidays count as leave days */
-  public_holidays_count?: PostApiV1HrmsLeavePoliciesBodyPublicHolidaysCount
-  /** Relief officer approval needed before the workflow starts */
-  relief_officer_approval?: PostApiV1HrmsLeavePoliciesBodyReliefOfficerApproval
-  /** Restrict relief officer selection */
-  relief_officer_scope?: PostApiV1HrmsLeavePoliciesBodyReliefOfficerScope
-  /** Employees must upload a proof */
-  require_proof?: PostApiV1HrmsLeavePoliciesBodyRequireProof
-  /** Employees must provide a reason */
-  require_reason?: PostApiV1HrmsLeavePoliciesBodyRequireReason
-  /** Restrict portal access while on leave */
-  restrict_portal_access?: PostApiV1HrmsLeavePoliciesBodyRestrictPortalAccess
-  /** Supervisor can add additional leave days to reports */
-  supervisor_can_add_days?: PostApiV1HrmsLeavePoliciesBodySupervisorCanAddDays
-  /**
-   * Leave policy name (unique)
-   * @maxLength 50
-   */
-  title: string
-  /** Weekends count as leave days */
-  weekends_count?: PostApiV1HrmsLeavePoliciesBodyWeekendsCount
-}
-
 /**
  * Reporting Line = line_manager / hod, Employee = self (the applicant) or a fixed employee, Admin = department / designation / job_role
  */
@@ -2902,6 +2783,125 @@ export const PostApiV1HrmsLeavePoliciesBodyAccrualFrequency = {
   monthly: 'monthly',
   annual: 'annual',
 } as const
+
+export type PostApiV1HrmsLeavePoliciesBody = {
+  /**
+   * [PENDING CONFIRMATION] accrual calculation
+   * @nullable
+   */
+  accrual_frequency?: PostApiV1HrmsLeavePoliciesBodyAccrualFrequency
+  /** Accrued: can apply for more days than accrued */
+  allow_apply_beyond_accrued?: PostApiV1HrmsLeavePoliciesBodyAllowApplyBeyondAccrued
+  /** Accrued: can apply in hours */
+  allow_apply_in_hours?: PostApiV1HrmsLeavePoliciesBodyAllowApplyInHours
+  /** Employees can backdate requests */
+  allow_backdate?: PostApiV1HrmsLeavePoliciesBodyAllowBackdate
+  /** Splittable: allow application to span two years */
+  allow_span_two_years?: PostApiV1HrmsLeavePoliciesBodyAllowSpanTwoYears
+  /** Policy applies to all paygrades (paygrades step not required) */
+  apply_all_paygrades?: PostApiV1HrmsLeavePoliciesBodyApplyAllPaygrades
+  /**
+   * Approval workflow (approval_workflows.id)
+   * @nullable
+   */
+  approval_workflow_id?: number | null
+  /** Set by the server from the logged-in user */
+  created_by?: number
+  /**
+   * Entitlement when the policy applies to all paygrades or the paygrade has no duration
+   * @nullable
+   */
+  default_duration_days?: number | null
+  /**
+   * Set when "Is this policy dependent on other policy?" = Yes
+   * @nullable
+   */
+  dependent_policy_id?: number | null
+  /** @maxLength 250 */
+  description: string
+  /** Disable relief officer option */
+  disable_relief_officer?: PostApiV1HrmsLeavePoliciesBodyDisableReliefOfficer
+  eligible_gender?: PostApiV1HrmsLeavePoliciesBodyEligibleGender
+  /** Eligible employee category */
+  employee_category?: PostApiV1HrmsLeavePoliciesBodyEmployeeCategory
+  /** [PENDING CONFIRMATION] Set up an allowance (flag only) */
+  has_allowance?: PostApiV1HrmsLeavePoliciesBodyHasAllowance
+  /** Add Length of Service Eligibility */
+  has_los_eligibility?: PostApiV1HrmsLeavePoliciesBodyHasLosEligibility
+  /** Accrued */
+  is_accrued?: PostApiV1HrmsLeavePoliciesBodyIsAccrued
+  is_active?: PostApiV1HrmsLeavePoliciesBodyIsActive
+  /** Prorated */
+  is_prorated?: PostApiV1HrmsLeavePoliciesBodyIsProrated
+  /** Splittable */
+  is_splittable?: PostApiV1HrmsLeavePoliciesBodyIsSplittable
+  /** Visible to all employees */
+  is_visible_to_all?: PostApiV1HrmsLeavePoliciesBodyIsVisibleToAll
+  /**
+   * Existing leave type (m_leave_request_type) represented by the policy; created automatically from the title when empty
+   * @nullable
+   */
+  leave_type_id?: number | null
+  /** Limit monthly/yearly application for this leave */
+  limit_applications?: PostApiV1HrmsLeavePoliciesBodyLimitApplications
+  /**
+   * Maximum applications in the period
+   * @nullable
+   */
+  limit_count?: number | null
+  /** @nullable */
+  limit_period?: PostApiV1HrmsLeavePoliciesBodyLimitPeriod
+  /**
+   * Length of service in months
+   * @nullable
+   */
+  los_months?: number | null
+  /** @nullable */
+  los_operator?: PostApiV1HrmsLeavePoliciesBodyLosOperator
+  /** Approval step: Resumption and Leave Commencement Notifications (replaces the saved list) */
+  notifications?: PostApiV1HrmsLeavePoliciesBodyNotificationsItem[]
+  /**
+   * [PENDING CONFIRMATION] e.g. Full Pay
+   * @maxLength 30
+   * @nullable
+   */
+  pay_type?: string | null
+  /** Paygrades step (replaces the saved list) */
+  paygrades?: PostApiV1HrmsLeavePoliciesBodyPaygradesItem[]
+  /**
+   * Direct Leave-Payroll Integration / Leave via Time Tracking to Payroll. Cannot change once saved
+   * @nullable
+   */
+  payment_integration?: PostApiV1HrmsLeavePoliciesBodyPaymentIntegration
+  /** Leave Payment Method toggle */
+  payment_method_enabled?: PostApiV1HrmsLeavePoliciesBodyPaymentMethodEnabled
+  /**
+   * Prorated: how to prorate
+   * @nullable
+   */
+  prorate_basis?: PostApiV1HrmsLeavePoliciesBodyProrateBasis
+  /** Public holidays count as leave days */
+  public_holidays_count?: PostApiV1HrmsLeavePoliciesBodyPublicHolidaysCount
+  /** Relief officer approval needed before the workflow starts */
+  relief_officer_approval?: PostApiV1HrmsLeavePoliciesBodyReliefOfficerApproval
+  /** Restrict relief officer selection */
+  relief_officer_scope?: PostApiV1HrmsLeavePoliciesBodyReliefOfficerScope
+  /** Employees must upload a proof */
+  require_proof?: PostApiV1HrmsLeavePoliciesBodyRequireProof
+  /** Employees must provide a reason */
+  require_reason?: PostApiV1HrmsLeavePoliciesBodyRequireReason
+  /** Restrict portal access while on leave */
+  restrict_portal_access?: PostApiV1HrmsLeavePoliciesBodyRestrictPortalAccess
+  /** Supervisor can add additional leave days to reports */
+  supervisor_can_add_days?: PostApiV1HrmsLeavePoliciesBodySupervisorCanAddDays
+  /**
+   * Leave policy name (unique)
+   * @maxLength 50
+   */
+  title: string
+  /** Weekends count as leave days */
+  weekends_count?: PostApiV1HrmsLeavePoliciesBodyWeekendsCount
+}
 
 export type GetApiV1HrmsLeavePoliciesIsActive =
   (typeof GetApiV1HrmsLeavePoliciesIsActive)[keyof typeof GetApiV1HrmsLeavePoliciesIsActive]
@@ -3641,6 +3641,55 @@ export const PostApiV1HrmsRequisitionPoliciesBodyIsAccrued = {
   NUMBER_1: 1,
 } as const
 
+export type PostApiV1HrmsRequisitionPoliciesBody = {
+  /** 1 = every department (department_ids is ignored) */
+  apply_all_departments?: PostApiV1HrmsRequisitionPoliciesBodyApplyAllDepartments
+  /** 1 = every paygrade is eligible (paygrades is ignored) */
+  apply_all_paygrades?: PostApiV1HrmsRequisitionPoliciesBodyApplyAllPaygrades
+  /** Approval workflow (workflow master) */
+  approval_workflow_id: number
+  /** Set by the server from the logged-in user */
+  created_by?: number
+  /** Expense - currencies attached to the policy */
+  currency_ids?: number[]
+  /** Service requisition form fields (in display order) */
+  custom_fields?: PostApiV1HrmsRequisitionPoliciesBodyCustomFieldsItem[]
+  department_ids?: number[]
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  description?: string | null
+  /** Who should this policy cover */
+  employee_category: PostApiV1HrmsRequisitionPoliciesBodyEmployeeCategory
+  /**
+   * Expense policy settings (policy_type = expense)
+   * @nullable
+   */
+  expense?: PostApiV1HrmsRequisitionPoliciesBodyExpense
+  is_accrued?: PostApiV1HrmsRequisitionPoliciesBodyIsAccrued
+  is_active?: PostApiV1HrmsRequisitionPoliciesBodyIsActive
+  is_prorated?: PostApiV1HrmsRequisitionPoliciesBodyIsProrated
+  is_splittable?: PostApiV1HrmsRequisitionPoliciesBodyIsSplittable
+  is_visible_to_all?: PostApiV1HrmsRequisitionPoliciesBodyIsVisibleToAll
+  /** Policy metadata (key / value pairs) */
+  metadata?: PostApiV1HrmsRequisitionPoliciesBodyMetadataItem[]
+  /** Eligible paygrades; amount (fixed) or min_amount / max_amount (range) for expense policies */
+  paygrades?: PostApiV1HrmsRequisitionPoliciesBodyPaygradesItem[]
+  policy_type: PostApiV1HrmsRequisitionPoliciesBodyPolicyType
+  /** Expense - file upload required during requests; Overtime - proof required */
+  require_proof?: PostApiV1HrmsRequisitionPoliciesBodyRequireProof
+  /**
+   * Service requisition settings (policy_type = service)
+   * @nullable
+   */
+  service?: PostApiV1HrmsRequisitionPoliciesBodyService
+  /** @maxLength 120 */
+  title: string
+  /** Set by the server from the logged-in user */
+  updated_by?: number
+}
+
 export type PostApiV1HrmsRequisitionPoliciesBodyExpenseShowBalanceToEmployee =
   (typeof PostApiV1HrmsRequisitionPoliciesBodyExpenseShowBalanceToEmployee)[keyof typeof PostApiV1HrmsRequisitionPoliciesBodyExpenseShowBalanceToEmployee]
 
@@ -3806,55 +3855,6 @@ export const PostApiV1HrmsRequisitionPoliciesBodyApplyAllDepartments = {
   NUMBER_0: 0,
   NUMBER_1: 1,
 } as const
-
-export type PostApiV1HrmsRequisitionPoliciesBody = {
-  /** 1 = every department (department_ids is ignored) */
-  apply_all_departments?: PostApiV1HrmsRequisitionPoliciesBodyApplyAllDepartments
-  /** 1 = every paygrade is eligible (paygrades is ignored) */
-  apply_all_paygrades?: PostApiV1HrmsRequisitionPoliciesBodyApplyAllPaygrades
-  /** Approval workflow (workflow master) */
-  approval_workflow_id: number
-  /** Set by the server from the logged-in user */
-  created_by?: number
-  /** Expense - currencies attached to the policy */
-  currency_ids?: number[]
-  /** Service requisition form fields (in display order) */
-  custom_fields?: PostApiV1HrmsRequisitionPoliciesBodyCustomFieldsItem[]
-  department_ids?: number[]
-  /**
-   * @maxLength 500
-   * @nullable
-   */
-  description?: string | null
-  /** Who should this policy cover */
-  employee_category: PostApiV1HrmsRequisitionPoliciesBodyEmployeeCategory
-  /**
-   * Expense policy settings (policy_type = expense)
-   * @nullable
-   */
-  expense?: PostApiV1HrmsRequisitionPoliciesBodyExpense
-  is_accrued?: PostApiV1HrmsRequisitionPoliciesBodyIsAccrued
-  is_active?: PostApiV1HrmsRequisitionPoliciesBodyIsActive
-  is_prorated?: PostApiV1HrmsRequisitionPoliciesBodyIsProrated
-  is_splittable?: PostApiV1HrmsRequisitionPoliciesBodyIsSplittable
-  is_visible_to_all?: PostApiV1HrmsRequisitionPoliciesBodyIsVisibleToAll
-  /** Policy metadata (key / value pairs) */
-  metadata?: PostApiV1HrmsRequisitionPoliciesBodyMetadataItem[]
-  /** Eligible paygrades; amount (fixed) or min_amount / max_amount (range) for expense policies */
-  paygrades?: PostApiV1HrmsRequisitionPoliciesBodyPaygradesItem[]
-  policy_type: PostApiV1HrmsRequisitionPoliciesBodyPolicyType
-  /** Expense - file upload required during requests; Overtime - proof required */
-  require_proof?: PostApiV1HrmsRequisitionPoliciesBodyRequireProof
-  /**
-   * Service requisition settings (policy_type = service)
-   * @nullable
-   */
-  service?: PostApiV1HrmsRequisitionPoliciesBodyService
-  /** @maxLength 120 */
-  title: string
-  /** Set by the server from the logged-in user */
-  updated_by?: number
-}
 
 export type GetApiV1HrmsRequisitionPoliciesPolicyType =
   (typeof GetApiV1HrmsRequisitionPoliciesPolicyType)[keyof typeof GetApiV1HrmsRequisitionPoliciesPolicyType]
@@ -5774,6 +5774,14 @@ export type GetApiV1HrmsWorkDaysParams = {
   search?: string
 }
 
+export type GetApiV1HrmsEmployees200 = {
+  /** Total employees matching the filters */
+  count?: number
+  page?: number
+  pageSize?: number
+  rows?: GetApiV1HrmsEmployees200RowsItem[]
+}
+
 export type GetApiV1HrmsEmployees200RowsItemIsActive =
   (typeof GetApiV1HrmsEmployees200RowsItemIsActive)[keyof typeof GetApiV1HrmsEmployees200RowsItemIsActive]
 
@@ -5828,14 +5836,6 @@ export type GetApiV1HrmsEmployees200RowsItem = {
   phone_verified?: boolean
   /** @nullable */
   profile_image?: string | null
-}
-
-export type GetApiV1HrmsEmployees200 = {
-  /** Total employees matching the filters */
-  count?: number
-  page?: number
-  pageSize?: number
-  rows?: GetApiV1HrmsEmployees200RowsItem[]
 }
 
 export type GetApiV1HrmsEmployeesPhoneVerified =
@@ -6134,6 +6134,491 @@ export type PostApiV1HrmsAnnouncementsBody = {
   title: string
   /** Set by the server from the logged-in user */
   updated_by?: number
+}
+
+export type PostApiV1HrmsPerformanceMyAchievementsBodyDirection =
+  (typeof PostApiV1HrmsPerformanceMyAchievementsBodyDirection)[keyof typeof PostApiV1HrmsPerformanceMyAchievementsBodyDirection]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsPerformanceMyAchievementsBodyDirection = {
+  given: 'given',
+  received: 'received',
+} as const
+
+export type PostApiV1HrmsPerformanceMyAchievementsBody = {
+  badge?: string
+  category?: string
+  cycle_id: number
+  description?: string
+  direction: PostApiV1HrmsPerformanceMyAchievementsBodyDirection
+  employee_id?: number
+  title: string
+  [key: string]: unknown
+}
+
+export type PutApiV1HrmsPerformanceMyObjectivesIdBody = {
+  actual?: number
+  progress?: string
+  self_comment?: string
+  /** @nullable */
+  self_rating?: number | null
+  title?: string
+  weight?: number
+  [key: string]: unknown
+}
+
+export type PostApiV1HrmsPerformanceMyObjectivesDuplicateBody = {
+  from_cycle_id: number
+  to_cycle_id: number
+}
+
+export type PostApiV1HrmsPerformanceMyObjectivesSubmitBody = {
+  cycle_id: number
+}
+
+export type PostApiV1HrmsPerformanceMyObjectivesBodyState =
+  (typeof PostApiV1HrmsPerformanceMyObjectivesBodyState)[keyof typeof PostApiV1HrmsPerformanceMyObjectivesBodyState]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsPerformanceMyObjectivesBodyState = {
+  draft: 'draft',
+  pending: 'pending',
+} as const
+
+export type PostApiV1HrmsPerformanceMyObjectivesBodyItemsItem = {
+  [key: string]: unknown
+}
+
+export type PostApiV1HrmsPerformanceMyObjectivesBody = {
+  items: PostApiV1HrmsPerformanceMyObjectivesBodyItemsItem[]
+  state?: PostApiV1HrmsPerformanceMyObjectivesBodyState
+}
+
+export type PostApiV1HrmsPerformanceBulkActionsBodyErrorsItem = {
+  [key: string]: unknown
+}
+
+export type PostApiV1HrmsPerformanceBulkActionsBody = {
+  action_type: string
+  errors: PostApiV1HrmsPerformanceBulkActionsBodyErrorsItem[]
+}
+
+export type PutApiV1HrmsPerformanceObjectiveRequestsStatusBodyStatus =
+  (typeof PutApiV1HrmsPerformanceObjectiveRequestsStatusBodyStatus)[keyof typeof PutApiV1HrmsPerformanceObjectiveRequestsStatusBodyStatus]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsPerformanceObjectiveRequestsStatusBodyStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  DECLINED: 'DECLINED',
+} as const
+
+export type PutApiV1HrmsPerformanceObjectiveRequestsStatusBody = {
+  id: string
+  status: PutApiV1HrmsPerformanceObjectiveRequestsStatusBodyStatus
+}
+
+export type PostApiV1HrmsPerformanceScoresBodyRowsItem = {
+  [key: string]: unknown
+}
+
+export type PostApiV1HrmsPerformanceScoresBody = {
+  rows: PostApiV1HrmsPerformanceScoresBodyRowsItem[]
+}
+
+export type GetApiV1HrmsPerformanceScoresParams = {
+  cycle_id?: number
+  employee_id?: number
+}
+
+export type PutApiV1HrmsPerformanceReviewsIdBodyStatus =
+  (typeof PutApiV1HrmsPerformanceReviewsIdBodyStatus)[keyof typeof PutApiV1HrmsPerformanceReviewsIdBodyStatus]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsPerformanceReviewsIdBodyStatus = {
+  Not_started: 'Not started',
+  In_progress: 'In progress',
+  Completed: 'Completed',
+} as const
+
+export type PutApiV1HrmsPerformanceReviewsIdBody = {
+  reviewer?: string
+  /** @nullable */
+  score?: number | null
+  status?: PutApiV1HrmsPerformanceReviewsIdBodyStatus
+  [key: string]: unknown
+}
+
+export type PostApiV1HrmsPerformanceReviewsBody = {
+  cycle_id: number
+  employee_id: number
+  period: string
+  reviewer?: string
+  [key: string]: unknown
+}
+
+export type GetApiV1HrmsPerformanceReviewsParams = {
+  cycle_id?: number
+  employee_id?: number
+}
+
+export type PutApiV1HrmsPerformancePipsIdStatusBodyStatus =
+  (typeof PutApiV1HrmsPerformancePipsIdStatusBodyStatus)[keyof typeof PutApiV1HrmsPerformancePipsIdStatusBodyStatus]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsPerformancePipsIdStatusBodyStatus = {
+  Active: 'Active',
+  Completed: 'Completed',
+  Cancelled: 'Cancelled',
+} as const
+
+export type PutApiV1HrmsPerformancePipsIdStatusBody = {
+  status: PutApiV1HrmsPerformancePipsIdStatusBodyStatus
+}
+
+export type PostApiV1HrmsPerformancePipsBody = {
+  cycle_id: number
+  employee_id: number
+  end_date: string
+  goals?: string
+  reason: string
+  start_date: string
+  [key: string]: unknown
+}
+
+export type GetApiV1HrmsPerformancePipsParams = {
+  cycle_id?: number
+  employee_id?: number
+}
+
+export type PutApiV1HrmsPerformanceAchievementsIdStatusBodyStatus =
+  (typeof PutApiV1HrmsPerformanceAchievementsIdStatusBodyStatus)[keyof typeof PutApiV1HrmsPerformanceAchievementsIdStatusBodyStatus]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsPerformanceAchievementsIdStatusBodyStatus = {
+  Pending: 'Pending',
+  Verified: 'Verified',
+  Rejected: 'Rejected',
+} as const
+
+export type PutApiV1HrmsPerformanceAchievementsIdStatusBody = {
+  status: PutApiV1HrmsPerformanceAchievementsIdStatusBodyStatus
+}
+
+export type PostApiV1HrmsPerformanceAchievementsBody = {
+  badge?: string
+  category?: string
+  cycle_id: number
+  date?: string
+  description?: string
+  employee_id: number
+  [key: string]: unknown
+}
+
+export type GetApiV1HrmsPerformanceAchievementsParams = {
+  cycle_id?: number
+  employee_id?: number
+}
+
+export type PutApiV1HrmsPerformanceBacklogIdBody = {
+  active?: boolean
+  [key: string]: unknown
+}
+
+export type PostApiV1HrmsPerformanceBacklogBodyFramework =
+  (typeof PostApiV1HrmsPerformanceBacklogBodyFramework)[keyof typeof PostApiV1HrmsPerformanceBacklogBodyFramework]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsPerformanceBacklogBodyFramework = {
+  BSC: 'BSC',
+  OKR: 'OKR',
+} as const
+
+export type PostApiV1HrmsPerformanceBacklogBody = {
+  active?: boolean
+  description?: string
+  framework: PostApiV1HrmsPerformanceBacklogBodyFramework
+  kind: string
+  title: string
+  [key: string]: unknown
+}
+
+export type PutApiV1HrmsPerformanceObjectivesIdStatusBodyStatus =
+  (typeof PutApiV1HrmsPerformanceObjectivesIdStatusBodyStatus)[keyof typeof PutApiV1HrmsPerformanceObjectivesIdStatusBodyStatus]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsPerformanceObjectivesIdStatusBodyStatus = {
+  active: 'active',
+  draft: 'draft',
+} as const
+
+export type PutApiV1HrmsPerformanceObjectivesIdStatusBody = {
+  status: PutApiV1HrmsPerformanceObjectivesIdStatusBodyStatus
+}
+
+export type PostApiV1HrmsPerformanceObjectivesBodyRowsItem = {
+  [key: string]: unknown
+}
+
+export type PostApiV1HrmsPerformanceObjectivesBody = {
+  rows: PostApiV1HrmsPerformanceObjectivesBodyRowsItem[]
+}
+
+export type GetApiV1HrmsPerformanceObjectivesParams = {
+  cycle_id?: number
+  employee_id?: number
+}
+
+export type PutApiV1HrmsPerformanceSettingsBody = {
+  key: string
+  value: unknown
+}
+
+export type PutApiV1HrmsPerformanceCyclesIdBodyPeriodsItem = {
+  [key: string]: unknown
+}
+
+export type PutApiV1HrmsPerformanceCyclesIdBody = {
+  end_date?: string
+  is_archived?: boolean
+  is_setup_complete?: boolean
+  periods?: PutApiV1HrmsPerformanceCyclesIdBodyPeriodsItem[]
+  start_date?: string
+  title?: string
+  [key: string]: unknown
+}
+
+export type PostApiV1HrmsPerformanceCyclesBodyRatingTagsItem = {
+  [key: string]: unknown
+}
+
+export type PostApiV1HrmsPerformanceCyclesBodyPeriodsItem = {
+  [key: string]: unknown
+}
+
+export type PostApiV1HrmsPerformanceCyclesBodyArcMembersItem = {
+  [key: string]: unknown
+}
+
+export type PostApiV1HrmsPerformanceCyclesBody = {
+  appraisal_year?: number
+  arc_members?: PostApiV1HrmsPerformanceCyclesBodyArcMembersItem[]
+  description?: string
+  end_date: string
+  is_archived?: boolean
+  periods?: PostApiV1HrmsPerformanceCyclesBodyPeriodsItem[]
+  rating_tags?: PostApiV1HrmsPerformanceCyclesBodyRatingTagsItem[]
+  start_date: string
+  title: string
+  [key: string]: unknown
+}
+
+export type PutApiV1HrmsCompetencyMyTeamAssessmentsIdRatingsBodyItemsItem = {
+  comment?: string
+  competency_id: number
+  /**
+   * @minimum 1
+   * @maximum 5
+   */
+  rating: number
+}
+
+export type PutApiV1HrmsCompetencyMyTeamAssessmentsIdRatingsBody = {
+  items: PutApiV1HrmsCompetencyMyTeamAssessmentsIdRatingsBodyItemsItem[]
+}
+
+export type PostApiV1HrmsCompetencySavedAnalysesBody = {
+  employee_ids: number[]
+  /** @maxLength 120 */
+  title: string
+}
+
+export type GetApiV1HrmsCompetencyGapAnalysisParams = {
+  competency_id: number
+}
+
+export type GetApiV1HrmsCompetencyEmployeeAnalysisParams = {
+  employee_ids: string
+}
+
+export type PostApiV1HrmsCompetencyReviewRequestsIdDecisionBodyAction =
+  (typeof PostApiV1HrmsCompetencyReviewRequestsIdDecisionBodyAction)[keyof typeof PostApiV1HrmsCompetencyReviewRequestsIdDecisionBodyAction]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsCompetencyReviewRequestsIdDecisionBodyAction = {
+  approve: 'approve',
+  decline: 'decline',
+} as const
+
+export type PostApiV1HrmsCompetencyReviewRequestsIdDecisionBody = {
+  action: PostApiV1HrmsCompetencyReviewRequestsIdDecisionBodyAction
+  due_date?: string
+  note?: string
+}
+
+export type GetApiV1HrmsCompetencyReviewRequestsParams = {
+  page?: number
+  pageSize?: number
+  status?: string
+}
+
+export type PutApiV1HrmsCompetencyAssessmentsIdRatingsBodyItemsItem = {
+  comment?: string
+  competency_id: number
+  /**
+   * @minimum 1
+   * @maximum 5
+   */
+  rating: number
+}
+
+export type PutApiV1HrmsCompetencyAssessmentsIdRatingsBody = {
+  items: PutApiV1HrmsCompetencyAssessmentsIdRatingsBodyItemsItem[]
+}
+
+export type PostApiV1HrmsCompetencyAssessmentsBody = {
+  competency_ids?: number[]
+  due_date: string
+  employee_ids: number[]
+  note?: string
+}
+
+export type GetApiV1HrmsCompetencyAssessmentsSummaryParams = {
+  employee_ids: string
+}
+
+export type GetApiV1HrmsCompetencyRoleUploadsParams = {
+  page?: number
+  pageSize?: number
+}
+
+export type PostApiV1HrmsCompetencyRoleCompetenciesBulkUploadBodyRowsItem = {
+  competency?: string
+  days?: string
+  level?: string
+  severity?: string
+}
+
+export type PostApiV1HrmsCompetencyRoleCompetenciesBulkUploadBody = {
+  department_id: number
+  dry_run?: boolean
+  file_name: string
+  job_role_id: number
+  rows: PostApiV1HrmsCompetencyRoleCompetenciesBulkUploadBodyRowsItem[]
+}
+
+export type GetApiV1HrmsCompetencyRoleCompetenciesParams = {
+  department_id: number
+  job_role_id: number
+}
+
+export type GetApiV1HrmsCompetencyBulkActionsParams = {
+  page?: number
+  pageSize?: number
+}
+
+export type PutApiV1HrmsCompetencySettingsBody = {
+  /**
+   * @minimum 0
+   * @maximum 3
+   */
+  decimals: number
+  /**
+   * @minimum 0
+   * @maximum 100
+   */
+  manager_share: number
+  weighted: boolean
+}
+
+export type PutApiV1HrmsCompetencyCompetenciesIdBody = {
+  category_id: number
+  description?: string
+  /** @maxLength 120 */
+  name: string
+  /** Percent, used when weights are switched on */
+  weight?: number
+}
+
+export type PutApiV1HrmsCompetencyCompetenciesStatusBodyIsActive =
+  (typeof PutApiV1HrmsCompetencyCompetenciesStatusBodyIsActive)[keyof typeof PutApiV1HrmsCompetencyCompetenciesStatusBodyIsActive]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsCompetencyCompetenciesStatusBodyIsActive = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PutApiV1HrmsCompetencyCompetenciesStatusBody = {
+  ids: number[]
+  is_active: PutApiV1HrmsCompetencyCompetenciesStatusBodyIsActive
+}
+
+export type PostApiV1HrmsCompetencyCompetenciesBulkUploadBodyRowsItem = {
+  category?: string
+  competency?: string
+  description?: string
+}
+
+export type PostApiV1HrmsCompetencyCompetenciesBulkUploadBody = {
+  dry_run?: boolean
+  rows: PostApiV1HrmsCompetencyCompetenciesBulkUploadBodyRowsItem[]
+}
+
+export type PostApiV1HrmsCompetencyCompetenciesBody = {
+  category_id: number
+  description?: string
+  /** @maxLength 120 */
+  name: string
+  /** Percent, used when weights are switched on */
+  weight?: number
+}
+
+export type PutApiV1HrmsCompetencyCategoriesIdBody = {
+  /** @maxLength 1000 */
+  description: string
+  /** @maxLength 120 */
+  title: string
+}
+
+export type PutApiV1HrmsCompetencyCategoriesStatusBodyIsActive =
+  (typeof PutApiV1HrmsCompetencyCategoriesStatusBodyIsActive)[keyof typeof PutApiV1HrmsCompetencyCategoriesStatusBodyIsActive]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsCompetencyCategoriesStatusBodyIsActive = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PutApiV1HrmsCompetencyCategoriesStatusBody = {
+  ids: number[]
+  is_active: PutApiV1HrmsCompetencyCategoriesStatusBodyIsActive
+}
+
+export type PostApiV1HrmsCompetencyCategoriesBody = {
+  /** @maxLength 1000 */
+  description: string
+  /** @maxLength 120 */
+  title: string
+}
+
+export type PutApiV1HrmsCompetencyMyAssessmentsIdRatingsBodyItemsItem = {
+  comment?: string
+  competency_id: number
+  /**
+   * @minimum 1
+   * @maximum 5
+   */
+  rating: number
+}
+
+export type PutApiV1HrmsCompetencyMyAssessmentsIdRatingsBody = {
+  items: PutApiV1HrmsCompetencyMyAssessmentsIdRatingsBodyItemsItem[]
+}
+
+export type PostApiV1HrmsCompetencyMyReviewRequestsBody = {
+  competency_ids: number[]
+  note?: string
 }
 
 export type PutApiV1HrmsDisciplinaryLetterTemplatesIdBody = {
@@ -6667,23 +7152,6 @@ export type PostApiV1HrmsExitPoliciesBodyPaygradesItem = {
   pay_in_lieu_of_notice?: boolean
 }
 
-export type PostApiV1HrmsExitPoliciesBody = {
-  allow_cash_leave_balance?: boolean
-  apply_all_paygrades: boolean
-  attach_benefits?: boolean
-  /** @nullable */
-  certificate_template_id?: number | null
-  /** @nullable */
-  description?: string | null
-  employee_category: PostApiV1HrmsExitPoliciesBodyEmployeeCategory
-  exit_mode_id: number
-  initiators: PostApiV1HrmsExitPoliciesBodyInitiatorsItem[]
-  paygrades?: PostApiV1HrmsExitPoliciesBodyPaygradesItem[]
-  prorate_annual_allowance?: boolean
-  send_certificate_of_service?: boolean
-  title: string
-}
-
 export type PostApiV1HrmsExitPoliciesBodyInitiatorsItemInitiatorType =
   (typeof PostApiV1HrmsExitPoliciesBodyInitiatorsItemInitiatorType)[keyof typeof PostApiV1HrmsExitPoliciesBodyInitiatorsItemInitiatorType]
 
@@ -6721,6 +7189,23 @@ export const PostApiV1HrmsExitPoliciesBodyEmployeeCategory = {
   unconfirmed: 'unconfirmed',
   both: 'both',
 } as const
+
+export type PostApiV1HrmsExitPoliciesBody = {
+  allow_cash_leave_balance?: boolean
+  apply_all_paygrades: boolean
+  attach_benefits?: boolean
+  /** @nullable */
+  certificate_template_id?: number | null
+  /** @nullable */
+  description?: string | null
+  employee_category: PostApiV1HrmsExitPoliciesBodyEmployeeCategory
+  exit_mode_id: number
+  initiators: PostApiV1HrmsExitPoliciesBodyInitiatorsItem[]
+  paygrades?: PostApiV1HrmsExitPoliciesBodyPaygradesItem[]
+  prorate_annual_allowance?: boolean
+  send_certificate_of_service?: boolean
+  title: string
+}
 
 export type GetApiV1HrmsExitPoliciesParams = {
   page?: number
@@ -7463,6 +7948,19 @@ export type PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBody = {
   updated_by?: number
 }
 
+export type PostApiV1HrmsSurveysIdAdministrationsBody = {
+  /** Set by the server from the logged-in user */
+  created_by?: number
+  end_date: string
+  /** Should this administration be anonymous? 1 = yes, 0 = no */
+  is_anonymous?: PostApiV1HrmsSurveysIdAdministrationsBodyIsAnonymous
+  /** everyone = all employees, selected = only the participants listed */
+  participant_type: PostApiV1HrmsSurveysIdAdministrationsBodyParticipantType
+  /** Required when participant_type is selected. Stored in hr_audience_targets (owner_type survey_administrations). */
+  participants?: PostApiV1HrmsSurveysIdAdministrationsBodyParticipantsItem[]
+  start_date: string
+}
+
 export type PostApiV1HrmsSurveysIdAdministrationsBodyParticipantsItemTargetType =
   (typeof PostApiV1HrmsSurveysIdAdministrationsBodyParticipantsItemTargetType)[keyof typeof PostApiV1HrmsSurveysIdAdministrationsBodyParticipantsItemTargetType]
 
@@ -7506,19 +8004,6 @@ export const PostApiV1HrmsSurveysIdAdministrationsBodyIsAnonymous = {
   NUMBER_0: 0,
   NUMBER_1: 1,
 } as const
-
-export type PostApiV1HrmsSurveysIdAdministrationsBody = {
-  /** Set by the server from the logged-in user */
-  created_by?: number
-  end_date: string
-  /** Should this administration be anonymous? 1 = yes, 0 = no */
-  is_anonymous?: PostApiV1HrmsSurveysIdAdministrationsBodyIsAnonymous
-  /** everyone = all employees, selected = only the participants listed */
-  participant_type: PostApiV1HrmsSurveysIdAdministrationsBodyParticipantType
-  /** Required when participant_type is selected. Stored in hr_audience_targets (owner_type survey_administrations). */
-  participants?: PostApiV1HrmsSurveysIdAdministrationsBodyParticipantsItem[]
-  start_date: string
-}
 
 /**
  * Only active surveys are shown to employees. Adding an administration to a draft survey makes it active; a closed survey cannot be administered.
@@ -8261,6 +8746,11 @@ export type PutApiV1FinalSettlementIdBody = {
   updated_by?: number
 }
 
+export type PostApiV1FinalSettlementCalculate200 = {
+  data?: PostApiV1FinalSettlementCalculate200Data
+  success?: boolean
+}
+
 export type PostApiV1FinalSettlementCalculate200DataSettlement = {
   [key: string]: unknown
 }
@@ -8316,11 +8806,6 @@ export type PostApiV1FinalSettlementCalculate200Data = {
   worked_days_pay?: number
   /** Number of days worked in the final settlement month. */
   working_days_month?: number
-}
-
-export type PostApiV1FinalSettlementCalculate200 = {
-  data?: PostApiV1FinalSettlementCalculate200Data
-  success?: boolean
 }
 
 export type PostApiV1FinalSettlementCalculateBody = {
@@ -9476,42 +9961,6 @@ export type PutApiV1LeaveRequestIdBodyApproverItem = {
   leave_req_id?: number
 }
 
-export type PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor =
-  (typeof PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor)[keyof typeof PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor]
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
-export const PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor = {
-  Self: 'Self',
-  Family: 'Family',
-  Both: 'Both',
-} as const
-
-export type PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy =
-  (typeof PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy)[keyof typeof PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy]
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
-export const PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy = {
-  Company: 'Company',
-  Own: 'Own',
-} as const
-
-export type PutApiV1LeaveRequestIdBodyAirTicketDetailsItem = {
-  /** ID of airlines for refrence */
-  airline_id?: number
-  /** Entitled Sector */
-  entitled_sector?: string
-  /** Number of tickets */
-  entitled_tickets?: number
-  /** ID of leave request for refrence */
-  leave_req_id?: number
-  /** ID of passage for refrence */
-  passage?: number
-  /** Shortage Days */
-  shortage_days?: number
-  ticket_by?: PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy
-  ticket_for?: PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor
-}
-
 export type PutApiV1LeaveRequestIdBody = {
   /** Boolean Value */
   air_ticket?: boolean
@@ -9567,6 +10016,42 @@ export type PutApiV1LeaveRequestIdBody = {
   total_days?: number
   updated_at?: string
   updated_by?: number
+}
+
+export type PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor =
+  (typeof PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor)[keyof typeof PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor = {
+  Self: 'Self',
+  Family: 'Family',
+  Both: 'Both',
+} as const
+
+export type PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy =
+  (typeof PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy)[keyof typeof PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy = {
+  Company: 'Company',
+  Own: 'Own',
+} as const
+
+export type PutApiV1LeaveRequestIdBodyAirTicketDetailsItem = {
+  /** ID of airlines for refrence */
+  airline_id?: number
+  /** Entitled Sector */
+  entitled_sector?: string
+  /** Number of tickets */
+  entitled_tickets?: number
+  /** ID of leave request for refrence */
+  leave_req_id?: number
+  /** ID of passage for refrence */
+  passage?: number
+  /** Shortage Days */
+  shortage_days?: number
+  ticket_by?: PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy
+  ticket_for?: PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor
 }
 
 export type GetApiV1LeaveRequestParams = {

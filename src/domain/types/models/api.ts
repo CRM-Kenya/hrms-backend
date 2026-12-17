@@ -44,6 +44,13 @@ import type {
   GetApiV1HrmsAuditLogsActions200Item,
   GetApiV1HrmsAuditLogsExportParams,
   GetApiV1HrmsAuditLogsParams,
+  GetApiV1HrmsCompetencyAssessmentsSummaryParams,
+  GetApiV1HrmsCompetencyBulkActionsParams,
+  GetApiV1HrmsCompetencyEmployeeAnalysisParams,
+  GetApiV1HrmsCompetencyGapAnalysisParams,
+  GetApiV1HrmsCompetencyReviewRequestsParams,
+  GetApiV1HrmsCompetencyRoleCompetenciesParams,
+  GetApiV1HrmsCompetencyRoleUploadsParams,
   GetApiV1HrmsContractTypesParams,
   GetApiV1HrmsDisciplinaryAppealsParams,
   GetApiV1HrmsDisciplinaryCasesParams,
@@ -95,6 +102,11 @@ import type {
   GetApiV1HrmsLeaveReservedDaysParams,
   GetApiV1HrmsLeaveResumptionRequestsParams,
   GetApiV1HrmsMySurveysParams,
+  GetApiV1HrmsPerformanceAchievementsParams,
+  GetApiV1HrmsPerformanceObjectivesParams,
+  GetApiV1HrmsPerformancePipsParams,
+  GetApiV1HrmsPerformanceReviewsParams,
+  GetApiV1HrmsPerformanceScoresParams,
   GetApiV1HrmsPromotionsOverviewParams,
   GetApiV1HrmsPromotionsParams,
   GetApiV1HrmsRequisitionDashboardParams,
@@ -151,6 +163,14 @@ import type {
   PostApiV1HrmsAdminAccessAdminsEmployeeIdCopyBody,
   PostApiV1HrmsAdminAccessBody,
   PostApiV1HrmsAnnouncementsBody,
+  PostApiV1HrmsCompetencyAssessmentsBody,
+  PostApiV1HrmsCompetencyCategoriesBody,
+  PostApiV1HrmsCompetencyCompetenciesBody,
+  PostApiV1HrmsCompetencyCompetenciesBulkUploadBody,
+  PostApiV1HrmsCompetencyMyReviewRequestsBody,
+  PostApiV1HrmsCompetencyReviewRequestsIdDecisionBody,
+  PostApiV1HrmsCompetencyRoleCompetenciesBulkUploadBody,
+  PostApiV1HrmsCompetencySavedAnalysesBody,
   PostApiV1HrmsContractTypesBody,
   PostApiV1HrmsDisciplinaryAdminsBody,
   PostApiV1HrmsDisciplinaryAppealsIdDecisionBody,
@@ -228,6 +248,18 @@ import type {
   PostApiV1HrmsLeavePublicHolidaysBody,
   PostApiV1HrmsLeaveReservedDaysBody,
   PostApiV1HrmsLeaveReservedDaysBulkActionBody,
+  PostApiV1HrmsPerformanceAchievementsBody,
+  PostApiV1HrmsPerformanceBacklogBody,
+  PostApiV1HrmsPerformanceBulkActionsBody,
+  PostApiV1HrmsPerformanceCyclesBody,
+  PostApiV1HrmsPerformanceMyAchievementsBody,
+  PostApiV1HrmsPerformanceMyObjectivesBody,
+  PostApiV1HrmsPerformanceMyObjectivesDuplicateBody,
+  PostApiV1HrmsPerformanceMyObjectivesSubmitBody,
+  PostApiV1HrmsPerformanceObjectivesBody,
+  PostApiV1HrmsPerformancePipsBody,
+  PostApiV1HrmsPerformanceReviewsBody,
+  PostApiV1HrmsPerformanceScoresBody,
   PostApiV1HrmsPromotionsBody,
   PostApiV1HrmsPromotionsBulkUploadBody,
   PostApiV1HrmsPromotionsBulkUploadParams,
@@ -275,6 +307,14 @@ import type {
   PutApiV1HrmsAdminAccessAdminsEmployeeIdBody,
   PutApiV1HrmsAdminAccessIdBody,
   PutApiV1HrmsAnnouncementsIdBody,
+  PutApiV1HrmsCompetencyAssessmentsIdRatingsBody,
+  PutApiV1HrmsCompetencyCategoriesIdBody,
+  PutApiV1HrmsCompetencyCategoriesStatusBody,
+  PutApiV1HrmsCompetencyCompetenciesIdBody,
+  PutApiV1HrmsCompetencyCompetenciesStatusBody,
+  PutApiV1HrmsCompetencyMyAssessmentsIdRatingsBody,
+  PutApiV1HrmsCompetencyMyTeamAssessmentsIdRatingsBody,
+  PutApiV1HrmsCompetencySettingsBody,
   PutApiV1HrmsContractTypesIdBody,
   PutApiV1HrmsDisciplinaryCasesIdBody,
   PutApiV1HrmsDisciplinaryCategoriesIdBody,
@@ -331,6 +371,15 @@ import type {
   PutApiV1HrmsLeaveResumptionRequestsIdBody,
   PutApiV1HrmsLeaveSettingsBody,
   PutApiV1HrmsMySurveysIdAnswersBody,
+  PutApiV1HrmsPerformanceAchievementsIdStatusBody,
+  PutApiV1HrmsPerformanceBacklogIdBody,
+  PutApiV1HrmsPerformanceCyclesIdBody,
+  PutApiV1HrmsPerformanceMyObjectivesIdBody,
+  PutApiV1HrmsPerformanceObjectiveRequestsStatusBody,
+  PutApiV1HrmsPerformanceObjectivesIdStatusBody,
+  PutApiV1HrmsPerformancePipsIdStatusBody,
+  PutApiV1HrmsPerformanceReviewsIdBody,
+  PutApiV1HrmsPerformanceSettingsBody,
   PutApiV1HrmsPromotionsSettingsBody,
   PutApiV1HrmsRequisitionMyRequestsIdRecallBody,
   PutApiV1HrmsRequisitionPoliciesIdBody,
@@ -4250,6 +4299,1218 @@ export const deleteApiV1HrmsDisciplinaryLetterTemplatesId = <
 ): Promise<TData> => {
   return axios.delete(
     `/api/v1/hrms/disciplinary/letter-templates/${id}`,
+    options,
+  )
+}
+
+/**
+ * Role competencies with the level expected, latest ratings, review requests, assessment history, open assessments to self-rate and the competencies that can be requested. Signed-in employee only.
+ * @summary My skills, ratings, review requests and assessments
+ */
+export const getApiV1HrmsCompetencyMy = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/competency/my`, options)
+}
+
+/**
+ * Choose competencies that are active and in an active category. Only one request can wait for HR at a time, and not while an assessment is open (409). Signed-in employee only.
+ * @summary Ask for a competency review
+ */
+export const postApiV1HrmsCompetencyMyReviewRequests = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsCompetencyMyReviewRequestsBody: PostApiV1HrmsCompetencyMyReviewRequestsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/competency/my/review-requests`,
+    postApiV1HrmsCompetencyMyReviewRequestsBody,
+    options,
+  )
+}
+
+/**
+ * Employee rating (1 to 5) per competency. Only the employee the assessment belongs to (404 otherwise). Signed-in employee only.
+ * @summary Rate myself in an open assessment
+ */
+export const putApiV1HrmsCompetencyMyAssessmentsIdRatings = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsCompetencyMyAssessmentsIdRatingsBody: PutApiV1HrmsCompetencyMyAssessmentsIdRatingsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/competency/my/assessments/${id}/ratings`,
+    putApiV1HrmsCompetencyMyAssessmentsIdRatingsBody,
+    options,
+  )
+}
+
+/**
+ * All categories with the number of competencies in each. HR only.
+ * @summary Competency categories
+ */
+export const getApiV1HrmsCompetencyCategories = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/competency/categories`, options)
+}
+
+/**
+ * The name must be unique (409). HR only.
+ * @summary Add a category
+ */
+export const postApiV1HrmsCompetencyCategories = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsCompetencyCategoriesBody: PostApiV1HrmsCompetencyCategoriesBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/competency/categories`,
+    postApiV1HrmsCompetencyCategoriesBody,
+    options,
+  )
+}
+
+/**
+ * Several at once are written to Bulk Activity. HR only.
+ * @summary Activate or deactivate categories
+ */
+export const putApiV1HrmsCompetencyCategoriesStatus = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  putApiV1HrmsCompetencyCategoriesStatusBody: PutApiV1HrmsCompetencyCategoriesStatusBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/competency/categories/status`,
+    putApiV1HrmsCompetencyCategoriesStatusBody,
+    options,
+  )
+}
+
+/**
+ * The name must be unique (409). HR only.
+ * @summary Edit a category
+ */
+export const putApiV1HrmsCompetencyCategoriesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsCompetencyCategoriesIdBody: PutApiV1HrmsCompetencyCategoriesIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/competency/categories/${id}`,
+    putApiV1HrmsCompetencyCategoriesIdBody,
+    options,
+  )
+}
+
+/**
+ * Only a category without competencies (409 otherwise). HR only.
+ * @summary Delete a category
+ */
+export const deleteApiV1HrmsCompetencyCategoriesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/competency/categories/${id}`, options)
+}
+
+/**
+ * Every competency, active or not. HR only.
+ * @summary Competency library
+ */
+export const getApiV1HrmsCompetencyCompetencies = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/competency/competencies`, options)
+}
+
+/**
+ * The name must be unique (409). The category must exist. HR only.
+ * @summary Add a competency
+ */
+export const postApiV1HrmsCompetencyCompetencies = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsCompetencyCompetenciesBody: PostApiV1HrmsCompetencyCompetenciesBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/competency/competencies`,
+    postApiV1HrmsCompetencyCompetenciesBody,
+    options,
+  )
+}
+
+/**
+ * Rows are read from the CSV by the screen. dry_run only checks them and returns the same result without saving. HR only.
+ * @summary Check or upload competencies from a file
+ */
+export const postApiV1HrmsCompetencyCompetenciesBulkUpload = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsCompetencyCompetenciesBulkUploadBody: PostApiV1HrmsCompetencyCompetenciesBulkUploadBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/competency/competencies/bulk-upload`,
+    postApiV1HrmsCompetencyCompetenciesBulkUploadBody,
+    options,
+  )
+}
+
+/**
+ * Several at once are written to Bulk Activity. HR only.
+ * @summary Activate or deactivate competencies
+ */
+export const putApiV1HrmsCompetencyCompetenciesStatus = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  putApiV1HrmsCompetencyCompetenciesStatusBody: PutApiV1HrmsCompetencyCompetenciesStatusBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/competency/competencies/status`,
+    putApiV1HrmsCompetencyCompetenciesStatusBody,
+    options,
+  )
+}
+
+/**
+ * The name must be unique (409). HR only.
+ * @summary Edit a competency
+ */
+export const putApiV1HrmsCompetencyCompetenciesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsCompetencyCompetenciesIdBody: PutApiV1HrmsCompetencyCompetenciesIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/competency/competencies/${id}`,
+    putApiV1HrmsCompetencyCompetenciesIdBody,
+    options,
+  )
+}
+
+/**
+ * Only one that is not part of a job role or an assessment (409 otherwise). HR only.
+ * @summary Delete a competency
+ */
+export const deleteApiV1HrmsCompetencyCompetenciesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/competency/competencies/${id}`, options)
+}
+
+/**
+ * Weights on or off, line manager share of the final score and decimal places. HR only.
+ * @summary Competency settings
+ */
+export const getApiV1HrmsCompetencySettings = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/competency/settings`, options)
+}
+
+/**
+ * Manager share is 0 to 100; the employee share is the rest. HR only.
+ * @summary Save the competency settings
+ */
+export const putApiV1HrmsCompetencySettings = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  putApiV1HrmsCompetencySettingsBody: PutApiV1HrmsCompetencySettingsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/competency/settings`,
+    putApiV1HrmsCompetencySettingsBody,
+    options,
+  )
+}
+
+/**
+ * Every change made to many records at once. HR only.
+ * @summary Bulk Activity
+ */
+export const getApiV1HrmsCompetencyBulkActions = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsCompetencyBulkActionsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/competency/bulk-actions`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * The level, severity and days to acquire each one. HR only.
+ * @summary Competencies set up for a job role
+ */
+export const getApiV1HrmsCompetencyRoleCompetencies = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params: GetApiV1HrmsCompetencyRoleCompetenciesParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/competency/role-competencies`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * The job role must belong to the department. Rows add or update the competencies of the role. dry_run only checks. HR only.
+ * @summary Check or upload the competencies of a job role
+ */
+export const postApiV1HrmsCompetencyRoleCompetenciesBulkUpload = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsCompetencyRoleCompetenciesBulkUploadBody: PostApiV1HrmsCompetencyRoleCompetenciesBulkUploadBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/competency/role-competencies/bulk-upload`,
+    postApiV1HrmsCompetencyRoleCompetenciesBulkUploadBody,
+    options,
+  )
+}
+
+/**
+ * Files uploaded, newest first. HR only.
+ * @summary Job role upload history
+ */
+export const getApiV1HrmsCompetencyRoleUploads = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsCompetencyRoleUploadsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/competency/role-uploads`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * For a page of employees: open assessments and the date of the last completed one. employee_ids is comma separated. HR only.
+ * @summary Open assessments of employees
+ */
+export const getApiV1HrmsCompetencyAssessmentsSummary = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params: GetApiV1HrmsCompetencyAssessmentsSummaryParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/competency/assessments/summary`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * The competencies of the employee's job role and their assessments with ratings. HR only.
+ * @summary Competencies and assessments of an employee
+ */
+export const getApiV1HrmsCompetencyAssessmentsEmployeeEmployeeId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  employeeId: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(
+    `/api/v1/hrms/competency/assessments/employee/${employeeId}`,
+    options,
+  )
+}
+
+/**
+ * Items with the expected level, both ratings and the final score. HR only.
+ * @summary Assessment details
+ */
+export const getApiV1HrmsCompetencyAssessmentsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/competency/assessments/${id}`, options)
+}
+
+/**
+ * One open assessment per employee. Employees who already have one, or whose job role has no competencies set up, are skipped and listed; the call fails (400) when nobody could be started. Several at once are written to Bulk Activity. HR only.
+ * @summary Start assessments
+ */
+export const postApiV1HrmsCompetencyAssessments = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsCompetencyAssessmentsBody: PostApiV1HrmsCompetencyAssessmentsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/competency/assessments`,
+    postApiV1HrmsCompetencyAssessmentsBody,
+    options,
+  )
+}
+
+/**
+ * HR enters the line manager rating (1 to 5) per competency of an open assessment. Not on the HR user's own assessment (400). HR only.
+ * @summary Rate as the line manager
+ */
+export const putApiV1HrmsCompetencyAssessmentsIdRatings = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsCompetencyAssessmentsIdRatingsBody: PutApiV1HrmsCompetencyAssessmentsIdRatingsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/competency/assessments/${id}/ratings`,
+    putApiV1HrmsCompetencyAssessmentsIdRatingsBody,
+    options,
+  )
+}
+
+/**
+ * Every competency needs a line manager rating (400). Final scores use the manager share and decimals of the settings, weights when switched on. HR only.
+ * @summary Complete an assessment
+ */
+export const postApiV1HrmsCompetencyAssessmentsIdComplete = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/competency/assessments/${id}/complete`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * Only an open assessment (409). HR only.
+ * @summary Cancel an open assessment
+ */
+export const postApiV1HrmsCompetencyAssessmentsIdCancel = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/competency/assessments/${id}/cancel`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * Requests employees sent from Self Service. HR only.
+ * @summary Review requests
+ */
+export const getApiV1HrmsCompetencyReviewRequests = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsCompetencyReviewRequestsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/competency/review-requests`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Approving starts an assessment of the requested competencies and needs due_date; the employee must have no open assessment (409). HR only.
+ * @summary Approve or decline a review request
+ */
+export const postApiV1HrmsCompetencyReviewRequestsIdDecision = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  postApiV1HrmsCompetencyReviewRequestsIdDecisionBody: PostApiV1HrmsCompetencyReviewRequestsIdDecisionBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/competency/review-requests/${id}/decision`,
+    postApiV1HrmsCompetencyReviewRequestsIdDecisionBody,
+    options,
+  )
+}
+
+/**
+ * Open assessments, average score and the latest score of every competency. employee_ids is comma separated. HR only.
+ * @summary Compare employees
+ */
+export const getApiV1HrmsCompetencyEmployeeAnalysis = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params: GetApiV1HrmsCompetencyEmployeeAnalysisParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/competency/employee-analysis`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Expected level against the latest score for every employee whose job role needs it. Positive gap = below the expected level. HR only.
+ * @summary Gap analysis of one competency
+ */
+export const getApiV1HrmsCompetencyGapAnalysis = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params: GetApiV1HrmsCompetencyGapAnalysisParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/competency/gap-analysis`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Chosen employees kept under a name. HR only.
+ * @summary Saved employee analyses
+ */
+export const getApiV1HrmsCompetencySavedAnalyses = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/competency/saved-analyses`, options)
+}
+
+/**
+ * Saving a name that already exists replaces its employees. HR only.
+ * @summary Save an employee analysis
+ */
+export const postApiV1HrmsCompetencySavedAnalyses = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsCompetencySavedAnalysesBody: PostApiV1HrmsCompetencySavedAnalysesBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/competency/saved-analyses`,
+    postApiV1HrmsCompetencySavedAnalysesBody,
+    options,
+  )
+}
+
+/**
+ * HR only.
+ * @summary Delete a saved analysis
+ */
+export const deleteApiV1HrmsCompetencySavedAnalysesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/competency/saved-analyses/${id}`, options)
+}
+
+/**
+ * Assessments of the employees whose direct supervisor is the signed-in employee. team_count is 0 for everyone else. Signed-in employee only.
+ * @summary Assessments of my direct reports
+ */
+export const getApiV1HrmsCompetencyMyTeam = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/competency/my/team`, options)
+}
+
+/**
+ * Line manager rating (1 to 5) per competency of an open assessment. Only the direct supervisor of the employee (404 otherwise). Signed-in employee only.
+ * @summary Rate a direct report as the line manager
+ */
+export const putApiV1HrmsCompetencyMyTeamAssessmentsIdRatings = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsCompetencyMyTeamAssessmentsIdRatingsBody: PutApiV1HrmsCompetencyMyTeamAssessmentsIdRatingsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/competency/my/team/assessments/${id}/ratings`,
+    putApiV1HrmsCompetencyMyTeamAssessmentsIdRatingsBody,
+    options,
+  )
+}
+
+/**
+ * Every competency needs a line manager rating (400). Only the direct supervisor of the employee (404 otherwise). Signed-in employee only.
+ * @summary Complete a direct report's assessment
+ */
+export const postApiV1HrmsCompetencyMyTeamAssessmentsIdComplete = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/competency/my/team/assessments/${id}/complete`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * Every cycle with its periods, rating tags, committee and switches. Any signed-in employee.
+ * @summary Appraisal cycles
+ */
+export const getApiV1HrmsPerformanceCycles = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/performance/cycles`, options)
+}
+
+/**
+ * The record is kept as sent: title, start_date and end_date are required, the rest (periods, rating_tags, arc_members, switches) is stored with it. HR only.
+ * @summary Create an appraisal cycle
+ */
+export const postApiV1HrmsPerformanceCycles = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsPerformanceCyclesBody: PostApiV1HrmsPerformanceCyclesBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/performance/cycles`,
+    postApiV1HrmsPerformanceCyclesBody,
+    options,
+  )
+}
+
+/**
+ * Fields sent replace the stored ones (also used to archive a cycle or add a period). HR only.
+ * @summary Update an appraisal cycle
+ */
+export const putApiV1HrmsPerformanceCyclesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsPerformanceCyclesIdBody: PutApiV1HrmsPerformanceCyclesIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/performance/cycles/${id}`,
+    putApiV1HrmsPerformanceCyclesIdBody,
+    options,
+  )
+}
+
+/**
+ * Only a cycle without objectives, achievements, plans, reviews or scores (400 otherwise); archive it instead. HR only.
+ * @summary Delete an appraisal cycle
+ */
+export const deleteApiV1HrmsPerformanceCyclesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/performance/cycles/${id}`, options)
+}
+
+/**
+ * Every settings block (objectives, appraisal, scales, workflows, perspectives, categories, rewards ...) as one object keyed by name. Any signed-in employee.
+ * @summary Performance settings
+ */
+export const getApiV1HrmsPerformanceSettings = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/performance/settings`, options)
+}
+
+/**
+ * key is a lowercase name; value is the whole block. HR only.
+ * @summary Save one settings block
+ */
+export const putApiV1HrmsPerformanceSettings = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  putApiV1HrmsPerformanceSettingsBody: PutApiV1HrmsPerformanceSettingsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/performance/settings`,
+    putApiV1HrmsPerformanceSettingsBody,
+    options,
+  )
+}
+
+/**
+ * For an employee, pay group or job role. Optional cycle_id. HR only.
+ * @summary Objectives set up by HR
+ */
+export const getApiV1HrmsPerformanceObjectives = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsPerformanceObjectivesParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/performance/objectives`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Several rows at once (also used by the bulk upload). Each needs title, scope (employee, paygroup or jobrole) and owner. HR only.
+ * @summary Add objectives
+ */
+export const postApiV1HrmsPerformanceObjectives = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsPerformanceObjectivesBody: PostApiV1HrmsPerformanceObjectivesBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/performance/objectives`,
+    postApiV1HrmsPerformanceObjectivesBody,
+    options,
+  )
+}
+
+/**
+ * HR only.
+ * @summary Activate or move an objective to draft
+ */
+export const putApiV1HrmsPerformanceObjectivesIdStatus = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsPerformanceObjectivesIdStatusBody: PutApiV1HrmsPerformanceObjectivesIdStatusBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/performance/objectives/${id}/status`,
+    putApiV1HrmsPerformanceObjectivesIdStatusBody,
+    options,
+  )
+}
+
+/**
+ * HR only.
+ * @summary Delete an objective
+ */
+export const deleteApiV1HrmsPerformanceObjectivesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/performance/objectives/${id}`, options)
+}
+
+/**
+ * KPIs, OKRs, objectives and key results kept for later. HR only.
+ * @summary Objective backlog
+ */
+export const getApiV1HrmsPerformanceBacklog = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/performance/backlog`, options)
+}
+
+/**
+ * framework BSC or OKR, kind and title are required. HR only.
+ * @summary Add a backlog item
+ */
+export const postApiV1HrmsPerformanceBacklog = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsPerformanceBacklogBody: PostApiV1HrmsPerformanceBacklogBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/performance/backlog`,
+    postApiV1HrmsPerformanceBacklogBody,
+    options,
+  )
+}
+
+/**
+ * Mostly used to activate or deactivate. HR only.
+ * @summary Update a backlog item
+ */
+export const putApiV1HrmsPerformanceBacklogId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsPerformanceBacklogIdBody: PutApiV1HrmsPerformanceBacklogIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/performance/backlog/${id}`,
+    putApiV1HrmsPerformanceBacklogIdBody,
+    options,
+  )
+}
+
+/**
+ * HR only.
+ * @summary Delete a backlog item
+ */
+export const deleteApiV1HrmsPerformanceBacklogId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/performance/backlog/${id}`, options)
+}
+
+/**
+ * Records HR verifies. Optional cycle_id and employee_id. HR only.
+ * @summary Exceptional achievements
+ */
+export const getApiV1HrmsPerformanceAchievements = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsPerformanceAchievementsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/performance/achievements`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Created as Verified. The cycle and the employee must exist. HR only.
+ * @summary Record an achievement
+ */
+export const postApiV1HrmsPerformanceAchievements = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsPerformanceAchievementsBody: PostApiV1HrmsPerformanceAchievementsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/performance/achievements`,
+    postApiV1HrmsPerformanceAchievementsBody,
+    options,
+  )
+}
+
+/**
+ * HR only.
+ * @summary Verify or reject an achievement
+ */
+export const putApiV1HrmsPerformanceAchievementsIdStatus = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsPerformanceAchievementsIdStatusBody: PutApiV1HrmsPerformanceAchievementsIdStatusBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/performance/achievements/${id}/status`,
+    putApiV1HrmsPerformanceAchievementsIdStatusBody,
+    options,
+  )
+}
+
+/**
+ * HR only.
+ * @summary Delete an achievement
+ */
+export const deleteApiV1HrmsPerformanceAchievementsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/performance/achievements/${id}`, options)
+}
+
+/**
+ * Optional cycle_id and employee_id. HR only.
+ * @summary Performance improvement plans
+ */
+export const getApiV1HrmsPerformancePips = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsPerformancePipsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/performance/pips`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Created as Active. HR only.
+ * @summary Create an improvement plan
+ */
+export const postApiV1HrmsPerformancePips = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsPerformancePipsBody: PostApiV1HrmsPerformancePipsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/performance/pips`,
+    postApiV1HrmsPerformancePipsBody,
+    options,
+  )
+}
+
+/**
+ * HR only.
+ * @summary Complete, cancel or reopen a plan
+ */
+export const putApiV1HrmsPerformancePipsIdStatus = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsPerformancePipsIdStatusBody: PutApiV1HrmsPerformancePipsIdStatusBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/performance/pips/${id}/status`,
+    putApiV1HrmsPerformancePipsIdStatusBody,
+    options,
+  )
+}
+
+/**
+ * HR only.
+ * @summary Delete an improvement plan
+ */
+export const deleteApiV1HrmsPerformancePipsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/performance/pips/${id}`, options)
+}
+
+/**
+ * Optional cycle_id and employee_id. HR only.
+ * @summary Performance reviews
+ */
+export const getApiV1HrmsPerformanceReviews = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsPerformanceReviewsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/performance/reviews`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Created as Not started. HR only.
+ * @summary Create a review
+ */
+export const postApiV1HrmsPerformanceReviews = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsPerformanceReviewsBody: PostApiV1HrmsPerformanceReviewsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/performance/reviews`,
+    postApiV1HrmsPerformanceReviewsBody,
+    options,
+  )
+}
+
+/**
+ * status and score; a completed review carries its final score. HR only.
+ * @summary Start or complete a review
+ */
+export const putApiV1HrmsPerformanceReviewsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsPerformanceReviewsIdBody: PutApiV1HrmsPerformanceReviewsIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/performance/reviews/${id}`,
+    putApiV1HrmsPerformanceReviewsIdBody,
+    options,
+  )
+}
+
+/**
+ * HR only.
+ * @summary Delete a review
+ */
+export const deleteApiV1HrmsPerformanceReviewsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/performance/reviews/${id}`, options)
+}
+
+/**
+ * Optional cycle_id and employee_id. HR only.
+ * @summary Uploaded objective scores
+ */
+export const getApiV1HrmsPerformanceScores = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsPerformanceScoresParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/performance/scores`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Several rows at once (single entry or bulk upload). Each row names the employee by employee_id or employee_code, the objective and the score. HR only.
+ * @summary Add scores
+ */
+export const postApiV1HrmsPerformanceScores = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsPerformanceScoresBody: PostApiV1HrmsPerformanceScoresBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/performance/scores`,
+    postApiV1HrmsPerformanceScoresBody,
+    options,
+  )
+}
+
+/**
+ * HR only.
+ * @summary Delete a score
+ */
+export const deleteApiV1HrmsPerformanceScoresId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/performance/scores/${id}`, options)
+}
+
+/**
+ * Objectives employees sent for approval from Self Service, grouped by employee and cycle, with their perspectives. HR only.
+ * @summary Objective requests
+ */
+export const getApiV1HrmsPerformanceObjectiveRequests = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/performance/objective-requests`, options)
+}
+
+/**
+ * id is employee_id-cycle_id. Approved objectives become active for the employee. HR only.
+ * @summary Approve or decline an objective request
+ */
+export const putApiV1HrmsPerformanceObjectiveRequestsStatus = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  putApiV1HrmsPerformanceObjectiveRequestsStatusBody: PutApiV1HrmsPerformanceObjectiveRequestsStatusBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/performance/objective-requests/status`,
+    putApiV1HrmsPerformanceObjectiveRequestsStatusBody,
+    options,
+  )
+}
+
+/**
+ * The log of uploads and their errors, newest first. HR only.
+ * @summary Bulk activity
+ */
+export const getApiV1HrmsPerformanceBulkActions = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/performance/bulk-actions`, options)
+}
+
+/**
+ * HR only.
+ * @summary Log a bulk action
+ */
+export const postApiV1HrmsPerformanceBulkActions = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsPerformanceBulkActionsBody: PostApiV1HrmsPerformanceBulkActionsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/performance/bulk-actions`,
+    postApiV1HrmsPerformanceBulkActionsBody,
+    options,
+  )
+}
+
+/**
+ * The signed-in employee's objectives with their state (draft, pending, active, declined).
+ * @summary My objectives
+ */
+export const getApiV1HrmsPerformanceMyObjectives = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/performance/my/objectives`, options)
+}
+
+/**
+ * state is draft or pending (sent for approval). The cycle must exist.
+ * @summary Write objectives
+ */
+export const postApiV1HrmsPerformanceMyObjectives = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsPerformanceMyObjectivesBody: PostApiV1HrmsPerformanceMyObjectivesBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/performance/my/objectives`,
+    postApiV1HrmsPerformanceMyObjectivesBody,
+    options,
+  )
+}
+
+/**
+ * Draft and declined objectives of the cycle become pending (400 when there are none).
+ * @summary Send all my drafts for approval
+ */
+export const postApiV1HrmsPerformanceMyObjectivesSubmit = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsPerformanceMyObjectivesSubmitBody: PostApiV1HrmsPerformanceMyObjectivesSubmitBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/performance/my/objectives/submit`,
+    postApiV1HrmsPerformanceMyObjectivesSubmitBody,
+    options,
+  )
+}
+
+/**
+ * @summary Copy my objectives of another cycle as drafts
+ */
+export const postApiV1HrmsPerformanceMyObjectivesDuplicate = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsPerformanceMyObjectivesDuplicateBody: PostApiV1HrmsPerformanceMyObjectivesDuplicateBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/performance/my/objectives/duplicate`,
+    postApiV1HrmsPerformanceMyObjectivesDuplicateBody,
+    options,
+  )
+}
+
+/**
+ * Content can only change while it is a draft or declined; progress, actual and self rating stay open. Only the owner (404 otherwise).
+ * @summary Update one of my objectives
+ */
+export const putApiV1HrmsPerformanceMyObjectivesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsPerformanceMyObjectivesIdBody: PutApiV1HrmsPerformanceMyObjectivesIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/performance/my/objectives/${id}`,
+    putApiV1HrmsPerformanceMyObjectivesIdBody,
+    options,
+  )
+}
+
+/**
+ * Only a draft or declined one (400).
+ * @summary Delete one of my draft objectives
+ */
+export const deleteApiV1HrmsPerformanceMyObjectivesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/performance/my/objectives/${id}`, options)
+}
+
+/**
+ * Recognition I recorded for myself, gave to colleagues or received.
+ * @summary My achievements
+ */
+export const getApiV1HrmsPerformanceMyAchievements = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/performance/my/achievements`, options)
+}
+
+/**
+ * direction received records my own achievement; given recognises employee_id (not myself). HR verifies it later.
+ * @summary Record an achievement or recognise a colleague
+ */
+export const postApiV1HrmsPerformanceMyAchievements = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsPerformanceMyAchievementsBody: PostApiV1HrmsPerformanceMyAchievementsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/performance/my/achievements`,
+    postApiV1HrmsPerformanceMyAchievementsBody,
     options,
   )
 }
@@ -8328,6 +9589,156 @@ export type GetApiV1HrmsDisciplinaryLetterTemplatesIdResult =
 export type PutApiV1HrmsDisciplinaryLetterTemplatesIdResult =
   AxiosResponse<SuccessResponse>
 export type DeleteApiV1HrmsDisciplinaryLetterTemplatesIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsCompetencyMyResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsCompetencyMyReviewRequestsResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsCompetencyMyAssessmentsIdRatingsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsCompetencyCategoriesResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsCompetencyCategoriesResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsCompetencyCategoriesStatusResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsCompetencyCategoriesIdResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsCompetencyCategoriesIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsCompetencyCompetenciesResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsCompetencyCompetenciesResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsCompetencyCompetenciesBulkUploadResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsCompetencyCompetenciesStatusResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsCompetencyCompetenciesIdResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsCompetencyCompetenciesIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsCompetencySettingsResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsCompetencySettingsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsCompetencyBulkActionsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsCompetencyRoleCompetenciesResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsCompetencyRoleCompetenciesBulkUploadResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsCompetencyRoleUploadsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsCompetencyAssessmentsSummaryResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsCompetencyAssessmentsEmployeeEmployeeIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsCompetencyAssessmentsIdResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsCompetencyAssessmentsResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsCompetencyAssessmentsIdRatingsResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsCompetencyAssessmentsIdCompleteResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsCompetencyAssessmentsIdCancelResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsCompetencyReviewRequestsResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsCompetencyReviewRequestsIdDecisionResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsCompetencyEmployeeAnalysisResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsCompetencyGapAnalysisResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsCompetencySavedAnalysesResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsCompetencySavedAnalysesResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsCompetencySavedAnalysesIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsCompetencyMyTeamResult = AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsCompetencyMyTeamAssessmentsIdRatingsResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsCompetencyMyTeamAssessmentsIdCompleteResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformanceCyclesResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPerformanceCyclesResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsPerformanceCyclesIdResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsPerformanceCyclesIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformanceSettingsResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsPerformanceSettingsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformanceObjectivesResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPerformanceObjectivesResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsPerformanceObjectivesIdStatusResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsPerformanceObjectivesIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformanceBacklogResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPerformanceBacklogResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsPerformanceBacklogIdResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsPerformanceBacklogIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformanceAchievementsResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPerformanceAchievementsResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsPerformanceAchievementsIdStatusResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsPerformanceAchievementsIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformancePipsResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPerformancePipsResult = AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsPerformancePipsIdStatusResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsPerformancePipsIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformanceReviewsResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPerformanceReviewsResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsPerformanceReviewsIdResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsPerformanceReviewsIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformanceScoresResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPerformanceScoresResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsPerformanceScoresIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformanceObjectiveRequestsResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsPerformanceObjectiveRequestsStatusResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformanceBulkActionsResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPerformanceBulkActionsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformanceMyObjectivesResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPerformanceMyObjectivesResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPerformanceMyObjectivesSubmitResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPerformanceMyObjectivesDuplicateResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsPerformanceMyObjectivesIdResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsPerformanceMyObjectivesIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformanceMyAchievementsResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPerformanceMyAchievementsResult =
   AxiosResponse<SuccessResponse>
 export type PostApiV1HrmsAnnouncementsResult = AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsAnnouncementsResult = AxiosResponse<SuccessResponse>

@@ -1,0 +1,86 @@
+import { NextFunction, Request, Response, Router } from 'express'
+import { Transaction } from 'sequelize'
+import { validation } from '@/infrastructure/helpers/validator'
+import { requireHrAdmin as hr } from '@/application/utils/middlewares/requireHrAdmin'
+import { successResponse } from '@/infrastructure/helpers/response'
+import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
+import * as p from '@/application/useCase/hrms/performanceUseCase'
+import { runLeaveUseCase } from '../controller/hrms/leaveDeps'
+import * as s from '../validation/hrms/performanceSchema'
+
+const actorOf = (req: Request) => Number(req.user?.employee_id)
+const idOf = (req: Request) => Number(req.params.id)
+const numberOf = (v: unknown) => (v === undefined || v === '' ? undefined : Number(v))
+
+/** reads run without a transaction, so their queries can go in parallel */
+const read = (work: (req: Request) => Promise<unknown>) => async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    successResponse(res, StatusCodes.OK, await work(req))
+  } catch (error) {
+    next(error)
+  }
+}
+const write = (work: (req: Request, transaction: Transaction) => Promise<unknown>) => (req: Request, res: Response, next: NextFunction) =>
+  runLeaveUseCase(res, next, (t) => work(req, t))
+
+const routes = Router()
+const byId = validation(s.idSchema)
+const filterOf = (req: Request) => ({ cycle_id: numberOf(req.query.cycle_id), employee_id: numberOf(req.query.employee_id) })
+
+// readable by every signed-in employee (the cycles and the setup lists show on Self Service too)
+routes.get('/cycles', read(() => p.recordListUseCase('cycles')))
+routes.get('/settings', read(() => p.settingsListUseCase()))
+
+// Self Service (the signed-in employee only)
+routes.get('/my/objectives', read((req) => p.myObjectiveListUseCase(actorOf(req))))
+routes.post('/my/objectives', validation(s.myObjectivesSchema), write((req, t) => p.myObjectiveAddUseCase(req.body.items, req.body.state, actorOf(req), t)))
+routes.post('/my/objectives/submit', validation(s.submitSchema), write((req, t) => p.myObjectiveSubmitUseCase(req.body.cycle_id, actorOf(req), t)))
+routes.post('/my/objectives/duplicate', validation(s.duplicateSchema), write((req, t) => p.myObjectiveDuplicateUseCase(req.body.from_cycle_id, req.body.to_cycle_id, actorOf(req), t)))
+routes.put('/my/objectives/:id', validation(s.myObjectivePatchSchema), write((req, t) => p.myObjectiveUpdateUseCase(idOf(req), p.omit(req.body, ['id']), actorOf(req), t)))
+routes.delete('/my/objectives/:id', byId, write((req, t) => p.myObjectiveDeleteUseCase(idOf(req), actorOf(req), t)))
+routes.get('/my/achievements', read((req) => p.myAchievementListUseCase(actorOf(req))))
+routes.post('/my/achievements', validation(s.myAchievementSchema), write((req, t) => p.myAchievementAddUseCase(req.body, actorOf(req), t)))
+
+// HRMS > Performance (HR only)
+routes.post('/cycles', hr, validation(s.cycleSchema), write((req, t) => p.recordCreateUseCase('cycles', req.body, actorOf(req), t)))
+routes.put('/cycles/:id', hr, validation(s.cyclePatchSchema), write((req, t) => p.recordUpdateUseCase('cycles', idOf(req), req.body, actorOf(req), t)))
+routes.delete('/cycles/:id', hr, byId, write((req, t) => p.recordDeleteUseCase('cycles', idOf(req), t)))
+
+routes.put('/settings', hr, validation(s.keySchema), write((req, t) => p.settingSaveUseCase(req.body.key, req.body.value, actorOf(req), t)))
+
+routes.get('/objectives', hr, validation(s.listQuerySchema), read((req) => p.recordListUseCase('objectives', filterOf(req))))
+routes.post('/objectives', hr, validation(s.objectiveRowsSchema), write((req, t) => p.recordBulkCreateUseCase('objectives', req.body.rows, actorOf(req), t)))
+routes.put('/objectives/:id/status', hr, validation(s.objectiveStatusSchema), write((req, t) => p.recordUpdateUseCase('objectives', idOf(req), { status: req.body.status }, actorOf(req), t)))
+routes.delete('/objectives/:id', hr, byId, write((req, t) => p.recordDeleteUseCase('objectives', idOf(req), t)))
+
+routes.get('/backlog', hr, read(() => p.recordListUseCase('backlog')))
+routes.post('/backlog', hr, validation(s.backlogSchema), write((req, t) => p.recordCreateUseCase('backlog', { active: true, ...req.body }, actorOf(req), t)))
+routes.put('/backlog/:id', hr, validation(s.backlogPatchSchema), write((req, t) => p.recordUpdateUseCase('backlog', idOf(req), req.body, actorOf(req), t)))
+routes.delete('/backlog/:id', hr, byId, write((req, t) => p.recordDeleteUseCase('backlog', idOf(req), t)))
+
+routes.get('/achievements', hr, validation(s.listQuerySchema), read((req) => p.recordListUseCase('achievements', filterOf(req))))
+routes.post('/achievements', hr, validation(s.achievementSchema), write((req, t) => p.recordCreateUseCase('achievements', { status: 'Verified', ...req.body }, actorOf(req), t)))
+routes.put('/achievements/:id/status', hr, validation(s.achievementStatusSchema), write((req, t) => p.recordUpdateUseCase('achievements', idOf(req), { status: req.body.status }, actorOf(req), t)))
+routes.delete('/achievements/:id', hr, byId, write((req, t) => p.recordDeleteUseCase('achievements', idOf(req), t)))
+
+routes.get('/pips', hr, validation(s.listQuerySchema), read((req) => p.recordListUseCase('pips', filterOf(req))))
+routes.post('/pips', hr, validation(s.pipSchema), write((req, t) => p.recordCreateUseCase('pips', { status: 'Active', ...req.body }, actorOf(req), t)))
+routes.put('/pips/:id/status', hr, validation(s.pipStatusSchema), write((req, t) => p.recordUpdateUseCase('pips', idOf(req), { status: req.body.status }, actorOf(req), t)))
+routes.delete('/pips/:id', hr, byId, write((req, t) => p.recordDeleteUseCase('pips', idOf(req), t)))
+
+routes.get('/reviews', hr, validation(s.listQuerySchema), read((req) => p.recordListUseCase('reviews', filterOf(req))))
+routes.post('/reviews', hr, validation(s.reviewSchema), write((req, t) => p.recordCreateUseCase('reviews', { status: 'Not started', score: null, ...req.body }, actorOf(req), t)))
+routes.put('/reviews/:id', hr, validation(s.reviewPatchSchema), write((req, t) => p.recordUpdateUseCase('reviews', idOf(req), p.omit(req.body, ['id']), actorOf(req), t)))
+routes.delete('/reviews/:id', hr, byId, write((req, t) => p.recordDeleteUseCase('reviews', idOf(req), t)))
+
+routes.get('/scores', hr, validation(s.listQuerySchema), read((req) => p.recordListUseCase('scores', filterOf(req))))
+routes.post('/scores', hr, validation(s.scoreRowsSchema), write((req, t) => p.recordBulkCreateUseCase('scores', req.body.rows, actorOf(req), t)))
+routes.delete('/scores/:id', hr, byId, write((req, t) => p.recordDeleteUseCase('scores', idOf(req), t)))
+
+routes.get('/objective-requests', hr, read(() => p.objectiveRequestListUseCase()))
+routes.put('/objective-requests/status', hr, validation(s.requestStatusSchema), write((req, t) => p.objectiveRequestStatusUseCase(req.body.id, req.body.status, actorOf(req), t)))
+
+routes.get('/bulk-actions', hr, read(() => p.bulkActionListUseCase()))
+routes.post('/bulk-actions', hr, validation(s.bulkLogSchema), write((req, t) => p.bulkActionLogUseCase(req.body, actorOf(req), t)))
+
+export const performanceRoute = routes
