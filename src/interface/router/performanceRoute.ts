@@ -5,6 +5,8 @@ import { requireHrAdmin as hr } from '@/application/utils/middlewares/requireHrA
 import { successResponse } from '@/infrastructure/helpers/response'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
 import * as p from '@/application/useCase/hrms/performanceUseCase'
+import * as ev from '@/application/useCase/hrms/performanceEvaluationUseCase'
+import * as ap from '@/application/useCase/hrms/performanceAppraisalUseCase'
 import { runLeaveUseCase } from '../controller/hrms/leaveDeps'
 import * as s from '../validation/hrms/performanceSchema'
 
@@ -40,6 +42,22 @@ routes.put('/my/objectives/:id', validation(s.myObjectivePatchSchema), write((re
 routes.delete('/my/objectives/:id', byId, write((req, t) => p.myObjectiveDeleteUseCase(idOf(req), actorOf(req), t)))
 routes.get('/my/achievements', read((req) => p.myAchievementListUseCase(actorOf(req))))
 routes.post('/my/achievements', validation(s.myAchievementSchema), write((req, t) => p.myAchievementAddUseCase(req.body, actorOf(req), t)))
+
+routes.get('/my/pips', read((req) => ap.myPipListUseCase(actorOf(req))))
+routes.get('/my/reviews', read((req) => ap.myReviewListUseCase(actorOf(req))))
+routes.get('/my/appraisals', read((req) => ap.myAppraisalListUseCase(actorOf(req))))
+routes.post('/my/appraisals', validation(s.appraisalSubmitSchema), write((req, t) => ap.appraisalSubmitUseCase(Number(req.body.cycle_id), actorOf(req), t)))
+// direct supervisor (line manager)
+routes.get('/my/team/appraisals', read((req) => ap.teamAppraisalListUseCase(actorOf(req))))
+routes.put('/my/team/objectives/:id/rating', validation(s.teamRatingSchema), write((req, t) => ap.teamObjectiveRateUseCase(idOf(req), { rating: req.body.rating, comment: req.body.comment }, actorOf(req), t)))
+routes.post('/my/team/appraisals/:id/complete', validation(s.appraisalCompleteSchema), write((req, t) => ap.appraisalCompleteUseCase(idOf(req), { comment: req.body.comment, potential: req.body.potential }, actorOf(req), t)))
+
+routes.put('/my/team/appraisals/:id/potential', validation(s.potentialSchema), write((req, t) => ap.appraisalPotentialUseCase(idOf(req), req.body.potential, actorOf(req), t)))
+routes.post('/my/team/appraisals/:id/reroute', validation(s.rerouteSchema), write((req, t) => ap.appraisalRerouteUseCase(idOf(req), req.body.reviewer_id, actorOf(req), t)))
+routes.get('/my/evaluations', read((req) => ev.myEvaluationsUseCase(actorOf(req))))
+routes.post('/my/evaluations', validation(s.nominationSchema), write((req, t) => ev.myNominationUseCase(req.body, actorOf(req), t)))
+routes.put('/my/evaluations/:id', validation(s.evaluationCompleteSchema), write((req, t) => ev.evaluationCompleteUseCase(idOf(req), { rating: req.body.rating, comment: req.body.comment }, actorOf(req), t)))
+routes.put('/my/reviews/:id/complete', validation(s.reviewTaskSchema), write((req, t) => ev.reviewTaskCompleteUseCase(idOf(req), req.body.score, actorOf(req), t)))
 
 // HRMS > Performance (HR only)
 routes.post('/cycles', hr, validation(s.cycleSchema), write((req, t) => p.recordCreateUseCase('cycles', req.body, actorOf(req), t)))
@@ -82,5 +100,10 @@ routes.put('/objective-requests/status', hr, validation(s.requestStatusSchema), 
 
 routes.get('/bulk-actions', hr, read(() => p.bulkActionListUseCase()))
 routes.post('/bulk-actions', hr, validation(s.bulkLogSchema), write((req, t) => p.bulkActionLogUseCase(req.body, actorOf(req), t)))
+
+routes.get('/evaluations', hr, validation(s.cycleQuerySchema), read((req) => ev.evaluationListUseCase(numberOf(req.query.cycle_id))))
+routes.post('/evaluations', hr, validation(s.evaluationCreateSchema), write((req, t) => ev.evaluationCreateUseCase(req.body, actorOf(req), t)))
+routes.delete('/evaluations/:id', hr, byId, write((req, t) => ev.evaluationDeleteUseCase(idOf(req), t)))
+routes.get('/nine-box', hr, validation(s.nineBoxQuerySchema), read((req) => ev.nineBoxUseCase(Number(req.query.cycle_id))))
 
 export const performanceRoute = routes

@@ -103,6 +103,8 @@ import type {
   GetApiV1HrmsLeaveResumptionRequestsParams,
   GetApiV1HrmsMySurveysParams,
   GetApiV1HrmsPerformanceAchievementsParams,
+  GetApiV1HrmsPerformanceEvaluationsParams,
+  GetApiV1HrmsPerformanceNineBoxParams,
   GetApiV1HrmsPerformanceObjectivesParams,
   GetApiV1HrmsPerformancePipsParams,
   GetApiV1HrmsPerformanceReviewsParams,
@@ -252,10 +254,15 @@ import type {
   PostApiV1HrmsPerformanceBacklogBody,
   PostApiV1HrmsPerformanceBulkActionsBody,
   PostApiV1HrmsPerformanceCyclesBody,
+  PostApiV1HrmsPerformanceEvaluationsBody,
   PostApiV1HrmsPerformanceMyAchievementsBody,
+  PostApiV1HrmsPerformanceMyAppraisalsBody,
+  PostApiV1HrmsPerformanceMyEvaluationsBody,
   PostApiV1HrmsPerformanceMyObjectivesBody,
   PostApiV1HrmsPerformanceMyObjectivesDuplicateBody,
   PostApiV1HrmsPerformanceMyObjectivesSubmitBody,
+  PostApiV1HrmsPerformanceMyTeamAppraisalsIdCompleteBody,
+  PostApiV1HrmsPerformanceMyTeamAppraisalsIdRerouteBody,
   PostApiV1HrmsPerformanceObjectivesBody,
   PostApiV1HrmsPerformancePipsBody,
   PostApiV1HrmsPerformanceReviewsBody,
@@ -374,7 +381,11 @@ import type {
   PutApiV1HrmsPerformanceAchievementsIdStatusBody,
   PutApiV1HrmsPerformanceBacklogIdBody,
   PutApiV1HrmsPerformanceCyclesIdBody,
+  PutApiV1HrmsPerformanceMyEvaluationsIdBody,
   PutApiV1HrmsPerformanceMyObjectivesIdBody,
+  PutApiV1HrmsPerformanceMyReviewsIdCompleteBody,
+  PutApiV1HrmsPerformanceMyTeamAppraisalsIdPotentialBody,
+  PutApiV1HrmsPerformanceMyTeamObjectivesIdRatingBody,
   PutApiV1HrmsPerformanceObjectiveRequestsStatusBody,
   PutApiV1HrmsPerformanceObjectivesIdStatusBody,
   PutApiV1HrmsPerformancePipsIdStatusBody,
@@ -5516,6 +5527,270 @@ export const postApiV1HrmsPerformanceMyAchievements = <
 }
 
 /**
+ * Plans HR opened for the signed-in employee.
+ * @summary My improvement plans
+ */
+export const getApiV1HrmsPerformanceMyPips = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/performance/my/pips`, options)
+}
+
+/**
+ * Reviews of the signed-in employee with their period, reviewer, status and score.
+ * @summary My reviews
+ */
+export const getApiV1HrmsPerformanceMyReviews = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/performance/my/reviews`, options)
+}
+
+/**
+ * One per cycle: submitted or completed, with the final score once completed.
+ * @summary My appraisals
+ */
+export const getApiV1HrmsPerformanceMyAppraisals = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/performance/my/appraisals`, options)
+}
+
+/**
+ * Needs approved objectives that all have a self rating (400). Once sent, the self ratings are locked and a cycle can be sent only once (409).
+ * @summary Send my appraisal to my line manager
+ */
+export const postApiV1HrmsPerformanceMyAppraisals = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsPerformanceMyAppraisalsBody: PostApiV1HrmsPerformanceMyAppraisalsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/performance/my/appraisals`,
+    postApiV1HrmsPerformanceMyAppraisalsBody,
+    options,
+  )
+}
+
+/**
+ * Direct supervisor only. Sent and completed appraisals with each objective, the self rating and the line manager rating.
+ * @summary Appraisals of my direct reports
+ */
+export const getApiV1HrmsPerformanceMyTeamAppraisals = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/performance/my/team/appraisals`, options)
+}
+
+/**
+ * Rating 1 to 5 with a comment. Only the direct supervisor (404 otherwise), only while the appraisal is sent and not completed (409).
+ * @summary Rate an objective as the line manager
+ */
+export const putApiV1HrmsPerformanceMyTeamObjectivesIdRating = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsPerformanceMyTeamObjectivesIdRatingBody: PutApiV1HrmsPerformanceMyTeamObjectivesIdRatingBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/performance/my/team/objectives/${id}/rating`,
+    putApiV1HrmsPerformanceMyTeamObjectivesIdRatingBody,
+    options,
+  )
+}
+
+/**
+ * Every objective needs a line manager rating (400). The final score is the weight-averaged rating scaled to the cycle maximum score, and is written as a completed review.
+ * @summary Complete an appraisal as the line manager
+ */
+export const postApiV1HrmsPerformanceMyTeamAppraisalsIdComplete = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  postApiV1HrmsPerformanceMyTeamAppraisalsIdCompleteBody: PostApiV1HrmsPerformanceMyTeamAppraisalsIdCompleteBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/performance/my/team/appraisals/${id}/complete`,
+    postApiV1HrmsPerformanceMyTeamAppraisalsIdCompleteBody,
+    options,
+  )
+}
+
+/**
+ * Line manager (direct supervisor or the reviewer the appraisal was handed to) rates potential 1 to 5. Used by the 9 box matrix.
+ * @summary Set the potential rating of a completed appraisal
+ */
+export const putApiV1HrmsPerformanceMyTeamAppraisalsIdPotential = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsPerformanceMyTeamAppraisalsIdPotentialBody: PutApiV1HrmsPerformanceMyTeamAppraisalsIdPotentialBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/performance/my/team/appraisals/${id}/potential`,
+    putApiV1HrmsPerformanceMyTeamAppraisalsIdPotentialBody,
+    options,
+  )
+}
+
+/**
+ * Only while the appraisal is sent (409). The reviewer cannot be the employee (400). The supervisor keeps access.
+ * @summary Hand a sent appraisal over to another reviewer
+ */
+export const postApiV1HrmsPerformanceMyTeamAppraisalsIdReroute = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  postApiV1HrmsPerformanceMyTeamAppraisalsIdRerouteBody: PostApiV1HrmsPerformanceMyTeamAppraisalsIdRerouteBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/performance/my/team/appraisals/${id}/reroute`,
+    postApiV1HrmsPerformanceMyTeamAppraisalsIdRerouteBody,
+    options,
+  )
+}
+
+/**
+ * Peer and upward evaluations I was asked to give, my own peer nominations, appraisals and reviews handed over to me.
+ * @summary Evaluations asked of me
+ */
+export const getApiV1HrmsPerformanceMyEvaluations = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/performance/my/evaluations`, options)
+}
+
+/**
+ * Creates a pending peer evaluation. Not myself (400), not twice for the same colleague and cycle (409).
+ * @summary Nominate a colleague to evaluate me
+ */
+export const postApiV1HrmsPerformanceMyEvaluations = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsPerformanceMyEvaluationsBody: PostApiV1HrmsPerformanceMyEvaluationsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/performance/my/evaluations`,
+    postApiV1HrmsPerformanceMyEvaluationsBody,
+    options,
+  )
+}
+
+/**
+ * Rating 1 to 5 with a comment. Only the colleague asked to evaluate (404 otherwise), once (409).
+ * @summary Give an evaluation
+ */
+export const putApiV1HrmsPerformanceMyEvaluationsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsPerformanceMyEvaluationsIdBody: PutApiV1HrmsPerformanceMyEvaluationsIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/performance/my/evaluations/${id}`,
+    putApiV1HrmsPerformanceMyEvaluationsIdBody,
+    options,
+  )
+}
+
+/**
+ * Score up to the cycle maximum (400). Only the reviewer it was handed to (404).
+ * @summary Complete a review handed over to me
+ */
+export const putApiV1HrmsPerformanceMyReviewsIdComplete = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsPerformanceMyReviewsIdCompleteBody: PutApiV1HrmsPerformanceMyReviewsIdCompleteBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/performance/my/reviews/${id}/complete`,
+    putApiV1HrmsPerformanceMyReviewsIdCompleteBody,
+    options,
+  )
+}
+
+/**
+ * Optional cycle_id. Who evaluates whom, status, rating and comment. HR only.
+ * @summary Peer and upward evaluations
+ */
+export const getApiV1HrmsPerformanceEvaluations = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsPerformanceEvaluationsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/performance/evaluations`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * kind is peer or upward. HR only.
+ * @summary Ask a colleague to evaluate someone
+ */
+export const postApiV1HrmsPerformanceEvaluations = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsPerformanceEvaluationsBody: PostApiV1HrmsPerformanceEvaluationsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/performance/evaluations`,
+    postApiV1HrmsPerformanceEvaluationsBody,
+    options,
+  )
+}
+
+/**
+ * HR only.
+ * @summary Delete an evaluation request
+ */
+export const deleteApiV1HrmsPerformanceEvaluationsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/performance/evaluations/${id}`, options)
+}
+
+/**
+ * Completed appraisals placed by score (under 50%, under 80%, 80% or more of the cycle maximum) and potential rating (4 to 5 high, 3 average, 1 to 2 low). Employees without a potential rating are listed as unplaced. HR only.
+ * @summary 9 box matrix of a cycle
+ */
+export const getApiV1HrmsPerformanceNineBox = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params: GetApiV1HrmsPerformanceNineBoxParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/performance/nine-box`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
  * Create Announcement
  * @summary Create Announcement
  */
@@ -9739,6 +10014,39 @@ export type DeleteApiV1HrmsPerformanceMyObjectivesIdResult =
 export type GetApiV1HrmsPerformanceMyAchievementsResult =
   AxiosResponse<SuccessResponse>
 export type PostApiV1HrmsPerformanceMyAchievementsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformanceMyPipsResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformanceMyReviewsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformanceMyAppraisalsResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPerformanceMyAppraisalsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformanceMyTeamAppraisalsResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsPerformanceMyTeamObjectivesIdRatingResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPerformanceMyTeamAppraisalsIdCompleteResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsPerformanceMyTeamAppraisalsIdPotentialResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPerformanceMyTeamAppraisalsIdRerouteResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformanceMyEvaluationsResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPerformanceMyEvaluationsResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsPerformanceMyEvaluationsIdResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsPerformanceMyReviewsIdCompleteResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformanceEvaluationsResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPerformanceEvaluationsResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsPerformanceEvaluationsIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformanceNineBoxResult =
   AxiosResponse<SuccessResponse>
 export type PostApiV1HrmsAnnouncementsResult = AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsAnnouncementsResult = AxiosResponse<SuccessResponse>

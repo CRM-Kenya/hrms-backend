@@ -20566,6 +20566,715 @@
         }
       }
     },
+    "/api/v1/hrms/performance/my/pips": {
+      "get": {
+        "tags": [
+          "HRMS Performance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "My improvement plans",
+        "description": "Plans HR opened for the signed-in employee.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/performance/my/reviews": {
+      "get": {
+        "tags": [
+          "HRMS Performance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "My reviews",
+        "description": "Reviews of the signed-in employee with their period, reviewer, status and score.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/performance/my/appraisals": {
+      "get": {
+        "tags": [
+          "HRMS Performance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "My appraisals",
+        "description": "One per cycle: submitted or completed, with the final score once completed.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "HRMS Performance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Send my appraisal to my line manager",
+        "description": "Needs approved objectives that all have a self rating (400). Once sent, the self ratings are locked and a cycle can be sent only once (409).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "cycle_id": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "cycle_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/performance/my/team/appraisals": {
+      "get": {
+        "tags": [
+          "HRMS Performance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Appraisals of my direct reports",
+        "description": "Direct supervisor only. Sent and completed appraisals with each objective, the self rating and the line manager rating.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/performance/my/team/objectives/{id}/rating": {
+      "put": {
+        "tags": [
+          "HRMS Performance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Rate an objective as the line manager",
+        "description": "Rating 1 to 5 with a comment. Only the direct supervisor (404 otherwise), only while the appraisal is sent and not completed (409).",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "rating": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "comment": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "rating"
+                ],
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/performance/my/team/appraisals/{id}/complete": {
+      "post": {
+        "tags": [
+          "HRMS Performance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Complete an appraisal as the line manager",
+        "description": "Every objective needs a line manager rating (400). The final score is the weight-averaged rating scaled to the cycle maximum score, and is written as a completed review.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "comment": {
+                    "type": "string"
+                  },
+                  "potential": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5,
+                    "description": "Optional potential rating, used by the 9 box matrix"
+                  }
+                },
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/performance/my/team/appraisals/{id}/potential": {
+      "put": {
+        "tags": [
+          "HRMS Performance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Set the potential rating of a completed appraisal",
+        "description": "Line manager (direct supervisor or the reviewer the appraisal was handed to) rates potential 1 to 5. Used by the 9 box matrix.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "potential": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  }
+                },
+                "required": [
+                  "potential"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/performance/my/team/appraisals/{id}/reroute": {
+      "post": {
+        "tags": [
+          "HRMS Performance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Hand a sent appraisal over to another reviewer",
+        "description": "Only while the appraisal is sent (409). The reviewer cannot be the employee (400). The supervisor keeps access.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reviewer_id": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "reviewer_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/performance/my/evaluations": {
+      "get": {
+        "tags": [
+          "HRMS Performance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Evaluations asked of me",
+        "description": "Peer and upward evaluations I was asked to give, my own peer nominations, appraisals and reviews handed over to me.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "HRMS Performance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Nominate a colleague to evaluate me",
+        "description": "Creates a pending peer evaluation. Not myself (400), not twice for the same colleague and cycle (409).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "cycle_id": {
+                    "type": "integer"
+                  },
+                  "evaluator_id": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "cycle_id",
+                  "evaluator_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/performance/my/evaluations/{id}": {
+      "put": {
+        "tags": [
+          "HRMS Performance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Give an evaluation",
+        "description": "Rating 1 to 5 with a comment. Only the colleague asked to evaluate (404 otherwise), once (409).",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "rating": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "comment": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "rating"
+                ],
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/performance/my/reviews/{id}/complete": {
+      "put": {
+        "tags": [
+          "HRMS Performance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Complete a review handed over to me",
+        "description": "Score up to the cycle maximum (400). Only the reviewer it was handed to (404).",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "score": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "score"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/performance/evaluations": {
+      "get": {
+        "tags": [
+          "HRMS Performance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Peer and upward evaluations",
+        "description": "Optional cycle_id. Who evaluates whom, status, rating and comment. HR only.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cycle_id",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "HRMS Performance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Ask a colleague to evaluate someone",
+        "description": "kind is peer or upward. HR only.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "cycle_id": {
+                    "type": "integer"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "peer",
+                      "upward"
+                    ]
+                  },
+                  "employee_id": {
+                    "type": "integer"
+                  },
+                  "evaluator_id": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "cycle_id",
+                  "kind",
+                  "employee_id",
+                  "evaluator_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/performance/evaluations/{id}": {
+      "delete": {
+        "tags": [
+          "HRMS Performance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete an evaluation request",
+        "description": "HR only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/performance/nine-box": {
+      "get": {
+        "tags": [
+          "HRMS Performance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "9 box matrix of a cycle",
+        "description": "Completed appraisals placed by score (under 50%, under 80%, 80% or more of the cycle maximum) and potential rating (4 to 5 high, 3 average, 1 to 2 low). Employees without a potential rating are listed as unplaced. HR only.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "cycle_id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
     "/api/v1/hrms/announcements": {
       "post": {
         "tags": [

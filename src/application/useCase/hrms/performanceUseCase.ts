@@ -1,6 +1,7 @@
 import { Op, Transaction } from 'sequelize'
 import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
 import { PfAchievement } from '@/infrastructure/orm/sqlize/models/PfAchievement'
+import { PfAppraisal } from '@/infrastructure/orm/sqlize/models/PfAppraisal'
 import { PfBacklog } from '@/infrastructure/orm/sqlize/models/PfBacklog'
 import { PfBulkAction } from '@/infrastructure/orm/sqlize/models/PfBulkAction'
 import { PfCycle } from '@/infrastructure/orm/sqlize/models/PfCycle'
@@ -110,6 +111,11 @@ const prepare = async (kind: TKind, body: TBody, transaction: Transaction) => {
 
 export const recordCreateUseCase = async (kind: TKind, body: TBody, actorId: number, transaction: Transaction) => {
   const parts = await prepare(kind, body, transaction)
+  if (kind === 'reviews' && parts.data.reviewer_id) {
+    const reviewer = await Employee.findByPk(Number(parts.data.reviewer_id), { attributes: ['id', 'employee_name'], transaction })
+    if (!reviewer) throw notFoundError('Employee', Number(parts.data.reviewer_id))
+    parts.data = { ...parts.data, reviewer_id: reviewer.id, reviewer: reviewer.employee_name }
+  }
   const row = await KINDS[kind].model.create({ data: parts.data, cycle_id: kind === 'cycles' ? null : parts.cycle_id, employee_id: parts.employee_id, status: parts.status ?? null, created_by: actorId } as never, { transaction })
   return viewOne(kind, row)
 }
@@ -221,6 +227,8 @@ export const myObjectiveUpdateUseCase = async (id: number, patch: TBody, employe
   // what the objective is about is locked once it was sent; progress, actual and self rating stay open
   const LOCKED = ['perspective', 'title', 'description', 'weight', 'due_date', 'measure', 'frequency', 'desired_result', 'target', 'kpi_type', 'threshold', 'data_source']
   const data = omit(patch, ['id', 'cycle_id', 'state'])
+  if (('self_rating' in data || 'self_comment' in data) && row.cycle_id && (await PfAppraisal.findOne({ where: { cycle_id: row.cycle_id, employee_id: employeeId }, attributes: ['id'], transaction })))
+    throw badRequestError('Appraisal already sent', 'Your ratings can no longer be changed because the appraisal was sent to your manager.')
   if (!EDITABLE.includes(row.status ?? '') && Object.keys(data).some((k) => LOCKED.includes(k))) throw badRequestError('Objective is locked', 'An objective that was sent for approval can no longer be edited.')
   row.data = { ...(row.data ?? {}), ...data }
   row.updated_by = employeeId

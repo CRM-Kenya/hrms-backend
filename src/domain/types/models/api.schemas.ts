@@ -5774,14 +5774,6 @@ export type GetApiV1HrmsWorkDaysParams = {
   search?: string
 }
 
-export type GetApiV1HrmsEmployees200 = {
-  /** Total employees matching the filters */
-  count?: number
-  page?: number
-  pageSize?: number
-  rows?: GetApiV1HrmsEmployees200RowsItem[]
-}
-
 export type GetApiV1HrmsEmployees200RowsItemIsActive =
   (typeof GetApiV1HrmsEmployees200RowsItemIsActive)[keyof typeof GetApiV1HrmsEmployees200RowsItemIsActive]
 
@@ -5836,6 +5828,14 @@ export type GetApiV1HrmsEmployees200RowsItem = {
   phone_verified?: boolean
   /** @nullable */
   profile_image?: string | null
+}
+
+export type GetApiV1HrmsEmployees200 = {
+  /** Total employees matching the filters */
+  count?: number
+  page?: number
+  pageSize?: number
+  rows?: GetApiV1HrmsEmployees200RowsItem[]
 }
 
 export type GetApiV1HrmsEmployeesPhoneVerified =
@@ -6134,6 +6134,86 @@ export type PostApiV1HrmsAnnouncementsBody = {
   title: string
   /** Set by the server from the logged-in user */
   updated_by?: number
+}
+
+export type GetApiV1HrmsPerformanceNineBoxParams = {
+  cycle_id: number
+}
+
+export type PostApiV1HrmsPerformanceEvaluationsBodyKind =
+  (typeof PostApiV1HrmsPerformanceEvaluationsBodyKind)[keyof typeof PostApiV1HrmsPerformanceEvaluationsBodyKind]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsPerformanceEvaluationsBodyKind = {
+  peer: 'peer',
+  upward: 'upward',
+} as const
+
+export type PostApiV1HrmsPerformanceEvaluationsBody = {
+  cycle_id: number
+  employee_id: number
+  evaluator_id: number
+  kind: PostApiV1HrmsPerformanceEvaluationsBodyKind
+}
+
+export type GetApiV1HrmsPerformanceEvaluationsParams = {
+  cycle_id?: number
+}
+
+export type PutApiV1HrmsPerformanceMyReviewsIdCompleteBody = {
+  score: number
+}
+
+export type PutApiV1HrmsPerformanceMyEvaluationsIdBody = {
+  comment?: string
+  /**
+   * @minimum 1
+   * @maximum 5
+   */
+  rating: number
+  [key: string]: unknown
+}
+
+export type PostApiV1HrmsPerformanceMyEvaluationsBody = {
+  cycle_id: number
+  evaluator_id: number
+}
+
+export type PostApiV1HrmsPerformanceMyTeamAppraisalsIdRerouteBody = {
+  reviewer_id: number
+}
+
+export type PutApiV1HrmsPerformanceMyTeamAppraisalsIdPotentialBody = {
+  /**
+   * @minimum 1
+   * @maximum 5
+   */
+  potential: number
+}
+
+export type PostApiV1HrmsPerformanceMyTeamAppraisalsIdCompleteBody = {
+  comment?: string
+  /**
+   * Optional potential rating, used by the 9 box matrix
+   * @minimum 1
+   * @maximum 5
+   */
+  potential?: number
+  [key: string]: unknown
+}
+
+export type PutApiV1HrmsPerformanceMyTeamObjectivesIdRatingBody = {
+  comment?: string
+  /**
+   * @minimum 1
+   * @maximum 5
+   */
+  rating: number
+  [key: string]: unknown
+}
+
+export type PostApiV1HrmsPerformanceMyAppraisalsBody = {
+  cycle_id: number
 }
 
 export type PostApiV1HrmsPerformanceMyAchievementsBodyDirection =
@@ -7152,6 +7232,23 @@ export type PostApiV1HrmsExitPoliciesBodyPaygradesItem = {
   pay_in_lieu_of_notice?: boolean
 }
 
+export type PostApiV1HrmsExitPoliciesBody = {
+  allow_cash_leave_balance?: boolean
+  apply_all_paygrades: boolean
+  attach_benefits?: boolean
+  /** @nullable */
+  certificate_template_id?: number | null
+  /** @nullable */
+  description?: string | null
+  employee_category: PostApiV1HrmsExitPoliciesBodyEmployeeCategory
+  exit_mode_id: number
+  initiators: PostApiV1HrmsExitPoliciesBodyInitiatorsItem[]
+  paygrades?: PostApiV1HrmsExitPoliciesBodyPaygradesItem[]
+  prorate_annual_allowance?: boolean
+  send_certificate_of_service?: boolean
+  title: string
+}
+
 export type PostApiV1HrmsExitPoliciesBodyInitiatorsItemInitiatorType =
   (typeof PostApiV1HrmsExitPoliciesBodyInitiatorsItemInitiatorType)[keyof typeof PostApiV1HrmsExitPoliciesBodyInitiatorsItemInitiatorType]
 
@@ -7190,28 +7287,15 @@ export const PostApiV1HrmsExitPoliciesBodyEmployeeCategory = {
   both: 'both',
 } as const
 
-export type PostApiV1HrmsExitPoliciesBody = {
-  allow_cash_leave_balance?: boolean
-  apply_all_paygrades: boolean
-  attach_benefits?: boolean
-  /** @nullable */
-  certificate_template_id?: number | null
-  /** @nullable */
-  description?: string | null
-  employee_category: PostApiV1HrmsExitPoliciesBodyEmployeeCategory
-  exit_mode_id: number
-  initiators: PostApiV1HrmsExitPoliciesBodyInitiatorsItem[]
-  paygrades?: PostApiV1HrmsExitPoliciesBodyPaygradesItem[]
-  prorate_annual_allowance?: boolean
-  send_certificate_of_service?: boolean
-  title: string
-}
-
 export type GetApiV1HrmsExitPoliciesParams = {
   page?: number
   pageSize?: number
   search?: string
   exit_mode_id?: number
+}
+
+export type PutApiV1HrmsExitNotificationSettingsBody = {
+  events: PutApiV1HrmsExitNotificationSettingsBodyEventsItem[]
 }
 
 export type PutApiV1HrmsExitNotificationSettingsBodyEventsItemRecipients = {
@@ -7238,10 +7322,6 @@ export const PutApiV1HrmsExitNotificationSettingsBodyEventsItemEventKey = {
 export type PutApiV1HrmsExitNotificationSettingsBodyEventsItem = {
   event_key: PutApiV1HrmsExitNotificationSettingsBodyEventsItemEventKey
   recipients: PutApiV1HrmsExitNotificationSettingsBodyEventsItemRecipients
-}
-
-export type PutApiV1HrmsExitNotificationSettingsBody = {
-  events: PutApiV1HrmsExitNotificationSettingsBodyEventsItem[]
 }
 
 export type PutApiV1HrmsExitSettingsBodySettings = { [key: string]: boolean }
@@ -7888,6 +7968,26 @@ export type PostApiV1HrmsSurveysIdQuestionsBody = {
   question_ids: number[]
 }
 
+export type PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipantsItem =
+  {
+    /** ID of the employee / department / office (m_offices.id) / designation / job role / employee group */
+    target_id: number
+    target_type: PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipantsItemTargetType
+  }
+
+export type PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBody = {
+  end_date: string
+  /** Should this administration be anonymous? 1 = yes, 0 = no */
+  is_anonymous?: PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyIsAnonymous
+  /** everyone = all employees, selected = only the participants listed */
+  participant_type: PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipantType
+  /** Required when participant_type is selected. Stored in hr_audience_targets (owner_type survey_administrations). */
+  participants?: PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipantsItem[]
+  start_date: string
+  /** Set by the server from the logged-in user */
+  updated_by?: number
+}
+
 export type PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipantsItemTargetType =
   (typeof PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipantsItemTargetType)[keyof typeof PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipantsItemTargetType]
 
@@ -7901,13 +8001,6 @@ export const PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipant
     job_role: 'job_role',
     employee_group: 'employee_group',
   } as const
-
-export type PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipantsItem =
-  {
-    /** ID of the employee / department / office (m_offices.id) / designation / job role / employee group */
-    target_id: number
-    target_type: PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipantsItemTargetType
-  }
 
 /**
  * everyone = all employees, selected = only the participants listed
@@ -7934,32 +8027,6 @@ export const PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyIsAnonymous
     NUMBER_0: 0,
     NUMBER_1: 1,
   } as const
-
-export type PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBody = {
-  end_date: string
-  /** Should this administration be anonymous? 1 = yes, 0 = no */
-  is_anonymous?: PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyIsAnonymous
-  /** everyone = all employees, selected = only the participants listed */
-  participant_type: PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipantType
-  /** Required when participant_type is selected. Stored in hr_audience_targets (owner_type survey_administrations). */
-  participants?: PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipantsItem[]
-  start_date: string
-  /** Set by the server from the logged-in user */
-  updated_by?: number
-}
-
-export type PostApiV1HrmsSurveysIdAdministrationsBody = {
-  /** Set by the server from the logged-in user */
-  created_by?: number
-  end_date: string
-  /** Should this administration be anonymous? 1 = yes, 0 = no */
-  is_anonymous?: PostApiV1HrmsSurveysIdAdministrationsBodyIsAnonymous
-  /** everyone = all employees, selected = only the participants listed */
-  participant_type: PostApiV1HrmsSurveysIdAdministrationsBodyParticipantType
-  /** Required when participant_type is selected. Stored in hr_audience_targets (owner_type survey_administrations). */
-  participants?: PostApiV1HrmsSurveysIdAdministrationsBodyParticipantsItem[]
-  start_date: string
-}
 
 export type PostApiV1HrmsSurveysIdAdministrationsBodyParticipantsItemTargetType =
   (typeof PostApiV1HrmsSurveysIdAdministrationsBodyParticipantsItemTargetType)[keyof typeof PostApiV1HrmsSurveysIdAdministrationsBodyParticipantsItemTargetType]
@@ -8004,6 +8071,19 @@ export const PostApiV1HrmsSurveysIdAdministrationsBodyIsAnonymous = {
   NUMBER_0: 0,
   NUMBER_1: 1,
 } as const
+
+export type PostApiV1HrmsSurveysIdAdministrationsBody = {
+  /** Set by the server from the logged-in user */
+  created_by?: number
+  end_date: string
+  /** Should this administration be anonymous? 1 = yes, 0 = no */
+  is_anonymous?: PostApiV1HrmsSurveysIdAdministrationsBodyIsAnonymous
+  /** everyone = all employees, selected = only the participants listed */
+  participant_type: PostApiV1HrmsSurveysIdAdministrationsBodyParticipantType
+  /** Required when participant_type is selected. Stored in hr_audience_targets (owner_type survey_administrations). */
+  participants?: PostApiV1HrmsSurveysIdAdministrationsBodyParticipantsItem[]
+  start_date: string
+}
 
 /**
  * Only active surveys are shown to employees. Adding an administration to a draft survey makes it active; a closed survey cannot be administered.

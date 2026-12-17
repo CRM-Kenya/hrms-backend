@@ -54,3 +54,15 @@ export const myAchievementSchema = record({
   direction: joi.string().valid('given', 'received').required(),
   employee_id: cycleRef.optional(),
 })
+
+export const appraisalSubmitSchema = joi.object({ cycle_id: id.required() })
+export const teamRatingSchema = joi.object({ id: id.required(), rating: joi.number().integer().min(1).max(5).required(), comment: joi.string().trim().allow('').max(1000).optional() })
+export const appraisalCompleteSchema = joi.object({ id: id.required(), comment: joi.string().trim().allow('').max(2000).optional(), potential: joi.number().integer().min(1).max(5).optional() })
+export const potentialSchema = joi.object({ id: id.required(), potential: joi.number().integer().min(1).max(5).required() })
+export const rerouteSchema = joi.object({ id: id.required(), reviewer_id: id.required() })
+export const nominationSchema = joi.object({ cycle_id: id.required(), evaluator_id: id.required() })
+export const evaluationCreateSchema = joi.object({ cycle_id: id.required(), kind: joi.string().valid('peer', 'upward').required(), employee_id: id.required(), evaluator_id: id.required() })
+export const evaluationCompleteSchema = joi.object({ id: id.required(), rating: joi.number().integer().min(1).max(5).required(), comment: joi.string().trim().allow('').max(2000).optional() })
+export const reviewTaskSchema = joi.object({ id: id.required(), score: joi.number().min(0).max(100000).required() })
+export const cycleQuerySchema = joi.object({ cycle_id: id.optional() })
+export const nineBoxQuerySchema = joi.object({ cycle_id: id.required() })

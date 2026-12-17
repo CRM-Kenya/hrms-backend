@@ -4979,6 +4979,34 @@ paths:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1objectives~1{id}"
   /api/v1/hrms/performance/my/achievements:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1achievements"
+  /api/v1/hrms/performance/my/pips:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1pips"
+  /api/v1/hrms/performance/my/reviews:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1reviews"
+  /api/v1/hrms/performance/my/appraisals:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1appraisals"
+  /api/v1/hrms/performance/my/team/appraisals:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1team~1appraisals"
+  /api/v1/hrms/performance/my/team/objectives/{id}/rating:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1team~1objectives~1{id}~1rating"
+  /api/v1/hrms/performance/my/team/appraisals/{id}/complete:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1team~1appraisals~1{id}~1complete"
+  /api/v1/hrms/performance/my/team/appraisals/{id}/potential:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1team~1appraisals~1{id}~1potential"
+  /api/v1/hrms/performance/my/team/appraisals/{id}/reroute:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1team~1appraisals~1{id}~1reroute"
+  /api/v1/hrms/performance/my/evaluations:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1evaluations"
+  /api/v1/hrms/performance/my/evaluations/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1evaluations~1{id}"
+  /api/v1/hrms/performance/my/reviews/{id}/complete:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1reviews~1{id}~1complete"
+  /api/v1/hrms/performance/evaluations:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1evaluations"
+  /api/v1/hrms/performance/evaluations/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1evaluations~1{id}"
+  /api/v1/hrms/performance/nine-box:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1nine-box"
   /api/v1/hrms/announcements:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1announcements"
   /api/v1/hrms/announcements/{id}:
