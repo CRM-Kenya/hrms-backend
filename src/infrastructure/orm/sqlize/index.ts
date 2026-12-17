@@ -52,8 +52,11 @@ export const createSequelizeConnection = () => {
     host: env.DB_HOST,
     port: Number(env.DB_PORT),
     dialect: 'mysql',
+    // keep a few connections open: opening a new one to RDS costs about a second from outside its region
     pool: {
       max: 50,
+      min: 4,
+      idle: 10 * 60 * 1000,
     },
     ssl: true,
     retry,

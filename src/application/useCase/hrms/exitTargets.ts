@@ -38,10 +38,8 @@ export const saveTargets = async (
 export const removeTargets = (owner_type: string, owner_ids: number[], transaction: Transaction) =>
   HrAudienceTarget.destroy({ where: { owner_type, owner_id: { [Op.in]: owner_ids } }, transaction })
 
-/** Targets of one owner record grouped by purpose */
-export const loadTargets = async <P extends string>(owner_type: string, owner_id: number, purposes: P[], transaction: Transaction) => {
-  const rows = await HrAudienceTarget.findAll({ where: { owner_type, owner_id }, transaction })
-  return Object.fromEntries(
+const groupByPurpose = <P extends string>(rows: HrAudienceTarget[], purposes: P[]) =>
+  Object.fromEntries(
     purposes.map((purpose) => {
       const mine = rows.filter((r) => r.purpose === purpose)
       const ids = (type: string) => mine.filter((r) => r.target_type === type).map((r) => Number(r.target_id))
@@ -59,4 +57,15 @@ export const loadTargets = async <P extends string>(owner_type: string, owner_id
       ]
     }),
   ) as Record<P, Required<TRecipients>>
+
+/** Targets of one owner record grouped by purpose */
+export const loadTargets = async <P extends string>(owner_type: string, owner_id: number, purposes: P[], transaction: Transaction) =>
+  groupByPurpose(await HrAudienceTarget.findAll({ where: { owner_type, owner_id }, transaction }), purposes)
+
+/** The same for several owner records with one query (the database is far away, so round trips matter) */
+export const loadTargetsOfMany = async <P extends string>(owner_type: string, owner_ids: number[], purposes: P[], transaction: Transaction) => {
+  const rows = owner_ids.length
+    ? await HrAudienceTarget.findAll({ where: { owner_type, owner_id: { [Op.in]: owner_ids } }, transaction })
+    : []
+  return new Map(owner_ids.map((id) => [id, groupByPurpose(rows.filter((r) => Number(r.owner_id) === id), purposes)]))
 }

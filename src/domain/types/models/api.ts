@@ -45,6 +45,12 @@ import type {
   GetApiV1HrmsAuditLogsExportParams,
   GetApiV1HrmsAuditLogsParams,
   GetApiV1HrmsContractTypesParams,
+  GetApiV1HrmsDisciplinaryAppealsParams,
+  GetApiV1HrmsDisciplinaryCasesParams,
+  GetApiV1HrmsDisciplinaryLetterTemplatesParams,
+  GetApiV1HrmsDisciplinaryOverviewParams,
+  GetApiV1HrmsDisciplinaryQueriesParams,
+  GetApiV1HrmsDisciplinarySanctionsParams,
   GetApiV1HrmsEmployeeContractsParams,
   GetApiV1HrmsEmployeeDocumentTypesActiveParams,
   GetApiV1HrmsEmployeeDocumentTypesParams,
@@ -146,6 +152,22 @@ import type {
   PostApiV1HrmsAdminAccessBody,
   PostApiV1HrmsAnnouncementsBody,
   PostApiV1HrmsContractTypesBody,
+  PostApiV1HrmsDisciplinaryAdminsBody,
+  PostApiV1HrmsDisciplinaryAppealsIdDecisionBody,
+  PostApiV1HrmsDisciplinaryCasesBody,
+  PostApiV1HrmsDisciplinaryCasesIdActionBody,
+  PostApiV1HrmsDisciplinaryCasesIdCommentsBody,
+  PostApiV1HrmsDisciplinaryCasesIdMeetingsBody,
+  PostApiV1HrmsDisciplinaryCategoriesBody,
+  PostApiV1HrmsDisciplinaryFilesBody,
+  PostApiV1HrmsDisciplinaryLetterTemplatesBody,
+  PostApiV1HrmsDisciplinaryMyAppealsBody,
+  PostApiV1HrmsDisciplinaryMyConcernsBody,
+  PostApiV1HrmsDisciplinaryMyQueriesIdRespondBody,
+  PostApiV1HrmsDisciplinaryOffencesBody,
+  PostApiV1HrmsDisciplinaryQueriesBody,
+  PostApiV1HrmsDisciplinarySanctionTypesBody,
+  PostApiV1HrmsDisciplinarySanctionsUploadBody,
   PostApiV1HrmsEmployeeContractsBody,
   PostApiV1HrmsEmployeeContractsBulkExtend200,
   PostApiV1HrmsEmployeeContractsBulkExtendBody,
@@ -254,6 +276,13 @@ import type {
   PutApiV1HrmsAdminAccessIdBody,
   PutApiV1HrmsAnnouncementsIdBody,
   PutApiV1HrmsContractTypesIdBody,
+  PutApiV1HrmsDisciplinaryCasesIdBody,
+  PutApiV1HrmsDisciplinaryCategoriesIdBody,
+  PutApiV1HrmsDisciplinaryLetterTemplatesIdBody,
+  PutApiV1HrmsDisciplinaryOffencesIdBody,
+  PutApiV1HrmsDisciplinarySanctionTypesIdBody,
+  PutApiV1HrmsDisciplinarySettingsBody,
+  PutApiV1HrmsDisciplinaryTermsBody,
   PutApiV1HrmsEmployeeContractsEmployeeEmployeeIdEmploymentStartBody,
   PutApiV1HrmsEmployeeContractsEmployeeEmployeeIdSupervisorsBody,
   PutApiV1HrmsEmployeeContractsIdBody,
@@ -3513,6 +3542,714 @@ export const postApiV1HrmsExitRequestsIdExitEmployee = <
   return axios.post(
     `/api/v1/hrms/exit/requests/${id}/exit-employee`,
     postApiV1HrmsExitRequestsIdExitEmployeeBody,
+    options,
+  )
+}
+
+/**
+ * My disciplinary records. Signed-in employee only.
+ * @summary My disciplinary records
+ */
+export const getApiV1HrmsDisciplinaryMy = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/disciplinary/my`, options)
+}
+
+/**
+ * Raise a grievance or whistle report. Signed-in employee only.
+ * @summary Raise a grievance or whistle report
+ */
+export const postApiV1HrmsDisciplinaryMyConcerns = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsDisciplinaryMyConcernsBody: PostApiV1HrmsDisciplinaryMyConcernsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/disciplinary/my/concerns`,
+    postApiV1HrmsDisciplinaryMyConcernsBody,
+    options,
+  )
+}
+
+/**
+ * Withdraw my grievance. Signed-in employee only.
+ * @summary Withdraw my grievance
+ */
+export const postApiV1HrmsDisciplinaryMyConcernsIdWithdraw = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/disciplinary/my/concerns/${id}/withdraw`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * Reply to a query. Signed-in employee only.
+ * @summary Reply to a query
+ */
+export const postApiV1HrmsDisciplinaryMyQueriesIdRespond = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  postApiV1HrmsDisciplinaryMyQueriesIdRespondBody: PostApiV1HrmsDisciplinaryMyQueriesIdRespondBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/disciplinary/my/queries/${id}/respond`,
+    postApiV1HrmsDisciplinaryMyQueriesIdRespondBody,
+    options,
+  )
+}
+
+/**
+ * Appeal a sanction. Signed-in employee only.
+ * @summary Appeal a sanction
+ */
+export const postApiV1HrmsDisciplinaryMyAppeals = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsDisciplinaryMyAppealsBody: PostApiV1HrmsDisciplinaryMyAppealsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/disciplinary/my/appeals`,
+    postApiV1HrmsDisciplinaryMyAppealsBody,
+    options,
+  )
+}
+
+/**
+ * Upload a disciplinary attachment.
+ * @summary Upload a disciplinary attachment
+ */
+export const postApiV1HrmsDisciplinaryFiles = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsDisciplinaryFilesBody: PostApiV1HrmsDisciplinaryFilesBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  const formData = new FormData()
+  formData.append('file', postApiV1HrmsDisciplinaryFilesBody.file)
+
+  return axios.post(`/api/v1/hrms/disciplinary/files`, formData, options)
+}
+
+/**
+ * Disciplinary dashboard. HR only.
+ * @summary Disciplinary dashboard
+ */
+export const getApiV1HrmsDisciplinaryOverview = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsDisciplinaryOverviewParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/disciplinary/overview`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Disciplinary dropdown options. HR only.
+ * @summary Disciplinary dropdown options
+ */
+export const getApiV1HrmsDisciplinaryOptions = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/disciplinary/options`, options)
+}
+
+/**
+ * Cases, grievances and whistle reports. HR only.
+ * @summary Cases, grievances and whistle reports
+ */
+export const getApiV1HrmsDisciplinaryCases = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsDisciplinaryCasesParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/disciplinary/cases`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Log a case. HR only.
+ * @summary Log a case
+ */
+export const postApiV1HrmsDisciplinaryCases = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsDisciplinaryCasesBody: PostApiV1HrmsDisciplinaryCasesBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/disciplinary/cases`,
+    postApiV1HrmsDisciplinaryCasesBody,
+    options,
+  )
+}
+
+/**
+ * Case details. HR only.
+ * @summary Case details
+ */
+export const getApiV1HrmsDisciplinaryCasesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/disciplinary/cases/${id}`, options)
+}
+
+/**
+ * Edit a case. HR only.
+ * @summary Edit a case
+ */
+export const putApiV1HrmsDisciplinaryCasesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsDisciplinaryCasesIdBody: PutApiV1HrmsDisciplinaryCasesIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/disciplinary/cases/${id}`,
+    putApiV1HrmsDisciplinaryCasesIdBody,
+    options,
+  )
+}
+
+/**
+ * Escalate, close, reopen, archive or convert a case. HR only.
+ * @summary Escalate, close, reopen, archive or convert a case
+ */
+export const postApiV1HrmsDisciplinaryCasesIdAction = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  postApiV1HrmsDisciplinaryCasesIdActionBody: PostApiV1HrmsDisciplinaryCasesIdActionBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/disciplinary/cases/${id}/action`,
+    postApiV1HrmsDisciplinaryCasesIdActionBody,
+    options,
+  )
+}
+
+/**
+ * Comment on a case. HR only.
+ * @summary Comment on a case
+ */
+export const postApiV1HrmsDisciplinaryCasesIdComments = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  postApiV1HrmsDisciplinaryCasesIdCommentsBody: PostApiV1HrmsDisciplinaryCasesIdCommentsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/disciplinary/cases/${id}/comments`,
+    postApiV1HrmsDisciplinaryCasesIdCommentsBody,
+    options,
+  )
+}
+
+/**
+ * Schedule a meeting or mark it held. HR only.
+ * @summary Schedule a meeting or mark it held
+ */
+export const postApiV1HrmsDisciplinaryCasesIdMeetings = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  postApiV1HrmsDisciplinaryCasesIdMeetingsBody: PostApiV1HrmsDisciplinaryCasesIdMeetingsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/disciplinary/cases/${id}/meetings`,
+    postApiV1HrmsDisciplinaryCasesIdMeetingsBody,
+    options,
+  )
+}
+
+/**
+ * Queries issued. HR only.
+ * @summary Queries issued
+ */
+export const getApiV1HrmsDisciplinaryQueries = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsDisciplinaryQueriesParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/disciplinary/queries`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Issue a query. HR only.
+ * @summary Issue a query
+ */
+export const postApiV1HrmsDisciplinaryQueries = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsDisciplinaryQueriesBody: PostApiV1HrmsDisciplinaryQueriesBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/disciplinary/queries`,
+    postApiV1HrmsDisciplinaryQueriesBody,
+    options,
+  )
+}
+
+/**
+ * Close a query. HR only.
+ * @summary Close a query
+ */
+export const postApiV1HrmsDisciplinaryQueriesIdClose = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/disciplinary/queries/${id}/close`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * Sanctions. HR only.
+ * @summary Sanctions
+ */
+export const getApiV1HrmsDisciplinarySanctions = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsDisciplinarySanctionsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/disciplinary/sanctions`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Import sanctions in bulk. HR only.
+ * @summary Import sanctions in bulk
+ */
+export const postApiV1HrmsDisciplinarySanctionsUpload = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsDisciplinarySanctionsUploadBody: PostApiV1HrmsDisciplinarySanctionsUploadBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/disciplinary/sanctions/upload`,
+    postApiV1HrmsDisciplinarySanctionsUploadBody,
+    options,
+  )
+}
+
+/**
+ * Appeals. HR only.
+ * @summary Appeals
+ */
+export const getApiV1HrmsDisciplinaryAppeals = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsDisciplinaryAppealsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/disciplinary/appeals`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Decide an appeal. HR only.
+ * @summary Decide an appeal
+ */
+export const postApiV1HrmsDisciplinaryAppealsIdDecision = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  postApiV1HrmsDisciplinaryAppealsIdDecisionBody: PostApiV1HrmsDisciplinaryAppealsIdDecisionBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/disciplinary/appeals/${id}/decision`,
+    postApiV1HrmsDisciplinaryAppealsIdDecisionBody,
+    options,
+  )
+}
+
+/**
+ * Disciplinary admins. HR only.
+ * @summary Disciplinary admins
+ */
+export const getApiV1HrmsDisciplinaryAdmins = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/disciplinary/admins`, options)
+}
+
+/**
+ * Add disciplinary admins. HR only.
+ * @summary Add disciplinary admins
+ */
+export const postApiV1HrmsDisciplinaryAdmins = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsDisciplinaryAdminsBody: PostApiV1HrmsDisciplinaryAdminsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/disciplinary/admins`,
+    postApiV1HrmsDisciplinaryAdminsBody,
+    options,
+  )
+}
+
+/**
+ * Remove a disciplinary admin. HR only.
+ * @summary Remove a disciplinary admin
+ */
+export const deleteApiV1HrmsDisciplinaryAdminsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/disciplinary/admins/${id}`, options)
+}
+
+/**
+ * Offences. HR only.
+ * @summary Offences
+ */
+export const getApiV1HrmsDisciplinaryOffences = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/disciplinary/offences`, options)
+}
+
+/**
+ * Add an offence. HR only.
+ * @summary Add an offence
+ */
+export const postApiV1HrmsDisciplinaryOffences = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsDisciplinaryOffencesBody: PostApiV1HrmsDisciplinaryOffencesBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/disciplinary/offences`,
+    postApiV1HrmsDisciplinaryOffencesBody,
+    options,
+  )
+}
+
+/**
+ * Edit an offence. HR only.
+ * @summary Edit an offence
+ */
+export const putApiV1HrmsDisciplinaryOffencesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsDisciplinaryOffencesIdBody: PutApiV1HrmsDisciplinaryOffencesIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/disciplinary/offences/${id}`,
+    putApiV1HrmsDisciplinaryOffencesIdBody,
+    options,
+  )
+}
+
+/**
+ * Delete an offence. HR only.
+ * @summary Delete an offence
+ */
+export const deleteApiV1HrmsDisciplinaryOffencesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/disciplinary/offences/${id}`, options)
+}
+
+/**
+ * Add an offence category. HR only.
+ * @summary Add an offence category
+ */
+export const postApiV1HrmsDisciplinaryCategories = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsDisciplinaryCategoriesBody: PostApiV1HrmsDisciplinaryCategoriesBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/disciplinary/categories`,
+    postApiV1HrmsDisciplinaryCategoriesBody,
+    options,
+  )
+}
+
+/**
+ * Rename an offence category. HR only.
+ * @summary Rename an offence category
+ */
+export const putApiV1HrmsDisciplinaryCategoriesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsDisciplinaryCategoriesIdBody: PutApiV1HrmsDisciplinaryCategoriesIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/disciplinary/categories/${id}`,
+    putApiV1HrmsDisciplinaryCategoriesIdBody,
+    options,
+  )
+}
+
+/**
+ * Delete an offence category. HR only.
+ * @summary Delete an offence category
+ */
+export const deleteApiV1HrmsDisciplinaryCategoriesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/disciplinary/categories/${id}`, options)
+}
+
+/**
+ * Sanction types. HR only.
+ * @summary Sanction types
+ */
+export const getApiV1HrmsDisciplinarySanctionTypes = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/disciplinary/sanction-types`, options)
+}
+
+/**
+ * Add a sanction type. HR only.
+ * @summary Add a sanction type
+ */
+export const postApiV1HrmsDisciplinarySanctionTypes = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsDisciplinarySanctionTypesBody: PostApiV1HrmsDisciplinarySanctionTypesBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/disciplinary/sanction-types`,
+    postApiV1HrmsDisciplinarySanctionTypesBody,
+    options,
+  )
+}
+
+/**
+ * Edit a sanction type. HR only.
+ * @summary Edit a sanction type
+ */
+export const putApiV1HrmsDisciplinarySanctionTypesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsDisciplinarySanctionTypesIdBody: PutApiV1HrmsDisciplinarySanctionTypesIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/disciplinary/sanction-types/${id}`,
+    putApiV1HrmsDisciplinarySanctionTypesIdBody,
+    options,
+  )
+}
+
+/**
+ * Delete a sanction type. HR only.
+ * @summary Delete a sanction type
+ */
+export const deleteApiV1HrmsDisciplinarySanctionTypesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/disciplinary/sanction-types/${id}`, options)
+}
+
+/**
+ * Terminology. HR only.
+ * @summary Terminology
+ */
+export const getApiV1HrmsDisciplinaryTerms = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/disciplinary/terms`, options)
+}
+
+/**
+ * Change a term. HR only.
+ * @summary Change a term
+ */
+export const putApiV1HrmsDisciplinaryTerms = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  putApiV1HrmsDisciplinaryTermsBody: PutApiV1HrmsDisciplinaryTermsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/disciplinary/terms`,
+    putApiV1HrmsDisciplinaryTermsBody,
+    options,
+  )
+}
+
+/**
+ * Disciplinary policies and ID format. HR only.
+ * @summary Disciplinary policies and ID format
+ */
+export const getApiV1HrmsDisciplinarySettings = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/disciplinary/settings`, options)
+}
+
+/**
+ * Save one policy or the ID format. HR only.
+ * @summary Save one policy or the ID format
+ */
+export const putApiV1HrmsDisciplinarySettings = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  putApiV1HrmsDisciplinarySettingsBody: PutApiV1HrmsDisciplinarySettingsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/disciplinary/settings`,
+    putApiV1HrmsDisciplinarySettingsBody,
+    options,
+  )
+}
+
+/**
+ * Letter templates. HR only.
+ * @summary Letter templates
+ */
+export const getApiV1HrmsDisciplinaryLetterTemplates = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsDisciplinaryLetterTemplatesParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/disciplinary/letter-templates`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Add a letter template. HR only.
+ * @summary Add a letter template
+ */
+export const postApiV1HrmsDisciplinaryLetterTemplates = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsDisciplinaryLetterTemplatesBody: PostApiV1HrmsDisciplinaryLetterTemplatesBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/disciplinary/letter-templates`,
+    postApiV1HrmsDisciplinaryLetterTemplatesBody,
+    options,
+  )
+}
+
+/**
+ * Letter template. HR only.
+ * @summary Letter template
+ */
+export const getApiV1HrmsDisciplinaryLetterTemplatesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/disciplinary/letter-templates/${id}`, options)
+}
+
+/**
+ * Edit a letter template. HR only.
+ * @summary Edit a letter template
+ */
+export const putApiV1HrmsDisciplinaryLetterTemplatesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsDisciplinaryLetterTemplatesIdBody: PutApiV1HrmsDisciplinaryLetterTemplatesIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/disciplinary/letter-templates/${id}`,
+    putApiV1HrmsDisciplinaryLetterTemplatesIdBody,
+    options,
+  )
+}
+
+/**
+ * Delete a letter template. HR only.
+ * @summary Delete a letter template
+ */
+export const deleteApiV1HrmsDisciplinaryLetterTemplatesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(
+    `/api/v1/hrms/disciplinary/letter-templates/${id}`,
     options,
   )
 }
@@ -7505,6 +8242,92 @@ export type PutApiV1HrmsExitRequestsIdLastWorkingDayResult =
 export type PutApiV1HrmsExitRequestsIdCancelResult =
   AxiosResponse<SuccessResponse>
 export type PostApiV1HrmsExitRequestsIdExitEmployeeResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsDisciplinaryMyResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsDisciplinaryMyConcernsResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsDisciplinaryMyConcernsIdWithdrawResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsDisciplinaryMyQueriesIdRespondResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsDisciplinaryMyAppealsResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsDisciplinaryFilesResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsDisciplinaryOverviewResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsDisciplinaryOptionsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsDisciplinaryCasesResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsDisciplinaryCasesResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsDisciplinaryCasesIdResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsDisciplinaryCasesIdResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsDisciplinaryCasesIdActionResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsDisciplinaryCasesIdCommentsResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsDisciplinaryCasesIdMeetingsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsDisciplinaryQueriesResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsDisciplinaryQueriesResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsDisciplinaryQueriesIdCloseResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsDisciplinarySanctionsResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsDisciplinarySanctionsUploadResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsDisciplinaryAppealsResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsDisciplinaryAppealsIdDecisionResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsDisciplinaryAdminsResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsDisciplinaryAdminsResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsDisciplinaryAdminsIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsDisciplinaryOffencesResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsDisciplinaryOffencesResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsDisciplinaryOffencesIdResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsDisciplinaryOffencesIdResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsDisciplinaryCategoriesResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsDisciplinaryCategoriesIdResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsDisciplinaryCategoriesIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsDisciplinarySanctionTypesResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsDisciplinarySanctionTypesResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsDisciplinarySanctionTypesIdResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsDisciplinarySanctionTypesIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsDisciplinaryTermsResult = AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsDisciplinaryTermsResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsDisciplinarySettingsResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsDisciplinarySettingsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsDisciplinaryLetterTemplatesResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsDisciplinaryLetterTemplatesResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsDisciplinaryLetterTemplatesIdResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsDisciplinaryLetterTemplatesIdResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsDisciplinaryLetterTemplatesIdResult =
   AxiosResponse<SuccessResponse>
 export type PostApiV1HrmsAnnouncementsResult = AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsAnnouncementsResult = AxiosResponse<SuccessResponse>

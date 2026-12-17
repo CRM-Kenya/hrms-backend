@@ -15,7 +15,7 @@ import { MEmployeeGroup } from '@/infrastructure/orm/sqlize/models/MEmployeeGrou
 import { ApprovalWorkflow } from '@/infrastructure/orm/sqlize/models/ApprovalWorkflow'
 import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
 import { Survey } from '@/infrastructure/orm/sqlize/models/Survey'
-import { loadTargets, removeTargets, saveTargets, TRecipients } from './exitTargets'
+import { loadTargets, loadTargetsOfMany, removeTargets, saveTargets, TRecipients } from './exitTargets'
 import { badRequestError, notFoundError } from './employeeCommon'
 
 const ACTIVITY_OWNER = 'exit_activities'
@@ -420,13 +420,11 @@ export const EXIT_NOTIFICATION_EVENTS = ['exit.application', 'exit.approval', 'e
 export const exitNotificationGetUseCase = async (transaction: Transaction) => {
   const module_id = await exitModuleId(transaction)
   const rows = await HrNotificationSetting.findAll({ where: { module_id, policy_id: null }, transaction })
-  return Promise.all(
-    EXIT_NOTIFICATION_EVENTS.map(async (event_key) => {
-      const row = rows.find((r) => r.event_key === event_key)
-      const targets = row ? await loadTargets(NOTIFICATION_OWNER, row.id, ['recipient'], transaction) : null
-      return { event_key, recipients: targets?.recipient ?? {} }
-    }),
-  )
+  const targets = await loadTargetsOfMany(NOTIFICATION_OWNER, rows.map((r) => r.id), ['recipient'], transaction)
+  return EXIT_NOTIFICATION_EVENTS.map((event_key) => {
+    const row = rows.find((r) => r.event_key === event_key)
+    return { event_key, recipients: (row && targets.get(row.id)?.recipient) || {} }
+  })
 }
 
 export const exitNotificationSaveUseCase = async (

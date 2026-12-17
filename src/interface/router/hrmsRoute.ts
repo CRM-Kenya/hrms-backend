@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { disciplinaryRoute } from './disciplinaryRoute'
 import { validation } from '@/infrastructure/helpers/validator'
 import {
   hrmsRoleCreateSchema,
@@ -354,6 +355,9 @@ import { hrmsLeaveRoute } from './hrmsLeaveRoute'
 import { hrmsExitRoute } from './hrmsExitRoute'
 
 const routes = Router()
+
+// Disciplinary Management and its Self Service side
+routes.use('/disciplinary', disciplinaryRoute)
 
 // HRMS Roles (master)
 routes.post(

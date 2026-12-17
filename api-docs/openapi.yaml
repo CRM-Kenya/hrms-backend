@@ -4803,6 +4803,68 @@ paths:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1requests~1{id}~1cancel"
   /api/v1/hrms/exit/requests/{id}/exit-employee:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1requests~1{id}~1exit-employee"
+  /api/v1/hrms/disciplinary/my:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1my"
+  /api/v1/hrms/disciplinary/my/concerns:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1my~1concerns"
+  /api/v1/hrms/disciplinary/my/concerns/{id}/withdraw:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1my~1concerns~1{id}~1withdraw"
+  /api/v1/hrms/disciplinary/my/queries/{id}/respond:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1my~1queries~1{id}~1respond"
+  /api/v1/hrms/disciplinary/my/appeals:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1my~1appeals"
+  /api/v1/hrms/disciplinary/files:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1files"
+  /api/v1/hrms/disciplinary/overview:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1overview"
+  /api/v1/hrms/disciplinary/options:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1options"
+  /api/v1/hrms/disciplinary/cases:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1cases"
+  /api/v1/hrms/disciplinary/cases/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1cases~1{id}"
+  /api/v1/hrms/disciplinary/cases/{id}/action:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1cases~1{id}~1action"
+  /api/v1/hrms/disciplinary/cases/{id}/comments:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1cases~1{id}~1comments"
+  /api/v1/hrms/disciplinary/cases/{id}/meetings:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1cases~1{id}~1meetings"
+  /api/v1/hrms/disciplinary/queries:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1queries"
+  /api/v1/hrms/disciplinary/queries/{id}/close:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1queries~1{id}~1close"
+  /api/v1/hrms/disciplinary/sanctions:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1sanctions"
+  /api/v1/hrms/disciplinary/sanctions/upload:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1sanctions~1upload"
+  /api/v1/hrms/disciplinary/appeals:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1appeals"
+  /api/v1/hrms/disciplinary/appeals/{id}/decision:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1appeals~1{id}~1decision"
+  /api/v1/hrms/disciplinary/admins:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1admins"
+  /api/v1/hrms/disciplinary/admins/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1admins~1{id}"
+  /api/v1/hrms/disciplinary/offences:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1offences"
+  /api/v1/hrms/disciplinary/offences/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1offences~1{id}"
+  /api/v1/hrms/disciplinary/categories:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1categories"
+  /api/v1/hrms/disciplinary/categories/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1categories~1{id}"
+  /api/v1/hrms/disciplinary/sanction-types:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1sanction-types"
+  /api/v1/hrms/disciplinary/sanction-types/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1sanction-types~1{id}"
+  /api/v1/hrms/disciplinary/terms:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1terms"
+  /api/v1/hrms/disciplinary/settings:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1settings"
+  /api/v1/hrms/disciplinary/letter-templates:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1letter-templates"
+  /api/v1/hrms/disciplinary/letter-templates/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1letter-templates~1{id}"
   /api/v1/hrms/announcements:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1announcements"
   /api/v1/hrms/announcements/{id}:
