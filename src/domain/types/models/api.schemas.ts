@@ -415,26 +415,6 @@ export type GetApiV1HrmsLeavePublicHolidaysParams = {
   search?: string
 }
 
-export type PutApiV1HrmsLeaveSettingsBodySettingsItemSettingKey =
-  (typeof PutApiV1HrmsLeaveSettingsBodySettingsItemSettingKey)[keyof typeof PutApiV1HrmsLeaveSettingsBodySettingsItemSettingKey]
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
-export const PutApiV1HrmsLeaveSettingsBodySettingsItemSettingKey = {
-  leaveplanenabled: 'leave.plan.enabled',
-  leaveplanapproval_workflow: 'leave.plan.approval_workflow',
-  leaveresumptionenabled: 'leave.resumption.enabled',
-  leaveresumptionconfirmation_required:
-    'leave.resumption.confirmation_required',
-  leaveresumptionapproval_workflow: 'leave.resumption.approval_workflow',
-  leaveaccrualmode: 'leave.accrual.mode',
-  leaveaccrualper_hour_enabled: 'leave.accrual.per_hour_enabled',
-  leaveworking_hoursopening: 'leave.working_hours.opening',
-  leaveworking_hoursclosing: 'leave.working_hours.closing',
-  leaveaccrualyear_start_month: 'leave.accrual.year_start_month',
-  leavehours_per_day: 'leave.hours_per_day',
-  leavedocument_formats: 'leave.document_formats',
-} as const
-
 export type PutApiV1HrmsLeaveSettingsBodySettingsItem = {
   /**
    * Workflow for leave.plan.approval_workflow and leave.resumption.approval_workflow
@@ -455,6 +435,26 @@ export type PutApiV1HrmsLeaveSettingsBody = {
   /** Set by the server from the logged-in user */
   updated_by?: number
 }
+
+export type PutApiV1HrmsLeaveSettingsBodySettingsItemSettingKey =
+  (typeof PutApiV1HrmsLeaveSettingsBodySettingsItemSettingKey)[keyof typeof PutApiV1HrmsLeaveSettingsBodySettingsItemSettingKey]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsLeaveSettingsBodySettingsItemSettingKey = {
+  leaveplanenabled: 'leave.plan.enabled',
+  leaveplanapproval_workflow: 'leave.plan.approval_workflow',
+  leaveresumptionenabled: 'leave.resumption.enabled',
+  leaveresumptionconfirmation_required:
+    'leave.resumption.confirmation_required',
+  leaveresumptionapproval_workflow: 'leave.resumption.approval_workflow',
+  leaveaccrualmode: 'leave.accrual.mode',
+  leaveaccrualper_hour_enabled: 'leave.accrual.per_hour_enabled',
+  leaveworking_hoursopening: 'leave.working_hours.opening',
+  leaveworking_hoursclosing: 'leave.working_hours.closing',
+  leaveaccrualyear_start_month: 'leave.accrual.year_start_month',
+  leavehours_per_day: 'leave.hours_per_day',
+  leavedocument_formats: 'leave.document_formats',
+} as const
 
 /**
  * [PENDING CONFIRMATION] Select mode
@@ -1748,6 +1748,46 @@ export const PutApiV1HrmsLeavePoliciesIdBodyPaymentIntegration = {
   time_tracking: 'time_tracking',
 } as const
 
+/**
+ * Make handover note required
+ */
+export type PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired =
+  (typeof PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired)[keyof typeof PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired =
+  {
+    NUMBER_0: 0,
+    NUMBER_1: 1,
+  } as const
+
+export type PutApiV1HrmsLeavePoliciesIdBodyPaygradesItem = {
+  /** Pay grade = pay group (m_designation.id) */
+  designation_id: number
+  /**
+   * Leave duration for confirmed staff
+   * @nullable
+   */
+  duration_days?: number | null
+  /** Make handover note required */
+  handover_note_required?: PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired
+  /**
+   * Days of notice before the start date
+   * @nullable
+   */
+  notice_period_days?: number | null
+  /**
+   * Maximum days rolled over to the next year
+   * @nullable
+   */
+  rollover_days?: number | null
+  /**
+   * Rollover expiry
+   * @nullable
+   */
+  rollover_expiry_date?: string | null
+}
+
 export type PutApiV1HrmsLeavePoliciesIdBody = {
   /**
    * [PENDING CONFIRMATION] accrual calculation
@@ -1865,46 +1905,6 @@ export type PutApiV1HrmsLeavePoliciesIdBody = {
   updated_by?: number
   /** Weekends count as leave days */
   weekends_count?: PutApiV1HrmsLeavePoliciesIdBodyWeekendsCount
-}
-
-/**
- * Make handover note required
- */
-export type PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired =
-  (typeof PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired)[keyof typeof PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired]
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
-export const PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired =
-  {
-    NUMBER_0: 0,
-    NUMBER_1: 1,
-  } as const
-
-export type PutApiV1HrmsLeavePoliciesIdBodyPaygradesItem = {
-  /** Pay grade = pay group (m_designation.id) */
-  designation_id: number
-  /**
-   * Leave duration for confirmed staff
-   * @nullable
-   */
-  duration_days?: number | null
-  /** Make handover note required */
-  handover_note_required?: PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired
-  /**
-   * Days of notice before the start date
-   * @nullable
-   */
-  notice_period_days?: number | null
-  /**
-   * Maximum days rolled over to the next year
-   * @nullable
-   */
-  rollover_days?: number | null
-  /**
-   * Rollover expiry
-   * @nullable
-   */
-  rollover_expiry_date?: string | null
 }
 
 /**
@@ -3302,55 +3302,6 @@ export const PutApiV1HrmsRequisitionPoliciesIdBodyIsAccrued = {
   NUMBER_1: 1,
 } as const
 
-export type PutApiV1HrmsRequisitionPoliciesIdBody = {
-  /** 1 = every department (department_ids is ignored) */
-  apply_all_departments?: PutApiV1HrmsRequisitionPoliciesIdBodyApplyAllDepartments
-  /** 1 = every paygrade is eligible (paygrades is ignored) */
-  apply_all_paygrades?: PutApiV1HrmsRequisitionPoliciesIdBodyApplyAllPaygrades
-  /** Approval workflow (workflow master) */
-  approval_workflow_id: number
-  /** Set by the server from the logged-in user */
-  created_by?: number
-  /** Expense - currencies attached to the policy */
-  currency_ids?: number[]
-  /** Service requisition form fields (in display order) */
-  custom_fields?: PutApiV1HrmsRequisitionPoliciesIdBodyCustomFieldsItem[]
-  department_ids?: number[]
-  /**
-   * @maxLength 500
-   * @nullable
-   */
-  description?: string | null
-  /** Who should this policy cover */
-  employee_category: PutApiV1HrmsRequisitionPoliciesIdBodyEmployeeCategory
-  /**
-   * Expense policy settings (policy_type = expense)
-   * @nullable
-   */
-  expense?: PutApiV1HrmsRequisitionPoliciesIdBodyExpense
-  is_accrued?: PutApiV1HrmsRequisitionPoliciesIdBodyIsAccrued
-  is_active?: PutApiV1HrmsRequisitionPoliciesIdBodyIsActive
-  is_prorated?: PutApiV1HrmsRequisitionPoliciesIdBodyIsProrated
-  is_splittable?: PutApiV1HrmsRequisitionPoliciesIdBodyIsSplittable
-  is_visible_to_all?: PutApiV1HrmsRequisitionPoliciesIdBodyIsVisibleToAll
-  /** Policy metadata (key / value pairs) */
-  metadata?: PutApiV1HrmsRequisitionPoliciesIdBodyMetadataItem[]
-  /** Eligible paygrades; amount (fixed) or min_amount / max_amount (range) for expense policies */
-  paygrades?: PutApiV1HrmsRequisitionPoliciesIdBodyPaygradesItem[]
-  policy_type: PutApiV1HrmsRequisitionPoliciesIdBodyPolicyType
-  /** Expense - file upload required during requests; Overtime - proof required */
-  require_proof?: PutApiV1HrmsRequisitionPoliciesIdBodyRequireProof
-  /**
-   * Service requisition settings (policy_type = service)
-   * @nullable
-   */
-  service?: PutApiV1HrmsRequisitionPoliciesIdBodyService
-  /** @maxLength 120 */
-  title: string
-  /** Set by the server from the logged-in user */
-  updated_by?: number
-}
-
 export type PutApiV1HrmsRequisitionPoliciesIdBodyExpenseShowBalanceToEmployee =
   (typeof PutApiV1HrmsRequisitionPoliciesIdBodyExpenseShowBalanceToEmployee)[keyof typeof PutApiV1HrmsRequisitionPoliciesIdBodyExpenseShowBalanceToEmployee]
 
@@ -3517,6 +3468,55 @@ export const PutApiV1HrmsRequisitionPoliciesIdBodyApplyAllDepartments = {
   NUMBER_0: 0,
   NUMBER_1: 1,
 } as const
+
+export type PutApiV1HrmsRequisitionPoliciesIdBody = {
+  /** 1 = every department (department_ids is ignored) */
+  apply_all_departments?: PutApiV1HrmsRequisitionPoliciesIdBodyApplyAllDepartments
+  /** 1 = every paygrade is eligible (paygrades is ignored) */
+  apply_all_paygrades?: PutApiV1HrmsRequisitionPoliciesIdBodyApplyAllPaygrades
+  /** Approval workflow (workflow master) */
+  approval_workflow_id: number
+  /** Set by the server from the logged-in user */
+  created_by?: number
+  /** Expense - currencies attached to the policy */
+  currency_ids?: number[]
+  /** Service requisition form fields (in display order) */
+  custom_fields?: PutApiV1HrmsRequisitionPoliciesIdBodyCustomFieldsItem[]
+  department_ids?: number[]
+  /**
+   * @maxLength 500
+   * @nullable
+   */
+  description?: string | null
+  /** Who should this policy cover */
+  employee_category: PutApiV1HrmsRequisitionPoliciesIdBodyEmployeeCategory
+  /**
+   * Expense policy settings (policy_type = expense)
+   * @nullable
+   */
+  expense?: PutApiV1HrmsRequisitionPoliciesIdBodyExpense
+  is_accrued?: PutApiV1HrmsRequisitionPoliciesIdBodyIsAccrued
+  is_active?: PutApiV1HrmsRequisitionPoliciesIdBodyIsActive
+  is_prorated?: PutApiV1HrmsRequisitionPoliciesIdBodyIsProrated
+  is_splittable?: PutApiV1HrmsRequisitionPoliciesIdBodyIsSplittable
+  is_visible_to_all?: PutApiV1HrmsRequisitionPoliciesIdBodyIsVisibleToAll
+  /** Policy metadata (key / value pairs) */
+  metadata?: PutApiV1HrmsRequisitionPoliciesIdBodyMetadataItem[]
+  /** Eligible paygrades; amount (fixed) or min_amount / max_amount (range) for expense policies */
+  paygrades?: PutApiV1HrmsRequisitionPoliciesIdBodyPaygradesItem[]
+  policy_type: PutApiV1HrmsRequisitionPoliciesIdBodyPolicyType
+  /** Expense - file upload required during requests; Overtime - proof required */
+  require_proof?: PutApiV1HrmsRequisitionPoliciesIdBodyRequireProof
+  /**
+   * Service requisition settings (policy_type = service)
+   * @nullable
+   */
+  service?: PutApiV1HrmsRequisitionPoliciesIdBodyService
+  /** @maxLength 120 */
+  title: string
+  /** Set by the server from the logged-in user */
+  updated_by?: number
+}
 
 export type PostApiV1HrmsRequisitionPoliciesBodyServiceRequireSignedCopy =
   (typeof PostApiV1HrmsRequisitionPoliciesBodyServiceRequireSignedCopy)[keyof typeof PostApiV1HrmsRequisitionPoliciesBodyServiceRequireSignedCopy]
@@ -4169,6 +4169,22 @@ export type GetApiV1HrmsEmployeeDocumentTypesParams = {
   category?: string
 }
 
+export type PutApiV1HrmsExpiryRemindersIdBody = {
+  /** A contract type with an end date */
+  contract_type_id?: number
+  /** @maxLength 255 */
+  description?: string
+  is_active?: PutApiV1HrmsExpiryRemindersIdBodyIsActive
+  /**
+   * Who gets notified. Sending the array on update replaces the existing blocks.
+   * @minItems 1
+   * @maxItems 10
+   */
+  notifications?: PutApiV1HrmsExpiryRemindersIdBodyNotificationsItem[]
+  /** @maxLength 191 */
+  title?: string
+}
+
 /**
  * Required for notify_type reporting_line
  * @nullable
@@ -4228,22 +4244,6 @@ export const PutApiV1HrmsExpiryRemindersIdBodyIsActive = {
   NUMBER_0: 0,
   NUMBER_1: 1,
 } as const
-
-export type PutApiV1HrmsExpiryRemindersIdBody = {
-  /** A contract type with an end date */
-  contract_type_id?: number
-  /** @maxLength 255 */
-  description?: string
-  is_active?: PutApiV1HrmsExpiryRemindersIdBodyIsActive
-  /**
-   * Who gets notified. Sending the array on update replaces the existing blocks.
-   * @minItems 1
-   * @maxItems 10
-   */
-  notifications?: PutApiV1HrmsExpiryRemindersIdBodyNotificationsItem[]
-  /** @maxLength 191 */
-  title?: string
-}
 
 export type PostApiV1HrmsExpiryRemindersIdTestBody = {
   /** Where the test mail goes */
@@ -5774,14 +5774,6 @@ export type GetApiV1HrmsWorkDaysParams = {
   search?: string
 }
 
-export type GetApiV1HrmsEmployees200 = {
-  /** Total employees matching the filters */
-  count?: number
-  page?: number
-  pageSize?: number
-  rows?: GetApiV1HrmsEmployees200RowsItem[]
-}
-
 export type GetApiV1HrmsEmployees200RowsItemIsActive =
   (typeof GetApiV1HrmsEmployees200RowsItemIsActive)[keyof typeof GetApiV1HrmsEmployees200RowsItemIsActive]
 
@@ -5836,6 +5828,14 @@ export type GetApiV1HrmsEmployees200RowsItem = {
   phone_verified?: boolean
   /** @nullable */
   profile_image?: string | null
+}
+
+export type GetApiV1HrmsEmployees200 = {
+  /** Total employees matching the filters */
+  count?: number
+  page?: number
+  pageSize?: number
+  rows?: GetApiV1HrmsEmployees200RowsItem[]
 }
 
 export type GetApiV1HrmsEmployeesPhoneVerified =
@@ -6154,6 +6154,30 @@ export type PostApiV1HrmsPerformanceMyApprovalsIdDecisionBody = {
 
 export type PostApiV1HrmsPerformanceMyTeamAppraisalsIdRejectBody = {
   comment: string
+}
+
+export type PostApiV1HrmsPerformanceAppraisalsIdReopenBody = {
+  comment: string
+}
+
+export type PostApiV1HrmsPerformanceAppraisalsIdAdvanceBody = {
+  comment: string
+}
+
+export type GetApiV1HrmsPerformanceAppraisalsStatus =
+  (typeof GetApiV1HrmsPerformanceAppraisalsStatus)[keyof typeof GetApiV1HrmsPerformanceAppraisalsStatus]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsPerformanceAppraisalsStatus = {
+  submitted: 'submitted',
+  review: 'review',
+  returned: 'returned',
+  completed: 'completed',
+} as const
+
+export type GetApiV1HrmsPerformanceAppraisalsParams = {
+  cycle_id?: number
+  status?: GetApiV1HrmsPerformanceAppraisalsStatus
 }
 
 export type PutApiV1HrmsPerformanceMyTeamObjectiveRequestsStatusBodyStatus =

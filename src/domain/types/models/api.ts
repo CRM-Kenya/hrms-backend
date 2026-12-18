@@ -103,6 +103,7 @@ import type {
   GetApiV1HrmsLeaveResumptionRequestsParams,
   GetApiV1HrmsMySurveysParams,
   GetApiV1HrmsPerformanceAchievementsParams,
+  GetApiV1HrmsPerformanceAppraisalsParams,
   GetApiV1HrmsPerformanceEvaluationsParams,
   GetApiV1HrmsPerformanceNineBoxParams,
   GetApiV1HrmsPerformanceObjectivesParams,
@@ -251,6 +252,8 @@ import type {
   PostApiV1HrmsLeaveReservedDaysBody,
   PostApiV1HrmsLeaveReservedDaysBulkActionBody,
   PostApiV1HrmsPerformanceAchievementsBody,
+  PostApiV1HrmsPerformanceAppraisalsIdAdvanceBody,
+  PostApiV1HrmsPerformanceAppraisalsIdReopenBody,
   PostApiV1HrmsPerformanceBacklogBody,
   PostApiV1HrmsPerformanceBulkActionsBody,
   PostApiV1HrmsPerformanceCyclesBody,
@@ -5826,6 +5829,58 @@ export const putApiV1HrmsPerformanceMyTeamObjectiveRequestsStatus = <
 }
 
 /**
+ * Filters cycle_id and status. Each appraisal has the stage, position in the workflow, who it waits for (waiting_on), days_waiting, trail and objectives.
+ * @summary Track every appraisal (HR)
+ */
+export const getApiV1HrmsPerformanceAppraisals = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsPerformanceAppraisalsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/performance/appraisals`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Needs a comment (goes to the trail). Only an appraisal at a workflow stage (409 otherwise).
+ * @summary Move a stuck appraisal to the next stage (HR)
+ */
+export const postApiV1HrmsPerformanceAppraisalsIdAdvance = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  postApiV1HrmsPerformanceAppraisalsIdAdvanceBody: PostApiV1HrmsPerformanceAppraisalsIdAdvanceBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/performance/appraisals/${id}/advance`,
+    postApiV1HrmsPerformanceAppraisalsIdAdvanceBody,
+    options,
+  )
+}
+
+/**
+ * Needs a comment. Works for a sent, in-review or completed appraisal; a completed one sets its review back to In progress.
+ * @summary Reopen an appraisal and send it back to the employee (HR)
+ */
+export const postApiV1HrmsPerformanceAppraisalsIdReopen = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  postApiV1HrmsPerformanceAppraisalsIdReopenBody: PostApiV1HrmsPerformanceAppraisalsIdReopenBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/performance/appraisals/${id}/reopen`,
+    postApiV1HrmsPerformanceAppraisalsIdReopenBody,
+    options,
+  )
+}
+
+/**
  * Needs a comment. 403 unless Settings allow line managers to reject. The employee can change the ratings and send it again.
  * @summary Send a self-appraisal back to the employee
  */
@@ -10134,6 +10189,12 @@ export type GetApiV1HrmsPerformanceNineBoxResult =
 export type GetApiV1HrmsPerformanceMyTeamObjectiveRequestsResult =
   AxiosResponse<SuccessResponse>
 export type PutApiV1HrmsPerformanceMyTeamObjectiveRequestsStatusResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformanceAppraisalsResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPerformanceAppraisalsIdAdvanceResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPerformanceAppraisalsIdReopenResult =
   AxiosResponse<SuccessResponse>
 export type PostApiV1HrmsPerformanceMyTeamAppraisalsIdRejectResult =
   AxiosResponse<SuccessResponse>

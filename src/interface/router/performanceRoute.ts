@@ -48,6 +48,11 @@ routes.get('/my/reviews', read((req) => ap.myReviewListUseCase(actorOf(req))))
 routes.get('/my/appraisals', read((req) => ap.myAppraisalListUseCase(actorOf(req))))
 routes.post('/my/appraisals', validation(s.appraisalSubmitSchema), write((req, t) => ap.appraisalSubmitUseCase(Number(req.body.cycle_id), actorOf(req), t)))
 // direct supervisor (line manager)
+// HR: where every appraisal is and moving the stuck ones
+routes.get('/appraisals', hr, read((req) => ap.appraisalTrackingUseCase({ cycle_id: numberOf(req.query.cycle_id), status: req.query.status ? String(req.query.status) : undefined })))
+routes.post('/appraisals/:id/advance', hr, validation(s.rejectSchema), write((req, t) => ap.appraisalForceAdvanceUseCase(idOf(req), req.body.comment, actorOf(req), t)))
+routes.post('/appraisals/:id/reopen', hr, validation(s.rejectSchema), write((req, t) => ap.appraisalReopenUseCase(idOf(req), req.body.comment, actorOf(req), t)))
+
 routes.get('/my/team/appraisals', read((req) => ap.teamAppraisalListUseCase(actorOf(req))))
 routes.put('/my/team/objectives/:id/rating', validation(s.teamRatingSchema), write((req, t) => ap.teamObjectiveRateUseCase(idOf(req), { rating: req.body.rating, comment: req.body.comment }, actorOf(req), t)))
 routes.post('/my/team/appraisals/:id/complete', validation(s.appraisalCompleteSchema), write((req, t) => ap.appraisalCompleteUseCase(idOf(req), { comment: req.body.comment, potential: req.body.potential }, actorOf(req), t)))

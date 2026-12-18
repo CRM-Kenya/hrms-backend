@@ -7,7 +7,7 @@ import { PfPip } from '@/infrastructure/orm/sqlize/models/PfPip'
 import { PfReview } from '@/infrastructure/orm/sqlize/models/PfReview'
 import { peopleByIds } from './disciplinaryShared'
 import { badRequestError, conflictError, notFoundError } from './employeeCommon'
-import { asView } from './performanceUseCase'
+import { asView, omit } from './performanceUseCase'
 import { loadRules, on, TRules } from './performanceRules'
 import { canAct, stageApprovers, workflowStages } from './performanceWorkflow'
 import { PfSetting } from '@/infrastructure/orm/sqlize/models/PfSetting'
@@ -324,4 +324,89 @@ export const appraisalRerouteUseCase = async (appraisalId: number, reviewerId: n
   appraisal.updated_by = managerId
   await appraisal.save({ transaction })
   return { id: String(appraisal.id), reviewer_id: reviewerId }
+}
+
+/* ------------------------------- HR tracking --------------------------------- */
+
+const lastActivity = (a: PfAppraisal) => {
+  const trail = (a.data?.trail as TTrail[] | undefined) ?? []
+  return trail.length ? trail[trail.length - 1]!.at : ((a.data?.submitted_at as string | undefined) ?? null)
+}
+
+/** every appraisal of a cycle with the stage it is at, who it is waiting for and for how long (HR) */
+export const appraisalTrackingUseCase = async (filter: { cycle_id?: number; status?: string }) => {
+  const where: Record<string, unknown> = {}
+  if (filter.cycle_id) where.cycle_id = filter.cycle_id
+  if (filter.status) where.status = filter.status
+  const appraisals = await PfAppraisal.findAll({ where, order: [['id', 'DESC']], limit: 500 })
+  if (!appraisals.length) return []
+  const [details, rules, cycles] = await Promise.all([
+    detailViews(appraisals),
+    loadRules(),
+    PfCycle.findAll({ where: { id: { [Op.in]: [...new Set(appraisals.map((a) => a.cycle_id).filter(Boolean))] as number[] } } }),
+  ])
+  const stages = await workflowStages(rules)
+  const supervisors = await Employee.findAll({ where: { id: { [Op.in]: appraisals.map((a) => a.employee_id).filter(Boolean) as number[] } }, attributes: ['id', 'emp_direct_supervisor_name_id'], raw: true })
+  const waitingIds = new Map<number, number[]>()
+  const adminStage = new Set<number>()
+  for (const a of appraisals) {
+    if (a.status === 'submitted') {
+      const lm = Number(a.data?.reviewer_id ?? supervisors.find((e) => e.id === a.employee_id)?.emp_direct_supervisor_name_id ?? 0)
+      waitingIds.set(a.id, lm ? [lm] : [])
+    } else if (a.status === 'review') {
+      const approvers = await stageApprovers(String(a.data?.stage ?? ''), a, cycles.find((c) => c.id === a.cycle_id) ?? null)
+      waitingIds.set(a.id, approvers?.ids ?? [])
+      if (approvers?.admin) adminStage.add(a.id)
+    }
+  }
+  const people = await peopleByIds([...waitingIds.values()].flat())
+  return details.map((d) => {
+    const a = appraisals.find((x) => String(x.id) === d.id)!
+    const at = lastActivity(a)
+    const waiting_on = adminStage.has(a.id) ? ['HRMS admins'] : (waitingIds.get(a.id) ?? []).map((id) => people.get(id)?.employee_name ?? `#${id}`)
+    const stageNames = ['Line Manager', ...stages.map((s) => s.role)]
+    return {
+      ...d,
+      stage_label: a.status === 'submitted' ? 'Line Manager' : a.status === 'review' ? String(a.data?.stage ?? '') : null,
+      stage_position: a.status === 'submitted' ? 1 : a.status === 'review' ? Number(a.data?.stage_index ?? 0) + 2 : a.status === 'completed' ? stageNames.length + 1 : 0,
+      stage_total: stageNames.length,
+      waiting_on,
+      last_activity: at,
+      days_waiting: at && ['submitted', 'review'].includes(a.status ?? '') ? Math.floor((Date.now() - new Date(at).getTime()) / 86400000) : null,
+    }
+  })
+}
+
+/** HR moves an appraisal that is stuck at a later stage on to the next stage (the reason goes to the trail) */
+export const appraisalForceAdvanceUseCase = async (appraisalId: number, comment: string, actorId: number, transaction: Transaction) => {
+  const appraisal = await PfAppraisal.findByPk(appraisalId, { transaction })
+  if (!appraisal || !appraisal.employee_id || !appraisal.cycle_id) throw notFoundError('Appraisal', appraisalId)
+  if (appraisal.status !== 'review') throw conflictError('Only an appraisal at a workflow stage can be moved on', 'The line manager has to complete the ratings first.')
+  const [cycle, rules] = await Promise.all([PfCycle.findByPk(appraisal.cycle_id, { transaction }), loadRules(transaction)])
+  const index = Number(appraisal.data?.stage_index ?? -1)
+  appraisal.data = { ...(appraisal.data ?? {}), ...addTrail(appraisal, { stage: String(appraisal.data?.stage ?? ''), action: 'moved on by HR', by: actorId, comment: comment.trim() }) }
+  await advance(appraisal, cycle, rules, index + 1, actorId, transaction)
+  await appraisal.save({ transaction })
+  return appraisalView(appraisal)
+}
+
+/** HR sends an appraisal back to the employee (also a completed one: its review goes back to In progress) */
+export const appraisalReopenUseCase = async (appraisalId: number, comment: string, actorId: number, transaction: Transaction) => {
+  const appraisal = await PfAppraisal.findByPk(appraisalId, { transaction })
+  if (!appraisal || !appraisal.employee_id) throw notFoundError('Appraisal', appraisalId)
+  if (!['submitted', 'review', 'completed'].includes(appraisal.status ?? '')) throw conflictError('This appraisal is already with the employee')
+  if (appraisal.status === 'completed') {
+    const review = await PfReview.findOne({ where: { cycle_id: appraisal.cycle_id, employee_id: appraisal.employee_id, status: 'Completed' }, transaction })
+    if (review) {
+      review.status = 'In progress'
+      review.data = { ...(review.data ?? {}), score: null }
+      await review.save({ transaction })
+    }
+  }
+  const rest = omit((appraisal.data ?? {}) as Record<string, unknown>, ['completed_at'])
+  appraisal.status = 'returned'
+  appraisal.data = { ...rest, stage: null, ...addTrail(appraisal, { stage: 'HR', action: 'reopened and sent back to the employee', by: actorId, comment: comment.trim() }) }
+  appraisal.updated_by = actorId
+  await appraisal.save({ transaction })
+  return appraisalView(appraisal)
 }

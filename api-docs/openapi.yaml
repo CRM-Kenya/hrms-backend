@@ -5011,6 +5011,12 @@ paths:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1team~1objective-requests"
   /api/v1/hrms/performance/my/team/objective-requests/status:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1team~1objective-requests~1status"
+  /api/v1/hrms/performance/appraisals:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1appraisals"
+  /api/v1/hrms/performance/appraisals/{id}/advance:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1appraisals~1{id}~1advance"
+  /api/v1/hrms/performance/appraisals/{id}/reopen:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1appraisals~1{id}~1reopen"
   /api/v1/hrms/performance/my/team/appraisals/{id}/reject:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1team~1appraisals~1{id}~1reject"
   /api/v1/hrms/performance/my/approvals:
