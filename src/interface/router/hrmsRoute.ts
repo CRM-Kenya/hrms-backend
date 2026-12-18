@@ -1,5 +1,7 @@
 import { Router } from 'express'
 import { disciplinaryRoute } from './disciplinaryRoute'
+import { competencyRoute } from './competencyRoute'
+import { performanceRoute } from './performanceRoute'
 import { validation } from '@/infrastructure/helpers/validator'
 import {
   hrmsRoleCreateSchema,
@@ -358,6 +360,10 @@ const routes = Router()
 
 // Disciplinary Management and its Self Service side
 routes.use('/disciplinary', disciplinaryRoute)
+
+// Competency and its Self Service side
+routes.use('/competency', competencyRoute)
+routes.use('/performance', performanceRoute)
 
 // HRMS Roles (master)
 routes.post(

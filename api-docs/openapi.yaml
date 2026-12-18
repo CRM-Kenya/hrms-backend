@@ -4865,6 +4865,158 @@ paths:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1letter-templates"
   /api/v1/hrms/disciplinary/letter-templates/{id}:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1disciplinary~1letter-templates~1{id}"
+  /api/v1/hrms/competency/my:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1my"
+  /api/v1/hrms/competency/my/review-requests:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1my~1review-requests"
+  /api/v1/hrms/competency/my/assessments/{id}/ratings:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1my~1assessments~1{id}~1ratings"
+  /api/v1/hrms/competency/categories:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1categories"
+  /api/v1/hrms/competency/categories/status:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1categories~1status"
+  /api/v1/hrms/competency/categories/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1categories~1{id}"
+  /api/v1/hrms/competency/competencies:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1competencies"
+  /api/v1/hrms/competency/competencies/bulk-upload:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1competencies~1bulk-upload"
+  /api/v1/hrms/competency/competencies/status:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1competencies~1status"
+  /api/v1/hrms/competency/competencies/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1competencies~1{id}"
+  /api/v1/hrms/competency/settings:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1settings"
+  /api/v1/hrms/competency/bulk-actions:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1bulk-actions"
+  /api/v1/hrms/competency/role-competencies:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1role-competencies"
+  /api/v1/hrms/competency/role-competencies/bulk-upload:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1role-competencies~1bulk-upload"
+  /api/v1/hrms/competency/role-uploads:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1role-uploads"
+  /api/v1/hrms/competency/assessments/summary:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1assessments~1summary"
+  /api/v1/hrms/competency/assessments/employee/{employee_id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1assessments~1employee~1{employee_id}"
+  /api/v1/hrms/competency/assessments/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1assessments~1{id}"
+  /api/v1/hrms/competency/assessments:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1assessments"
+  /api/v1/hrms/competency/assessments/{id}/ratings:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1assessments~1{id}~1ratings"
+  /api/v1/hrms/competency/assessments/{id}/complete:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1assessments~1{id}~1complete"
+  /api/v1/hrms/competency/assessments/{id}/cancel:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1assessments~1{id}~1cancel"
+  /api/v1/hrms/competency/review-requests:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1review-requests"
+  /api/v1/hrms/competency/review-requests/{id}/decision:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1review-requests~1{id}~1decision"
+  /api/v1/hrms/competency/employee-analysis:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1employee-analysis"
+  /api/v1/hrms/competency/gap-analysis:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1gap-analysis"
+  /api/v1/hrms/competency/saved-analyses:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1saved-analyses"
+  /api/v1/hrms/competency/saved-analyses/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1saved-analyses~1{id}"
+  /api/v1/hrms/competency/my/team:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1my~1team"
+  /api/v1/hrms/competency/my/team/assessments/{id}/ratings:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1my~1team~1assessments~1{id}~1ratings"
+  /api/v1/hrms/competency/my/team/assessments/{id}/complete:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1competency~1my~1team~1assessments~1{id}~1complete"
+  /api/v1/hrms/performance/cycles:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1cycles"
+  /api/v1/hrms/performance/cycles/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1cycles~1{id}"
+  /api/v1/hrms/performance/settings:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1settings"
+  /api/v1/hrms/performance/objectives:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1objectives"
+  /api/v1/hrms/performance/objectives/{id}/status:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1objectives~1{id}~1status"
+  /api/v1/hrms/performance/objectives/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1objectives~1{id}"
+  /api/v1/hrms/performance/backlog:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1backlog"
+  /api/v1/hrms/performance/backlog/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1backlog~1{id}"
+  /api/v1/hrms/performance/achievements:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1achievements"
+  /api/v1/hrms/performance/achievements/{id}/status:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1achievements~1{id}~1status"
+  /api/v1/hrms/performance/achievements/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1achievements~1{id}"
+  /api/v1/hrms/performance/pips:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1pips"
+  /api/v1/hrms/performance/pips/{id}/status:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1pips~1{id}~1status"
+  /api/v1/hrms/performance/pips/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1pips~1{id}"
+  /api/v1/hrms/performance/reviews:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1reviews"
+  /api/v1/hrms/performance/reviews/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1reviews~1{id}"
+  /api/v1/hrms/performance/scores:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1scores"
+  /api/v1/hrms/performance/scores/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1scores~1{id}"
+  /api/v1/hrms/performance/objective-requests:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1objective-requests"
+  /api/v1/hrms/performance/objective-requests/status:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1objective-requests~1status"
+  /api/v1/hrms/performance/bulk-actions:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1bulk-actions"
+  /api/v1/hrms/performance/my/objectives:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1objectives"
+  /api/v1/hrms/performance/my/objectives/submit:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1objectives~1submit"
+  /api/v1/hrms/performance/my/objectives/duplicate:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1objectives~1duplicate"
+  /api/v1/hrms/performance/my/objectives/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1objectives~1{id}"
+  /api/v1/hrms/performance/my/achievements:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1achievements"
+  /api/v1/hrms/performance/my/pips:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1pips"
+  /api/v1/hrms/performance/my/reviews:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1reviews"
+  /api/v1/hrms/performance/my/appraisals:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1appraisals"
+  /api/v1/hrms/performance/my/team/appraisals:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1team~1appraisals"
+  /api/v1/hrms/performance/my/team/objectives/{id}/rating:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1team~1objectives~1{id}~1rating"
+  /api/v1/hrms/performance/my/team/appraisals/{id}/complete:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1team~1appraisals~1{id}~1complete"
+  /api/v1/hrms/performance/my/team/appraisals/{id}/potential:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1team~1appraisals~1{id}~1potential"
+  /api/v1/hrms/performance/my/team/appraisals/{id}/reroute:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1team~1appraisals~1{id}~1reroute"
+  /api/v1/hrms/performance/my/evaluations:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1evaluations"
+  /api/v1/hrms/performance/my/evaluations/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1evaluations~1{id}"
+  /api/v1/hrms/performance/my/reviews/{id}/complete:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1reviews~1{id}~1complete"
+  /api/v1/hrms/performance/evaluations:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1evaluations"
+  /api/v1/hrms/performance/evaluations/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1evaluations~1{id}"
+  /api/v1/hrms/performance/nine-box:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1nine-box"
+  /api/v1/hrms/performance/my/team/objective-requests:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1team~1objective-requests"
+  /api/v1/hrms/performance/my/team/objective-requests/status:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1team~1objective-requests~1status"
+  /api/v1/hrms/performance/my/team/appraisals/{id}/reject:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1team~1appraisals~1{id}~1reject"
+  /api/v1/hrms/performance/my/approvals:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1approvals"
+  /api/v1/hrms/performance/my/approvals/{id}/decision:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1approvals~1{id}~1decision"
   /api/v1/hrms/announcements:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1announcements"
   /api/v1/hrms/announcements/{id}:

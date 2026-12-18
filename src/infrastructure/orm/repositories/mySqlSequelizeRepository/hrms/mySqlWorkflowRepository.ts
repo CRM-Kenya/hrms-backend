@@ -37,7 +37,8 @@ export const MySqlWorkflowRepository: mySqlWorkflowRepoPort<Transaction> = {
   },
 
   list: async (options: FindAndCountOptions) => {
-    return ApprovalWorkflow.findAndCountAll(options)
+    // distinct: the steps join must not inflate the count (it drives the pages)
+    return ApprovalWorkflow.findAndCountAll({ distinct: true, ...options })
   },
 
   getSingle: async (id: number, include, transaction: Transaction) => {
