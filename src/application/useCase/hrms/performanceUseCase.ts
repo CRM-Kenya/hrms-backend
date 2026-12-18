@@ -13,6 +13,8 @@ import { PfScore } from '@/infrastructure/orm/sqlize/models/PfScore'
 import { PfSetting } from '@/infrastructure/orm/sqlize/models/PfSetting'
 import { peopleByIds, TPerson } from './disciplinaryShared'
 import { badRequestError, notFoundError } from './employeeCommon'
+import { forbiddenError } from './leaveCommon'
+import { ensureBeforeDeadline, ensureWeightFits, loadOpenCycle, loadRules, on } from './performanceRules'
 
 /*
  * Performance: records the screens keep per appraisal cycle. Every record table has the same shape: the
@@ -145,6 +147,14 @@ export const recordDeleteUseCase = async (kind: TKind, id: number, transaction: 
 
 /** objectives / scores: several rows at once; a score row may name the employee by staff id */
 export const recordBulkCreateUseCase = async (kind: TKind, rows: TBody[], actorId: number, transaction: Transaction) => {
+  if (kind === 'objectives') {
+    const rules = await loadRules(transaction)
+    const KEYS: Record<string, [string, string]> = { employee: ['ot_individual', 'pa_individual'], paygroup: ['ot_paygroup', 'pa_paygroup'], jobrole: ['ot_jobrole', 'pa_jobrole'] }
+    for (const row of rows) {
+      const keys = KEYS[text(row.scope)]
+      if (keys && !keys.every((k) => on(rules, k))) throw forbiddenError('Objective type switched off', `Admins can't create ${text(row.scope) === 'employee' ? 'individual' : text(row.scope)} objectives. Change this in Performance Settings > Objectives.`)
+    }
+  }
   const codes = [...new Set(rows.map((r) => text(r.employee_code).trim()).filter(Boolean))]
   const byCode = new Map<string, number>()
   if (codes.length) (await Employee.findAll({ where: { code: { [Op.in]: codes } }, attributes: ['id', 'code'], transaction })).forEach((e) => byCode.set(e.code, e.id))
@@ -211,11 +221,21 @@ const ownObjective = async (id: number, employeeId: number, transaction: Transac
   return row
 }
 
+const ensureSelfCreate = (rules: Awaited<ReturnType<typeof loadRules>>) => {
+  if (!on(rules, 'ss_create') || !on(rules, 'ot_individual') || !on(rules, 'pe_individual'))
+    throw forbiddenError('Creating objectives is switched off', 'Employees cannot create their own objectives. Ask the People & Culture team.')
+}
+
 export const myObjectiveAddUseCase = async (items: TBody[], state: string, employeeId: number, transaction: Transaction) => {
+  const rules = await loadRules(transaction)
+  ensureSelfCreate(rules)
   const created: unknown[] = []
   for (const item of items) {
     const cycleId = idOrNull(item.cycle_id)
-    await ensureCycle(cycleId, transaction)
+    if (!cycleId) throw badRequestError('Choose an appraisal cycle')
+    const { data: cycle } = await loadOpenCycle(cycleId, transaction)
+    ensureBeforeDeadline(cycle)
+    await ensureWeightFits(cycle, rules, employeeId, cycleId, Number(item.weight ?? 0), null, transaction)
     const data = omit(item, ['cycle_id', 'state', 'id'])
     created.push(myView(await PfMyObjective.create({ cycle_id: cycleId, employee_id: employeeId, status: state === 'pending' ? 'pending' : 'draft', data, created_by: employeeId } as never, { transaction })))
   }
@@ -224,12 +244,23 @@ export const myObjectiveAddUseCase = async (items: TBody[], state: string, emplo
 
 export const myObjectiveUpdateUseCase = async (id: number, patch: TBody, employeeId: number, transaction: Transaction) => {
   const row = await ownObjective(id, employeeId, transaction)
-  // what the objective is about is locked once it was sent; progress, actual and self rating stay open
+  const rules = await loadRules(transaction)
+  // what the objective is about is locked once it was sent (unless employees may edit approved ones); progress, actual and self rating are separate
   const LOCKED = ['perspective', 'title', 'description', 'weight', 'due_date', 'measure', 'frequency', 'desired_result', 'target', 'kpi_type', 'threshold', 'data_source']
+  const PROGRESS = ['progress', 'actual']
   const data = omit(patch, ['id', 'cycle_id', 'state'])
-  if (('self_rating' in data || 'self_comment' in data) && row.cycle_id && (await PfAppraisal.findOne({ where: { cycle_id: row.cycle_id, employee_id: employeeId }, attributes: ['id'], transaction })))
-    throw badRequestError('Appraisal already sent', 'Your ratings can no longer be changed because the appraisal was sent to your manager.')
-  if (!EDITABLE.includes(row.status ?? '') && Object.keys(data).some((k) => LOCKED.includes(k))) throw badRequestError('Objective is locked', 'An objective that was sent for approval can no longer be edited.')
+  if (('self_rating' in data || 'self_comment' in data) && row.cycle_id) {
+    const sent = await PfAppraisal.findOne({ where: { cycle_id: row.cycle_id, employee_id: employeeId }, attributes: ['id', 'status'], transaction })
+    if (sent && sent.status !== 'returned') throw badRequestError('Appraisal already sent', 'Your ratings can no longer be changed because the appraisal was sent to your manager.')
+  }
+  const editable = EDITABLE.includes(row.status ?? '') || (row.status === 'active' && on(rules, 'ss_edit'))
+  if (!editable && Object.keys(data).some((k) => LOCKED.includes(k))) throw badRequestError('Objective is locked', 'An objective that was sent for approval can no longer be edited.')
+  if (Object.keys(data).some((k) => PROGRESS.includes(k)) && !on(rules, 'ss_update_scores'))
+    throw forbiddenError('Updating results is switched off', 'Employees cannot update their progress outside an appraisal.')
+  if ('weight' in data && row.cycle_id) {
+    const { data: cycle } = await loadOpenCycle(row.cycle_id, transaction)
+    await ensureWeightFits(cycle, rules, employeeId, row.cycle_id, Number(data.weight ?? 0), row.id, transaction)
+  }
   row.data = { ...(row.data ?? {}), ...data }
   row.updated_by = employeeId
   await row.save({ transaction })
@@ -244,17 +275,23 @@ export const myObjectiveDeleteUseCase = async (id: number, employeeId: number, t
 }
 
 export const myObjectiveSubmitUseCase = async (cycleId: number, employeeId: number, transaction: Transaction) => {
+  const { data: cycle } = await loadOpenCycle(cycleId, transaction)
+  ensureBeforeDeadline(cycle)
   const [count] = await PfMyObjective.update({ status: 'pending', updated_by: employeeId } as never, { where: { cycle_id: cycleId, employee_id: employeeId, status: { [Op.in]: EDITABLE } }, transaction })
   if (!count) throw badRequestError('Nothing to send', 'There are no draft objectives in this appraisal cycle.')
   return { submitted: count }
 }
 
 export const myObjectiveDuplicateUseCase = async (fromCycleId: number, toCycleId: number, employeeId: number, transaction: Transaction) => {
-  await ensureCycle(toCycleId, transaction)
+  const rules = await loadRules(transaction)
+  ensureSelfCreate(rules)
+  const { data: cycle } = await loadOpenCycle(toCycleId, transaction)
+  ensureBeforeDeadline(cycle)
   const source = await PfMyObjective.findAll({ where: { cycle_id: fromCycleId, employee_id: employeeId }, transaction })
   const KEEP = ['perspective', 'title', 'description', 'weight', 'measure', 'frequency', 'desired_result', 'target', 'kpi_type', 'threshold', 'data_source']
   for (const o of source) {
     const data = Object.fromEntries(KEEP.filter((k) => (o.data ?? {})[k] !== undefined).map((k) => [k, (o.data as TBody)[k]]))
+    await ensureWeightFits(cycle, rules, employeeId, toCycleId, Number(data.weight ?? 0), null, transaction)
     await PfMyObjective.create({ cycle_id: toCycleId, employee_id: employeeId, status: 'draft', data, created_by: employeeId } as never, { transaction })
   }
   return { copied: source.length }
@@ -264,8 +301,8 @@ export const myObjectiveDuplicateUseCase = async (fromCycleId: number, toCycleId
 
 const REQUEST_STATUS: Record<string, string> = { PENDING: 'pending', APPROVED: 'active', DECLINED: 'declined' }
 
-export const objectiveRequestListUseCase = async () => {
-  const rows = await PfMyObjective.findAll({ where: { status: { [Op.ne]: 'draft' } }, order: [['id', 'ASC']], limit: 5000 })
+export const objectiveRequestListUseCase = async (onlyEmployeeIds?: number[]) => {
+  const rows = await PfMyObjective.findAll({ where: { status: { [Op.ne]: 'draft' }, ...(onlyEmployeeIds ? { employee_id: { [Op.in]: onlyEmployeeIds } } : {}) }, order: [['id', 'ASC']], limit: 5000 })
   const [people, cycles] = await Promise.all([peopleByIds(rows.map((r) => r.employee_id)), PfCycle.findAll({ where: { id: { [Op.in]: [...new Set(rows.map((r) => r.cycle_id).filter(Boolean))] as number[] } } })])
   const cycle = new Map(cycles.map((c) => [c.id, (c.data ?? {}) as TBody]))
   const groups = new Map<string, PfMyObjective[]>()
@@ -299,10 +336,18 @@ export const objectiveRequestListUseCase = async () => {
     .reverse()
 }
 
-export const objectiveRequestStatusUseCase = async (id: string, status: string, actorId: number, transaction: Transaction) => {
+export const objectiveRequestStatusUseCase = async (id: string, status: string, actorId: number, transaction: Transaction, as: 'admin' | 'supervisor' = 'admin') => {
   const [employeeId, cycleId] = id.split('-').map(Number)
   const next = REQUEST_STATUS[status]
   if (!employeeId || !cycleId || !next) throw badRequestError('Invalid request')
+  if (status !== 'PENDING') {
+    const rules = await loadRules(transaction)
+    if (!on(rules, as === 'admin' ? 'ac_admin' : 'ac_lm')) throw forbiddenError('Activating objectives is switched off', `${as === 'admin' ? 'Admins' : 'Line managers'} cannot approve or decline objectives. Change this in Performance Settings > Objectives.`)
+  }
+  if (as === 'supervisor') {
+    const owner = await Employee.findByPk(employeeId, { attributes: ['id', 'emp_direct_supervisor_name_id'], transaction })
+    if (!owner || owner.id === actorId || owner.emp_direct_supervisor_name_id !== actorId) throw notFoundError('Objective request', employeeId)
+  }
   const [count] = await PfMyObjective.update({ status: next, updated_by: actorId } as never, { where: { employee_id: employeeId, cycle_id: cycleId, status: { [Op.in]: ['pending', 'active', 'declined'] } }, transaction })
   if (!count) throw badRequestError('Request not found', 'There are no submitted objectives for this employee and cycle.')
   return { id, status }
@@ -331,4 +376,10 @@ export const myAchievementAddUseCase = async (body: TBody, employeeId: number, t
   if (!recipient) throw badRequestError('Choose a colleague', 'Choose who you are recognising.')
   if (recipient === employeeId && !received) throw badRequestError('Choose someone else', 'You cannot recognise yourself.')
   return recordCreateUseCase('achievements', { ...omit(body, ['person']), employee_id: recipient, status: 'Pending' }, employeeId, transaction)
+}
+
+/** objective requests of the people who report directly to the signed-in employee */
+export const teamObjectiveRequestListUseCase = async (managerId: number) => {
+  const reports = await Employee.findAll({ where: { emp_direct_supervisor_name_id: managerId }, attributes: ['id'] })
+  return reports.length ? objectiveRequestListUseCase(reports.map((r) => r.id)) : []
 }

@@ -66,3 +66,5 @@ export const evaluationCompleteSchema = joi.object({ id: id.required(), rating: 
 export const reviewTaskSchema = joi.object({ id: id.required(), score: joi.number().min(0).max(100000).required() })
 export const cycleQuerySchema = joi.object({ cycle_id: id.optional() })
 export const nineBoxQuerySchema = joi.object({ cycle_id: id.required() })
+export const decisionSchema = joi.object({ id: id.required(), action: joi.string().valid('approve', 'return').required(), comment: joi.string().trim().allow('').max(2000).optional(), recommendation_id: joi.string().max(60).optional() })
+export const rejectSchema = joi.object({ id: id.required(), comment: joi.string().trim().min(1).max(2000).required() })

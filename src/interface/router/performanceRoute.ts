@@ -52,12 +52,18 @@ routes.get('/my/team/appraisals', read((req) => ap.teamAppraisalListUseCase(acto
 routes.put('/my/team/objectives/:id/rating', validation(s.teamRatingSchema), write((req, t) => ap.teamObjectiveRateUseCase(idOf(req), { rating: req.body.rating, comment: req.body.comment }, actorOf(req), t)))
 routes.post('/my/team/appraisals/:id/complete', validation(s.appraisalCompleteSchema), write((req, t) => ap.appraisalCompleteUseCase(idOf(req), { comment: req.body.comment, potential: req.body.potential }, actorOf(req), t)))
 
+routes.post('/my/team/appraisals/:id/reject', validation(s.rejectSchema), write((req, t) => ap.appraisalRejectUseCase(idOf(req), req.body.comment, actorOf(req), t)))
+routes.get('/my/approvals', read((req) => ap.myApprovalListUseCase(actorOf(req))))
+routes.post('/my/approvals/:id/decision', validation(s.decisionSchema), write((req, t) => ap.approvalDecisionUseCase(idOf(req), { action: req.body.action, comment: req.body.comment, recommendation_id: req.body.recommendation_id }, actorOf(req), t)))
 routes.put('/my/team/appraisals/:id/potential', validation(s.potentialSchema), write((req, t) => ap.appraisalPotentialUseCase(idOf(req), req.body.potential, actorOf(req), t)))
 routes.post('/my/team/appraisals/:id/reroute', validation(s.rerouteSchema), write((req, t) => ap.appraisalRerouteUseCase(idOf(req), req.body.reviewer_id, actorOf(req), t)))
 routes.get('/my/evaluations', read((req) => ev.myEvaluationsUseCase(actorOf(req))))
 routes.post('/my/evaluations', validation(s.nominationSchema), write((req, t) => ev.myNominationUseCase(req.body, actorOf(req), t)))
 routes.put('/my/evaluations/:id', validation(s.evaluationCompleteSchema), write((req, t) => ev.evaluationCompleteUseCase(idOf(req), { rating: req.body.rating, comment: req.body.comment }, actorOf(req), t)))
 routes.put('/my/reviews/:id/complete', validation(s.reviewTaskSchema), write((req, t) => ev.reviewTaskCompleteUseCase(idOf(req), req.body.score, actorOf(req), t)))
+
+routes.get('/my/team/objective-requests', read((req) => p.teamObjectiveRequestListUseCase(actorOf(req))))
+routes.put('/my/team/objective-requests/status', validation(s.requestStatusSchema), write((req, t) => p.objectiveRequestStatusUseCase(req.body.id, req.body.status, actorOf(req), t, 'supervisor')))
 
 // HRMS > Performance (HR only)
 routes.post('/cycles', hr, validation(s.cycleSchema), write((req, t) => p.recordCreateUseCase('cycles', req.body, actorOf(req), t)))

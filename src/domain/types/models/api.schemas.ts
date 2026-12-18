@@ -1748,46 +1748,6 @@ export const PutApiV1HrmsLeavePoliciesIdBodyPaymentIntegration = {
   time_tracking: 'time_tracking',
 } as const
 
-/**
- * Make handover note required
- */
-export type PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired =
-  (typeof PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired)[keyof typeof PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired]
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
-export const PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired =
-  {
-    NUMBER_0: 0,
-    NUMBER_1: 1,
-  } as const
-
-export type PutApiV1HrmsLeavePoliciesIdBodyPaygradesItem = {
-  /** Pay grade = pay group (m_designation.id) */
-  designation_id: number
-  /**
-   * Leave duration for confirmed staff
-   * @nullable
-   */
-  duration_days?: number | null
-  /** Make handover note required */
-  handover_note_required?: PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired
-  /**
-   * Days of notice before the start date
-   * @nullable
-   */
-  notice_period_days?: number | null
-  /**
-   * Maximum days rolled over to the next year
-   * @nullable
-   */
-  rollover_days?: number | null
-  /**
-   * Rollover expiry
-   * @nullable
-   */
-  rollover_expiry_date?: string | null
-}
-
 export type PutApiV1HrmsLeavePoliciesIdBody = {
   /**
    * [PENDING CONFIRMATION] accrual calculation
@@ -1905,6 +1865,46 @@ export type PutApiV1HrmsLeavePoliciesIdBody = {
   updated_by?: number
   /** Weekends count as leave days */
   weekends_count?: PutApiV1HrmsLeavePoliciesIdBodyWeekendsCount
+}
+
+/**
+ * Make handover note required
+ */
+export type PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired =
+  (typeof PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired)[keyof typeof PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired =
+  {
+    NUMBER_0: 0,
+    NUMBER_1: 1,
+  } as const
+
+export type PutApiV1HrmsLeavePoliciesIdBodyPaygradesItem = {
+  /** Pay grade = pay group (m_designation.id) */
+  designation_id: number
+  /**
+   * Leave duration for confirmed staff
+   * @nullable
+   */
+  duration_days?: number | null
+  /** Make handover note required */
+  handover_note_required?: PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired
+  /**
+   * Days of notice before the start date
+   * @nullable
+   */
+  notice_period_days?: number | null
+  /**
+   * Maximum days rolled over to the next year
+   * @nullable
+   */
+  rollover_days?: number | null
+  /**
+   * Rollover expiry
+   * @nullable
+   */
+  rollover_expiry_date?: string | null
 }
 
 /**
@@ -4169,22 +4169,6 @@ export type GetApiV1HrmsEmployeeDocumentTypesParams = {
   category?: string
 }
 
-export type PutApiV1HrmsExpiryRemindersIdBody = {
-  /** A contract type with an end date */
-  contract_type_id?: number
-  /** @maxLength 255 */
-  description?: string
-  is_active?: PutApiV1HrmsExpiryRemindersIdBodyIsActive
-  /**
-   * Who gets notified. Sending the array on update replaces the existing blocks.
-   * @minItems 1
-   * @maxItems 10
-   */
-  notifications?: PutApiV1HrmsExpiryRemindersIdBodyNotificationsItem[]
-  /** @maxLength 191 */
-  title?: string
-}
-
 /**
  * Required for notify_type reporting_line
  * @nullable
@@ -4244,6 +4228,22 @@ export const PutApiV1HrmsExpiryRemindersIdBodyIsActive = {
   NUMBER_0: 0,
   NUMBER_1: 1,
 } as const
+
+export type PutApiV1HrmsExpiryRemindersIdBody = {
+  /** A contract type with an end date */
+  contract_type_id?: number
+  /** @maxLength 255 */
+  description?: string
+  is_active?: PutApiV1HrmsExpiryRemindersIdBodyIsActive
+  /**
+   * Who gets notified. Sending the array on update replaces the existing blocks.
+   * @minItems 1
+   * @maxItems 10
+   */
+  notifications?: PutApiV1HrmsExpiryRemindersIdBodyNotificationsItem[]
+  /** @maxLength 191 */
+  title?: string
+}
 
 export type PostApiV1HrmsExpiryRemindersIdTestBody = {
   /** Where the test mail goes */
@@ -5774,6 +5774,14 @@ export type GetApiV1HrmsWorkDaysParams = {
   search?: string
 }
 
+export type GetApiV1HrmsEmployees200 = {
+  /** Total employees matching the filters */
+  count?: number
+  page?: number
+  pageSize?: number
+  rows?: GetApiV1HrmsEmployees200RowsItem[]
+}
+
 export type GetApiV1HrmsEmployees200RowsItemIsActive =
   (typeof GetApiV1HrmsEmployees200RowsItemIsActive)[keyof typeof GetApiV1HrmsEmployees200RowsItemIsActive]
 
@@ -5828,14 +5836,6 @@ export type GetApiV1HrmsEmployees200RowsItem = {
   phone_verified?: boolean
   /** @nullable */
   profile_image?: string | null
-}
-
-export type GetApiV1HrmsEmployees200 = {
-  /** Total employees matching the filters */
-  count?: number
-  page?: number
-  pageSize?: number
-  rows?: GetApiV1HrmsEmployees200RowsItem[]
 }
 
 export type GetApiV1HrmsEmployeesPhoneVerified =
@@ -6134,6 +6134,41 @@ export type PostApiV1HrmsAnnouncementsBody = {
   title: string
   /** Set by the server from the logged-in user */
   updated_by?: number
+}
+
+export type PostApiV1HrmsPerformanceMyApprovalsIdDecisionBodyAction =
+  (typeof PostApiV1HrmsPerformanceMyApprovalsIdDecisionBodyAction)[keyof typeof PostApiV1HrmsPerformanceMyApprovalsIdDecisionBodyAction]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsPerformanceMyApprovalsIdDecisionBodyAction = {
+  approve: 'approve',
+  return: 'return',
+} as const
+
+export type PostApiV1HrmsPerformanceMyApprovalsIdDecisionBody = {
+  action: PostApiV1HrmsPerformanceMyApprovalsIdDecisionBodyAction
+  comment?: string
+  recommendation_id?: string
+  [key: string]: unknown
+}
+
+export type PostApiV1HrmsPerformanceMyTeamAppraisalsIdRejectBody = {
+  comment: string
+}
+
+export type PutApiV1HrmsPerformanceMyTeamObjectiveRequestsStatusBodyStatus =
+  (typeof PutApiV1HrmsPerformanceMyTeamObjectiveRequestsStatusBodyStatus)[keyof typeof PutApiV1HrmsPerformanceMyTeamObjectiveRequestsStatusBodyStatus]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsPerformanceMyTeamObjectiveRequestsStatusBodyStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  DECLINED: 'DECLINED',
+} as const
+
+export type PutApiV1HrmsPerformanceMyTeamObjectiveRequestsStatusBody = {
+  id: string
+  status: PutApiV1HrmsPerformanceMyTeamObjectiveRequestsStatusBodyStatus
 }
 
 export type GetApiV1HrmsPerformanceNineBoxParams = {
@@ -7170,6 +7205,23 @@ export type PutApiV1HrmsExitPoliciesIdBodyPaygradesItem = {
   pay_in_lieu_of_notice?: boolean
 }
 
+export type PutApiV1HrmsExitPoliciesIdBody = {
+  allow_cash_leave_balance?: boolean
+  apply_all_paygrades: boolean
+  attach_benefits?: boolean
+  /** @nullable */
+  certificate_template_id?: number | null
+  /** @nullable */
+  description?: string | null
+  employee_category: PutApiV1HrmsExitPoliciesIdBodyEmployeeCategory
+  exit_mode_id: number
+  initiators: PutApiV1HrmsExitPoliciesIdBodyInitiatorsItem[]
+  paygrades?: PutApiV1HrmsExitPoliciesIdBodyPaygradesItem[]
+  prorate_annual_allowance?: boolean
+  send_certificate_of_service?: boolean
+  title: string
+}
+
 export type PutApiV1HrmsExitPoliciesIdBodyInitiatorsItemInitiatorType =
   (typeof PutApiV1HrmsExitPoliciesIdBodyInitiatorsItemInitiatorType)[keyof typeof PutApiV1HrmsExitPoliciesIdBodyInitiatorsItemInitiatorType]
 
@@ -7208,45 +7260,11 @@ export const PutApiV1HrmsExitPoliciesIdBodyEmployeeCategory = {
   both: 'both',
 } as const
 
-export type PutApiV1HrmsExitPoliciesIdBody = {
-  allow_cash_leave_balance?: boolean
-  apply_all_paygrades: boolean
-  attach_benefits?: boolean
-  /** @nullable */
-  certificate_template_id?: number | null
-  /** @nullable */
-  description?: string | null
-  employee_category: PutApiV1HrmsExitPoliciesIdBodyEmployeeCategory
-  exit_mode_id: number
-  initiators: PutApiV1HrmsExitPoliciesIdBodyInitiatorsItem[]
-  paygrades?: PutApiV1HrmsExitPoliciesIdBodyPaygradesItem[]
-  prorate_annual_allowance?: boolean
-  send_certificate_of_service?: boolean
-  title: string
-}
-
 export type PostApiV1HrmsExitPoliciesBodyPaygradesItem = {
   designation_id: number
   /** @nullable */
   notice_period_days?: number | null
   pay_in_lieu_of_notice?: boolean
-}
-
-export type PostApiV1HrmsExitPoliciesBody = {
-  allow_cash_leave_balance?: boolean
-  apply_all_paygrades: boolean
-  attach_benefits?: boolean
-  /** @nullable */
-  certificate_template_id?: number | null
-  /** @nullable */
-  description?: string | null
-  employee_category: PostApiV1HrmsExitPoliciesBodyEmployeeCategory
-  exit_mode_id: number
-  initiators: PostApiV1HrmsExitPoliciesBodyInitiatorsItem[]
-  paygrades?: PostApiV1HrmsExitPoliciesBodyPaygradesItem[]
-  prorate_annual_allowance?: boolean
-  send_certificate_of_service?: boolean
-  title: string
 }
 
 export type PostApiV1HrmsExitPoliciesBodyInitiatorsItemInitiatorType =
@@ -7287,15 +7305,28 @@ export const PostApiV1HrmsExitPoliciesBodyEmployeeCategory = {
   both: 'both',
 } as const
 
+export type PostApiV1HrmsExitPoliciesBody = {
+  allow_cash_leave_balance?: boolean
+  apply_all_paygrades: boolean
+  attach_benefits?: boolean
+  /** @nullable */
+  certificate_template_id?: number | null
+  /** @nullable */
+  description?: string | null
+  employee_category: PostApiV1HrmsExitPoliciesBodyEmployeeCategory
+  exit_mode_id: number
+  initiators: PostApiV1HrmsExitPoliciesBodyInitiatorsItem[]
+  paygrades?: PostApiV1HrmsExitPoliciesBodyPaygradesItem[]
+  prorate_annual_allowance?: boolean
+  send_certificate_of_service?: boolean
+  title: string
+}
+
 export type GetApiV1HrmsExitPoliciesParams = {
   page?: number
   pageSize?: number
   search?: string
   exit_mode_id?: number
-}
-
-export type PutApiV1HrmsExitNotificationSettingsBody = {
-  events: PutApiV1HrmsExitNotificationSettingsBodyEventsItem[]
 }
 
 export type PutApiV1HrmsExitNotificationSettingsBodyEventsItemRecipients = {
@@ -7322,6 +7353,10 @@ export const PutApiV1HrmsExitNotificationSettingsBodyEventsItemEventKey = {
 export type PutApiV1HrmsExitNotificationSettingsBodyEventsItem = {
   event_key: PutApiV1HrmsExitNotificationSettingsBodyEventsItemEventKey
   recipients: PutApiV1HrmsExitNotificationSettingsBodyEventsItemRecipients
+}
+
+export type PutApiV1HrmsExitNotificationSettingsBody = {
+  events: PutApiV1HrmsExitNotificationSettingsBodyEventsItem[]
 }
 
 export type PutApiV1HrmsExitSettingsBodySettings = { [key: string]: boolean }
@@ -7968,26 +8003,6 @@ export type PostApiV1HrmsSurveysIdQuestionsBody = {
   question_ids: number[]
 }
 
-export type PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipantsItem =
-  {
-    /** ID of the employee / department / office (m_offices.id) / designation / job role / employee group */
-    target_id: number
-    target_type: PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipantsItemTargetType
-  }
-
-export type PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBody = {
-  end_date: string
-  /** Should this administration be anonymous? 1 = yes, 0 = no */
-  is_anonymous?: PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyIsAnonymous
-  /** everyone = all employees, selected = only the participants listed */
-  participant_type: PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipantType
-  /** Required when participant_type is selected. Stored in hr_audience_targets (owner_type survey_administrations). */
-  participants?: PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipantsItem[]
-  start_date: string
-  /** Set by the server from the logged-in user */
-  updated_by?: number
-}
-
 export type PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipantsItemTargetType =
   (typeof PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipantsItemTargetType)[keyof typeof PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipantsItemTargetType]
 
@@ -8001,6 +8016,13 @@ export const PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipant
     job_role: 'job_role',
     employee_group: 'employee_group',
   } as const
+
+export type PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipantsItem =
+  {
+    /** ID of the employee / department / office (m_offices.id) / designation / job role / employee group */
+    target_id: number
+    target_type: PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipantsItemTargetType
+  }
 
 /**
  * everyone = all employees, selected = only the participants listed
@@ -8027,6 +8049,19 @@ export const PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyIsAnonymous
     NUMBER_0: 0,
     NUMBER_1: 1,
   } as const
+
+export type PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBody = {
+  end_date: string
+  /** Should this administration be anonymous? 1 = yes, 0 = no */
+  is_anonymous?: PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyIsAnonymous
+  /** everyone = all employees, selected = only the participants listed */
+  participant_type: PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipantType
+  /** Required when participant_type is selected. Stored in hr_audience_targets (owner_type survey_administrations). */
+  participants?: PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBodyParticipantsItem[]
+  start_date: string
+  /** Set by the server from the logged-in user */
+  updated_by?: number
+}
 
 export type PostApiV1HrmsSurveysIdAdministrationsBodyParticipantsItemTargetType =
   (typeof PostApiV1HrmsSurveysIdAdministrationsBodyParticipantsItemTargetType)[keyof typeof PostApiV1HrmsSurveysIdAdministrationsBodyParticipantsItemTargetType]

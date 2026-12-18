@@ -257,11 +257,13 @@ import type {
   PostApiV1HrmsPerformanceEvaluationsBody,
   PostApiV1HrmsPerformanceMyAchievementsBody,
   PostApiV1HrmsPerformanceMyAppraisalsBody,
+  PostApiV1HrmsPerformanceMyApprovalsIdDecisionBody,
   PostApiV1HrmsPerformanceMyEvaluationsBody,
   PostApiV1HrmsPerformanceMyObjectivesBody,
   PostApiV1HrmsPerformanceMyObjectivesDuplicateBody,
   PostApiV1HrmsPerformanceMyObjectivesSubmitBody,
   PostApiV1HrmsPerformanceMyTeamAppraisalsIdCompleteBody,
+  PostApiV1HrmsPerformanceMyTeamAppraisalsIdRejectBody,
   PostApiV1HrmsPerformanceMyTeamAppraisalsIdRerouteBody,
   PostApiV1HrmsPerformanceObjectivesBody,
   PostApiV1HrmsPerformancePipsBody,
@@ -385,6 +387,7 @@ import type {
   PutApiV1HrmsPerformanceMyObjectivesIdBody,
   PutApiV1HrmsPerformanceMyReviewsIdCompleteBody,
   PutApiV1HrmsPerformanceMyTeamAppraisalsIdPotentialBody,
+  PutApiV1HrmsPerformanceMyTeamObjectiveRequestsStatusBody,
   PutApiV1HrmsPerformanceMyTeamObjectivesIdRatingBody,
   PutApiV1HrmsPerformanceObjectiveRequestsStatusBody,
   PutApiV1HrmsPerformanceObjectivesIdStatusBody,
@@ -5791,6 +5794,86 @@ export const getApiV1HrmsPerformanceNineBox = <
 }
 
 /**
+ * Direct supervisor only.
+ * @summary Objective requests of my direct reports
+ */
+export const getApiV1HrmsPerformanceMyTeamObjectiveRequests = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(
+    `/api/v1/hrms/performance/my/team/objective-requests`,
+    options,
+  )
+}
+
+/**
+ * id is employee_id-cycle_id. Only the direct supervisor (404). 403 when line managers may not activate objectives (Settings > Objectives).
+ * @summary Approve or decline a direct report's objectives
+ */
+export const putApiV1HrmsPerformanceMyTeamObjectiveRequestsStatus = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  putApiV1HrmsPerformanceMyTeamObjectiveRequestsStatusBody: PutApiV1HrmsPerformanceMyTeamObjectiveRequestsStatusBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/performance/my/team/objective-requests/status`,
+    putApiV1HrmsPerformanceMyTeamObjectiveRequestsStatusBody,
+    options,
+  )
+}
+
+/**
+ * Needs a comment. 403 unless Settings allow line managers to reject. The employee can change the ratings and send it again.
+ * @summary Send a self-appraisal back to the employee
+ */
+export const postApiV1HrmsPerformanceMyTeamAppraisalsIdReject = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  postApiV1HrmsPerformanceMyTeamAppraisalsIdRejectBody: PostApiV1HrmsPerformanceMyTeamAppraisalsIdRejectBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/performance/my/team/appraisals/${id}/reject`,
+    postApiV1HrmsPerformanceMyTeamAppraisalsIdRejectBody,
+    options,
+  )
+}
+
+/**
+ * Reviewer, countersigning supervisor, ARC member or HRMS admin, depending on the default workflow. Includes the ratings, the calculated score, the trail and the actions the step needs.
+ * @summary Appraisals waiting for me at a later workflow step
+ */
+export const getApiV1HrmsPerformanceMyApprovals = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/performance/my/approvals`, options)
+}
+
+/**
+ * approve: a comment is needed when the step has the Attestation action, a recommendation when it has Recommendation. ARC members other than the chairperson record their view; the chairperson passes the stage. return: needs a comment and sends the appraisal back to the line manager. When the last step approves, the appraisal is completed and written as a review.
+ * @summary Approve or send back an appraisal
+ */
+export const postApiV1HrmsPerformanceMyApprovalsIdDecision = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  postApiV1HrmsPerformanceMyApprovalsIdDecisionBody: PostApiV1HrmsPerformanceMyApprovalsIdDecisionBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/performance/my/approvals/${id}/decision`,
+    postApiV1HrmsPerformanceMyApprovalsIdDecisionBody,
+    options,
+  )
+}
+
+/**
  * Create Announcement
  * @summary Create Announcement
  */
@@ -10047,6 +10130,16 @@ export type PostApiV1HrmsPerformanceEvaluationsResult =
 export type DeleteApiV1HrmsPerformanceEvaluationsIdResult =
   AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsPerformanceNineBoxResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformanceMyTeamObjectiveRequestsResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsPerformanceMyTeamObjectiveRequestsStatusResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPerformanceMyTeamAppraisalsIdRejectResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformanceMyApprovalsResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPerformanceMyApprovalsIdDecisionResult =
   AxiosResponse<SuccessResponse>
 export type PostApiV1HrmsAnnouncementsResult = AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsAnnouncementsResult = AxiosResponse<SuccessResponse>
