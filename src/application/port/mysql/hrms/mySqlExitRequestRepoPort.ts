@@ -32,7 +32,8 @@ export type TExitRequestCreate = Pick<
   | 'custom_reason'
   | 'status'
   | 'source'
-> & { created_by: number }
+> &
+  Partial<Pick<ExitRequest, 'contact_address' | 'contact_phone' | 'contact_personal_email'>> & { created_by: number }
 
 export type TExitRequestUpdate = Partial<
   Pick<ExitRequest, 'code' | 'status' | 'last_working_day' | 'cancelled_by' | 'cancelled_at' | 'exited_at' | 'exit_mode_id'>

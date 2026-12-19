@@ -1,0 +1,23 @@
+import { Column, DataType, HasMany, Table } from 'sequelize-typescript'
+import { CommonModel } from '../commonModel'
+import { HrCompanyDocument } from './HrCompanyDocument'
+
+/** Self Service > Company > Documents: a folder of company documents (P&C Manual, IT Policy ...) */
+@Table({ tableName: 'hr_company_folders', timestamps: true, underscored: true })
+export class HrCompanyFolder extends CommonModel {
+  @Column({ type: DataType.STRING(150), allowNull: false })
+  name: string
+
+  @Column({ type: DataType.STRING(255), allowNull: true })
+  description: string | null
+
+  /** lowest first */
+  @Column({ type: DataType.INTEGER, allowNull: false, defaultValue: 0 })
+  sort_order: number
+
+  @Column({ type: DataType.TINYINT, allowNull: false, defaultValue: 1 })
+  is_active: number
+
+  @HasMany(() => HrCompanyDocument, 'folder_id')
+  documents: HrCompanyDocument[]
+}

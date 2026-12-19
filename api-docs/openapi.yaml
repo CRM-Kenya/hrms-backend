@@ -27,6 +27,8 @@ tags:
     description: Leave Request
   - name: Payroll Reports
     description: Payroll Reports
+  - name: HRMS Reports and Analytics
+    description: HRMS Reports and Analytics
 paths:
   /api/v1/health:
     get:
@@ -4711,6 +4713,72 @@ paths:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-groups~1{id}"
   /api/v1/hrms/employee-contracts:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts"
+  /api/v1/hrms/employee-contracts/requests:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts~1requests"
+  /api/v1/hrms/employee-contracts/requests/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts~1requests~1{id}"
+  /api/v1/hrms/employee-contracts/requests/{id}/decision:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts~1requests~1{id}~1decision"
+  /api/v1/hrms/employee-contracts/requests/{id}/cancel:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts~1requests~1{id}~1cancel"
+  /api/v1/hrms/company-documents/folders:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1company-documents~1folders"
+  /api/v1/hrms/company-documents/folders/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1company-documents~1folders~1{id}"
+  /api/v1/hrms/company-documents/folders/{id}/documents:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1company-documents~1folders~1{id}~1documents"
+  /api/v1/hrms/company-documents/documents/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1company-documents~1documents~1{id}"
+  /api/v1/hrms/time/my/today:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1time~1my~1today"
+  /api/v1/hrms/time/my/attendance:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1time~1my~1attendance"
+  /api/v1/hrms/time/my/shifts:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1time~1my~1shifts"
+  /api/v1/hrms/time/my/clock-in:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1time~1my~1clock-in"
+  /api/v1/hrms/time/my/clock-out:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1time~1my~1clock-out"
+  /api/v1/hrms/time/my/requests:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1time~1my~1requests"
+  /api/v1/hrms/time/my/requests/{id}/withdraw:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1time~1my~1requests~1{id}~1withdraw"
+  /api/v1/hrms/time/team/requests:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1time~1team~1requests"
+  /api/v1/hrms/time/team/requests/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1time~1team~1requests~1{id}"
+  /api/v1/hrms/time/shifts:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1time~1shifts"
+  /api/v1/hrms/time/shifts/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1time~1shifts~1{id}"
+  /api/v1/hrms/time/summary:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1time~1summary"
+  /api/v1/hrms/time/roster:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1time~1roster"
+  /api/v1/hrms/time/roster/clear:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1time~1roster~1clear"
+  /api/v1/hrms/time/attendance:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1time~1attendance"
+  /api/v1/hrms/assets/my:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1assets~1my"
+  /api/v1/hrms/assets/summary:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1assets~1summary"
+  /api/v1/hrms/assets/categories:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1assets~1categories"
+  /api/v1/hrms/assets/categories/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1assets~1categories~1{id}"
+  /api/v1/hrms/assets/employee/{employee_id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1assets~1employee~1{employee_id}"
+  /api/v1/hrms/assets:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1assets"
+  /api/v1/hrms/assets/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1assets~1{id}"
+  /api/v1/hrms/assets/{id}/history:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1assets~1{id}~1history"
+  /api/v1/hrms/assets/{id}/issue:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1assets~1{id}~1issue"
+  /api/v1/hrms/assets/{id}/return:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1assets~1{id}~1return"
   /api/v1/hrms/employee-contracts/employee/{employee_id}:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts~1employee~1{employee_id}"
   /api/v1/hrms/employee-contracts/employee/{employee_id}/supervisors:
@@ -4729,6 +4797,10 @@ paths:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts~1bulk-extend~1template"
   /api/v1/hrms/exit/setup/options:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1setup~1options"
+  /api/v1/hrms/exit/ongoing:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1ongoing"
+  /api/v1/hrms/exit/ongoing/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1ongoing~1{id}"
   /api/v1/hrms/exit/modes:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1modes"
   /api/v1/hrms/exit/modes/selection:
@@ -4783,6 +4855,16 @@ paths:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1overview"
   /api/v1/hrms/exit/masters:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1masters"
+  /api/v1/hrms/exit/my/exit:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1my~1exit"
+  /api/v1/hrms/exit/my/exit/letter:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1my~1exit~1letter"
+  /api/v1/hrms/exit/my/exit/{id}/cancel:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1my~1exit~1{id}~1cancel"
+  /api/v1/hrms/exit/my/tasks:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1my~1tasks"
+  /api/v1/hrms/exit/my/tasks/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1my~1tasks~1{id}"
   /api/v1/hrms/exit/history:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1history"
   /api/v1/hrms/exit/expiring-contracts:
@@ -5017,6 +5099,18 @@ paths:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1appraisals~1{id}~1advance"
   /api/v1/hrms/performance/appraisals/{id}/reopen:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1appraisals~1{id}~1reopen"
+  /api/v1/hrms/performance/participants/preview:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1participants~1preview"
+  /api/v1/hrms/performance/my/cycles:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1cycles"
+  /api/v1/hrms/performance/my/shared-objectives:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1shared-objectives"
+  /api/v1/hrms/performance/my/shared-objectives/{id}/copy:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1shared-objectives~1{id}~1copy"
+  /api/v1/hrms/performance/objectives/{id}/duplicate:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1objectives~1{id}~1duplicate"
+  /api/v1/hrms/performance/reports/appraisals:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1reports~1appraisals"
   /api/v1/hrms/performance/my/team/appraisals/{id}/reject:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1team~1appraisals~1{id}~1reject"
   /api/v1/hrms/performance/my/approvals:
@@ -5167,6 +5261,8 @@ paths:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1my~1policies"
   /api/v1/hrms/leave/my/balances:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1my~1balances"
+  /api/v1/hrms/leave/my/requests/routing-check:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1my~1requests~1routing-check"
   /api/v1/hrms/leave/my/requests/calculate:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1leave~1my~1requests~1calculate"
   /api/v1/hrms/leave/my/requests:
@@ -5965,6 +6061,20 @@ paths:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1workflows~1routing-rules~1{id}"
   /api/v1/hrms/hris/redeployment/settings:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1hris~1redeployment~1settings"
+  /api/v1/hrms/hris/redeployment/options:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1hris~1redeployment~1options"
+  /api/v1/hrms/hris/redeployment/my:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1hris~1redeployment~1my"
+  /api/v1/hrms/hris/redeployment/my/{id}/cancel:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1hris~1redeployment~1my~1{id}~1cancel"
+  /api/v1/hrms/hris/redeployment/requests:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1hris~1redeployment~1requests"
+  /api/v1/hrms/hris/redeployment/requests/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1hris~1redeployment~1requests~1{id}"
+  /api/v1/hrms/hris/redeployment/requests/{id}/decision:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1hris~1redeployment~1requests~1{id}~1decision"
+  /api/v1/hrms/hris/redeployment/requests/{id}/cancel:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1hris~1redeployment~1requests~1{id}~1cancel"
   /api/v1/hrms/hris/redeployment/bulk-upload/template:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1hris~1redeployment~1bulk-upload~1template"
   /api/v1/hrms/hris/redeployment/bulk-upload:
@@ -5985,8 +6095,56 @@ paths:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1promotions"
   /api/v1/hrms/promotions/{id}:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1promotions~1{id}"
+  /api/v1/hrms/promotions/mine:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1promotions~1mine"
+  /api/v1/hrms/promotions/{id}/decision:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1promotions~1{id}~1decision"
   /api/v1/hrms/promotions/{id}/cancel:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1promotions~1{id}~1cancel"
+  /api/v1/hrms/reports-analytics/catalog:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1reports-analytics~1catalog"
+  /api/v1/hrms/reports-analytics/overview:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1reports-analytics~1overview"
+  /api/v1/hrms/reports-analytics/library:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1reports-analytics~1library"
+  /api/v1/hrms/reports-analytics/preview:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1reports-analytics~1preview"
+  /api/v1/hrms/reports-analytics/charts:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1reports-analytics~1charts"
+  /api/v1/hrms/reports-analytics/reports/shared-with-me:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1reports-analytics~1reports~1shared-with-me"
+  /api/v1/hrms/reports-analytics/reports:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1reports-analytics~1reports"
+  /api/v1/hrms/reports-analytics/reports/{ref}/run:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1reports-analytics~1reports~1{ref}~1run"
+  /api/v1/hrms/reports-analytics/reports/{ref}/duplicate:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1reports-analytics~1reports~1{ref}~1duplicate"
+  /api/v1/hrms/reports-analytics/reports/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1reports-analytics~1reports~1{id}"
+  /api/v1/hrms/reports-analytics/reports/{id}/rename:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1reports-analytics~1reports~1{id}~1rename"
+  /api/v1/hrms/reports-analytics/reports/{id}/share:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1reports-analytics~1reports~1{id}~1share"
+  /api/v1/hrms/reports-analytics/reports/{id}/share-decision:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1reports-analytics~1reports~1{id}~1share-decision"
+  /api/v1/hrms/reports-analytics/schedules:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1reports-analytics~1schedules"
+  /api/v1/hrms/reports-analytics/schedules/{id}/cancel:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1reports-analytics~1schedules~1{id}~1cancel"
+  /api/v1/hrms/reports-analytics/schedules/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1reports-analytics~1schedules~1{id}"
+  /api/v1/hrms/reports-analytics/dashboards:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1reports-analytics~1dashboards"
+  /api/v1/hrms/reports-analytics/dashboards/{ref}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1reports-analytics~1dashboards~1{ref}"
+  /api/v1/hrms/reports-analytics/dashboards/{ref}/duplicate:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1reports-analytics~1dashboards~1{ref}~1duplicate"
+  /api/v1/hrms/reports-analytics/dashboards/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1reports-analytics~1dashboards~1{id}"
+  /api/v1/hrms/reports-analytics/settings:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1reports-analytics~1settings"
+  /api/v1/hrms/reports-analytics/audit:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1reports-analytics~1audit"
 components:
   securitySchemes:
     bearerAuth: # arbitrary name for the security scheme

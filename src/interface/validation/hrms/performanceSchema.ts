@@ -11,6 +11,18 @@ export const kindIdSchema = joi.object({ id: id.required() })
 export const listQuerySchema = joi.object({ cycle_id: id.optional(), employee_id: id.optional() })
 export const keySchema = joi.object({ key: joi.string().pattern(/^[a-z0-9_]{1,60}$/).required(), value: joi.any().required() })
 
+const idList = joi.array().items(id).max(2000)
+/** who an appraisal cycle is for (see performanceParticipants.ts) */
+export const participantsSchema = joi.object({
+  mode: joi.string().valid('all', 'selected').required(),
+  department_ids: idList.optional(),
+  designation_ids: idList.optional(),
+  group_ids: idList.optional(),
+  employee_ids: idList.optional(),
+  excluded_employee_ids: idList.optional(),
+  joined_before: joi.string().allow(null, '').max(10).optional(),
+})
+
 export const cycleSchema = record({
   title: title.required(),
   start_date: joi.string().max(10).required(),
@@ -18,7 +30,9 @@ export const cycleSchema = record({
 })
 export const cyclePatchSchema = record()
 
-export const objectiveRowsSchema = joi.object({ rows: joi.array().items(record({ title: title.required(), scope: joi.string().valid('employee', 'paygroup', 'jobrole').required(), owner: joi.string().max(100).required() })).min(1).max(2000).required() })
+export const objectiveRowsSchema = joi.object({ rows: joi.array().items(record({ title: title.required(), scope: joi.string().valid('employee', 'paygroup', 'jobrole', 'company', 'department').required(), owner: joi.string().max(100).required() })).min(1).max(2000).required() })
+export const sharedCopySchema = joi.object({ id: id.required(), cycle_id: id.required() })
+export const objectiveCopyToSchema = joi.object({ id: id.required(), to_scope: joi.string().valid('employee', 'department').required(), to_owner: joi.alternatives(joi.string().pattern(/^\d+$/), id).required() })
 export const objectiveStatusSchema = joi.object({ id: id.required(), status: joi.string().valid('active', 'draft').required() })
 
 export const backlogSchema = record({ title: title.required(), framework: joi.string().valid('BSC', 'OKR').required(), kind: joi.string().max(30).required() })
@@ -68,3 +82,5 @@ export const cycleQuerySchema = joi.object({ cycle_id: id.optional() })
 export const nineBoxQuerySchema = joi.object({ cycle_id: id.required() })
 export const decisionSchema = joi.object({ id: id.required(), action: joi.string().valid('approve', 'return').required(), comment: joi.string().trim().allow('').max(2000).optional(), recommendation_id: joi.string().max(60).optional() })
 export const rejectSchema = joi.object({ id: id.required(), comment: joi.string().trim().min(1).max(2000).required() })
+
+export const reportSchema = joi.object({ cycle_id: id.required() })

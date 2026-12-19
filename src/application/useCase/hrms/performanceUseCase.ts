@@ -6,6 +6,7 @@ import { PfBacklog } from '@/infrastructure/orm/sqlize/models/PfBacklog'
 import { PfBulkAction } from '@/infrastructure/orm/sqlize/models/PfBulkAction'
 import { PfCycle } from '@/infrastructure/orm/sqlize/models/PfCycle'
 import { PfMyObjective } from '@/infrastructure/orm/sqlize/models/PfMyObjective'
+import { Department } from '@/infrastructure/orm/sqlize/models/Department'
 import { PfObjective } from '@/infrastructure/orm/sqlize/models/PfObjective'
 import { PfPip } from '@/infrastructure/orm/sqlize/models/PfPip'
 import { PfReview } from '@/infrastructure/orm/sqlize/models/PfReview'
@@ -14,6 +15,7 @@ import { PfSetting } from '@/infrastructure/orm/sqlize/models/PfSetting'
 import { peopleByIds, TPerson } from './disciplinaryShared'
 import { badRequestError, notFoundError } from './employeeCommon'
 import { forbiddenError } from './leaveCommon'
+import { validateParticipants } from './performanceParticipants'
 import { ensureBeforeDeadline, ensureWeightFits, loadOpenCycle, loadRules, on } from './performanceRules'
 
 /*
@@ -108,6 +110,7 @@ const prepare = async (kind: TKind, body: TBody, transaction: Transaction) => {
   const parts = split(body)
   if (kind !== 'cycles') await ensureCycle(parts.cycle_id, transaction)
   await ensureEmployee(parts.employee_id, transaction)
+  if (kind === 'cycles' && 'participants' in parts.data) parts.data = { ...parts.data, participants: validateParticipants(parts.data.participants) }
   return parts
 }
 
@@ -149,10 +152,12 @@ export const recordDeleteUseCase = async (kind: TKind, id: number, transaction: 
 export const recordBulkCreateUseCase = async (kind: TKind, rows: TBody[], actorId: number, transaction: Transaction) => {
   if (kind === 'objectives') {
     const rules = await loadRules(transaction)
-    const KEYS: Record<string, [string, string]> = { employee: ['ot_individual', 'pa_individual'], paygroup: ['ot_paygroup', 'pa_paygroup'], jobrole: ['ot_jobrole', 'pa_jobrole'] }
+    const KEYS: Record<string, string[]> = { employee: ['ot_individual', 'pa_individual'], paygroup: ['ot_paygroup', 'pa_paygroup'], jobrole: ['ot_jobrole', 'pa_jobrole'], company: ['ot_company'], department: ['ot_department'] }
     for (const row of rows) {
       const keys = KEYS[text(row.scope)]
       if (keys && !keys.every((k) => on(rules, k))) throw forbiddenError('Objective type switched off', `Admins can't create ${text(row.scope) === 'employee' ? 'individual' : text(row.scope)} objectives. Change this in Performance Settings > Objectives.`)
+      if (text(row.scope) === 'company' && text(row.owner) !== 'company') throw badRequestError('A company objective belongs to the company', 'Use "company" as the owner of a company objective.')
+      if (text(row.scope) === 'department' && !(await Department.findByPk(Number(row.owner) || 0, { attributes: ['id'], transaction }))) throw notFoundError('Department', Number(row.owner) || 0)
     }
   }
   const codes = [...new Set(rows.map((r) => text(r.employee_code).trim()).filter(Boolean))]
@@ -221,7 +226,7 @@ const ownObjective = async (id: number, employeeId: number, transaction: Transac
   return row
 }
 
-const ensureSelfCreate = (rules: Awaited<ReturnType<typeof loadRules>>) => {
+export const ensureSelfCreate = (rules: Awaited<ReturnType<typeof loadRules>>) => {
   if (!on(rules, 'ss_create') || !on(rules, 'ot_individual') || !on(rules, 'pe_individual'))
     throw forbiddenError('Creating objectives is switched off', 'Employees cannot create their own objectives. Ask the People & Culture team.')
 }
@@ -233,7 +238,7 @@ export const myObjectiveAddUseCase = async (items: TBody[], state: string, emplo
   for (const item of items) {
     const cycleId = idOrNull(item.cycle_id)
     if (!cycleId) throw badRequestError('Choose an appraisal cycle')
-    const { data: cycle } = await loadOpenCycle(cycleId, transaction)
+    const { data: cycle } = await loadOpenCycle(cycleId, transaction, employeeId)
     ensureBeforeDeadline(cycle)
     await ensureWeightFits(cycle, rules, employeeId, cycleId, Number(item.weight ?? 0), null, transaction)
     const data = omit(item, ['cycle_id', 'state', 'id'])
@@ -258,7 +263,7 @@ export const myObjectiveUpdateUseCase = async (id: number, patch: TBody, employe
   if (Object.keys(data).some((k) => PROGRESS.includes(k)) && !on(rules, 'ss_update_scores'))
     throw forbiddenError('Updating results is switched off', 'Employees cannot update their progress outside an appraisal.')
   if ('weight' in data && row.cycle_id) {
-    const { data: cycle } = await loadOpenCycle(row.cycle_id, transaction)
+    const { data: cycle } = await loadOpenCycle(row.cycle_id, transaction, employeeId)
     await ensureWeightFits(cycle, rules, employeeId, row.cycle_id, Number(data.weight ?? 0), row.id, transaction)
   }
   row.data = { ...(row.data ?? {}), ...data }
@@ -275,7 +280,7 @@ export const myObjectiveDeleteUseCase = async (id: number, employeeId: number, t
 }
 
 export const myObjectiveSubmitUseCase = async (cycleId: number, employeeId: number, transaction: Transaction) => {
-  const { data: cycle } = await loadOpenCycle(cycleId, transaction)
+  const { data: cycle } = await loadOpenCycle(cycleId, transaction, employeeId)
   ensureBeforeDeadline(cycle)
   const [count] = await PfMyObjective.update({ status: 'pending', updated_by: employeeId } as never, { where: { cycle_id: cycleId, employee_id: employeeId, status: { [Op.in]: EDITABLE } }, transaction })
   if (!count) throw badRequestError('Nothing to send', 'There are no draft objectives in this appraisal cycle.')
@@ -285,7 +290,7 @@ export const myObjectiveSubmitUseCase = async (cycleId: number, employeeId: numb
 export const myObjectiveDuplicateUseCase = async (fromCycleId: number, toCycleId: number, employeeId: number, transaction: Transaction) => {
   const rules = await loadRules(transaction)
   ensureSelfCreate(rules)
-  const { data: cycle } = await loadOpenCycle(toCycleId, transaction)
+  const { data: cycle } = await loadOpenCycle(toCycleId, transaction, employeeId)
   ensureBeforeDeadline(cycle)
   const source = await PfMyObjective.findAll({ where: { cycle_id: fromCycleId, employee_id: employeeId }, transaction })
   const KEEP = ['perspective', 'title', 'description', 'weight', 'measure', 'frequency', 'desired_result', 'target', 'kpi_type', 'threshold', 'data_source']

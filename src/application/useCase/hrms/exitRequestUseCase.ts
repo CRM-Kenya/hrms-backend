@@ -14,6 +14,7 @@ import {
   TApprovalOutcome,
 } from '@/application/useCase/hrms/approvalEngine'
 import { sendHrNotification } from '@/application/useCase/hrms/hrNotificationUseCase'
+import { generateExitActivities } from '@/application/useCase/hrms/exitActivityGenerator'
 import { ExitRequest } from '@/infrastructure/orm/sqlize/models/ExitRequest'
 import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
 import { ApprovalRequest } from '@/infrastructure/orm/sqlize/models/ApprovalRequest'
@@ -125,7 +126,7 @@ const serialize = (request: ExitRequest, approval?: ApprovalRequest | null) => (
   created_at: (request as unknown as { created_at?: Date }).created_at ?? null,
 })
 
-const notifyExit = async (
+export const notifyExit = async (
   eventKey: string,
   recipientIds: (number | null | undefined)[],
   request: ExitRequest,
@@ -166,9 +167,10 @@ const exitNowOrSchedule = async (request: ExitRequest, actorId: number, deps: TE
   return 'exited' as const
 }
 
-const applyOutcome = async (request: ExitRequest, outcome: TApprovalOutcome, actorId: number, deps: TExitDeps, transaction: Transaction) => {
+export const applyOutcome = async (request: ExitRequest, outcome: TApprovalOutcome, actorId: number, deps: TExitDeps, transaction: Transaction) => {
   if (outcome.status === 'approved') {
     await deps.exitRepo.update(request.id, { status: 'approved', updated_by: actorId }, transaction)
+    await generateExitActivities(request, actorId, transaction)
     await notifyExit(EXIT_EVENTS.approved, [request.employee_id, request.initiator_id], request, actorId, deps, transaction)
   } else if (outcome.status === 'declined') {
     await deps.exitRepo.update(request.id, { status: 'declined', updated_by: actorId }, transaction)
@@ -242,6 +244,7 @@ export const exitRequestCreateUseCase = async (input: TExitRequestCreateInput, a
   }
   if (initiator?.bypass_approval) {
     await deps.exitRepo.update(request.id, { status: 'approved', updated_by: actorId }, transaction)
+    await generateExitActivities(request, actorId, transaction)
     return { success: true, id: request.id, status: 'approved' }
   }
   if (initiator?.approval_workflow_id) {
