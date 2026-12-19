@@ -7,6 +7,9 @@ import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
 import * as p from '@/application/useCase/hrms/performanceUseCase'
 import * as ev from '@/application/useCase/hrms/performanceEvaluationUseCase'
 import * as ap from '@/application/useCase/hrms/performanceAppraisalUseCase'
+import * as pt from '@/application/useCase/hrms/performanceParticipants'
+import * as sh from '@/application/useCase/hrms/performanceSharedObjectives'
+import * as rp from '@/application/useCase/hrms/performanceReportUseCase'
 import { runLeaveUseCase } from '../controller/hrms/leaveDeps'
 import * as s from '../validation/hrms/performanceSchema'
 
@@ -31,9 +34,13 @@ const filterOf = (req: Request) => ({ cycle_id: numberOf(req.query.cycle_id), em
 
 // readable by every signed-in employee (the cycles and the setup lists show on Self Service too)
 routes.get('/cycles', read(() => p.recordListUseCase('cycles')))
+routes.post('/participants/preview', hr, validation(s.participantsSchema), write((req, t) => pt.participantsPreviewUseCase(req.body, t)))
 routes.get('/settings', read(() => p.settingsListUseCase()))
 
 // Self Service (the signed-in employee only)
+routes.get('/my/cycles', read((req) => pt.myCycleIdsUseCase(actorOf(req))))
+routes.get('/my/shared-objectives', read((req) => sh.mySharedObjectivesUseCase(actorOf(req))))
+routes.post('/my/shared-objectives/:id/copy', validation(s.sharedCopySchema), write((req, t) => sh.mySharedObjectiveCopyUseCase(idOf(req), Number(req.body.cycle_id), actorOf(req), t)))
 routes.get('/my/objectives', read((req) => p.myObjectiveListUseCase(actorOf(req))))
 routes.post('/my/objectives', validation(s.myObjectivesSchema), write((req, t) => p.myObjectiveAddUseCase(req.body.items, req.body.state, actorOf(req), t)))
 routes.post('/my/objectives/submit', validation(s.submitSchema), write((req, t) => p.myObjectiveSubmitUseCase(req.body.cycle_id, actorOf(req), t)))
@@ -48,6 +55,12 @@ routes.get('/my/reviews', read((req) => ap.myReviewListUseCase(actorOf(req))))
 routes.get('/my/appraisals', read((req) => ap.myAppraisalListUseCase(actorOf(req))))
 routes.post('/my/appraisals', validation(s.appraisalSubmitSchema), write((req, t) => ap.appraisalSubmitUseCase(Number(req.body.cycle_id), actorOf(req), t)))
 // direct supervisor (line manager)
+// HR: where every appraisal is and moving the stuck ones
+routes.get('/reports/appraisals', hr, validation(s.reportSchema), read((req) => rp.appraisalReportUseCase(Number(req.query.cycle_id))))
+routes.get('/appraisals', hr, read((req) => ap.appraisalTrackingUseCase({ cycle_id: numberOf(req.query.cycle_id), status: req.query.status ? String(req.query.status) : undefined })))
+routes.post('/appraisals/:id/advance', hr, validation(s.rejectSchema), write((req, t) => ap.appraisalForceAdvanceUseCase(idOf(req), req.body.comment, actorOf(req), t)))
+routes.post('/appraisals/:id/reopen', hr, validation(s.rejectSchema), write((req, t) => ap.appraisalReopenUseCase(idOf(req), req.body.comment, actorOf(req), t)))
+
 routes.get('/my/team/appraisals', read((req) => ap.teamAppraisalListUseCase(actorOf(req))))
 routes.put('/my/team/objectives/:id/rating', validation(s.teamRatingSchema), write((req, t) => ap.teamObjectiveRateUseCase(idOf(req), { rating: req.body.rating, comment: req.body.comment }, actorOf(req), t)))
 routes.post('/my/team/appraisals/:id/complete', validation(s.appraisalCompleteSchema), write((req, t) => ap.appraisalCompleteUseCase(idOf(req), { comment: req.body.comment, potential: req.body.potential }, actorOf(req), t)))
@@ -74,6 +87,7 @@ routes.put('/settings', hr, validation(s.keySchema), write((req, t) => p.setting
 
 routes.get('/objectives', hr, validation(s.listQuerySchema), read((req) => p.recordListUseCase('objectives', filterOf(req))))
 routes.post('/objectives', hr, validation(s.objectiveRowsSchema), write((req, t) => p.recordBulkCreateUseCase('objectives', req.body.rows, actorOf(req), t)))
+routes.post('/objectives/:id/duplicate', hr, validation(s.objectiveCopyToSchema), write((req, t) => sh.objectiveDuplicateUseCase(idOf(req), req.body.to_scope, String(req.body.to_owner), actorOf(req), t)))
 routes.put('/objectives/:id/status', hr, validation(s.objectiveStatusSchema), write((req, t) => p.recordUpdateUseCase('objectives', idOf(req), { status: req.body.status }, actorOf(req), t)))
 routes.delete('/objectives/:id', hr, byId, write((req, t) => p.recordDeleteUseCase('objectives', idOf(req), t)))
 

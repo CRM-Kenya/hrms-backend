@@ -6,6 +6,9 @@ import {
   exitRequestCreateSchema,
   exitRequestDecisionSchema,
   exitRequestLastWorkingDaySchema,
+  myExitCreateSchema,
+  myExitTaskSchema,
+  exitOngoingUpdateSchema,
 } from '../validation/hrms/exitRequestSchema'
 import {
   exitEmployeeController,
@@ -24,6 +27,7 @@ import {
 } from '../controller/hrms/exitRequestController'
 import upload from '@/application/utils/middlewares/multerMiddleware'
 import * as c from '../controller/hrms/exitSetupController'
+import * as my from '../controller/hrms/exitSelfController'
 import {
   exitListSchema,
   exitModeCreateSchema,
@@ -56,6 +60,17 @@ const routes = Router()
 const list = validation(exitListSchema)
 
 // Exit Management (admin side), mounted at /hrms/exit. Self Service reads only the masters
+// Self Service: the signed-in employee's own exit and the clearance tasks assigned to them (no HR guard, own data only)
+routes.get('/my/exit', my.myExitController)
+routes.post('/my/exit', validation(myExitCreateSchema), my.myExitCreateController)
+routes.post('/my/exit/letter', upload.single('file'), my.myExitLetterUpload)
+routes.put('/my/exit/:id/cancel', my.myExitCancelController)
+routes.get('/my/tasks', my.myExitTasksController)
+routes.put('/my/tasks/:id', validation(myExitTaskSchema), my.myExitTaskUpdateController)
+
+routes.get('/ongoing', hr, my.exitOngoingList)
+routes.put('/ongoing/:id', hr, validation(exitOngoingUpdateSchema), my.exitOngoingUpdate)
+
 routes.get('/overview', hr, exitOverviewController)
 routes.get('/masters', exitMastersController)
 routes.get('/history', hr, exitHistoryController)

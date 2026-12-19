@@ -9,6 +9,17 @@ import {
   redeploymentBulkUploadUseCase,
   saveRedeploymentSettings,
 } from '@/application/useCase/hrms/redeploymentUseCase'
+import {
+  myRedeploymentCancelUseCase,
+  myRedeploymentCreateUseCase,
+  myRedeploymentsUseCase,
+  redeploymentCancelUseCase,
+  redeploymentDecisionUseCase,
+  redeploymentGetUseCase,
+  redeploymentListUseCase,
+  redeploymentOptionsUseCase,
+} from '@/application/useCase/hrms/redeploymentRequestUseCase'
+import { queryNumber, runLeaveUseCase } from './leaveDeps'
 
 export const redeploymentSettingsGetController = async (_req: Request, res: Response, next: NextFunction) => {
   try {
@@ -52,3 +63,44 @@ export const redeploymentBulkUploadController = async (req: Request, res: Respon
     next(error)
   }
 }
+
+/* ------------------------- requests (Self Service and HR) ------------------------- */
+
+const actorOf = (req: Request) => Number(req.user?.employee_id)
+const idOf = (req: Request) => Number(req.params.id)
+const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : undefined)
+
+export const redeploymentOptionsController = (_req: Request, res: Response, next: NextFunction) =>
+  runLeaveUseCase(res, next, (t) => redeploymentOptionsUseCase(t))
+
+export const myRedeploymentsController = (req: Request, res: Response, next: NextFunction) =>
+  runLeaveUseCase(res, next, (t) => myRedeploymentsUseCase(actorOf(req), t))
+
+export const myRedeploymentCreateController = (req: Request, res: Response, next: NextFunction) =>
+  runLeaveUseCase(res, next, (t) => myRedeploymentCreateUseCase(req.body, actorOf(req), t))
+
+export const myRedeploymentCancelController = (req: Request, res: Response, next: NextFunction) =>
+  runLeaveUseCase(res, next, (t) => myRedeploymentCancelUseCase(idOf(req), actorOf(req), t))
+
+export const redeploymentListController = (req: Request, res: Response, next: NextFunction) =>
+  runLeaveUseCase(res, next, (t) =>
+    redeploymentListUseCase(
+      {
+        page: queryNumber(req.query.page) ?? 1,
+        pageSize: queryNumber(req.query.pageSize) ?? 10,
+        search: text(req.query.search),
+        status: text(req.query.status),
+        scope: text(req.query.scope),
+      },
+      t,
+    ),
+  )
+
+export const redeploymentGetController = (req: Request, res: Response, next: NextFunction) =>
+  runLeaveUseCase(res, next, (t) => redeploymentGetUseCase(idOf(req), actorOf(req), t))
+
+export const redeploymentDecisionController = (req: Request, res: Response, next: NextFunction) =>
+  runLeaveUseCase(res, next, (t) => redeploymentDecisionUseCase(idOf(req), req.body, actorOf(req), t))
+
+export const redeploymentCancelController = (req: Request, res: Response, next: NextFunction) =>
+  runLeaveUseCase(res, next, (t) => redeploymentCancelUseCase(idOf(req), actorOf(req), t))

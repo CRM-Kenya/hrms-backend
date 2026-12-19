@@ -40,6 +40,7 @@ import type {
   GetApiV1HrmsAdminAccessAdminsParams,
   GetApiV1HrmsAdminAccessParams,
   GetApiV1HrmsAnnouncementsParams,
+  GetApiV1HrmsAssetsParams,
   GetApiV1HrmsAuditLogs200,
   GetApiV1HrmsAuditLogsActions200Item,
   GetApiV1HrmsAuditLogsExportParams,
@@ -59,6 +60,7 @@ import type {
   GetApiV1HrmsDisciplinaryQueriesParams,
   GetApiV1HrmsDisciplinarySanctionsParams,
   GetApiV1HrmsEmployeeContractsParams,
+  GetApiV1HrmsEmployeeContractsRequestsParams,
   GetApiV1HrmsEmployeeDocumentTypesActiveParams,
   GetApiV1HrmsEmployeeDocumentTypesParams,
   GetApiV1HrmsEmployeeGroupsParams,
@@ -75,6 +77,7 @@ import type {
   GetApiV1HrmsExitCertificatesParams,
   GetApiV1HrmsExitExpiringContractsParams,
   GetApiV1HrmsExitHistoryParams,
+  GetApiV1HrmsExitOngoingParams,
   GetApiV1HrmsExitOverviewParams,
   GetApiV1HrmsExitPoliciesParams,
   GetApiV1HrmsExitReasonsParams,
@@ -82,6 +85,7 @@ import type {
   GetApiV1HrmsExitRequestsParams,
   GetApiV1HrmsExpiryRemindersParams,
   GetApiV1HrmsHrisDashboardParams,
+  GetApiV1HrmsHrisRedeploymentRequestsParams,
   GetApiV1HrmsLeaveAdditionalDaysParams,
   GetApiV1HrmsLeaveBalancesExportParams,
   GetApiV1HrmsLeaveBalancesParams,
@@ -103,14 +107,20 @@ import type {
   GetApiV1HrmsLeaveResumptionRequestsParams,
   GetApiV1HrmsMySurveysParams,
   GetApiV1HrmsPerformanceAchievementsParams,
+  GetApiV1HrmsPerformanceAppraisalsParams,
   GetApiV1HrmsPerformanceEvaluationsParams,
   GetApiV1HrmsPerformanceNineBoxParams,
   GetApiV1HrmsPerformanceObjectivesParams,
   GetApiV1HrmsPerformancePipsParams,
+  GetApiV1HrmsPerformanceReportsAppraisalsParams,
   GetApiV1HrmsPerformanceReviewsParams,
   GetApiV1HrmsPerformanceScoresParams,
   GetApiV1HrmsPromotionsOverviewParams,
   GetApiV1HrmsPromotionsParams,
+  GetApiV1HrmsReportsAnalyticsAuditParams,
+  GetApiV1HrmsReportsAnalyticsLibraryParams,
+  GetApiV1HrmsReportsAnalyticsReportsRefRunParams,
+  GetApiV1HrmsReportsAnalyticsSchedulesParams,
   GetApiV1HrmsRequisitionDashboardParams,
   GetApiV1HrmsRequisitionMyPoliciesParams,
   GetApiV1HrmsRequisitionMyRequestsParams,
@@ -122,10 +132,15 @@ import type {
   GetApiV1HrmsSurveyQuestionsActiveParams,
   GetApiV1HrmsSurveyQuestionsParams,
   GetApiV1HrmsSurveysParams,
+  GetApiV1HrmsTimeAttendanceParams,
+  GetApiV1HrmsTimeMyAttendanceParams,
+  GetApiV1HrmsTimeMyShiftsParams,
+  GetApiV1HrmsTimeRosterParams,
   GetApiV1HrmsWorkDays200,
   GetApiV1HrmsWorkDaysParams,
   GetApiV1HrmsWorkflowsApprovalRequestsParams,
   GetApiV1HrmsWorkflowsParams,
+  GetApiV1HrmsWorkflowsRoutingRulesParams,
   GetApiV1LeavePlansParams,
   GetApiV1LeaveRequestAllParams,
   GetApiV1LeaveRequestParams,
@@ -165,6 +180,12 @@ import type {
   PostApiV1HrmsAdminAccessAdminsEmployeeIdCopyBody,
   PostApiV1HrmsAdminAccessBody,
   PostApiV1HrmsAnnouncementsBody,
+  PostApiV1HrmsAssetsBody,
+  PostApiV1HrmsAssetsCategoriesBody,
+  PostApiV1HrmsAssetsIdIssueBody,
+  PostApiV1HrmsAssetsIdReturnBody,
+  PostApiV1HrmsCompanyDocumentsFoldersBody,
+  PostApiV1HrmsCompanyDocumentsFoldersIdDocumentsBody,
   PostApiV1HrmsCompetencyAssessmentsBody,
   PostApiV1HrmsCompetencyCategoriesBody,
   PostApiV1HrmsCompetencyCompetenciesBody,
@@ -197,6 +218,8 @@ import type {
   PostApiV1HrmsEmployeeContractsBulkUpload200,
   PostApiV1HrmsEmployeeContractsBulkUploadBody,
   PostApiV1HrmsEmployeeContractsBulkUploadParams,
+  PostApiV1HrmsEmployeeContractsRequestsBody,
+  PostApiV1HrmsEmployeeContractsRequestsIdDecisionBody,
   PostApiV1HrmsEmployeeDocumentTypesBody,
   PostApiV1HrmsEmployeeGroupsBody,
   PostApiV1HrmsEmployeesBulkAdd200,
@@ -220,6 +243,8 @@ import type {
   PostApiV1HrmsExitHistoryIdReinstateBody,
   PostApiV1HrmsExitHistoryUploadBody,
   PostApiV1HrmsExitModesBody,
+  PostApiV1HrmsExitMyExitBody,
+  PostApiV1HrmsExitMyExitLetterBody,
   PostApiV1HrmsExitPoliciesBody,
   PostApiV1HrmsExitReasonsBody,
   PostApiV1HrmsExitReasonsBulkBody,
@@ -232,6 +257,8 @@ import type {
   PostApiV1HrmsExpiryRemindersRunBody,
   PostApiV1HrmsHrisRedeploymentBulkUploadBody,
   PostApiV1HrmsHrisRedeploymentBulkUploadParams,
+  PostApiV1HrmsHrisRedeploymentMyBody,
+  PostApiV1HrmsHrisRedeploymentRequestsIdDecisionBody,
   PostApiV1HrmsLeaveAdditionalDaysBody,
   PostApiV1HrmsLeaveAdditionalDaysBulkActionBody,
   PostApiV1HrmsLeaveAdditionalDaysBulkUploadBody,
@@ -244,6 +271,7 @@ import type {
   PostApiV1HrmsLeaveMyPlansSubmitBody,
   PostApiV1HrmsLeaveMyRequestsBody,
   PostApiV1HrmsLeaveMyRequestsCalculateBody,
+  PostApiV1HrmsLeaveMyRequestsRoutingCheckBody,
   PostApiV1HrmsLeavePoliciesBody,
   PostApiV1HrmsLeavePoliciesBulkUploadBody,
   PostApiV1HrmsLeavePoliciesBulkUploadParams,
@@ -251,6 +279,8 @@ import type {
   PostApiV1HrmsLeaveReservedDaysBody,
   PostApiV1HrmsLeaveReservedDaysBulkActionBody,
   PostApiV1HrmsPerformanceAchievementsBody,
+  PostApiV1HrmsPerformanceAppraisalsIdAdvanceBody,
+  PostApiV1HrmsPerformanceAppraisalsIdReopenBody,
   PostApiV1HrmsPerformanceBacklogBody,
   PostApiV1HrmsPerformanceBulkActionsBody,
   PostApiV1HrmsPerformanceCyclesBody,
@@ -262,16 +292,25 @@ import type {
   PostApiV1HrmsPerformanceMyObjectivesBody,
   PostApiV1HrmsPerformanceMyObjectivesDuplicateBody,
   PostApiV1HrmsPerformanceMyObjectivesSubmitBody,
+  PostApiV1HrmsPerformanceMySharedObjectivesIdCopyBody,
   PostApiV1HrmsPerformanceMyTeamAppraisalsIdCompleteBody,
   PostApiV1HrmsPerformanceMyTeamAppraisalsIdRejectBody,
   PostApiV1HrmsPerformanceMyTeamAppraisalsIdRerouteBody,
   PostApiV1HrmsPerformanceObjectivesBody,
+  PostApiV1HrmsPerformanceObjectivesIdDuplicateBody,
+  PostApiV1HrmsPerformanceParticipantsPreviewBody,
   PostApiV1HrmsPerformancePipsBody,
   PostApiV1HrmsPerformanceReviewsBody,
   PostApiV1HrmsPerformanceScoresBody,
   PostApiV1HrmsPromotionsBody,
   PostApiV1HrmsPromotionsBulkUploadBody,
   PostApiV1HrmsPromotionsBulkUploadParams,
+  PostApiV1HrmsPromotionsIdDecisionBody,
+  PostApiV1HrmsReportsAnalyticsChartsBody,
+  PostApiV1HrmsReportsAnalyticsDashboardsBody,
+  PostApiV1HrmsReportsAnalyticsPreviewBody,
+  PostApiV1HrmsReportsAnalyticsReportsBody,
+  PostApiV1HrmsReportsAnalyticsSchedulesBody,
   PostApiV1HrmsRequisitionMyRequestsBody,
   PostApiV1HrmsRequisitionPoliciesBody,
   PostApiV1HrmsRequisitionRequestsIdCommentsBody,
@@ -285,6 +324,9 @@ import type {
   PostApiV1HrmsSurveysIdAdministrationsBody,
   PostApiV1HrmsSurveysIdQuestionsBody,
   PostApiV1HrmsSurveysIdQuestionsCopyBody,
+  PostApiV1HrmsTimeMyRequestsBody,
+  PostApiV1HrmsTimeRosterClearBody,
+  PostApiV1HrmsTimeShiftsBody,
   PostApiV1HrmsWorkflowsBody,
   PostApiV1HrmsWorkflowsRoutingRulesBody,
   PostApiV1HrmsWorkflowsRoutingRulesTestBody,
@@ -316,6 +358,10 @@ import type {
   PutApiV1HrmsAdminAccessAdminsEmployeeIdBody,
   PutApiV1HrmsAdminAccessIdBody,
   PutApiV1HrmsAnnouncementsIdBody,
+  PutApiV1HrmsAssetsCategoriesIdBody,
+  PutApiV1HrmsAssetsIdBody,
+  PutApiV1HrmsCompanyDocumentsDocumentsIdBody,
+  PutApiV1HrmsCompanyDocumentsFoldersIdBody,
   PutApiV1HrmsCompetencyAssessmentsIdRatingsBody,
   PutApiV1HrmsCompetencyCategoriesIdBody,
   PutApiV1HrmsCompetencyCategoriesStatusBody,
@@ -354,7 +400,9 @@ import type {
   PutApiV1HrmsExitHistoryIdExitModeBody,
   PutApiV1HrmsExitModesIdBody,
   PutApiV1HrmsExitModesSelectionBody,
+  PutApiV1HrmsExitMyTasksIdBody,
   PutApiV1HrmsExitNotificationSettingsBody,
+  PutApiV1HrmsExitOngoingIdBody,
   PutApiV1HrmsExitPoliciesIdBody,
   PutApiV1HrmsExitReasonsIdBody,
   PutApiV1HrmsExitRequestsIdLastWorkingDayBody,
@@ -395,6 +443,12 @@ import type {
   PutApiV1HrmsPerformanceReviewsIdBody,
   PutApiV1HrmsPerformanceSettingsBody,
   PutApiV1HrmsPromotionsSettingsBody,
+  PutApiV1HrmsReportsAnalyticsDashboardsIdBody,
+  PutApiV1HrmsReportsAnalyticsReportsIdBody,
+  PutApiV1HrmsReportsAnalyticsReportsIdRenameBody,
+  PutApiV1HrmsReportsAnalyticsReportsIdShareBody,
+  PutApiV1HrmsReportsAnalyticsReportsIdShareDecisionBody,
+  PutApiV1HrmsReportsAnalyticsSettingsBody,
   PutApiV1HrmsRequisitionMyRequestsIdRecallBody,
   PutApiV1HrmsRequisitionPoliciesIdBody,
   PutApiV1HrmsRolesIdBody,
@@ -404,6 +458,10 @@ import type {
   PutApiV1HrmsSurveysIdBody,
   PutApiV1HrmsSurveysIdQuestionsOrderBody,
   PutApiV1HrmsSurveysIdQuestionsQuestionIdBody,
+  PutApiV1HrmsTimeAttendanceBody,
+  PutApiV1HrmsTimeRosterBody,
+  PutApiV1HrmsTimeShiftsIdBody,
+  PutApiV1HrmsTimeTeamRequestsIdBody,
   PutApiV1HrmsWorkDays200,
   PutApiV1HrmsWorkDaysBody,
   PutApiV1HrmsWorkflowsIdBody,
@@ -2585,6 +2643,689 @@ export const postApiV1HrmsEmployeeContracts = <
 }
 
 /**
+ * All requests, newest first. Filters: `type` (update, extension), `status` (pending, approved, declined, cancelled, effected) and `search` (employee name or code). Access: HRMS admins only.
+ * @summary Contract update and extension requests
+ */
+export const getApiV1HrmsEmployeeContractsRequests = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsEmployeeContractsRequestsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/employee-contracts/requests`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * `extension` needs a `proposed_end_date` after the employee's current contract end date; `update` needs a `proposed_supervisor_id` or `details`. One waiting request per employee and type (409).
+ * @summary Raise a contract update or extension request
+ */
+export const postApiV1HrmsEmployeeContractsRequests = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsEmployeeContractsRequestsBody: PostApiV1HrmsEmployeeContractsRequestsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/employee-contracts/requests`,
+    postApiV1HrmsEmployeeContractsRequestsBody,
+    options,
+  )
+}
+
+/**
+ * The request with the employee's current end date and supervisor next to the proposed ones.
+ * @summary A contract request
+ */
+export const getApiV1HrmsEmployeeContractsRequestsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/employee-contracts/requests/${id}`, options)
+}
+
+/**
+ * Approving applies the change at once: the new end date (on the employee and the current contract record) or the new supervisor; the request becomes `effected`. Declining needs a comment, which is added to the details.
+ * @summary Approve or decline a contract request
+ */
+export const postApiV1HrmsEmployeeContractsRequestsIdDecision = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  postApiV1HrmsEmployeeContractsRequestsIdDecisionBody: PostApiV1HrmsEmployeeContractsRequestsIdDecisionBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/employee-contracts/requests/${id}/decision`,
+    postApiV1HrmsEmployeeContractsRequestsIdDecisionBody,
+    options,
+  )
+}
+
+/**
+ * Only a request that is still waiting for a decision (409 otherwise).
+ * @summary Cancel a contract request
+ */
+export const putApiV1HrmsEmployeeContractsRequestsIdCancel = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/employee-contracts/requests/${id}/cancel`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * Every folder with its documents (`url` is the S3 key; the frontend prefixes the file server). All signed-in employees see the same list.
+ * @summary Company document folders
+ */
+export const getApiV1HrmsCompanyDocumentsFolders = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/company-documents/folders`, options)
+}
+
+/**
+ * HRMS admins only. A folder name must be unique.
+ * @summary Add a folder
+ */
+export const postApiV1HrmsCompanyDocumentsFolders = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsCompanyDocumentsFoldersBody: PostApiV1HrmsCompanyDocumentsFoldersBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/company-documents/folders`,
+    postApiV1HrmsCompanyDocumentsFoldersBody,
+    options,
+  )
+}
+
+/**
+ * HRMS admins only.
+ * @summary Rename or describe a folder
+ */
+export const putApiV1HrmsCompanyDocumentsFoldersId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsCompanyDocumentsFoldersIdBody: PutApiV1HrmsCompanyDocumentsFoldersIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/company-documents/folders/${id}`,
+    putApiV1HrmsCompanyDocumentsFoldersIdBody,
+    options,
+  )
+}
+
+/**
+ * HRMS admins only. The documents in the folder are removed with it.
+ * @summary Remove a folder
+ */
+export const deleteApiV1HrmsCompanyDocumentsFoldersId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/company-documents/folders/${id}`, options)
+}
+
+/**
+ * HRMS admins only. PDF, Word, Excel, PowerPoint, JPG or PNG up to 25 MB, sent as multipart with `title` and `file`.
+ * @summary Upload a document into a folder
+ */
+export const postApiV1HrmsCompanyDocumentsFoldersIdDocuments = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  postApiV1HrmsCompanyDocumentsFoldersIdDocumentsBody: PostApiV1HrmsCompanyDocumentsFoldersIdDocumentsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  const formData = new FormData()
+  formData.append(
+    'title',
+    postApiV1HrmsCompanyDocumentsFoldersIdDocumentsBody.title,
+  )
+  formData.append(
+    'file',
+    postApiV1HrmsCompanyDocumentsFoldersIdDocumentsBody.file,
+  )
+
+  return axios.post(
+    `/api/v1/hrms/company-documents/folders/${id}/documents`,
+    formData,
+    options,
+  )
+}
+
+/**
+ * HRMS admins only.
+ * @summary Rename a document
+ */
+export const putApiV1HrmsCompanyDocumentsDocumentsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsCompanyDocumentsDocumentsIdBody: PutApiV1HrmsCompanyDocumentsDocumentsIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/company-documents/documents/${id}`,
+    putApiV1HrmsCompanyDocumentsDocumentsIdBody,
+    options,
+  )
+}
+
+/**
+ * HRMS admins only.
+ * @summary Remove a document
+ */
+export const deleteApiV1HrmsCompanyDocumentsDocumentsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/company-documents/documents/${id}`, options)
+}
+
+/**
+ * Today's shift and attendance record of the signed-in employee, for the clock in and out buttons.
+ * @summary My day: shift and attendance so far
+ */
+export const getApiV1HrmsTimeMyToday = <TData = AxiosResponse<SuccessResponse>>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/time/my/today`, options)
+}
+
+/**
+ * Newest first. Default: the last 90 days; at most 400 days per call. Status is on_time, late or absent.
+ * @summary My attendance log
+ */
+export const getApiV1HrmsTimeMyAttendance = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsTimeMyAttendanceParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/time/my/attendance`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Default: 30 days back to 90 days ahead; at most 400 days per call.
+ * @summary My rostered shifts
+ */
+export const getApiV1HrmsTimeMyShifts = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsTimeMyShiftsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/time/my/shifts`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Records the time now. Late when it is after the shift start plus the grace minutes of today's shift; on time when there is no shift. 409 when already clocked in today.
+ * @summary Clock in
+ */
+export const postApiV1HrmsTimeMyClockIn = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(`/api/v1/hrms/time/my/clock-in`, undefined, options)
+}
+
+/**
+ * Sets the clock-out time and the worked minutes. 400 when not clocked in, 409 when already clocked out.
+ * @summary Clock out
+ */
+export const postApiV1HrmsTimeMyClockOut = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(`/api/v1/hrms/time/my/clock-out`, undefined, options)
+}
+
+/**
+ * Running-late and time-away requests the signed-in employee sent.
+ * @summary My time requests
+ */
+export const getApiV1HrmsTimeMyRequests = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/time/my/requests`, options)
+}
+
+/**
+ * Goes to the employee's direct supervisor (400 when there is none). `lateness` needs `expected_time`. The day may be up to 7 days back or later. One waiting request per type and day (409).
+ * @summary Send a time request
+ */
+export const postApiV1HrmsTimeMyRequests = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsTimeMyRequestsBody: PostApiV1HrmsTimeMyRequestsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/time/my/requests`,
+    postApiV1HrmsTimeMyRequestsBody,
+    options,
+  )
+}
+
+/**
+ * Only own requests that are still waiting (409 otherwise).
+ * @summary Withdraw my time request
+ */
+export const putApiV1HrmsTimeMyRequestsIdWithdraw = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/time/my/requests/${id}/withdraw`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * Requests where the signed-in employee is the direct supervisor that was chosen when the request was sent.
+ * @summary Time requests from my team
+ */
+export const getApiV1HrmsTimeTeamRequests = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/time/team/requests`, options)
+}
+
+/**
+ * Only the supervisor the request was sent to; declining needs a comment. Deciding is a record only: it does not change attendance.
+ * @summary Approve or decline a team time request
+ */
+export const putApiV1HrmsTimeTeamRequestsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsTimeTeamRequestsIdBody: PutApiV1HrmsTimeTeamRequestsIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/time/team/requests/${id}`,
+    putApiV1HrmsTimeTeamRequestsIdBody,
+    options,
+  )
+}
+
+/**
+ * All shift patterns. HRMS admins only.
+ * @summary Shifts (HR)
+ */
+export const getApiV1HrmsTimeShifts = <TData = AxiosResponse<SuccessResponse>>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/time/shifts`, options)
+}
+
+/**
+ * Name must be unique. `grace_minutes` is how late is still on time.
+ * @summary Add a shift (HR)
+ */
+export const postApiV1HrmsTimeShifts = <TData = AxiosResponse<SuccessResponse>>(
+  postApiV1HrmsTimeShiftsBody: PostApiV1HrmsTimeShiftsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/time/shifts`,
+    postApiV1HrmsTimeShiftsBody,
+    options,
+  )
+}
+
+/**
+ * HRMS admins only.
+ * @summary Edit a shift (HR)
+ */
+export const putApiV1HrmsTimeShiftsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsTimeShiftsIdBody: PutApiV1HrmsTimeShiftsIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/time/shifts/${id}`,
+    putApiV1HrmsTimeShiftsIdBody,
+    options,
+  )
+}
+
+/**
+ * Refused (409) while employees are rostered on it from today. Past roster rows of the shift are removed with it.
+ * @summary Delete a shift (HR)
+ */
+export const deleteApiV1HrmsTimeShiftsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/time/shifts/${id}`, options)
+}
+
+/**
+ * Counts for today: shifts, rostered, clocked in, still working, late, absent and waiting time requests. HRMS admins only.
+ * @summary Today at a glance (HR)
+ */
+export const getApiV1HrmsTimeSummary = <TData = AxiosResponse<SuccessResponse>>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/time/summary`, options)
+}
+
+/**
+ * Default: today and the next 13 days; at most 63 days. Filters: employee_id, shift_id, with paging. HRMS admins only.
+ * @summary Who is rostered on which shift (HR)
+ */
+export const getApiV1HrmsTimeRoster = <TData = AxiosResponse<SuccessResponse>>(
+  params?: GetApiV1HrmsTimeRosterParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/time/roster`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Puts the employees on the shift for every day of the period (optionally only some weekdays), replacing what they had on those days. At most 200 employees and 63 days.
+ * @summary Roster employees on a shift (HR)
+ */
+export const putApiV1HrmsTimeRoster = <TData = AxiosResponse<SuccessResponse>>(
+  putApiV1HrmsTimeRosterBody: PutApiV1HrmsTimeRosterBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/time/roster`,
+    putApiV1HrmsTimeRosterBody,
+    options,
+  )
+}
+
+/**
+ * Removes the shifts of the employees in the period (`shift_id` is ignored).
+ * @summary Clear the roster (HR)
+ */
+export const postApiV1HrmsTimeRosterClear = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsTimeRosterClearBody: PostApiV1HrmsTimeRosterClearBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/time/roster/clear`,
+    postApiV1HrmsTimeRosterClearBody,
+    options,
+  )
+}
+
+/**
+ * Default: the last 30 days. Filters: `employee_id`, `status`, `from`, `to`, with paging.
+ * @summary Attendance of all employees (HR)
+ */
+export const getApiV1HrmsTimeAttendance = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsTimeAttendanceParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/time/attendance`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Either `status: absent` or a `clock_in` (with an optional `clock_out`). Without a status it is late or on time by the shift of that day.
+ * @summary Record or correct a day of attendance (HR)
+ */
+export const putApiV1HrmsTimeAttendance = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  putApiV1HrmsTimeAttendanceBody: PutApiV1HrmsTimeAttendanceBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/time/attendance`,
+    putApiV1HrmsTimeAttendanceBody,
+    options,
+  )
+}
+
+/**
+ * Assets the signed-in employee holds now, and the ones they returned.
+ * @summary My assets
+ */
+export const getApiV1HrmsAssetsMy = <TData = AxiosResponse<SuccessResponse>>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/assets/my`, options)
+}
+
+/**
+ * Totals by status, value, returns that are late or due in 14 days, counts per category and the latest issues and returns. HRMS admins only.
+ * @summary Asset dashboard (HR)
+ */
+export const getApiV1HrmsAssetsSummary = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/assets/summary`, options)
+}
+
+/**
+ * With the number of assets in each. HRMS admins only.
+ * @summary Asset categories (HR)
+ */
+export const getApiV1HrmsAssetsCategories = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/assets/categories`, options)
+}
+
+/**
+ * Name must be unique (409).
+ * @summary Add an asset category (HR)
+ */
+export const postApiV1HrmsAssetsCategories = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsAssetsCategoriesBody: PostApiV1HrmsAssetsCategoriesBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/assets/categories`,
+    postApiV1HrmsAssetsCategoriesBody,
+    options,
+  )
+}
+
+/**
+ * HRMS admins only.
+ * @summary Edit an asset category (HR)
+ */
+export const putApiV1HrmsAssetsCategoriesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsAssetsCategoriesIdBody: PutApiV1HrmsAssetsCategoriesIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/assets/categories/${id}`,
+    putApiV1HrmsAssetsCategoriesIdBody,
+    options,
+  )
+}
+
+/**
+ * Refused (409) while assets use it.
+ * @summary Delete an asset category (HR)
+ */
+export const deleteApiV1HrmsAssetsCategoriesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/assets/categories/${id}`, options)
+}
+
+/**
+ * What the employee holds now and has returned. HRMS admins only.
+ * @summary An employee's assets (HR)
+ */
+export const getApiV1HrmsAssetsEmployeeEmployeeId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  employeeId: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/assets/employee/${employeeId}`, options)
+}
+
+/**
+ * Search by name, tag or serial number; filter by status, category or the employee who holds it. Each row shows the current holder. HRMS admins only.
+ * @summary Asset register (HR)
+ */
+export const getApiV1HrmsAssets = <TData = AxiosResponse<SuccessResponse>>(
+  params?: GetApiV1HrmsAssetsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/assets`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * The tag must be unique (409). New assets are available; use Issue to give one to an employee.
+ * @summary Add an asset (HR)
+ */
+export const postApiV1HrmsAssets = <TData = AxiosResponse<SuccessResponse>>(
+  postApiV1HrmsAssetsBody: PostApiV1HrmsAssetsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(`/api/v1/hrms/assets`, postApiV1HrmsAssetsBody, options)
+}
+
+/**
+ * Cannot change the status of an asset that is with an employee (409).
+ * @summary Edit an asset (HR)
+ */
+export const putApiV1HrmsAssetsId = <TData = AxiosResponse<SuccessResponse>>(
+  id: number,
+  putApiV1HrmsAssetsIdBody: PutApiV1HrmsAssetsIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/assets/${id}`,
+    putApiV1HrmsAssetsIdBody,
+    options,
+  )
+}
+
+/**
+ * Only an asset that was never issued; otherwise mark it retired (409).
+ * @summary Delete an asset (HR)
+ */
+export const deleteApiV1HrmsAssetsId = <TData = AxiosResponse<SuccessResponse>>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/assets/${id}`, options)
+}
+
+/**
+ * The asset and everybody who held it.
+ * @summary History of an asset (HR)
+ */
+export const getApiV1HrmsAssetsIdHistory = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/assets/${id}/history`, options)
+}
+
+/**
+ * Only an available asset (409). The return date cannot be before the issue date.
+ * @summary Issue an asset to an employee (HR)
+ */
+export const postApiV1HrmsAssetsIdIssue = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  postApiV1HrmsAssetsIdIssueBody: PostApiV1HrmsAssetsIdIssueBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/assets/${id}/issue`,
+    postApiV1HrmsAssetsIdIssueBody,
+    options,
+  )
+}
+
+/**
+ * Only an issued asset (409). The next status is available, or under_repair when the condition is poor, unless `next_status` says otherwise.
+ * @summary Take an asset back (HR)
+ */
+export const postApiV1HrmsAssetsIdReturn = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  postApiV1HrmsAssetsIdReturnBody: PostApiV1HrmsAssetsIdReturnBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/assets/${id}/return`,
+    postApiV1HrmsAssetsIdReturnBody,
+    options,
+  )
+}
+
+/**
  * The employee, the current contract (with state and days_left), the supervisors (line manager, head of department of the department, partner) and the contract history. Access: HRMS admins only.
  * @summary Get Employee Contract
  */
@@ -2758,6 +3499,38 @@ export const getApiV1HrmsExitSetupOptions = <
   options?: AxiosRequestConfig,
 ): Promise<TData> => {
   return axios.get(`/api/v1/hrms/exit/setup/options`, options)
+}
+
+/**
+ * Tasks of exits that are not cancelled, declined or reinstated, with who has to do them and which are late. Default: tasks still open. `status` can be open, all, not_started, in_progress, completed or waived. HRMS admins only.
+ * @summary Clearance tasks of all running exits (HR)
+ */
+export const getApiV1HrmsExitOngoing = <TData = AxiosResponse<SuccessResponse>>(
+  params?: GetApiV1HrmsExitOngoingParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/exit/ongoing`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Only open tasks. Waiving needs a comment. HRMS admins only.
+ * @summary Move a clearance task to somebody else or waive it (HR)
+ */
+export const putApiV1HrmsExitOngoingId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsExitOngoingIdBody: PutApiV1HrmsExitOngoingIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/exit/ongoing/${id}`,
+    putApiV1HrmsExitOngoingIdBody,
+    options,
+  )
 }
 
 /**
@@ -3430,6 +4203,90 @@ export const getApiV1HrmsExitMasters = <TData = AxiosResponse<SuccessResponse>>(
   options?: AxiosRequestConfig,
 ): Promise<TData> => {
   return axios.get(`/api/v1/hrms/exit/masters`, options)
+}
+
+/**
+ * The signed-in employee's own exit applications. `ongoing` is the one still pending, approved or scheduled, `applications` is every one, newest first. Letters are `{kind:'file', file_name, path}` or `{kind:'text', text}`.
+ * @summary My exit applications
+ */
+export const getApiV1HrmsExitMyExit = <TData = AxiosResponse<SuccessResponse>>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/exit/my/exit`, options)
+}
+
+/**
+ * The employee applies to leave. The exit policy of the mode decides the approval through its employee initiator (by-pass, workflow, or a direct HR decision); a mode whose policy has no employee initiator is refused. Needs a letter: `letter_text`, or the `letter_path` returned by the upload.
+ * @summary Apply to leave (Self Service)
+ */
+export const postApiV1HrmsExitMyExit = <TData = AxiosResponse<SuccessResponse>>(
+  postApiV1HrmsExitMyExitBody: PostApiV1HrmsExitMyExitBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/exit/my/exit`,
+    postApiV1HrmsExitMyExitBody,
+    options,
+  )
+}
+
+/**
+ * PDF, Word, JPG or PNG up to 10 MB. Returns the stored `path` and `file_name` to send with the exit application.
+ * @summary Upload the resignation letter
+ */
+export const postApiV1HrmsExitMyExitLetter = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsExitMyExitLetterBody: PostApiV1HrmsExitMyExitLetterBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  const formData = new FormData()
+  if (postApiV1HrmsExitMyExitLetterBody.file !== undefined) {
+    formData.append('file', postApiV1HrmsExitMyExitLetterBody.file)
+  }
+
+  return axios.post(`/api/v1/hrms/exit/my/exit/letter`, formData, options)
+}
+
+/**
+ * Only the employee's own request that is still pending a decision.
+ * @summary Cancel my exit request
+ */
+export const putApiV1HrmsExitMyExitIdCancel = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(`/api/v1/hrms/exit/my/exit/${id}/cancel`, undefined, options)
+}
+
+/**
+ * Clearance tasks (exit_request_activities) where the signed-in employee is the assignee, for colleagues who are leaving. Requests that were cancelled or declined are left out.
+ * @summary Exit clearance tasks assigned to me
+ */
+export const getApiV1HrmsExitMyTasks = <TData = AxiosResponse<SuccessResponse>>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/exit/my/tasks`, options)
+}
+
+/**
+ * `in_progress` or `completed`. Completing needs the activity to let the assignee confirm, a comment when the activity requires one, and every task it depends on to be finished (400 otherwise); a closed task is 409.
+ * @summary Start or sign off a clearance task
+ */
+export const putApiV1HrmsExitMyTasksId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsExitMyTasksIdBody: PutApiV1HrmsExitMyTasksIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/exit/my/tasks/${id}`,
+    putApiV1HrmsExitMyTasksIdBody,
+    options,
+  )
 }
 
 /**
@@ -5826,6 +6683,151 @@ export const putApiV1HrmsPerformanceMyTeamObjectiveRequestsStatus = <
 }
 
 /**
+ * Filters cycle_id and status. Each appraisal has the stage, position in the workflow, who it waits for (waiting_on), days_waiting, trail and objectives.
+ * @summary Track every appraisal (HR)
+ */
+export const getApiV1HrmsPerformanceAppraisals = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsPerformanceAppraisalsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/performance/appraisals`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Needs a comment (goes to the trail). Only an appraisal at a workflow stage (409 otherwise).
+ * @summary Move a stuck appraisal to the next stage (HR)
+ */
+export const postApiV1HrmsPerformanceAppraisalsIdAdvance = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  postApiV1HrmsPerformanceAppraisalsIdAdvanceBody: PostApiV1HrmsPerformanceAppraisalsIdAdvanceBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/performance/appraisals/${id}/advance`,
+    postApiV1HrmsPerformanceAppraisalsIdAdvanceBody,
+    options,
+  )
+}
+
+/**
+ * Needs a comment. Works for a sent, in-review or completed appraisal; a completed one sets its review back to In progress.
+ * @summary Reopen an appraisal and send it back to the employee (HR)
+ */
+export const postApiV1HrmsPerformanceAppraisalsIdReopen = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  postApiV1HrmsPerformanceAppraisalsIdReopenBody: PostApiV1HrmsPerformanceAppraisalsIdReopenBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/performance/appraisals/${id}/reopen`,
+    postApiV1HrmsPerformanceAppraisalsIdReopenBody,
+    options,
+  )
+}
+
+/**
+ * Body is the cycle's participants: mode all or selected, department_ids, designation_ids, group_ids, employee_ids, excluded_employee_ids and joined_before. Returns the number of active employees it covers and the first ten. A selected cycle needs at least one department, job role, group or employee.
+ * @summary Preview who an appraisal cycle is for (HR)
+ */
+export const postApiV1HrmsPerformanceParticipantsPreview = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsPerformanceParticipantsPreviewBody: PostApiV1HrmsPerformanceParticipantsPreviewBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/performance/participants/preview`,
+    postApiV1HrmsPerformanceParticipantsPreviewBody,
+    options,
+  )
+}
+
+/**
+ * cycle_ids of the cycles whose participants include the employee (a cycle without participants is for everyone). Objectives and appraisals in other cycles are refused with 403.
+ * @summary Appraisal cycles the signed-in employee is part of
+ */
+export const getApiV1HrmsPerformanceMyCycles = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/performance/my/cycles`, options)
+}
+
+/**
+ * company and department: the active company objectives and the objectives of the employee's department (each only when the Self Service switch ss_company or ss_department is on), department_name, and can_copy_company and can_copy_department (the duplication switches du_emp_comp and du_emp_dept).
+ * @summary Company and own department objectives of the signed-in employee
+ */
+export const getApiV1HrmsPerformanceMySharedObjectives = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/performance/my/shared-objectives`, options)
+}
+
+/**
+ * Creates a draft objective in the cycle (cycle_id). 403 when the switch is off, the cycle is closed, past its deadline, the employee is not in the cycle or the weights would pass 100%; 404 for an objective of another department; 409 when it was already copied into that cycle.
+ * @summary Copy a company or department objective into my own objectives
+ */
+export const postApiV1HrmsPerformanceMySharedObjectivesIdCopy = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  postApiV1HrmsPerformanceMySharedObjectivesIdCopyBody: PostApiV1HrmsPerformanceMySharedObjectivesIdCopyBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/performance/my/shared-objectives/${id}/copy`,
+    postApiV1HrmsPerformanceMySharedObjectivesIdCopyBody,
+    options,
+  )
+}
+
+/**
+ * to_scope department or employee, to_owner the department or employee id. Allowed by the settings du_admin_comp_emp, du_admin_comp_dept, du_admin_dept_emp and du_admin_dept_dept (403 when off). Only company and department objectives can be copied.
+ * @summary Copy a company or department objective to a department or an employee (HR)
+ */
+export const postApiV1HrmsPerformanceObjectivesIdDuplicate = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  postApiV1HrmsPerformanceObjectivesIdDuplicateBody: PostApiV1HrmsPerformanceObjectivesIdDuplicateBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/performance/objectives/${id}/duplicate`,
+    postApiV1HrmsPerformanceObjectivesIdDuplicateBody,
+    options,
+  )
+}
+
+/**
+ * rows: every employee with active objectives or a sent appraisal (status not_sent, submitted, review, returned, completed), the stage, weighted self and manager ratings, final score, rating tag, potential, rerouted_to and days_waiting. summary: totals, completion rate, average score, counts by status, by rating tag and by department.
+ * @summary Appraisal report and analytics of a cycle (HR)
+ */
+export const getApiV1HrmsPerformanceReportsAppraisals = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params: GetApiV1HrmsPerformanceReportsAppraisalsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/performance/reports/appraisals`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
  * Needs a comment. 403 unless Settings allow line managers to reject. The employee can change the ratings and send it again.
  * @summary Send a self-appraisal back to the employee
  */
@@ -7884,6 +8886,23 @@ export const getApiV1HrmsLeaveMyBalances = <
 }
 
 /**
+ * Shows the approval workflow that would be used for this leave policy and duration, before the employee applies.
+ * @summary Check who will approve a leave request
+ */
+export const postApiV1HrmsLeaveMyRequestsRoutingCheck = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsLeaveMyRequestsRoutingCheckBody: PostApiV1HrmsLeaveMyRequestsRoutingCheckBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/leave/my/requests/routing-check`,
+    postApiV1HrmsLeaveMyRequestsRoutingCheckBody,
+    options,
+  )
+}
+
+/**
  * Returns end date, resumption date, working days and the balance after the request (weekends / public holidays skipped unless the policy counts them)
  * @summary Calculate Leave Dates
  */
@@ -9289,6 +10308,22 @@ export const getApiV1HrmsWorkflowsApprovalRequests = <
 }
 
 /**
+ * Rules that choose the approval workflow of a request. Every signed-in employee can read them.
+ * @summary List the routing rules
+ */
+export const getApiV1HrmsWorkflowsRoutingRules = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsWorkflowsRoutingRulesParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/workflows/routing-rules`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
  * Access: HRMS admins and Admin Panel users.
  * @summary Create a routing rule
  */
@@ -9378,6 +10413,128 @@ export const putApiV1HrmsHrisRedeploymentSettings = <
   return axios.put(
     `/api/v1/hrms/hris/redeployment/settings`,
     putApiV1HrmsHrisRedeploymentSettingsBody,
+    options,
+  )
+}
+
+/**
+ * Reasons (m_redeployment_reason) and whether intra / inter-subsidiary redeployment is switched on, for the Apply form.
+ * @summary Redeployment reasons and enabled scopes
+ */
+export const getApiV1HrmsHrisRedeploymentOptions = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/hris/redeployment/options`, options)
+}
+
+/**
+ * The signed-in employee's own requests, newest first, with the position they were made from and the proposed one.
+ * @summary My redeployment requests
+ */
+export const getApiV1HrmsHrisRedeploymentMy = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/hris/redeployment/my`, options)
+}
+
+/**
+ * Creates a request for the signed-in employee. The approval workflow of the scope in the Redeployment Settings starts; without one HR decides directly. Refused (400) when the scope is off, a request is already waiting (409), the job role is not in the department, or a reason that needs a description has none.
+ * @summary Request a redeployment (Self Service)
+ */
+export const postApiV1HrmsHrisRedeploymentMy = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsHrisRedeploymentMyBody: PostApiV1HrmsHrisRedeploymentMyBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/hris/redeployment/my`,
+    postApiV1HrmsHrisRedeploymentMyBody,
+    options,
+  )
+}
+
+/**
+ * Only the employee's own request that is still waiting for a decision (409 otherwise).
+ * @summary Cancel my redeployment request
+ */
+export const putApiV1HrmsHrisRedeploymentMyIdCancel = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/hris/redeployment/my/${id}/cancel`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * All requests, newest first. Filters: `status` (pending_processing, approved, declined, cancelled, effected), `scope` (intra, inter) and `search` (employee name, code or request code).
+ * @summary Redeployment requests (HR)
+ */
+export const getApiV1HrmsHrisRedeploymentRequests = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsHrisRedeploymentRequestsParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/hris/redeployment/requests`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Current and proposed position, approval steps, `decision_mode` (workflow or hr) and `can_decide`.
+ * @summary A redeployment request (HR)
+ */
+export const getApiV1HrmsHrisRedeploymentRequestsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/hris/redeployment/requests/${id}`, options)
+}
+
+/**
+ * Approving moves the employee to the proposed position now (department, job role, location, supervisor, pay group, and gross salary when the settings allow) and writes an employees_history row; the request becomes `effected`. When an approval workflow is running the actor must be the current approver.
+ * @summary Approve or decline a redeployment request (HR)
+ */
+export const postApiV1HrmsHrisRedeploymentRequestsIdDecision = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  postApiV1HrmsHrisRedeploymentRequestsIdDecisionBody: PostApiV1HrmsHrisRedeploymentRequestsIdDecisionBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/hris/redeployment/requests/${id}/decision`,
+    postApiV1HrmsHrisRedeploymentRequestsIdDecisionBody,
+    options,
+  )
+}
+
+/**
+ * Cancel transfer: a request that is still waiting for a decision.
+ * @summary Cancel a redeployment request (HR)
+ */
+export const putApiV1HrmsHrisRedeploymentRequestsIdCancel = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/hris/redeployment/requests/${id}/cancel`,
+    undefined,
     options,
   )
 }
@@ -9562,6 +10719,36 @@ export const getApiV1HrmsPromotionsId = <
 }
 
 /**
+ * Promotions and salary reviews of the signed-in employee.
+ * @summary My promotions
+ */
+export const getApiV1HrmsPromotionsMine = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/promotions/mine`, options)
+}
+
+/**
+ * Only the person whose approval step is next (the approval engine decides who may). Declining usually needs a comment.
+ * @summary Approve or decline a promotion
+ */
+export const postApiV1HrmsPromotionsIdDecision = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  postApiV1HrmsPromotionsIdDecisionBody: PostApiV1HrmsPromotionsIdDecisionBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/promotions/${id}/decision`,
+    postApiV1HrmsPromotionsIdDecisionBody,
+    options,
+  )
+}
+
+/**
  * Access: HRMS admins only.
  * @summary Cancel a promotion
  */
@@ -9572,6 +10759,432 @@ export const postApiV1HrmsPromotionsIdCancel = <
   options?: AxiosRequestConfig,
 ): Promise<TData> => {
   return axios.post(`/api/v1/hrms/promotions/${id}/cancel`, undefined, options)
+}
+
+/**
+ * Every module with its data objects and their properties (key, label, type and whether it is personal data). HRMS admins only.
+ * @summary Report modules and data objects
+ */
+export const getApiV1HrmsReportsAnalyticsCatalog = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/reports-analytics/catalog`, options)
+}
+
+/**
+ * The five staff demographic charts, the six newest saved reports and the next three scheduled reports. HRMS admins only.
+ * @summary Overview of Reports and Analytics
+ */
+export const getApiV1HrmsReportsAnalyticsOverview = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/reports-analytics/overview`, options)
+}
+
+/**
+ * Default reports (one per data object) and saved reports, optionally of one module. HRMS admins only.
+ * @summary Report library
+ */
+export const getApiV1HrmsReportsAnalyticsLibrary = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsReportsAnalyticsLibraryParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/reports-analytics/library`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Runs a report definition that is not saved yet. Filter operators: eq, neq, contains, gt, gte, lt, lte, between, empty, not_empty. HRMS admins only.
+ * @summary Preview a report while building it
+ */
+export const postApiV1HrmsReportsAnalyticsPreview = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsReportsAnalyticsPreviewBody: PostApiV1HrmsReportsAnalyticsPreviewBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/reports-analytics/preview`,
+    postApiV1HrmsReportsAnalyticsPreviewBody,
+    options,
+  )
+}
+
+/**
+ * Returns the label and count of each value, for pie and bar charts. HRMS admins only.
+ * @summary Count rows of a data object by one property
+ */
+export const postApiV1HrmsReportsAnalyticsCharts = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsReportsAnalyticsChartsBody: PostApiV1HrmsReportsAnalyticsChartsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/reports-analytics/charts`,
+    postApiV1HrmsReportsAnalyticsChartsBody,
+    options,
+  )
+}
+
+/**
+ * Approved reports other people shared with the signed-in employee.
+ * @summary Reports shared with me
+ */
+export const getApiV1HrmsReportsAnalyticsReportsSharedWithMe = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(
+    `/api/v1/hrms/reports-analytics/reports/shared-with-me`,
+    options,
+  )
+}
+
+/**
+ * Saves a custom report: a data object, the chosen properties and optional filters. HRMS admins only.
+ * @summary Save a report
+ */
+export const postApiV1HrmsReportsAnalyticsReports = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsReportsAnalyticsReportsBody: PostApiV1HrmsReportsAnalyticsReportsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/reports-analytics/reports`,
+    postApiV1HrmsReportsAnalyticsReportsBody,
+    options,
+  )
+}
+
+/**
+ * `ref` is a saved report id, or `d:<object key>` for a default report. HRMS admins can run any report; others only reports they own or that were shared with them and approved, with personal data hidden. `export=true` returns every row (up to 20000) for the CSV download and is written to the audit trail.
+ * @summary Run a report
+ */
+export const getApiV1HrmsReportsAnalyticsReportsRefRun = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  ref: string,
+  params?: GetApiV1HrmsReportsAnalyticsReportsRefRunParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/reports-analytics/reports/${ref}/run`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Copies a default or saved report as a new saved report owned by the caller. HRMS admins only.
+ * @summary Duplicate a report
+ */
+export const postApiV1HrmsReportsAnalyticsReportsRefDuplicate = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  ref: string,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/reports-analytics/reports/${ref}/duplicate`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * Changes name, description, properties and filters. Default reports cannot be edited. HRMS admins only.
+ * @summary Edit a saved report
+ */
+export const putApiV1HrmsReportsAnalyticsReportsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsReportsAnalyticsReportsIdBody: PutApiV1HrmsReportsAnalyticsReportsIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/reports-analytics/reports/${id}`,
+    putApiV1HrmsReportsAnalyticsReportsIdBody,
+    options,
+  )
+}
+
+/**
+ * Also cancels its active schedules. HRMS admins only.
+ * @summary Delete a saved report
+ */
+export const deleteApiV1HrmsReportsAnalyticsReportsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/reports-analytics/reports/${id}`, options)
+}
+
+/**
+ * HRMS admins only.
+ * @summary Rename a saved report
+ */
+export const putApiV1HrmsReportsAnalyticsReportsIdRename = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsReportsAnalyticsReportsIdRenameBody: PutApiV1HrmsReportsAnalyticsReportsIdRenameBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/reports-analytics/reports/${id}/rename`,
+    putApiV1HrmsReportsAnalyticsReportsIdRenameBody,
+    options,
+  )
+}
+
+/**
+ * Replaces the list of people the report is shared with (an empty list removes sharing). When Settings require approval, the report waits in `pending` until an admin approves it. HRMS admins only.
+ * @summary Share a saved report
+ */
+export const putApiV1HrmsReportsAnalyticsReportsIdShare = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsReportsAnalyticsReportsIdShareBody: PutApiV1HrmsReportsAnalyticsReportsIdShareBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/reports-analytics/reports/${id}/share`,
+    putApiV1HrmsReportsAnalyticsReportsIdShareBody,
+    options,
+  )
+}
+
+/**
+ * Only for a report whose sharing is `pending`. HRMS admins only.
+ * @summary Approve or decline sharing of a report
+ */
+export const putApiV1HrmsReportsAnalyticsReportsIdShareDecision = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsReportsAnalyticsReportsIdShareDecisionBody: PutApiV1HrmsReportsAnalyticsReportsIdShareDecisionBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/reports-analytics/reports/${id}/share-decision`,
+    putApiV1HrmsReportsAnalyticsReportsIdShareDecisionBody,
+    options,
+  )
+}
+
+/**
+ * HRMS admins only. Delivery by email is not switched on yet, because the HRMS cron jobs are off.
+ * @summary Scheduled reports
+ */
+export const getApiV1HrmsReportsAnalyticsSchedules = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsReportsAnalyticsSchedulesParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/reports-analytics/schedules`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
+}
+
+/**
+ * Saves when and how often a report should be sent. HRMS admins only.
+ * @summary Schedule a report
+ */
+export const postApiV1HrmsReportsAnalyticsSchedules = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsReportsAnalyticsSchedulesBody: PostApiV1HrmsReportsAnalyticsSchedulesBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/reports-analytics/schedules`,
+    postApiV1HrmsReportsAnalyticsSchedulesBody,
+    options,
+  )
+}
+
+/**
+ * HRMS admins only.
+ * @summary Cancel a schedule
+ */
+export const putApiV1HrmsReportsAnalyticsSchedulesIdCancel = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/reports-analytics/schedules/${id}/cancel`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * HRMS admins only.
+ * @summary Delete a schedule
+ */
+export const deleteApiV1HrmsReportsAnalyticsSchedulesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/reports-analytics/schedules/${id}`, options)
+}
+
+/**
+ * The default dashboard (id `default`) and the saved ones. HRMS admins only.
+ * @summary Dashboards
+ */
+export const getApiV1HrmsReportsAnalyticsDashboards = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/reports-analytics/dashboards`, options)
+}
+
+/**
+ * Creates an empty dashboard. HRMS admins only.
+ * @summary Create a dashboard
+ */
+export const postApiV1HrmsReportsAnalyticsDashboards = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  postApiV1HrmsReportsAnalyticsDashboardsBody: PostApiV1HrmsReportsAnalyticsDashboardsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/reports-analytics/dashboards`,
+    postApiV1HrmsReportsAnalyticsDashboardsBody,
+    options,
+  )
+}
+
+/**
+ * `ref` is `default` or a dashboard id. Each chart carries its data and each number card its value. HRMS admins only.
+ * @summary Dashboard with its chart data
+ */
+export const getApiV1HrmsReportsAnalyticsDashboardsRef = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  ref: string,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/reports-analytics/dashboards/${ref}`, options)
+}
+
+/**
+ * Copies the default or a saved dashboard. HRMS admins only.
+ * @summary Duplicate a dashboard
+ */
+export const postApiV1HrmsReportsAnalyticsDashboardsRefDuplicate = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  ref: string,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/reports-analytics/dashboards/${ref}/duplicate`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * Saves the name, description, charts (up to 12) and number cards (up to 8). HRMS admins only.
+ * @summary Edit a dashboard
+ */
+export const putApiV1HrmsReportsAnalyticsDashboardsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  putApiV1HrmsReportsAnalyticsDashboardsIdBody: PutApiV1HrmsReportsAnalyticsDashboardsIdBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/reports-analytics/dashboards/${id}`,
+    putApiV1HrmsReportsAnalyticsDashboardsIdBody,
+    options,
+  )
+}
+
+/**
+ * HRMS admins only.
+ * @summary Delete a dashboard
+ */
+export const deleteApiV1HrmsReportsAnalyticsDashboardsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(
+    `/api/v1/hrms/reports-analytics/dashboards/${id}`,
+    options,
+  )
+}
+
+/**
+ * Whether sharing needs approval, the approval workflow and the properties counted as personal data. HRMS admins only.
+ * @summary Reports settings
+ */
+export const getApiV1HrmsReportsAnalyticsSettings = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/reports-analytics/settings`, options)
+}
+
+/**
+ * `pii_fields` are `<object key>.<property key>` values. HRMS admins only.
+ * @summary Save reports settings
+ */
+export const putApiV1HrmsReportsAnalyticsSettings = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  putApiV1HrmsReportsAnalyticsSettingsBody: PutApiV1HrmsReportsAnalyticsSettingsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/reports-analytics/settings`,
+    putApiV1HrmsReportsAnalyticsSettingsBody,
+    options,
+  )
+}
+
+/**
+ * Who created, changed, shared, scheduled or exported what. HRMS admins only.
+ * @summary Audit trail of Reports and Analytics
+ */
+export const getApiV1HrmsReportsAnalyticsAudit = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  params?: GetApiV1HrmsReportsAnalyticsAuditParams,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/reports-analytics/audit`, {
+    ...options,
+    params: { ...params, ...options?.params },
+  })
 }
 
 export type GetApiV1HealthResult = AxiosResponse<GetApiV1Health200>
@@ -9766,6 +11379,69 @@ export type DeleteApiV1HrmsEmployeeGroupsIdResult =
 export type GetApiV1HrmsEmployeeContractsResult = AxiosResponse<SuccessResponse>
 export type PostApiV1HrmsEmployeeContractsResult =
   AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsEmployeeContractsRequestsResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsEmployeeContractsRequestsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsEmployeeContractsRequestsIdResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsEmployeeContractsRequestsIdDecisionResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsEmployeeContractsRequestsIdCancelResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsCompanyDocumentsFoldersResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsCompanyDocumentsFoldersResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsCompanyDocumentsFoldersIdResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsCompanyDocumentsFoldersIdResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsCompanyDocumentsFoldersIdDocumentsResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsCompanyDocumentsDocumentsIdResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsCompanyDocumentsDocumentsIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsTimeMyTodayResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsTimeMyAttendanceResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsTimeMyShiftsResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsTimeMyClockInResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsTimeMyClockOutResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsTimeMyRequestsResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsTimeMyRequestsResult = AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsTimeMyRequestsIdWithdrawResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsTimeTeamRequestsResult = AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsTimeTeamRequestsIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsTimeShiftsResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsTimeShiftsResult = AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsTimeShiftsIdResult = AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsTimeShiftsIdResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsTimeSummaryResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsTimeRosterResult = AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsTimeRosterResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsTimeRosterClearResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsTimeAttendanceResult = AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsTimeAttendanceResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsAssetsMyResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsAssetsSummaryResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsAssetsCategoriesResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsAssetsCategoriesResult = AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsAssetsCategoriesIdResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsAssetsCategoriesIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsAssetsEmployeeEmployeeIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsAssetsResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsAssetsResult = AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsAssetsIdResult = AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsAssetsIdResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsAssetsIdHistoryResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsAssetsIdIssueResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsAssetsIdReturnResult = AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsEmployeeContractsEmployeeEmployeeIdResult =
   AxiosResponse<SuccessResponse>
 export type PutApiV1HrmsEmployeeContractsEmployeeEmployeeIdSupervisorsResult =
@@ -9785,6 +11461,8 @@ export type PostApiV1HrmsEmployeeContractsBulkExtendResult =
 export type GetApiV1HrmsEmployeeContractsBulkExtendTemplateResult =
   AxiosResponse<Blob>
 export type GetApiV1HrmsExitSetupOptionsResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsExitOngoingResult = AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsExitOngoingIdResult = AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsExitModesResult = AxiosResponse<SuccessResponse>
 export type PostApiV1HrmsExitModesResult = AxiosResponse<SuccessResponse>
 export type PutApiV1HrmsExitModesSelectionResult =
@@ -9844,6 +11522,13 @@ export type PostApiV1HrmsExitHistoryIdReinstateResult =
   AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsExitOverviewResult = AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsExitMastersResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsExitMyExitResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsExitMyExitResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsExitMyExitLetterResult = AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsExitMyExitIdCancelResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsExitMyTasksResult = AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsExitMyTasksIdResult = AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsExitHistoryResult = AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsExitExpiringContractsResult =
   AxiosResponse<SuccessResponse>
@@ -10135,6 +11820,24 @@ export type GetApiV1HrmsPerformanceMyTeamObjectiveRequestsResult =
   AxiosResponse<SuccessResponse>
 export type PutApiV1HrmsPerformanceMyTeamObjectiveRequestsStatusResult =
   AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformanceAppraisalsResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPerformanceAppraisalsIdAdvanceResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPerformanceAppraisalsIdReopenResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPerformanceParticipantsPreviewResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformanceMyCyclesResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformanceMySharedObjectivesResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPerformanceMySharedObjectivesIdCopyResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPerformanceObjectivesIdDuplicateResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformanceReportsAppraisalsResult =
+  AxiosResponse<SuccessResponse>
 export type PostApiV1HrmsPerformanceMyTeamAppraisalsIdRejectResult =
   AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsPerformanceMyApprovalsResult =
@@ -10335,6 +12038,8 @@ export type PutApiV1HrmsLeaveRequestsIdReliefOfficerResult =
   AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsLeaveMyPoliciesResult = AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsLeaveMyBalancesResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsLeaveMyRequestsRoutingCheckResult =
+  AxiosResponse<SuccessResponse>
 export type PostApiV1HrmsLeaveMyRequestsCalculateResult =
   AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsLeaveMyRequestsResult = AxiosResponse<SuccessResponse>
@@ -10478,6 +12183,8 @@ export type PostApiV1HrmsAdminAccessAdminsEmployeeIdCopyResult =
   AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsWorkflowsApprovalRequestsResult =
   AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsWorkflowsRoutingRulesResult =
+  AxiosResponse<SuccessResponse>
 export type PostApiV1HrmsWorkflowsRoutingRulesResult =
   AxiosResponse<SuccessResponse>
 export type PostApiV1HrmsWorkflowsRoutingRulesTestResult =
@@ -10489,6 +12196,22 @@ export type DeleteApiV1HrmsWorkflowsRoutingRulesIdResult =
 export type GetApiV1HrmsHrisRedeploymentSettingsResult =
   AxiosResponse<SuccessResponse>
 export type PutApiV1HrmsHrisRedeploymentSettingsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsHrisRedeploymentOptionsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsHrisRedeploymentMyResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsHrisRedeploymentMyResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsHrisRedeploymentMyIdCancelResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsHrisRedeploymentRequestsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsHrisRedeploymentRequestsIdResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsHrisRedeploymentRequestsIdDecisionResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsHrisRedeploymentRequestsIdCancelResult =
   AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsHrisRedeploymentBulkUploadTemplateResult =
   AxiosResponse<SuccessResponse>
@@ -10510,5 +12233,62 @@ export type GetApiV1HrmsPromotionsEmployeeEmployeeIdResult =
 export type GetApiV1HrmsPromotionsResult = AxiosResponse<SuccessResponse>
 export type PostApiV1HrmsPromotionsResult = AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsPromotionsIdResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPromotionsMineResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsPromotionsIdDecisionResult =
+  AxiosResponse<SuccessResponse>
 export type PostApiV1HrmsPromotionsIdCancelResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsReportsAnalyticsCatalogResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsReportsAnalyticsOverviewResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsReportsAnalyticsLibraryResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsReportsAnalyticsPreviewResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsReportsAnalyticsChartsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsReportsAnalyticsReportsSharedWithMeResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsReportsAnalyticsReportsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsReportsAnalyticsReportsRefRunResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsReportsAnalyticsReportsRefDuplicateResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsReportsAnalyticsReportsIdResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsReportsAnalyticsReportsIdResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsReportsAnalyticsReportsIdRenameResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsReportsAnalyticsReportsIdShareResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsReportsAnalyticsReportsIdShareDecisionResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsReportsAnalyticsSchedulesResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsReportsAnalyticsSchedulesResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsReportsAnalyticsSchedulesIdCancelResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsReportsAnalyticsSchedulesIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsReportsAnalyticsDashboardsResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsReportsAnalyticsDashboardsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsReportsAnalyticsDashboardsRefResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsReportsAnalyticsDashboardsRefDuplicateResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsReportsAnalyticsDashboardsIdResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsReportsAnalyticsDashboardsIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsReportsAnalyticsSettingsResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsReportsAnalyticsSettingsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsReportsAnalyticsAuditResult =
   AxiosResponse<SuccessResponse>

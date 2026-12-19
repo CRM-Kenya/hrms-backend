@@ -1,0 +1,30 @@
+import { BelongsTo, Column, DataType, ForeignKey, Table } from 'sequelize-typescript'
+import { CommonModel } from '../commonModel'
+import { HrCompanyFolder } from './HrCompanyFolder'
+
+/** A file in a company documents folder; the file itself is stored in S3 (`path` is the key) */
+@Table({ tableName: 'hr_company_documents', timestamps: true, underscored: true })
+export class HrCompanyDocument extends CommonModel {
+  @ForeignKey(() => HrCompanyFolder)
+  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: false })
+  folder_id: number
+
+  @Column({ type: DataType.STRING(200), allowNull: false })
+  title: string
+
+  /** S3 key */
+  @Column({ type: DataType.TEXT, allowNull: false })
+  path: string
+
+  @Column({ type: DataType.STRING(255), allowNull: true })
+  file_name: string | null
+
+  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
+  file_size: number | null
+
+  @Column({ type: DataType.TINYINT, allowNull: false, defaultValue: 1 })
+  is_active: number
+
+  @BelongsTo(() => HrCompanyFolder, 'folder_id')
+  folder: HrCompanyFolder
+}

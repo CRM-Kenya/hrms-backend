@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { disciplinaryRoute } from './disciplinaryRoute'
 import { competencyRoute } from './competencyRoute'
 import { performanceRoute } from './performanceRoute'
+import { reportsAnalyticsRoute } from './reportsAnalyticsRoute'
 import { validation } from '@/infrastructure/helpers/validator'
 import {
   hrmsRoleCreateSchema,
@@ -126,12 +127,42 @@ import {
   employeeContractBulkUploadController,
 } from '../controller/hrms/employeeContractController'
 import {
+  myRedeploymentCancelController,
+  myRedeploymentCreateController,
+  myRedeploymentsController,
   redeploymentBulkTemplateController,
+  redeploymentCancelController,
+  redeploymentDecisionController,
+  redeploymentGetController,
+  redeploymentListController,
+  redeploymentOptionsController,
   redeploymentBulkUploadController,
   redeploymentSettingsGetController,
   redeploymentSettingsSaveController,
 } from '../controller/hrms/redeploymentController'
-import { redeploymentSettingsSchema } from '../validation/hrms/redeploymentSchema'
+import {
+  contractRequestCancelController,
+  contractRequestCreateController,
+  contractRequestDecisionController,
+  contractRequestGetController,
+  contractRequestListController,
+} from '../controller/hrms/contractRequestController'
+import { contractRequestCreateSchema, contractRequestDecisionSchema } from '../validation/hrms/contractRequestSchema'
+import {
+  companyDocumentDeleteController,
+  companyDocumentRenameController,
+  companyDocumentUploadController,
+  companyFolderCreateController,
+  companyFolderDeleteController,
+  companyFolderEditController,
+  companyFoldersController,
+} from '../controller/hrms/companyDocumentController'
+import { companyDocumentRenameSchema, companyFolderSchema } from '../validation/hrms/companyDocumentSchema'
+import * as tm from '../controller/hrms/timeManagementController'
+import * as assets from '../controller/hrms/assetController'
+import { assetCategorySchema, assetIssueSchema, assetReturnSchema, assetSchema } from '../validation/hrms/assetSchema'
+import { attendanceSchema, rosterSchema, shiftSchema, timeRequestDecisionSchema, timeRequestSchema } from '../validation/hrms/timeManagementSchema'
+import { myRedeploymentCreateSchema, redeploymentDecisionSchema, redeploymentSettingsSchema } from '../validation/hrms/redeploymentSchema'
 import {
   promotionBulkTemplateController,
   promotionBulkUploadController,
@@ -364,6 +395,7 @@ routes.use('/disciplinary', disciplinaryRoute)
 // Competency and its Self Service side
 routes.use('/competency', competencyRoute)
 routes.use('/performance', performanceRoute)
+routes.use('/reports-analytics', reportsAnalyticsRoute)
 
 // HRMS Roles (master)
 routes.post(
@@ -583,6 +615,16 @@ routes.post('/employee-contracts/bulk-extend', hr, bulkUploadFile(), employeeCon
 routes.get('/hris/redeployment/settings', hr, redeploymentSettingsGetController)
 routes.put('/hris/redeployment/settings', hr, validation(redeploymentSettingsSchema), redeploymentSettingsSaveController)
 routes.get('/hris/redeployment/bulk-upload/template', hr, redeploymentBulkTemplateController)
+// Self Service: the signed-in employee's own redeployment requests (own data only)
+routes.get('/hris/redeployment/options', redeploymentOptionsController)
+routes.get('/hris/redeployment/my', myRedeploymentsController)
+routes.post('/hris/redeployment/my', validation(myRedeploymentCreateSchema), myRedeploymentCreateController)
+routes.put('/hris/redeployment/my/:id/cancel', myRedeploymentCancelController)
+// HRIS > Redeployment History/Requests (HR only)
+routes.get('/hris/redeployment/requests', hr, redeploymentListController)
+routes.get('/hris/redeployment/requests/:id', hr, redeploymentGetController)
+routes.post('/hris/redeployment/requests/:id/decision', hr, validation(redeploymentDecisionSchema), redeploymentDecisionController)
+routes.put('/hris/redeployment/requests/:id/cancel', hr, redeploymentCancelController)
 routes.post('/hris/redeployment/bulk-upload', hr, bulkUploadFile(), redeploymentBulkUploadController)
 
 // Promotions & Salary Reviews (admin side; /mine is the employee's own list; the approval engine checks who may decide)
@@ -606,6 +648,62 @@ routes.post('/employee-groups', hr, validation(employeeGroupCreateSchema), emplo
 routes.get('/employee-groups/:id', hr, employeeGroupGetController)
 routes.put('/employee-groups/:id', hr, validation(employeeGroupEditSchema), employeeGroupEditController)
 routes.delete('/employee-groups/:id', hr, employeeGroupDeleteController)
+
+// Self Service > Company > Documents: everybody reads, HRMS admins manage
+routes.get('/company-documents/folders', companyFoldersController)
+routes.post('/company-documents/folders', hr, validation(companyFolderSchema), companyFolderCreateController)
+routes.put('/company-documents/folders/:id', hr, validation(companyFolderSchema), companyFolderEditController)
+routes.delete('/company-documents/folders/:id', hr, companyFolderDeleteController)
+routes.post('/company-documents/folders/:id/documents', hr, upload.single('file'), companyDocumentUploadController)
+routes.put('/company-documents/documents/:id', hr, validation(companyDocumentRenameSchema), companyDocumentRenameController)
+routes.delete('/company-documents/documents/:id', hr, companyDocumentDeleteController)
+
+// Time Management. Self Service reads and writes the signed-in employee's own data, HR runs shifts, roster and attendance
+routes.get('/time/my/today', tm.myToday)
+routes.get('/time/my/attendance', tm.myAttendance)
+routes.get('/time/my/shifts', tm.myShifts)
+routes.post('/time/my/clock-in', tm.clockIn)
+routes.post('/time/my/clock-out', tm.clockOut)
+routes.get('/time/my/requests', tm.myRequests)
+routes.post('/time/my/requests', validation(timeRequestSchema), tm.requestCreate)
+routes.put('/time/my/requests/:id/withdraw', tm.requestWithdraw)
+routes.get('/time/team/requests', tm.teamRequests)
+routes.put('/time/team/requests/:id', validation(timeRequestDecisionSchema), tm.teamRequestDecision)
+routes.get('/time/shifts', hr, tm.shiftList)
+routes.post('/time/shifts', hr, validation(shiftSchema), tm.shiftCreate)
+routes.put('/time/shifts/:id', hr, validation(shiftSchema), tm.shiftEdit)
+routes.delete('/time/shifts/:id', hr, tm.shiftDelete)
+routes.get('/time/summary', hr, tm.timeSummary)
+routes.get('/time/roster', hr, tm.rosterList)
+routes.put('/time/roster', hr, validation(rosterSchema), tm.rosterAssign)
+routes.post('/time/roster/clear', hr, validation(rosterSchema), tm.rosterClear)
+routes.get('/time/attendance', hr, tm.attendanceList)
+routes.put('/time/attendance', hr, validation(attendanceSchema), tm.attendanceSave)
+
+// Reports and Analytics: HR standard reports
+
+// Asset Management: HR keeps the register and issues assets; an employee reads what they hold
+routes.get('/assets/my', assets.myAssets)
+routes.get('/assets/summary', hr, assets.assetSummary)
+routes.get('/assets/categories', hr, assets.categoryList)
+routes.post('/assets/categories', hr, validation(assetCategorySchema), assets.categoryCreate)
+routes.put('/assets/categories/:id', hr, validation(assetCategorySchema), assets.categoryEdit)
+routes.delete('/assets/categories/:id', hr, assets.categoryDelete)
+routes.get('/assets/employee/:employee_id', hr, assets.employeeAssets)
+routes.get('/assets', hr, assets.assetList)
+routes.post('/assets', hr, validation(assetSchema), assets.assetCreate)
+routes.get('/assets/:id/history', hr, assets.assetHistory)
+routes.post('/assets/:id/issue', hr, validation(assetIssueSchema), assets.assetIssue)
+routes.post('/assets/:id/return', hr, validation(assetReturnSchema), assets.assetReturn)
+routes.put('/assets/:id', hr, validation(assetSchema), assets.assetEdit)
+routes.delete('/assets/:id', hr, assets.assetDelete)
+
+// HRIS: contract update and extension requests
+routes.get('/employee-contracts/requests', hr, contractRequestListController)
+routes.post('/employee-contracts/requests', hr, validation(contractRequestCreateSchema), contractRequestCreateController)
+routes.get('/employee-contracts/requests/:id', hr, contractRequestGetController)
+routes.post('/employee-contracts/requests/:id/decision', hr, validation(contractRequestDecisionSchema), contractRequestDecisionController)
+routes.put('/employee-contracts/requests/:id/cancel', hr, contractRequestCancelController)
 
 // HRIS: contract listing and contract form
 routes.get('/employee-contracts', hr, validation(hrisContractListSchema), hrisContractListController)

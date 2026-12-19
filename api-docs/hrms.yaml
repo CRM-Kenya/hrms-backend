@@ -1988,6 +1988,724 @@
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 
+/api/v1/hrms/employee-contracts/requests:
+  get:
+    tags: [HRMS HRIS Contracts]
+    security: [bearerAuth: []]
+    summary: "Contract update and extension requests"
+    description: "All requests, newest first. Filters: `type` (update, extension), `status` (pending, approved, declined, cancelled, effected) and `search` (employee name or code). Access: HRMS admins only."
+    parameters:
+      - { in: query, name: page, schema: { type: integer } }
+      - { in: query, name: pageSize, schema: { type: integer } }
+      - { in: query, name: search, schema: { type: string } }
+      - { in: query, name: status, schema: { type: string } }
+      - { in: query, name: type, schema: { type: string, enum: [update, extension] } }
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+  post:
+    tags: [HRMS HRIS Contracts]
+    security: [bearerAuth: []]
+    summary: "Raise a contract update or extension request"
+    description: "`extension` needs a `proposed_end_date` after the employee's current contract end date; `update` needs a `proposed_supervisor_id` or `details`. One waiting request per employee and type (409)."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            {"type": "object", "required": ["employee_id", "request_type"], "properties": {"employee_id": {"type": "integer"}, "request_type": {"type": "string", "enum": ["update", "extension"]}, "proposed_end_date": {"type": "string", "format": "date"}, "proposed_supervisor_id": {"type": "integer"}, "details": {"type": "string"}}}
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/employee-contracts/requests/{id}:
+  get:
+    tags: [HRMS HRIS Contracts]
+    security: [bearerAuth: []]
+    summary: "A contract request"
+    description: "The request with the employee's current end date and supervisor next to the proposed ones."
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: integer } }
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/employee-contracts/requests/{id}/decision:
+  post:
+    tags: [HRMS HRIS Contracts]
+    security: [bearerAuth: []]
+    summary: "Approve or decline a contract request"
+    description: "Approving applies the change at once: the new end date (on the employee and the current contract record) or the new supervisor; the request becomes `effected`. Declining needs a comment, which is added to the details."
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: integer } }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            {"type": "object", "required": ["decision"], "properties": {"decision": {"type": "string", "enum": ["approve", "decline"]}, "comment": {"type": "string"}}}
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/employee-contracts/requests/{id}/cancel:
+  put:
+    tags: [HRMS HRIS Contracts]
+    security: [bearerAuth: []]
+    summary: "Cancel a contract request"
+    description: "Only a request that is still waiting for a decision (409 otherwise)."
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: integer } }
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/company-documents/folders:
+  get:
+    tags: [HRMS Company Documents]
+    security: [bearerAuth: []]
+    summary: "Company document folders"
+    description: "Every folder with its documents (`url` is the S3 key; the frontend prefixes the file server). All signed-in employees see the same list."
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+  post:
+    tags: [HRMS Company Documents]
+    security: [bearerAuth: []]
+    summary: "Add a folder"
+    description: "HRMS admins only. A folder name must be unique."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            {"type": "object", "required": ["name"], "properties": {"name": {"type": "string"}, "description": {"type": "string"}}}
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/company-documents/folders/{id}:
+  put:
+    tags: [HRMS Company Documents]
+    security: [bearerAuth: []]
+    summary: "Rename or describe a folder"
+    description: "HRMS admins only."
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: integer } }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            {"type": "object", "required": ["name"], "properties": {"name": {"type": "string"}, "description": {"type": "string"}}}
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+  delete:
+    tags: [HRMS Company Documents]
+    security: [bearerAuth: []]
+    summary: "Remove a folder"
+    description: "HRMS admins only. The documents in the folder are removed with it."
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: integer } }
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/company-documents/folders/{id}/documents:
+  post:
+    tags: [HRMS Company Documents]
+    security: [bearerAuth: []]
+    summary: "Upload a document into a folder"
+    description: "HRMS admins only. PDF, Word, Excel, PowerPoint, JPG or PNG up to 25 MB, sent as multipart with `title` and `file`."
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: integer } }
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            {"type": "object", "required": ["title", "file"], "properties": {"title": {"type": "string"}, "file": {"type": "string", "format": "binary"}}}
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/company-documents/documents/{id}:
+  put:
+    tags: [HRMS Company Documents]
+    security: [bearerAuth: []]
+    summary: "Rename a document"
+    description: "HRMS admins only."
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: integer } }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            {"type": "object", "required": ["title"], "properties": {"title": {"type": "string"}}}
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+  delete:
+    tags: [HRMS Company Documents]
+    security: [bearerAuth: []]
+    summary: "Remove a document"
+    description: "HRMS admins only."
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: integer } }
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/time/my/today:
+  get:
+    tags: [HRMS Time Management]
+    security: [bearerAuth: []]
+    summary: "My day: shift and attendance so far"
+    description: "Today's shift and attendance record of the signed-in employee, for the clock in and out buttons."
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/time/my/attendance:
+  get:
+    tags: [HRMS Time Management]
+    security: [bearerAuth: []]
+    summary: "My attendance log"
+    description: "Newest first. Default: the last 90 days; at most 400 days per call. Status is on_time, late or absent."
+    parameters:
+      - { in: query, name: from, schema: { type: string, format: date } }
+      - { in: query, name: to, schema: { type: string, format: date } }
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/time/my/shifts:
+  get:
+    tags: [HRMS Time Management]
+    security: [bearerAuth: []]
+    summary: "My rostered shifts"
+    description: "Default: 30 days back to 90 days ahead; at most 400 days per call."
+    parameters:
+      - { in: query, name: from, schema: { type: string, format: date } }
+      - { in: query, name: to, schema: { type: string, format: date } }
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/time/my/clock-in:
+  post:
+    tags: [HRMS Time Management]
+    security: [bearerAuth: []]
+    summary: "Clock in"
+    description: "Records the time now. Late when it is after the shift start plus the grace minutes of today's shift; on time when there is no shift. 409 when already clocked in today."
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/time/my/clock-out:
+  post:
+    tags: [HRMS Time Management]
+    security: [bearerAuth: []]
+    summary: "Clock out"
+    description: "Sets the clock-out time and the worked minutes. 400 when not clocked in, 409 when already clocked out."
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/time/my/requests:
+  get:
+    tags: [HRMS Time Management]
+    security: [bearerAuth: []]
+    summary: "My time requests"
+    description: "Running-late and time-away requests the signed-in employee sent."
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+  post:
+    tags: [HRMS Time Management]
+    security: [bearerAuth: []]
+    summary: "Send a time request"
+    description: "Goes to the employee's direct supervisor (400 when there is none). `lateness` needs `expected_time`. The day may be up to 7 days back or later. One waiting request per type and day (409)."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            {"type": "object", "required": ["type", "date", "reason"], "properties": {"type": {"type": "string", "enum": ["lateness", "absence"]}, "date": {"type": "string", "format": "date"}, "expected_time": {"type": "string", "description": "HH:mm"}, "reason": {"type": "string"}}}
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/time/my/requests/{id}/withdraw:
+  put:
+    tags: [HRMS Time Management]
+    security: [bearerAuth: []]
+    summary: "Withdraw my time request"
+    description: "Only own requests that are still waiting (409 otherwise)."
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: integer } }
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/time/team/requests:
+  get:
+    tags: [HRMS Time Management]
+    security: [bearerAuth: []]
+    summary: "Time requests from my team"
+    description: "Requests where the signed-in employee is the direct supervisor that was chosen when the request was sent."
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/time/team/requests/{id}:
+  put:
+    tags: [HRMS Time Management]
+    security: [bearerAuth: []]
+    summary: "Approve or decline a team time request"
+    description: "Only the supervisor the request was sent to; declining needs a comment. Deciding is a record only: it does not change attendance."
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: integer } }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            {"type": "object", "required": ["decision"], "properties": {"decision": {"type": "string", "enum": ["approve", "decline"]}, "comment": {"type": "string"}}}
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/time/shifts:
+  get:
+    tags: [HRMS Time Management]
+    security: [bearerAuth: []]
+    summary: "Shifts (HR)"
+    description: "All shift patterns. HRMS admins only."
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+  post:
+    tags: [HRMS Time Management]
+    security: [bearerAuth: []]
+    summary: "Add a shift (HR)"
+    description: "Name must be unique. `grace_minutes` is how late is still on time."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            {"type": "object", "required": ["name", "start_time", "end_time"], "properties": {"name": {"type": "string"}, "start_time": {"type": "string", "description": "HH:mm"}, "end_time": {"type": "string", "description": "HH:mm"}, "grace_minutes": {"type": "integer"}, "location": {"type": "string"}, "is_active": {"type": "boolean"}}}
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/time/shifts/{id}:
+  put:
+    tags: [HRMS Time Management]
+    security: [bearerAuth: []]
+    summary: "Edit a shift (HR)"
+    description: "HRMS admins only."
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: integer } }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            {"type": "object", "required": ["name", "start_time", "end_time"], "properties": {"name": {"type": "string"}, "start_time": {"type": "string", "description": "HH:mm"}, "end_time": {"type": "string", "description": "HH:mm"}, "grace_minutes": {"type": "integer"}, "location": {"type": "string"}, "is_active": {"type": "boolean"}}}
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+  delete:
+    tags: [HRMS Time Management]
+    security: [bearerAuth: []]
+    summary: "Delete a shift (HR)"
+    description: "Refused (409) while employees are rostered on it from today. Past roster rows of the shift are removed with it."
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: integer } }
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/time/summary:
+  get:
+    tags: [HRMS Time Management]
+    security: [bearerAuth: []]
+    summary: "Today at a glance (HR)"
+    description: "Counts for today: shifts, rostered, clocked in, still working, late, absent and waiting time requests. HRMS admins only."
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/time/roster:
+  get:
+    tags: [HRMS Time Management]
+    security: [bearerAuth: []]
+    summary: "Who is rostered on which shift (HR)"
+    description: "Default: today and the next 13 days; at most 63 days. Filters: employee_id, shift_id, with paging. HRMS admins only."
+    parameters:
+      - { in: query, name: from, schema: { type: string, format: date } }
+      - { in: query, name: to, schema: { type: string, format: date } }
+      - { in: query, name: employee_id, schema: { type: integer } }
+      - { in: query, name: shift_id, schema: { type: integer } }
+      - { in: query, name: page, schema: { type: integer } }
+      - { in: query, name: pageSize, schema: { type: integer } }
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+  put:
+    tags: [HRMS Time Management]
+    security: [bearerAuth: []]
+    summary: "Roster employees on a shift (HR)"
+    description: "Puts the employees on the shift for every day of the period (optionally only some weekdays), replacing what they had on those days. At most 200 employees and 63 days."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            {"type": "object", "required": ["employee_ids", "shift_id", "from", "to"], "properties": {"employee_ids": {"type": "array", "items": {"type": "integer"}}, "shift_id": {"type": "integer"}, "from": {"type": "string", "format": "date"}, "to": {"type": "string", "format": "date"}, "weekdays": {"type": "array", "items": {"type": "integer"}, "description": "0 = Sunday ... 6 = Saturday; all days when left out"}}}
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/time/roster/clear:
+  post:
+    tags: [HRMS Time Management]
+    security: [bearerAuth: []]
+    summary: "Clear the roster (HR)"
+    description: "Removes the shifts of the employees in the period (`shift_id` is ignored)."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            {"type": "object", "required": ["employee_ids", "from", "to"], "properties": {"employee_ids": {"type": "array", "items": {"type": "integer"}}, "shift_id": {"type": "integer"}, "from": {"type": "string", "format": "date"}, "to": {"type": "string", "format": "date"}, "weekdays": {"type": "array", "items": {"type": "integer"}, "description": "0 = Sunday ... 6 = Saturday; all days when left out"}}}
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/time/attendance:
+  get:
+    tags: [HRMS Time Management]
+    security: [bearerAuth: []]
+    summary: "Attendance of all employees (HR)"
+    description: "Default: the last 30 days. Filters: `employee_id`, `status`, `from`, `to`, with paging."
+    parameters:
+      - { in: query, name: from, schema: { type: string, format: date } }
+      - { in: query, name: to, schema: { type: string, format: date } }
+      - { in: query, name: employee_id, schema: { type: integer } }
+      - { in: query, name: status, schema: { type: string, enum: [on_time, late, absent] } }
+      - { in: query, name: page, schema: { type: integer } }
+      - { in: query, name: pageSize, schema: { type: integer } }
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+  put:
+    tags: [HRMS Time Management]
+    security: [bearerAuth: []]
+    summary: "Record or correct a day of attendance (HR)"
+    description: "Either `status: absent` or a `clock_in` (with an optional `clock_out`). Without a status it is late or on time by the shift of that day."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            {"type": "object", "required": ["employee_id", "work_date"], "properties": {"employee_id": {"type": "integer"}, "work_date": {"type": "string", "format": "date"}, "status": {"type": "string", "enum": ["on_time", "late", "absent"]}, "clock_in": {"type": "string", "description": "HH:mm"}, "clock_out": {"type": "string", "description": "HH:mm"}}}
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/assets/my:
+  get:
+    tags:
+      - HRMS Asset Management
+    security:
+      - bearerAuth: []
+    summary: "My assets"
+    description: "Assets the signed-in employee holds now, and the ones they returned."
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/assets/summary:
+  get:
+    tags:
+      - HRMS Asset Management
+    security:
+      - bearerAuth: []
+    summary: "Asset dashboard (HR)"
+    description: "Totals by status, value, returns that are late or due in 14 days, counts per category and the latest issues and returns. HRMS admins only."
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/assets/categories:
+  get:
+    tags:
+      - HRMS Asset Management
+    security:
+      - bearerAuth: []
+    summary: "Asset categories (HR)"
+    description: "With the number of assets in each. HRMS admins only."
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+  post:
+    tags:
+      - HRMS Asset Management
+    security:
+      - bearerAuth: []
+    summary: "Add an asset category (HR)"
+    description: "Name must be unique (409)."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {"type": "object", "required": ["name"], "properties": {"name": {"type": "string"}, "is_active": {"type": "boolean"}}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/assets/categories/{id}:
+  put:
+    tags:
+      - HRMS Asset Management
+    security:
+      - bearerAuth: []
+    summary: "Edit an asset category (HR)"
+    description: "HRMS admins only."
+    parameters:
+      - {"name": "id", "in": "path", "schema": {"type": "integer"}, "required": true}
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {"type": "object", "required": ["name"], "properties": {"name": {"type": "string"}, "is_active": {"type": "boolean"}}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+  delete:
+    tags:
+      - HRMS Asset Management
+    security:
+      - bearerAuth: []
+    summary: "Delete an asset category (HR)"
+    description: "Refused (409) while assets use it."
+    parameters:
+      - {"name": "id", "in": "path", "schema": {"type": "integer"}, "required": true}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/assets/employee/{employee_id}:
+  get:
+    tags:
+      - HRMS Asset Management
+    security:
+      - bearerAuth: []
+    summary: "An employee's assets (HR)"
+    description: "What the employee holds now and has returned. HRMS admins only."
+    parameters:
+      - {"name": "employee_id", "in": "path", "schema": {"type": "integer"}, "required": true}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/assets:
+  get:
+    tags:
+      - HRMS Asset Management
+    security:
+      - bearerAuth: []
+    summary: "Asset register (HR)"
+    description: "Search by name, tag or serial number; filter by status, category or the employee who holds it. Each row shows the current holder. HRMS admins only."
+    parameters:
+      - {"name": "q", "in": "query", "schema": {"type": "string"}}
+      - {"name": "status", "in": "query", "schema": {"type": "string", "enum": ["available","issued","under_repair","retired"]}}
+      - {"name": "category_id", "in": "query", "schema": {"type": "integer"}}
+      - {"name": "employee_id", "in": "query", "schema": {"type": "integer"}}
+      - {"name": "page", "in": "query", "schema": {"type": "integer"}}
+      - {"name": "pageSize", "in": "query", "schema": {"type": "integer"}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+  post:
+    tags:
+      - HRMS Asset Management
+    security:
+      - bearerAuth: []
+    summary: "Add an asset (HR)"
+    description: "The tag must be unique (409). New assets are available; use Issue to give one to an employee."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {"type": "object", "required": ["asset_tag", "name", "category_id"], "properties": {"asset_tag": {"type": "string"}, "name": {"type": "string"}, "category_id": {"type": "integer"}, "serial_number": {"type": "string"}, "purchase_date": {"type": "string", "format": "date"}, "purchase_cost": {"type": "number"}, "condition": {"type": "string", "enum": ["new", "good", "fair", "poor"]}, "status": {"type": "string", "enum": ["available", "under_repair", "retired"]}, "notes": {"type": "string"}}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/assets/{id}:
+  put:
+    tags:
+      - HRMS Asset Management
+    security:
+      - bearerAuth: []
+    summary: "Edit an asset (HR)"
+    description: "Cannot change the status of an asset that is with an employee (409)."
+    parameters:
+      - {"name": "id", "in": "path", "schema": {"type": "integer"}, "required": true}
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {"type": "object", "required": ["asset_tag", "name", "category_id"], "properties": {"asset_tag": {"type": "string"}, "name": {"type": "string"}, "category_id": {"type": "integer"}, "serial_number": {"type": "string"}, "purchase_date": {"type": "string", "format": "date"}, "purchase_cost": {"type": "number"}, "condition": {"type": "string", "enum": ["new", "good", "fair", "poor"]}, "status": {"type": "string", "enum": ["available", "under_repair", "retired"]}, "notes": {"type": "string"}}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+  delete:
+    tags:
+      - HRMS Asset Management
+    security:
+      - bearerAuth: []
+    summary: "Delete an asset (HR)"
+    description: "Only an asset that was never issued; otherwise mark it retired (409)."
+    parameters:
+      - {"name": "id", "in": "path", "schema": {"type": "integer"}, "required": true}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/assets/{id}/history:
+  get:
+    tags:
+      - HRMS Asset Management
+    security:
+      - bearerAuth: []
+    summary: "History of an asset (HR)"
+    description: "The asset and everybody who held it."
+    parameters:
+      - {"name": "id", "in": "path", "schema": {"type": "integer"}, "required": true}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/assets/{id}/issue:
+  post:
+    tags:
+      - HRMS Asset Management
+    security:
+      - bearerAuth: []
+    summary: "Issue an asset to an employee (HR)"
+    description: "Only an available asset (409). The return date cannot be before the issue date."
+    parameters:
+      - {"name": "id", "in": "path", "schema": {"type": "integer"}, "required": true}
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {"type": "object", "required": ["employee_id"], "properties": {"employee_id": {"type": "integer"}, "issued_on": {"type": "string", "format": "date"}, "expected_return_on": {"type": "string", "format": "date"}, "condition": {"type": "string", "enum": ["new", "good", "fair", "poor"]}, "notes": {"type": "string"}}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/assets/{id}/return:
+  post:
+    tags:
+      - HRMS Asset Management
+    security:
+      - bearerAuth: []
+    summary: "Take an asset back (HR)"
+    description: "Only an issued asset (409). The next status is available, or under_repair when the condition is poor, unless `next_status` says otherwise."
+    parameters:
+      - {"name": "id", "in": "path", "schema": {"type": "integer"}, "required": true}
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {"type": "object", "required": ["condition"], "properties": {"returned_on": {"type": "string", "format": "date"}, "condition": {"type": "string", "enum": ["new", "good", "fair", "poor"]}, "next_status": {"type": "string", "enum": ["available", "under_repair", "retired"]}, "notes": {"type": "string"}}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/employee-contracts/bulk-upload:
   post:
     tags:
@@ -7893,6 +8611,37 @@
         $ref: "./openapi.yaml#/components/responses/ValidationError"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/leave/my/requests/routing-check:
+  post:
+    tags:
+      - HRMS Leave Self Service
+    security:
+      - bearerAuth: []
+    summary: Check who will approve a leave request
+    description: Shows the approval workflow that would be used for this leave policy and duration, before the employee applies.
+    requestBody:
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              policy_id:
+                type: integer
+                description: Leave policy
+              duration:
+                type: number
+                description: Duration in days
+                example: 1
+            required:
+              - policy_id
+              - duration
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/leave/my/requests/calculate:
   post:
     tags:
@@ -10050,6 +10799,85 @@
     responses:
       "200": { $ref: "./openapi.yaml#/components/responses/Success" }
       "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/exit/my/exit:
+  get:
+    tags: [HRMS Exit Management]
+    security: [bearerAuth: []]
+    summary: "My exit applications"
+    description: "The signed-in employee's own exit applications. `ongoing` is the one still pending, approved or scheduled, `applications` is every one, newest first. Letters are `{kind:'file', file_name, path}` or `{kind:'text', text}`."
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+  post:
+    tags: [HRMS Exit Management]
+    security: [bearerAuth: []]
+    summary: "Apply to leave (Self Service)"
+    description: "The employee applies to leave. The exit policy of the mode decides the approval through its employee initiator (by-pass, workflow, or a direct HR decision); a mode whose policy has no employee initiator is refused. Needs a letter: `letter_text`, or the `letter_path` returned by the upload."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            {"type": "object", "required": ["exit_mode_id", "last_working_day", "residential_address", "phone_number", "personal_email"], "properties": {"exit_mode_id": {"type": "integer"}, "last_working_day": {"type": "string", "format": "date"}, "reason_ids": {"type": "array", "items": {"type": "integer"}}, "custom_reason": {"type": "string"}, "comment": {"type": "string"}, "residential_address": {"type": "string"}, "phone_number": {"type": "string"}, "personal_email": {"type": "string", "format": "email"}, "letter_text": {"type": "string"}, "letter_path": {"type": "string"}, "letter_name": {"type": "string"}}}
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/exit/my/exit/letter:
+  post:
+    tags: [HRMS Exit Management]
+    security: [bearerAuth: []]
+    summary: "Upload the resignation letter"
+    description: "PDF, Word, JPG or PNG up to 10 MB. Returns the stored `path` and `file_name` to send with the exit application."
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            {"type":"object","properties":{"file":{"type":"string","format":"binary"}}}
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/exit/my/exit/{id}/cancel:
+  put:
+    tags: [HRMS Exit Management]
+    security: [bearerAuth: []]
+    summary: "Cancel my exit request"
+    description: "Only the employee's own request that is still pending a decision."
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: integer } }
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/exit/my/tasks:
+  get:
+    tags: [HRMS Exit Management]
+    security: [bearerAuth: []]
+    summary: "Exit clearance tasks assigned to me"
+    description: "Clearance tasks (exit_request_activities) where the signed-in employee is the assignee, for colleagues who are leaving. Requests that were cancelled or declined are left out."
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/exit/my/tasks/{id}:
+  put:
+    tags: [HRMS Exit Management]
+    security: [bearerAuth: []]
+    summary: "Start or sign off a clearance task"
+    description: "`in_progress` or `completed`. Completing needs the activity to let the assignee confirm, a comment when the activity requires one, and every task it depends on to be finished (400 otherwise); a closed task is 409."
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: integer } }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            {"type": "object", "required": ["status"], "properties": {"status": {"type": "string", "enum": ["in_progress", "completed"]}, "comment": {"type": "string"}}}
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
 /api/v1/hrms/exit/history:
   get:
     tags: [HRMS Exit Management]
@@ -10309,6 +11137,20 @@
         $ref: "./openapi.yaml#/components/responses/CommonError"
 
 /api/v1/hrms/workflows/routing-rules:
+  get:
+    tags:
+      - HRMS Workflows
+    security:
+      - bearerAuth: []
+    summary: "List the routing rules"
+    description: "Rules that choose the approval workflow of a request. Every signed-in employee can read them."
+    parameters:
+      - {"name": "module_code", "in": "query", "schema": {"type": "string"}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
   post:
     tags:
       - HRMS Workflows
@@ -10432,6 +11274,111 @@
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 
+/api/v1/hrms/hris/redeployment/options:
+  get:
+    tags: [HRMS Redeployment]
+    security: [bearerAuth: []]
+    summary: "Redeployment reasons and enabled scopes"
+    description: "Reasons (m_redeployment_reason) and whether intra / inter-subsidiary redeployment is switched on, for the Apply form."
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/hris/redeployment/my:
+  get:
+    tags: [HRMS Redeployment]
+    security: [bearerAuth: []]
+    summary: "My redeployment requests"
+    description: "The signed-in employee's own requests, newest first, with the position they were made from and the proposed one."
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+  post:
+    tags: [HRMS Redeployment]
+    security: [bearerAuth: []]
+    summary: "Request a redeployment (Self Service)"
+    description: "Creates a request for the signed-in employee. The approval workflow of the scope in the Redeployment Settings starts; without one HR decides directly. Refused (400) when the scope is off, a request is already waiting (409), the job role is not in the department, or a reason that needs a description has none."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            {"type": "object", "required": ["scope", "department_id", "job_role_id", "region", "office_id", "reason_id", "proposed_start_date"], "properties": {"scope": {"type": "string", "enum": ["intra", "inter"]}, "department_id": {"type": "integer"}, "job_role_id": {"type": "integer"}, "region": {"type": "string"}, "office_id": {"type": "integer"}, "organization_id": {"type": "integer"}, "supervisor_id": {"type": "integer"}, "reason_id": {"type": "integer"}, "reason_description": {"type": "string"}, "proposed_start_date": {"type": "string", "format": "date"}}}
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/hris/redeployment/my/{id}/cancel:
+  put:
+    tags: [HRMS Redeployment]
+    security: [bearerAuth: []]
+    summary: "Cancel my redeployment request"
+    description: "Only the employee's own request that is still waiting for a decision (409 otherwise)."
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: integer } }
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/hris/redeployment/requests:
+  get:
+    tags: [HRMS Redeployment]
+    security: [bearerAuth: []]
+    summary: "Redeployment requests (HR)"
+    description: "All requests, newest first. Filters: `status` (pending_processing, approved, declined, cancelled, effected), `scope` (intra, inter) and `search` (employee name, code or request code)."
+    parameters:
+      - { in: query, name: page, schema: { type: integer } }
+      - { in: query, name: pageSize, schema: { type: integer } }
+      - { in: query, name: search, schema: { type: string } }
+      - { in: query, name: status, schema: { type: string } }
+      - { in: query, name: scope, schema: { type: string } }
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/hris/redeployment/requests/{id}:
+  get:
+    tags: [HRMS Redeployment]
+    security: [bearerAuth: []]
+    summary: "A redeployment request (HR)"
+    description: "Current and proposed position, approval steps, `decision_mode` (workflow or hr) and `can_decide`."
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: integer } }
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/hris/redeployment/requests/{id}/decision:
+  post:
+    tags: [HRMS Redeployment]
+    security: [bearerAuth: []]
+    summary: "Approve or decline a redeployment request (HR)"
+    description: "Approving moves the employee to the proposed position now (department, job role, location, supervisor, pay group, and gross salary when the settings allow) and writes an employees_history row; the request becomes `effected`. When an approval workflow is running the actor must be the current approver."
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: integer } }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            {"type": "object", "required": ["decision"], "properties": {"decision": {"type": "string", "enum": ["approve", "decline"]}, "comment": {"type": "string"}}}
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/hris/redeployment/requests/{id}/cancel:
+  put:
+    tags: [HRMS Redeployment]
+    security: [bearerAuth: []]
+    summary: "Cancel a redeployment request (HR)"
+    description: "Cancel transfer: a request that is still waiting for a decision."
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: integer } }
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "400": { $ref: "./openapi.yaml#/components/responses/ValidationError" }
+      "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
 /api/v1/hrms/hris/redeployment/bulk-upload/template:
   get:
     tags:
@@ -10663,6 +11610,43 @@
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 
+/api/v1/hrms/promotions/mine:
+  get:
+    tags:
+      - HRMS Promotions
+    security:
+      - bearerAuth: []
+    summary: "My promotions"
+    description: "Promotions and salary reviews of the signed-in employee."
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/promotions/{id}/decision:
+  post:
+    tags:
+      - HRMS Promotions
+    security:
+      - bearerAuth: []
+    summary: "Approve or decline a promotion"
+    description: "Only the person whose approval step is next (the approval engine decides who may). Declining usually needs a comment."
+    parameters:
+      - {"name": "id", "in": "path", "schema": {"type": "integer"}, "required": true}
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {"type": "object", "required": ["decision"], "properties": {"decision": {"type": "string", "enum": ["approve", "decline"]}, "comment": {"type": "string"}}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/promotions/{id}/cancel:
   post:
     tags:
@@ -10682,6 +11666,54 @@
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/exit/setup/options:
   get: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Dropdown options of the exit setup screens", "description": "Dropdown options of the exit setup screens. HR only.", "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/exit/ongoing:
+  get:
+    tags:
+      - HRMS Exit Management
+    security:
+      - bearerAuth: []
+    summary: "Clearance tasks of all running exits (HR)"
+    description: "Tasks of exits that are not cancelled, declined or reinstated, with who has to do them and which are late. Default: tasks still open. `status` can be open, all, not_started, in_progress, completed or waived. HRMS admins only."
+    parameters:
+      - { in: query, name: status, schema: { type: string } }
+      - { in: query, name: overdue, schema: { type: boolean } }
+      - { in: query, name: assignee_id, schema: { type: integer } }
+      - { in: query, name: q, schema: { type: string } }
+      - { in: query, name: page, schema: { type: integer } }
+      - { in: query, name: pageSize, schema: { type: integer } }
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/exit/ongoing/{id}:
+  put:
+    tags:
+      - HRMS Exit Management
+    security:
+      - bearerAuth: []
+    summary: "Move a clearance task to somebody else or waive it (HR)"
+    description: "Only open tasks. Waiving needs a comment. HRMS admins only."
+    parameters:
+      - {"name": "id", "in": "path", "schema": {"type": "integer"}, "required": true}
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {"type": "object", "properties": {"assignee_id": {"type": "integer"}, "status": {"type": "string", "enum": ["waived"]}, "comment": {"type": "string"}}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/exit/modes:
   get: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Exit mode master", "description": "Exit mode master. HR only.", "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
   post: {"tags": ["HRMS Exit Management"], "security": [{"bearerAuth": []}], "summary": "Add an exit mode", "description": "Add an exit mode. HR only.", "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"name": {"type": "string"}, "is_active": {"type": "integer"}}, "required": ["name"]}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
@@ -11000,3 +12032,569 @@
   get: {"tags": ["HRMS Performance"], "security": [{"bearerAuth": []}], "summary": "Appraisals waiting for me at a later workflow step", "description": "Reviewer, countersigning supervisor, ARC member or HRMS admin, depending on the default workflow. Includes the ratings, the calculated score, the trail and the actions the step needs.", "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
 /api/v1/hrms/performance/my/approvals/{id}/decision:
   post: {"tags": ["HRMS Performance"], "security": [{"bearerAuth": []}], "summary": "Approve or send back an appraisal", "description": "approve: a comment is needed when the step has the Attestation action, a recommendation when it has Recommendation. ARC members other than the chairperson record their view; the chairperson passes the stage. return: needs a comment and sends the appraisal back to the line manager. When the last step approves, the appraisal is completed and written as a review.", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"action": {"type": "string", "enum": ["approve", "return"]}, "comment": {"type": "string"}, "recommendation_id": {"type": "string"}}, "required": ["action"], "additionalProperties": true}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "400": {"$ref": "./openapi.yaml#/components/responses/ValidationError"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/performance/appraisals:
+  get: {"tags": ["HRMS Performance"], "security": [{"bearerAuth": []}], "summary": "Track every appraisal (HR)", "description": "Filters cycle_id and status. Each appraisal has the stage, position in the workflow, who it waits for (waiting_on), days_waiting, trail and objectives.", "parameters": [{"in": "query", "name": "cycle_id", "schema": {"type": "integer"}}, {"in": "query", "name": "status", "schema": {"type": "string", "enum": ["submitted", "review", "returned", "completed"]}}], "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "400": {"$ref": "./openapi.yaml#/components/responses/ValidationError"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/performance/appraisals/{id}/advance:
+  post: {"tags": ["HRMS Performance"], "security": [{"bearerAuth": []}], "summary": "Move a stuck appraisal to the next stage (HR)", "description": "Needs a comment (goes to the trail). Only an appraisal at a workflow stage (409 otherwise).", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"comment": {"type": "string"}}, "required": ["comment"], "additionalProperties": false}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "400": {"$ref": "./openapi.yaml#/components/responses/ValidationError"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/performance/appraisals/{id}/reopen:
+  post: {"tags": ["HRMS Performance"], "security": [{"bearerAuth": []}], "summary": "Reopen an appraisal and send it back to the employee (HR)", "description": "Needs a comment. Works for a sent, in-review or completed appraisal; a completed one sets its review back to In progress.", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"comment": {"type": "string"}}, "required": ["comment"], "additionalProperties": false}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "400": {"$ref": "./openapi.yaml#/components/responses/ValidationError"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/performance/reports/appraisals:
+  get: {"tags": ["HRMS Performance"], "security": [{"bearerAuth": []}], "summary": "Appraisal report and analytics of a cycle (HR)", "description": "rows: every employee with active objectives or a sent appraisal (status not_sent, submitted, review, returned, completed), the stage, weighted self and manager ratings, final score, rating tag, potential, rerouted_to and days_waiting. summary: totals, completion rate, average score, counts by status, by rating tag and by department.", "parameters": [{"in": "query", "name": "cycle_id", "required": true, "schema": {"type": "integer"}}], "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "400": {"$ref": "./openapi.yaml#/components/responses/ValidationError"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/performance/participants/preview:
+  post: {"tags": ["HRMS Performance"], "security": [{"bearerAuth": []}], "summary": "Preview who an appraisal cycle is for (HR)", "description": "Body is the cycle's participants: mode all or selected, department_ids, designation_ids, group_ids, employee_ids, excluded_employee_ids and joined_before. Returns the number of active employees it covers and the first ten. A selected cycle needs at least one department, job role, group or employee.", "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["mode"], "properties": {"mode": {"type": "string", "enum": ["all", "selected"]}, "department_ids": {"type": "array", "items": {"type": "integer"}}, "designation_ids": {"type": "array", "items": {"type": "integer"}}, "group_ids": {"type": "array", "items": {"type": "integer"}}, "employee_ids": {"type": "array", "items": {"type": "integer"}}, "excluded_employee_ids": {"type": "array", "items": {"type": "integer"}}, "joined_before": {"type": "string", "nullable": true}}}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "400": {"$ref": "./openapi.yaml#/components/responses/ValidationError"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/performance/my/cycles:
+  get: {"tags": ["HRMS Performance"], "security": [{"bearerAuth": []}], "summary": "Appraisal cycles the signed-in employee is part of", "description": "cycle_ids of the cycles whose participants include the employee (a cycle without participants is for everyone). Objectives and appraisals in other cycles are refused with 403.", "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/performance/my/shared-objectives:
+  get: {"tags": ["HRMS Performance"], "security": [{"bearerAuth": []}], "summary": "Company and own department objectives of the signed-in employee", "description": "company and department: the active company objectives and the objectives of the employee's department (each only when the Self Service switch ss_company or ss_department is on), department_name, and can_copy_company and can_copy_department (the duplication switches du_emp_comp and du_emp_dept).", "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/performance/my/shared-objectives/{id}/copy:
+  post: {"tags": ["HRMS Performance"], "security": [{"bearerAuth": []}], "summary": "Copy a company or department objective into my own objectives", "description": "Creates a draft objective in the cycle (cycle_id). 403 when the switch is off, the cycle is closed, past its deadline, the employee is not in the cycle or the weights would pass 100%; 404 for an objective of another department; 409 when it was already copied into that cycle.", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["cycle_id"], "properties": {"cycle_id": {"type": "integer"}}}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "400": {"$ref": "./openapi.yaml#/components/responses/ValidationError"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}, "409": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/performance/objectives/{id}/duplicate:
+  post: {"tags": ["HRMS Performance"], "security": [{"bearerAuth": []}], "summary": "Copy a company or department objective to a department or an employee (HR)", "description": "to_scope department or employee, to_owner the department or employee id. Allowed by the settings du_admin_comp_emp, du_admin_comp_dept, du_admin_dept_emp and du_admin_dept_dept (403 when off). Only company and department objectives can be copied.", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["to_scope", "to_owner"], "properties": {"to_scope": {"type": "string", "enum": ["employee", "department"]}, "to_owner": {"type": "string"}}}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "400": {"$ref": "./openapi.yaml#/components/responses/ValidationError"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/reports-analytics/catalog:
+  get:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Report modules and data objects"
+    description: "Every module with its data objects and their properties (key, label, type and whether it is personal data). HRMS admins only."
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/reports-analytics/overview:
+  get:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Overview of Reports and Analytics"
+    description: "The five staff demographic charts, the six newest saved reports and the next three scheduled reports. HRMS admins only."
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/reports-analytics/library:
+  get:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Report library"
+    description: "Default reports (one per data object) and saved reports, optionally of one module. HRMS admins only."
+    parameters:
+      - {"name": "module", "in": "query", "schema": {"type": "string"}}
+      - {"name": "q", "in": "query", "schema": {"type": "string"}}
+      - {"name": "page", "in": "query", "schema": {"type": "integer"}}
+      - {"name": "pageSize", "in": "query", "schema": {"type": "integer"}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/reports-analytics/preview:
+  post:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Preview a report while building it"
+    description: "Runs a report definition that is not saved yet. Filter operators: eq, neq, contains, gt, gte, lt, lte, between, empty, not_empty. HRMS admins only."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {"type": "object", "required": ["object_key", "properties"], "properties": {"object_key": {"type": "string"}, "properties": {"type": "array", "items": {"type": "string"}}, "filters": {"type": "array", "items": {"type": "object", "required": ["property", "op"], "properties": {"property": {"type": "string"}, "op": {"type": "string", "enum": ["eq", "neq", "contains", "gt", "gte", "lt", "lte", "between", "empty", "not_empty"]}, "value": {"type": "string"}, "value2": {"type": "string"}}}}, "q": {"type": "string"}, "page": {"type": "integer"}, "pageSize": {"type": "integer"}, "sort_by": {"type": "string"}, "sort_dir": {"type": "string", "enum": ["asc", "desc"]}}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/reports-analytics/charts:
+  post:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Count rows of a data object by one property"
+    description: "Returns the label and count of each value, for pie and bar charts. HRMS admins only."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {"type": "object", "required": ["object_key", "group_by"], "properties": {"object_key": {"type": "string"}, "group_by": {"type": "string"}, "filters": {"type": "array", "items": {"type": "object", "required": ["property", "op"], "properties": {"property": {"type": "string"}, "op": {"type": "string", "enum": ["eq", "neq", "contains", "gt", "gte", "lt", "lte", "between", "empty", "not_empty"]}, "value": {"type": "string"}, "value2": {"type": "string"}}}}}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/reports-analytics/reports/shared-with-me:
+  get:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Reports shared with me"
+    description: "Approved reports other people shared with the signed-in employee."
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/reports-analytics/reports:
+  post:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Save a report"
+    description: "Saves a custom report: a data object, the chosen properties and optional filters. HRMS admins only."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {"type": "object", "required": ["name", "object_key", "properties"], "properties": {"name": {"type": "string"}, "description": {"type": "string"}, "object_key": {"type": "string"}, "properties": {"type": "array", "items": {"type": "string"}}, "filters": {"type": "array", "items": {"type": "object", "required": ["property", "op"], "properties": {"property": {"type": "string"}, "op": {"type": "string", "enum": ["eq", "neq", "contains", "gt", "gte", "lt", "lte", "between", "empty", "not_empty"]}, "value": {"type": "string"}, "value2": {"type": "string"}}}}}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/reports-analytics/reports/{ref}/run:
+  get:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Run a report"
+    description: "`ref` is a saved report id, or `d:<object key>` for a default report. HRMS admins can run any report; others only reports they own or that were shared with them and approved, with personal data hidden. `export=true` returns every row (up to 20000) for the CSV download and is written to the audit trail."
+    parameters:
+      - {"name": "ref", "in": "path", "schema": {"type": "string"}, "required": true}
+      - {"name": "q", "in": "query", "schema": {"type": "string"}}
+      - {"name": "page", "in": "query", "schema": {"type": "integer"}}
+      - {"name": "pageSize", "in": "query", "schema": {"type": "integer"}}
+      - {"name": "sort_by", "in": "query", "schema": {"type": "string"}}
+      - {"name": "sort_dir", "in": "query", "schema": {"type": "string"}}
+      - {"name": "export", "in": "query", "schema": {"type": "boolean"}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/reports-analytics/reports/{ref}/duplicate:
+  post:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Duplicate a report"
+    description: "Copies a default or saved report as a new saved report owned by the caller. HRMS admins only."
+    parameters:
+      - {"name": "ref", "in": "path", "schema": {"type": "string"}, "required": true}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/reports-analytics/reports/{id}:
+  put:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Edit a saved report"
+    description: "Changes name, description, properties and filters. Default reports cannot be edited. HRMS admins only."
+    parameters:
+      - {"name": "id", "in": "path", "schema": {"type": "integer"}, "required": true}
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {"type": "object", "required": ["name", "properties"], "properties": {"name": {"type": "string"}, "description": {"type": "string"}, "properties": {"type": "array", "items": {"type": "string"}}, "filters": {"type": "array", "items": {"type": "object", "required": ["property", "op"], "properties": {"property": {"type": "string"}, "op": {"type": "string", "enum": ["eq", "neq", "contains", "gt", "gte", "lt", "lte", "between", "empty", "not_empty"]}, "value": {"type": "string"}, "value2": {"type": "string"}}}}}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+  delete:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Delete a saved report"
+    description: "Also cancels its active schedules. HRMS admins only."
+    parameters:
+      - {"name": "id", "in": "path", "schema": {"type": "integer"}, "required": true}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/reports-analytics/reports/{id}/rename:
+  put:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Rename a saved report"
+    description: "HRMS admins only."
+    parameters:
+      - {"name": "id", "in": "path", "schema": {"type": "integer"}, "required": true}
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {"type": "object", "required": ["name"], "properties": {"name": {"type": "string"}}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/reports-analytics/reports/{id}/share:
+  put:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Share a saved report"
+    description: "Replaces the list of people the report is shared with (an empty list removes sharing). When Settings require approval, the report waits in `pending` until an admin approves it. HRMS admins only."
+    parameters:
+      - {"name": "id", "in": "path", "schema": {"type": "integer"}, "required": true}
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {"type": "object", "required": ["employee_ids"], "properties": {"employee_ids": {"type": "array", "items": {"type": "integer"}}}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/reports-analytics/reports/{id}/share-decision:
+  put:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Approve or decline sharing of a report"
+    description: "Only for a report whose sharing is `pending`. HRMS admins only."
+    parameters:
+      - {"name": "id", "in": "path", "schema": {"type": "integer"}, "required": true}
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {"type": "object", "required": ["decision"], "properties": {"decision": {"type": "string", "enum": ["approved", "declined"]}}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/reports-analytics/schedules:
+  get:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Scheduled reports"
+    description: "HRMS admins only. Delivery by email is not switched on yet, because the HRMS cron jobs are off."
+    parameters:
+      - {"name": "q", "in": "query", "schema": {"type": "string"}}
+      - {"name": "status", "in": "query", "schema": {"type": "string", "enum": ["active", "cancelled"]}}
+      - {"name": "page", "in": "query", "schema": {"type": "integer"}}
+      - {"name": "pageSize", "in": "query", "schema": {"type": "integer"}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+  post:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Schedule a report"
+    description: "Saves when and how often a report should be sent. HRMS admins only."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {"type": "object", "required": ["name", "report_ref", "frequency", "start_date", "run_time", "share_report"], "properties": {"name": {"type": "string"}, "report_ref": {"type": "string"}, "frequency": {"type": "string", "enum": ["once", "daily", "weekly", "monthly"]}, "start_date": {"type": "string", "format": "date"}, "end_date": {"type": "string", "format": "date"}, "run_time": {"type": "string", "example": "09:00"}, "share_report": {"type": "boolean"}, "recipients": {"type": "array", "items": {"type": "integer"}}}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/reports-analytics/schedules/{id}/cancel:
+  put:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Cancel a schedule"
+    description: "HRMS admins only."
+    parameters:
+      - {"name": "id", "in": "path", "schema": {"type": "integer"}, "required": true}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/reports-analytics/schedules/{id}:
+  delete:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Delete a schedule"
+    description: "HRMS admins only."
+    parameters:
+      - {"name": "id", "in": "path", "schema": {"type": "integer"}, "required": true}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/reports-analytics/dashboards:
+  get:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Dashboards"
+    description: "The default dashboard (id `default`) and the saved ones. HRMS admins only."
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+  post:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Create a dashboard"
+    description: "Creates an empty dashboard. HRMS admins only."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {"type": "object", "required": ["name"], "properties": {"name": {"type": "string"}, "description": {"type": "string"}}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/reports-analytics/dashboards/{ref}:
+  get:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Dashboard with its chart data"
+    description: "`ref` is `default` or a dashboard id. Each chart carries its data and each number card its value. HRMS admins only."
+    parameters:
+      - {"name": "ref", "in": "path", "schema": {"type": "string"}, "required": true}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/reports-analytics/dashboards/{ref}/duplicate:
+  post:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Duplicate a dashboard"
+    description: "Copies the default or a saved dashboard. HRMS admins only."
+    parameters:
+      - {"name": "ref", "in": "path", "schema": {"type": "string"}, "required": true}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/reports-analytics/dashboards/{id}:
+  put:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Edit a dashboard"
+    description: "Saves the name, description, charts (up to 12) and number cards (up to 8). HRMS admins only."
+    parameters:
+      - {"name": "id", "in": "path", "schema": {"type": "integer"}, "required": true}
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {"type": "object", "required": ["name", "charts", "cards"], "properties": {"name": {"type": "string"}, "description": {"type": "string"}, "charts": {"type": "array", "items": {"type": "object", "required": ["title", "object_key", "group_by", "chart_type"], "properties": {"id": {"type": "string"}, "title": {"type": "string"}, "object_key": {"type": "string"}, "group_by": {"type": "string"}, "chart_type": {"type": "string", "enum": ["pie", "donut", "bar"]}}}}, "cards": {"type": "array", "items": {"type": "object", "required": ["title", "object_key", "metric"], "properties": {"id": {"type": "string"}, "title": {"type": "string"}, "object_key": {"type": "string"}, "metric": {"type": "string", "enum": ["count", "sum", "avg"]}, "property": {"type": "string"}}}}}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+  delete:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Delete a dashboard"
+    description: "HRMS admins only."
+    parameters:
+      - {"name": "id", "in": "path", "schema": {"type": "integer"}, "required": true}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/reports-analytics/settings:
+  get:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Reports settings"
+    description: "Whether sharing needs approval, the approval workflow and the properties counted as personal data. HRMS admins only."
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+  put:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Save reports settings"
+    description: "`pii_fields` are `<object key>.<property key>` values. HRMS admins only."
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema: {"type": "object", "required": ["share_requires_approval", "pii_fields"], "properties": {"share_requires_approval": {"type": "boolean"}, "approval_workflow_id": {"type": "integer"}, "pii_fields": {"type": "array", "items": {"type": "string"}}}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/reports-analytics/audit:
+  get:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Audit trail of Reports and Analytics"
+    description: "Who created, changed, shared, scheduled or exported what. HRMS admins only."
+    parameters:
+      - {"name": "action", "in": "query", "schema": {"type": "string"}}
+      - {"name": "q", "in": "query", "schema": {"type": "string"}}
+      - {"name": "from", "in": "query", "schema": {"type": "string", "format": "date"}}
+      - {"name": "to", "in": "query", "schema": {"type": "string", "format": "date"}}
+      - {"name": "page", "in": "query", "schema": {"type": "integer"}}
+      - {"name": "pageSize", "in": "query", "schema": {"type": "integer"}}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
