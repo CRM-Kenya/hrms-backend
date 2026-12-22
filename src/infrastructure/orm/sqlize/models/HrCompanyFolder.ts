@@ -16,6 +16,10 @@ export class HrCompanyFolder extends CommonModel {
   organization_id: number | null
 
   /** lowest first */
+  /** who sees the folder: everyone of the organization, the chosen departments or the chosen employees */
+  @Column({ type: DataType.ENUM('everyone', 'departments', 'employees'), allowNull: false, defaultValue: 'everyone' })
+  visibility: 'everyone' | 'departments' | 'employees'
+
   @Column({ type: DataType.INTEGER, allowNull: false, defaultValue: 0 })
   sort_order: number
 

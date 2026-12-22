@@ -156,6 +156,9 @@ import {
   companyDocumentDeleteController,
   companyDocumentRenameController,
   companyDocumentUploadController,
+  companyDocumentAcknowledgeController,
+  companyDocumentAcknowledgementsController,
+  companyDocumentsReviewDueController,
   companyFolderCreateController,
   companyFolderDeleteController,
   companyFolderEditController,
@@ -390,6 +393,10 @@ import {
 
 import { hrmsLeaveRoute } from './hrmsLeaveRoute'
 import { hrmsExitRoute } from './hrmsExitRoute'
+import { onboardingRoute } from './onboardingRoute'
+import { inventoryRoute } from './inventoryRoute'
+import * as ll from '../controller/hrms/lettersLookupController'
+import { departmentHodList, departmentHodSet, runApprovalReminders, runLeaveAccrualRollover, runLeaveNotifications } from '../controller/hrms/hrmsJobsController'
 
 const routes = Router()
 
@@ -659,6 +666,9 @@ routes.post('/company-documents/folders', hr, validation(companyFolderSchema), c
 routes.put('/company-documents/folders/:id', hr, validation(companyFolderSchema), companyFolderEditController)
 routes.delete('/company-documents/folders/:id', hr, companyFolderDeleteController)
 routes.post('/company-documents/folders/:id/documents', hr, upload.single('file'), companyDocumentUploadController)
+routes.get('/company-documents/review-due', hr, companyDocumentsReviewDueController)
+routes.post('/company-documents/documents/:id/acknowledge', companyDocumentAcknowledgeController)
+routes.get('/company-documents/documents/:id/acknowledgements', hr, companyDocumentAcknowledgementsController)
 routes.put('/company-documents/documents/:id', hr, validation(companyDocumentRenameSchema), companyDocumentRenameController)
 routes.delete('/company-documents/documents/:id', hr, companyDocumentDeleteController)
 
@@ -1186,5 +1196,26 @@ routes.use('/leave', hrmsLeaveRoute)
 
 // Exit Management
 routes.use('/exit', hrmsExitRoute)
+
+// Onboarding and Confirmation (B205)
+routes.use('/', onboardingRoute)
+routes.use('/inventory', hr, inventoryRoute)
+// B103 generated letters register / generation service and lookup values (HR only)
+routes.get('/letters/types', hr, ll.registerTypes)
+routes.get('/letters', hr, ll.registerList)
+routes.post('/letters/generate', hr, ll.registerGenerate)
+routes.get('/letters/:id/preview', hr, ll.registerPreview)
+routes.get('/lookups/types', hr, ll.lookupTypes)
+routes.get('/lookups/:type', hr, ll.lookupList)
+routes.post('/lookups', hr, ll.lookupCreate)
+routes.put('/lookups/:id', hr, ll.lookupUpdate)
+routes.delete('/lookups/:id', hr, ll.lookupDelete)
+// B103 Head of Department (HR only)
+routes.get('/departments/hod', hr, departmentHodList)
+routes.put('/departments/:id/hod', hr, departmentHodSet)
+// scheduled jobs, run by hand by HR (same code as the cron jobs)
+routes.post('/jobs/leave-accrual-rollover', hr, runLeaveAccrualRollover)
+routes.post('/jobs/leave-notifications', hr, runLeaveNotifications)
+routes.post('/jobs/approval-reminders', hr, runApprovalReminders)
 
 export const hrmsRoute = routes

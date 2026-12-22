@@ -820,6 +820,7 @@ export const myLeavePlanUseCase = async (
   deps: TLeavePlanDeps,
   transaction: Transaction,
 ) => {
+  if (!Number.isInteger(query.policy_id) || query.policy_id < 1) throw badRequestError('Choose the leave policy')
   const { policy } = await loadEligiblePolicy(employeeId, query.policy_id, deps, transaction)
   const summary = await planSummary(employeeId, policy, query.year, deps, transaction)
   const approvals = new Map(

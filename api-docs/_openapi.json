@@ -11189,7 +11189,7 @@
           }
         ],
         "summary": "Company document folders",
-        "description": "Every folder with its documents (`url` is the S3 key; the frontend prefixes the file server). An employee gets the folders of their own organization, an HRMS admin those of the organizations assigned to them, and everyone the shared ones (`organization_id` empty).",
+        "description": "Every folder with its documents (`url` is the S3 key; the frontend prefixes the file server). An employee gets the folders of their own organization, an HRMS admin those of the organizations assigned to them, and everyone the shared ones (`organization_id` empty). A folder with `visibility` departments or employees is only for the ids in `department_ids` / `employee_ids` (HRMS admins see every folder). Documents carry `requires_acknowledgement`, `acknowledged` (for the caller), `review_date` and `review_due`.",
         "responses": {
           "200": {
             "$ref": "#/components/responses/Success"
@@ -11408,6 +11408,101 @@
         }
       }
     },
+    "/api/v1/hrms/company-documents/review-due": {
+      "get": {
+        "tags": [
+          "HRMS Company Documents"
+        ],
+        "summary": "Documents due for review",
+        "description": "Documents whose `review_date` is within the next 30 days or already past, oldest first. Access: HRMS admins only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/company-documents/documents/{id}/acknowledge": {
+      "post": {
+        "tags": [
+          "HRMS Company Documents"
+        ],
+        "summary": "Acknowledge a document",
+        "description": "The signed-in employee confirms they read a document that asks for it (`requires_acknowledgement`) in a folder they can see. Repeating it changes nothing.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/company-documents/documents/{id}/acknowledgements": {
+      "get": {
+        "tags": [
+          "HRMS Company Documents"
+        ],
+        "summary": "Who acknowledged a document",
+        "description": "The audience of the folder (everyone of its organization, its departments or its employees) with who acknowledged and when. Access: HRMS admins only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
     "/api/v1/hrms/company-documents/documents/{id}": {
       "put": {
         "tags": [
@@ -11482,6 +11577,1557 @@
             "schema": {
               "type": "integer"
             }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/onboarding/applicants/stats": {
+      "get": {
+        "tags": [
+          "HRMS Onboarding"
+        ],
+        "summary": "Applicant counts",
+        "description": "Accepted / rejected offers and ongoing / completed onboarding. Access: HRMS admins only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/onboarding/applicants/bulk-upload/template": {
+      "get": {
+        "tags": [
+          "HRMS Onboarding"
+        ],
+        "summary": "Applicant bulk upload template",
+        "description": "CSV template (header row only). Access: HRMS admins only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/onboarding/applicants/bulk-upload": {
+      "post": {
+        "tags": [
+          "HRMS Onboarding"
+        ],
+        "summary": "Upload applicants",
+        "description": "CSV / XLSX upload (`file`, `dry_run`). Rows are checked first; a dry run saves nothing. Access: HRMS admins only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/onboarding/applicants": {
+      "get": {
+        "tags": [
+          "HRMS Onboarding"
+        ],
+        "summary": "List applicants",
+        "description": "Paged list; filter by `batch_id`, `offer_status`, `unbatched`, `search`. Limited to the admin's organizations (applicants without an organization are shared). Access: HRMS admins only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "HRMS Onboarding"
+        ],
+        "summary": "Add an applicant",
+        "description": "Creates an applicant; `send_offer_letter` also makes the offer letter. `organization_id` is required when the admin has several organizations. Access: HRMS admins only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/onboarding/applicants/{id}": {
+      "get": {
+        "tags": [
+          "HRMS Onboarding"
+        ],
+        "summary": "Get an applicant",
+        "description": "Access: HRMS admins only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "HRMS Onboarding"
+        ],
+        "summary": "Update an applicant",
+        "description": "Access: HRMS admins only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "HRMS Onboarding"
+        ],
+        "summary": "Remove an applicant",
+        "description": "Refused once the applicant is an employee. Access: HRMS admins only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/onboarding/applicants/{id}/offer-status": {
+      "put": {
+        "tags": [
+          "HRMS Onboarding"
+        ],
+        "summary": "Set the offer status",
+        "description": "Accepted or rejected is also recorded on the offer letter. Access: HRMS admins only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/onboarding/applicants/{id}/buddy": {
+      "put": {
+        "tags": [
+          "HRMS Onboarding"
+        ],
+        "summary": "Assign a buddy",
+        "description": "Access: HRMS admins only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/onboarding/applicants/{id}/offer-letter": {
+      "post": {
+        "tags": [
+          "HRMS Onboarding"
+        ],
+        "summary": "Make the offer letter",
+        "description": "Renders the active offer letter template of the applicant's organization. It waits for approval when the template needs it. Access: HRMS admins only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/onboarding/applicants/{id}/convert": {
+      "post": {
+        "tags": [
+          "HRMS Onboarding"
+        ],
+        "summary": "Convert an applicant to an employee",
+        "description": "Only after the offer was accepted. Creates the employee from the applicant and starts the probation under the confirmation policy of the applicant's batch. Access: HRMS admins only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/onboarding/templates/active": {
+      "get": {
+        "tags": [
+          "HRMS Onboarding"
+        ],
+        "summary": "Active onboarding templates",
+        "description": "Access: HRMS admins only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/onboarding/templates": {
+      "get": {
+        "tags": [
+          "HRMS Onboarding"
+        ],
+        "summary": "List onboarding templates",
+        "description": "Access: HRMS admins only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "HRMS Onboarding"
+        ],
+        "summary": "Create an onboarding template",
+        "description": "Access: HRMS admins only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/onboarding/templates/{id}": {
+      "put": {
+        "tags": [
+          "HRMS Onboarding"
+        ],
+        "summary": "Update an onboarding template",
+        "description": "Access: HRMS admins only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "HRMS Onboarding"
+        ],
+        "summary": "Remove an onboarding template",
+        "description": "Refused while a batch uses it. Access: HRMS admins only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/onboarding/batches": {
+      "get": {
+        "tags": [
+          "HRMS Onboarding"
+        ],
+        "summary": "List onboarding batches",
+        "description": "Status follows the dates: draft before the start, ongoing between, completed after the end. Access: HRMS admins only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "HRMS Onboarding"
+        ],
+        "summary": "Create an onboarding batch",
+        "description": "Access: HRMS admins only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/onboarding/batches/{id}": {
+      "get": {
+        "tags": [
+          "HRMS Onboarding"
+        ],
+        "summary": "Get an onboarding batch",
+        "description": "Access: HRMS admins only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "HRMS Onboarding"
+        ],
+        "summary": "Update an onboarding batch",
+        "description": "Access: HRMS admins only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "HRMS Onboarding"
+        ],
+        "summary": "Remove an onboarding batch",
+        "description": "Access: HRMS admins only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/onboarding/batches/{id}/applicants": {
+      "put": {
+        "tags": [
+          "HRMS Onboarding"
+        ],
+        "summary": "Set the applicants of a batch",
+        "description": "An applicant is in one batch at a time. Access: HRMS admins only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/letter-templates/placeholders": {
+      "get": {
+        "tags": [
+          "HRMS Letters"
+        ],
+        "summary": "Placeholders of a letter type",
+        "description": "Access: HRMS admins only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/letter-templates": {
+      "get": {
+        "tags": [
+          "HRMS Letters"
+        ],
+        "summary": "List letter templates",
+        "description": "`letter_type` is `offer_letter` or `confirmation_letter`. Access: HRMS admins only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "HRMS Letters"
+        ],
+        "summary": "Create a letter template",
+        "description": "Multipart form with optional `background_image` and `signature_image` (JPG / PNG). Access: HRMS admins only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/letter-templates/{id}": {
+      "get": {
+        "tags": [
+          "HRMS Letters"
+        ],
+        "summary": "Get a letter template",
+        "description": "Access: HRMS admins only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "HRMS Letters"
+        ],
+        "summary": "Update a letter template",
+        "description": "Multipart form; `remove_background_image=1` / `remove_signature_image=1` drop an image. Access: HRMS admins only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "HRMS Letters"
+        ],
+        "summary": "Remove a letter template",
+        "description": "Access: HRMS admins only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/letter-requests": {
+      "get": {
+        "tags": [
+          "HRMS Letters"
+        ],
+        "summary": "List generated letters",
+        "description": "Offer letters or confirmation letters with their approval status. Access: HRMS admins only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/letter-requests/{id}/decision": {
+      "post": {
+        "tags": [
+          "HRMS Letters"
+        ],
+        "summary": "Approve or decline a letter",
+        "description": "Goes through the approval workflow of the template step by step; the maker cannot approve their own letter. Access: HRMS admins only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/letter-requests/{id}/cancel": {
+      "put": {
+        "tags": [
+          "HRMS Letters"
+        ],
+        "summary": "Cancel a letter",
+        "description": "Access: HRMS admins only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/letter-requests/{id}/send": {
+      "post": {
+        "tags": [
+          "HRMS Letters"
+        ],
+        "summary": "Send an approved letter",
+        "description": "`email` sends it; `manual` records a hand over. An offer then waits for the applicant and gets its expiry date. Access: HRMS admins only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/letter-requests/{id}/preview": {
+      "get": {
+        "tags": [
+          "HRMS Letters"
+        ],
+        "summary": "Preview a letter",
+        "description": "The printable letter as an HTML page. Access: HRMS admins only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/confirmation/policies/active": {
+      "get": {
+        "tags": [
+          "HRMS Confirmation"
+        ],
+        "summary": "Active confirmation policies",
+        "description": "Access: HRMS admins only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/confirmation/policies": {
+      "get": {
+        "tags": [
+          "HRMS Confirmation"
+        ],
+        "summary": "List confirmation policies",
+        "description": "Access: HRMS admins only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "HRMS Confirmation"
+        ],
+        "summary": "Create a confirmation policy",
+        "description": "Access: HRMS admins only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/confirmation/policies/{id}": {
+      "get": {
+        "tags": [
+          "HRMS Confirmation"
+        ],
+        "summary": "Get a confirmation policy",
+        "description": "Access: HRMS admins only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "HRMS Confirmation"
+        ],
+        "summary": "Update a confirmation policy",
+        "description": "Access: HRMS admins only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "HRMS Confirmation"
+        ],
+        "summary": "Remove a confirmation policy",
+        "description": "Access: HRMS admins only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/confirmation/employees": {
+      "get": {
+        "tags": [
+          "HRMS Confirmation"
+        ],
+        "summary": "List probations",
+        "description": "`scope=probation` (default) lists open probations; `scope=all` every one. Access: HRMS admins only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/confirmation/requests": {
+      "get": {
+        "tags": [
+          "HRMS Confirmation"
+        ],
+        "summary": "List confirmation / extension requests",
+        "description": "Access: HRMS admins only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "HRMS Confirmation"
+        ],
+        "summary": "Raise a confirmation or extension request",
+        "description": "Starts the approval workflow of the policy. Access: HRMS admins only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/confirmation/requests/{id}/decision": {
+      "post": {
+        "tags": [
+          "HRMS Confirmation"
+        ],
+        "summary": "Approve or decline a request",
+        "description": "Approving confirms the employee (and makes the confirmation letter) or extends the probation. Access: HRMS admins only.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/confirmation/bulk-upload/template": {
+      "get": {
+        "tags": [
+          "HRMS Confirmation"
+        ],
+        "summary": "Probation details template",
+        "description": "Access: HRMS admins only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/confirmation/bulk-upload": {
+      "post": {
+        "tags": [
+          "HRMS Confirmation"
+        ],
+        "summary": "Upload probation details",
+        "description": "CSV / XLSX (`file`, `policy_id`, `dry_run`). Access: HRMS admins only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/confirmation/letters/bulk-send": {
+      "post": {
+        "tags": [
+          "HRMS Confirmation"
+        ],
+        "summary": "Send confirmation letters in bulk",
+        "description": "Access: HRMS admins only.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/exit/ongoing/run-reminders": {
+      "post": {
+        "tags": [
+          "HRMS Exit Management"
+        ],
+        "summary": "Send the clearance task reminders now",
+        "description": "Sends the reminders and escalations of the open clearance tasks that are due (the daily job does the same). Each open task gets at most one reminder per run; after `reminders_before_escalation` reminders an unfinished task is escalated once. Returns how many tasks were checked, reminded and escalated. Access: HRMS admins only.",
+        "security": [
+          {
+            "bearerAuth": []
           }
         ],
         "responses": {

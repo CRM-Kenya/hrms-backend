@@ -69,6 +69,7 @@ routes.get('/my/tasks', my.myExitTasksController)
 routes.put('/my/tasks/:id', validation(myExitTaskSchema), my.myExitTaskUpdateController)
 
 routes.get('/ongoing', hr, my.exitOngoingList)
+routes.post('/ongoing/run-reminders', hr, c.exitRemindersRun)
 routes.put('/ongoing/:id', hr, validation(exitOngoingUpdateSchema), my.exitOngoingUpdate)
 
 routes.get('/overview', hr, exitOverviewController)

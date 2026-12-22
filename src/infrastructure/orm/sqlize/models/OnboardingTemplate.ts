@@ -12,6 +12,10 @@ import { OnboardingBatch } from './OnboardingBatch'
   underscored: true,
 })
 export class OnboardingTemplate extends CommonModel {
+  /** organization of the record (null: shared by every organization) */
+  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
+  organization_id: number | null
+
   /** Name of template */
   @Column({ type: DataType.STRING(150), allowNull: false })
   name: string

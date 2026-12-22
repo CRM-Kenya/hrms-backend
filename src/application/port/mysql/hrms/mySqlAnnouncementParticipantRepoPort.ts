@@ -12,6 +12,8 @@ export type mySqlAnnouncementParticipantRepoPort<T> = {
     createdBy: number | undefined,
     transaction: T,
   ) => Promise<void>
+  /** The active employees an announcement reaches: everyone, or the employees / departments / locations / regions / groups chosen */
+  findAudienceEmployeeIds: (audienceType: string, participants: { filter_type: string; reference_id: number }[], transaction: T) => Promise<number[]>
   findAnnouncementIdsForEmployee: (employeeId: number, transaction: T) => Promise<number[]>
   findReferences: (
     filterType: PostApiV1HrmsAnnouncementsBodyParticipantsItemFilterType,

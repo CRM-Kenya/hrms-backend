@@ -10,6 +10,8 @@ import { MSeparationMaster } from '@/infrastructure/orm/sqlize/models/MSeparatio
 import { Template } from '@/infrastructure/orm/sqlize/models/Template'
 import { HrLetterTemplate } from '@/infrastructure/orm/sqlize/models/HrLetterTemplate'
 import { HrGeneratedLetter } from '@/infrastructure/orm/sqlize/models/HrGeneratedLetter'
+import { HrExitPolicyDetail } from '@/infrastructure/orm/sqlize/models/HrExitPolicyDetail'
+import { logger } from '@/infrastructure/helpers/logger'
 import { sendReminderMail } from '@/application/utils/common/expiryReminderMailer'
 import { loadTargets, saveTargets } from './exitTargets'
 import { exitModuleId } from './exitSetupUseCase'
@@ -254,6 +256,29 @@ export const certificateCreateUseCase = async (input: { employee_id: number; tem
   )
   await ExitRequest.update({ certificate_letter_id: letter.id }, { where: { employee_id: employee.id, status: 'exited' }, transaction })
   return { id: letter.id, status: letter.status }
+}
+
+/**
+ * When an employee has left, the Certificate of Service is made at once if the exit policy of the request asks for it
+ * (send_certificate_of_service with a template). It then waits for approval or is ready to send, like one made by hand.
+ * A missing / switched off template must never stop the exit, so a failure is only logged.
+ */
+export const issueCertificateOnExitUseCase = async (
+  request: { id: number; employee_id: number; policy_id?: number | null; certificate_letter_id?: number | null },
+  actorId: number,
+  transaction: Transaction,
+) => {
+  if (!request.policy_id || request.certificate_letter_id) return null
+  const detail = await HrExitPolicyDetail.findOne({ where: { policy_id: request.policy_id }, attributes: ['send_certificate_of_service', 'certificate_template_id'], transaction })
+  if (!detail?.send_certificate_of_service || !detail.certificate_template_id) return null
+  try {
+    const created = await certificateCreateUseCase({ employee_id: request.employee_id, template_id: Number(detail.certificate_template_id) }, actorId, transaction)
+    await ExitRequest.update({ certificate_letter_id: created.id }, { where: { id: request.id }, transaction })
+    return created
+  } catch (error) {
+    logger.warn(`Certificate of Service of exit request ${request.id} was not made: ${error instanceof Error ? error.message : String(error)}`)
+    return null
+  }
 }
 
 export type TCertificateAction = 'approve' | 'decline' | 'cancel' | 'send'

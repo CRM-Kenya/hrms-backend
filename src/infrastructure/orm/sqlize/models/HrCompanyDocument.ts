@@ -22,6 +22,14 @@ export class HrCompanyDocument extends CommonModel {
   @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
   file_size: number | null
 
+  /** employees have to confirm they read it */
+  @Column({ type: DataType.TINYINT, allowNull: false, defaultValue: 0 })
+  requires_acknowledgement: number
+
+  /** the document is due for review on this date */
+  @Column({ type: DataType.DATEONLY, allowNull: true })
+  review_date: string | null
+
   @Column({ type: DataType.TINYINT, allowNull: false, defaultValue: 1 })
   is_active: number
 

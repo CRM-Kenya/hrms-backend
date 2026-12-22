@@ -15,6 +15,7 @@ import {
 } from '@/application/useCase/hrms/approvalEngine'
 import { sendHrNotification } from '@/application/useCase/hrms/hrNotificationUseCase'
 import { generateExitActivities } from '@/application/useCase/hrms/exitActivityGenerator'
+import { issueCertificateOnExitUseCase } from '@/application/useCase/hrms/exitRecordUseCase'
 import { ExitRequest } from '@/infrastructure/orm/sqlize/models/ExitRequest'
 import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
 import { ApprovalRequest } from '@/infrastructure/orm/sqlize/models/ApprovalRequest'
@@ -24,7 +25,7 @@ import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
 export type TExitDeps = {
   exitRepo: mySqlExitRequestRepoPort<Transaction>
   approvalRepo: mySqlApprovalRequestRepoPort<Transaction>
-  notificationRepo: Pick<mySqlHrNotificationRepoPort<Transaction>, 'findTemplateByEventKey'>
+  notificationRepo: Pick<mySqlHrNotificationRepoPort<Transaction>, 'findTemplateByEventKey' | 'findSettings' | 'findEmployeeEmails'>
 }
 
 export const EXIT_ENTITY = 'exit_request'
@@ -164,6 +165,7 @@ const exitNowOrSchedule = async (request: ExitRequest, actorId: number, deps: TE
   }
   await deps.exitRepo.update(request.id, { status: 'exited', exited_at: new Date(), updated_by: actorId }, transaction)
   await deps.exitRepo.deactivateEmployee(request.employee_id, request.exit_mode_id, request.last_working_day, actorId, transaction)
+  await issueCertificateOnExitUseCase(request, actorId, transaction)
   return 'exited' as const
 }
 
@@ -285,12 +287,22 @@ export const exitRequestListUseCase = async (
   return { count: result.count, rows: result.rows.map((r) => serialize(r, approvals.get(r.id))) }
 }
 
+/** Exit completion: the employee's final settlement and the Certificate of Service of this exit, when they exist */
+const exitCompletionLinks = async (request: ExitRequest, deps: TExitDeps, transaction: Transaction) => {
+  const settlement = await deps.exitRepo.findFinalSettlement(request.employee_id, transaction)
+  return {
+    final_settlement: settlement ? { id: settlement.id } : null,
+    certificate_letter_id: request.certificate_letter_id ?? null,
+  }
+}
+
 export const getExitRequestUseCase = async (id: number, actorId: number, deps: TExitDeps, transaction: Transaction) => {
   const request = await ensureRequest(id, deps, transaction)
   const approval = await deps.approvalRepo.getCurrent(EXIT_ENTITY, id, transaction)
   const pendingStep = approval?.status === 'pending' ? approval.approval_request_steps?.find((s) => s.step_order === approval.current_step_order) : null
   return {
     ...serialize(request, approval),
+    ...(await exitCompletionLinks(request, deps, transaction)),
     exit_comment: request.exit_comment,
     resignation_letter_text: request.resignation_letter_text,
     custom_reason: request.custom_reason,
@@ -410,6 +422,7 @@ export const processDueExitsUseCase = async (deps: TExitDeps, transaction: Trans
   for (const request of due) {
     await deps.exitRepo.update(request.id, { status: 'exited', exited_at: new Date() }, transaction)
     await deps.exitRepo.deactivateEmployee(request.employee_id, request.exit_mode_id, request.last_working_day, actorId ?? request.initiator_id, transaction)
+    await issueCertificateOnExitUseCase(request, actorId ?? request.initiator_id, transaction)
   }
   return { exited: due.length }
 }

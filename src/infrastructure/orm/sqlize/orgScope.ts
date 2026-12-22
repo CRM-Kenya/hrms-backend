@@ -34,7 +34,7 @@ const EXEMPT_TABLES = new Set([
 ])
 
 /** tables whose records belong to one organization (organization_id; empty = every organization) */
-const ORG_OWNED_TABLES = new Set(['hr_pf_cycles', 'hr_pf_objectives', 'hr_shifts', 'hr_asset_categories', 'hr_assets', 'hr_company_folders', 'hr_policies', 'approval_workflows', 'hr_dc_offence_categories', 'hr_dc_offences', 'hr_dc_sanction_types', 'hr_dc_letter_templates', 'hr_letter_templates', 'm_employee_document_type', 'hr_contract_types', 'm_exit_reason', 'hr_work_days'])
+const ORG_OWNED_TABLES = new Set(['hr_pf_cycles', 'hr_pf_objectives', 'hr_shifts', 'hr_asset_categories', 'hr_assets', 'hr_company_folders', 'hr_policies', 'approval_workflows', 'hr_dc_offence_categories', 'hr_dc_offences', 'hr_dc_sanction_types', 'hr_dc_letter_templates', 'hr_letter_templates', 'm_employee_document_type', 'hr_contract_types', 'm_exit_reason', 'hr_work_days', 'onboarding_applicants', 'onboarding_batches', 'onboarding_templates', 'hr_loan_policies', 'hr_loan_offer_templates'])
 
 const ids = (scope: TOrgScope) => (scope.organizationIds.length ? scope.organizationIds.map((n) => Number(n)).join(',') : 'NULL')
 

@@ -1,7 +1,10 @@
 import { NextFunction, Request, Response } from 'express'
 import {
   COMPANY_DOCUMENT_FOLDER,
+  companyDocumentAcknowledgeUseCase,
+  companyDocumentAcknowledgementsUseCase,
   companyDocumentCreateUseCase,
+  companyDocumentsReviewDueUseCase,
   companyDocumentDeleteUseCase,
   companyDocumentRenameUseCase,
   companyFolderDeleteUseCase,
@@ -53,7 +56,12 @@ export const companyDocumentUploadController = async (req: Request, res: Respons
     const [path] = await uploadFilesToS3([file], COMPANY_DOCUMENT_FOLDER, String(folderId))
     if (!path) return next(badRequestError('The file could not be stored'))
     await runLeaveUseCase(res, next, (t) =>
-      companyDocumentCreateUseCase(folderId, { title, path, file_name: file.originalname, file_size: file.size }, actorOf(req), t),
+      companyDocumentCreateUseCase(
+        folderId,
+        { title, path, file_name: file.originalname, file_size: file.size, requires_acknowledgement: ['1', 'true'].includes(String(req.body?.requires_acknowledgement)), review_date: typeof req.body?.review_date === 'string' ? req.body.review_date : null },
+        actorOf(req),
+        t,
+      ),
     )
   } catch (error) {
     next(error)
@@ -65,3 +73,12 @@ export const companyDocumentRenameController = (req: Request, res: Response, nex
 
 export const companyDocumentDeleteController = (req: Request, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (t) => companyDocumentDeleteUseCase(idOf(req), actorOf(req), t))
+
+export const companyDocumentAcknowledgeController = (req: Request, res: Response, next: NextFunction) =>
+  runLeaveUseCase(res, next, (t) => companyDocumentAcknowledgeUseCase(idOf(req), actorOf(req), t))
+
+export const companyDocumentAcknowledgementsController = (req: Request, res: Response, next: NextFunction) =>
+  runLeaveUseCase(res, next, (t) => companyDocumentAcknowledgementsUseCase(idOf(req), t))
+
+export const companyDocumentsReviewDueController = (_req: Request, res: Response, next: NextFunction) =>
+  runLeaveUseCase(res, next, (t) => companyDocumentsReviewDueUseCase(t))

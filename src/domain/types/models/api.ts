@@ -2754,7 +2754,7 @@ export const putApiV1HrmsEmployeeContractsRequestsIdCancel = <
 }
 
 /**
- * Every folder with its documents (`url` is the S3 key; the frontend prefixes the file server). An employee gets the folders of their own organization, an HRMS admin those of the organizations assigned to them, and everyone the shared ones (`organization_id` empty).
+ * Every folder with its documents (`url` is the S3 key; the frontend prefixes the file server). An employee gets the folders of their own organization, an HRMS admin those of the organizations assigned to them, and everyone the shared ones (`organization_id` empty). A folder with `visibility` departments or employees is only for the ids in `department_ids` / `employee_ids` (HRMS admins see every folder). Documents carry `requires_acknowledgement`, `acknowledged` (for the caller), `review_date` and `review_due`.
  * @summary Company document folders
  */
 export const getApiV1HrmsCompanyDocumentsFolders = <
@@ -2842,6 +2842,51 @@ export const postApiV1HrmsCompanyDocumentsFoldersIdDocuments = <
 }
 
 /**
+ * Documents whose `review_date` is within the next 30 days or already past, oldest first. Access: HRMS admins only.
+ * @summary Documents due for review
+ */
+export const getApiV1HrmsCompanyDocumentsReviewDue = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/company-documents/review-due`, options)
+}
+
+/**
+ * The signed-in employee confirms they read a document that asks for it (`requires_acknowledgement`) in a folder they can see. Repeating it changes nothing.
+ * @summary Acknowledge a document
+ */
+export const postApiV1HrmsCompanyDocumentsDocumentsIdAcknowledge = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/company-documents/documents/${id}/acknowledge`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * The audience of the folder (everyone of its organization, its departments or its employees) with who acknowledged and when. Access: HRMS admins only.
+ * @summary Who acknowledged a document
+ */
+export const getApiV1HrmsCompanyDocumentsDocumentsIdAcknowledgements = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(
+    `/api/v1/hrms/company-documents/documents/${id}/acknowledgements`,
+    options,
+  )
+}
+
+/**
  * HRMS admins only.
  * @summary Rename a document
  */
@@ -2870,6 +2915,669 @@ export const deleteApiV1HrmsCompanyDocumentsDocumentsId = <
   options?: AxiosRequestConfig,
 ): Promise<TData> => {
   return axios.delete(`/api/v1/hrms/company-documents/documents/${id}`, options)
+}
+
+/**
+ * Accepted / rejected offers and ongoing / completed onboarding. Access: HRMS admins only.
+ * @summary Applicant counts
+ */
+export const getApiV1HrmsOnboardingApplicantsStats = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/onboarding/applicants/stats`, options)
+}
+
+/**
+ * CSV template (header row only). Access: HRMS admins only.
+ * @summary Applicant bulk upload template
+ */
+export const getApiV1HrmsOnboardingApplicantsBulkUploadTemplate = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(
+    `/api/v1/hrms/onboarding/applicants/bulk-upload/template`,
+    options,
+  )
+}
+
+/**
+ * CSV / XLSX upload (`file`, `dry_run`). Rows are checked first; a dry run saves nothing. Access: HRMS admins only.
+ * @summary Upload applicants
+ */
+export const postApiV1HrmsOnboardingApplicantsBulkUpload = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/onboarding/applicants/bulk-upload`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * Paged list; filter by `batch_id`, `offer_status`, `unbatched`, `search`. Limited to the admin's organizations (applicants without an organization are shared). Access: HRMS admins only.
+ * @summary List applicants
+ */
+export const getApiV1HrmsOnboardingApplicants = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/onboarding/applicants`, options)
+}
+
+/**
+ * Creates an applicant; `send_offer_letter` also makes the offer letter. `organization_id` is required when the admin has several organizations. Access: HRMS admins only.
+ * @summary Add an applicant
+ */
+export const postApiV1HrmsOnboardingApplicants = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(`/api/v1/hrms/onboarding/applicants`, undefined, options)
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Get an applicant
+ */
+export const getApiV1HrmsOnboardingApplicantsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/onboarding/applicants/${id}`, options)
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Update an applicant
+ */
+export const putApiV1HrmsOnboardingApplicantsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/onboarding/applicants/${id}`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * Refused once the applicant is an employee. Access: HRMS admins only.
+ * @summary Remove an applicant
+ */
+export const deleteApiV1HrmsOnboardingApplicantsId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/onboarding/applicants/${id}`, options)
+}
+
+/**
+ * Accepted or rejected is also recorded on the offer letter. Access: HRMS admins only.
+ * @summary Set the offer status
+ */
+export const putApiV1HrmsOnboardingApplicantsIdOfferStatus = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/onboarding/applicants/${id}/offer-status`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Assign a buddy
+ */
+export const putApiV1HrmsOnboardingApplicantsIdBuddy = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/onboarding/applicants/${id}/buddy`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * Renders the active offer letter template of the applicant's organization. It waits for approval when the template needs it. Access: HRMS admins only.
+ * @summary Make the offer letter
+ */
+export const postApiV1HrmsOnboardingApplicantsIdOfferLetter = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/onboarding/applicants/${id}/offer-letter`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * Only after the offer was accepted. Creates the employee from the applicant and starts the probation under the confirmation policy of the applicant's batch. Access: HRMS admins only.
+ * @summary Convert an applicant to an employee
+ */
+export const postApiV1HrmsOnboardingApplicantsIdConvert = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/onboarding/applicants/${id}/convert`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Active onboarding templates
+ */
+export const getApiV1HrmsOnboardingTemplatesActive = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/onboarding/templates/active`, options)
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary List onboarding templates
+ */
+export const getApiV1HrmsOnboardingTemplates = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/onboarding/templates`, options)
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Create an onboarding template
+ */
+export const postApiV1HrmsOnboardingTemplates = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(`/api/v1/hrms/onboarding/templates`, undefined, options)
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Update an onboarding template
+ */
+export const putApiV1HrmsOnboardingTemplatesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/onboarding/templates/${id}`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * Refused while a batch uses it. Access: HRMS admins only.
+ * @summary Remove an onboarding template
+ */
+export const deleteApiV1HrmsOnboardingTemplatesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/onboarding/templates/${id}`, options)
+}
+
+/**
+ * Status follows the dates: draft before the start, ongoing between, completed after the end. Access: HRMS admins only.
+ * @summary List onboarding batches
+ */
+export const getApiV1HrmsOnboardingBatches = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/onboarding/batches`, options)
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Create an onboarding batch
+ */
+export const postApiV1HrmsOnboardingBatches = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(`/api/v1/hrms/onboarding/batches`, undefined, options)
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Get an onboarding batch
+ */
+export const getApiV1HrmsOnboardingBatchesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/onboarding/batches/${id}`, options)
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Update an onboarding batch
+ */
+export const putApiV1HrmsOnboardingBatchesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(`/api/v1/hrms/onboarding/batches/${id}`, undefined, options)
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Remove an onboarding batch
+ */
+export const deleteApiV1HrmsOnboardingBatchesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/onboarding/batches/${id}`, options)
+}
+
+/**
+ * An applicant is in one batch at a time. Access: HRMS admins only.
+ * @summary Set the applicants of a batch
+ */
+export const putApiV1HrmsOnboardingBatchesIdApplicants = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/onboarding/batches/${id}/applicants`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Placeholders of a letter type
+ */
+export const getApiV1HrmsLetterTemplatesPlaceholders = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/letter-templates/placeholders`, options)
+}
+
+/**
+ * `letter_type` is `offer_letter` or `confirmation_letter`. Access: HRMS admins only.
+ * @summary List letter templates
+ */
+export const getApiV1HrmsLetterTemplates = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/letter-templates`, options)
+}
+
+/**
+ * Multipart form with optional `background_image` and `signature_image` (JPG / PNG). Access: HRMS admins only.
+ * @summary Create a letter template
+ */
+export const postApiV1HrmsLetterTemplates = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(`/api/v1/hrms/letter-templates`, undefined, options)
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Get a letter template
+ */
+export const getApiV1HrmsLetterTemplatesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/letter-templates/${id}`, options)
+}
+
+/**
+ * Multipart form; `remove_background_image=1` / `remove_signature_image=1` drop an image. Access: HRMS admins only.
+ * @summary Update a letter template
+ */
+export const putApiV1HrmsLetterTemplatesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(`/api/v1/hrms/letter-templates/${id}`, undefined, options)
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Remove a letter template
+ */
+export const deleteApiV1HrmsLetterTemplatesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/letter-templates/${id}`, options)
+}
+
+/**
+ * Offer letters or confirmation letters with their approval status. Access: HRMS admins only.
+ * @summary List generated letters
+ */
+export const getApiV1HrmsLetterRequests = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/letter-requests`, options)
+}
+
+/**
+ * Goes through the approval workflow of the template step by step; the maker cannot approve their own letter. Access: HRMS admins only.
+ * @summary Approve or decline a letter
+ */
+export const postApiV1HrmsLetterRequestsIdDecision = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/letter-requests/${id}/decision`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Cancel a letter
+ */
+export const putApiV1HrmsLetterRequestsIdCancel = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/letter-requests/${id}/cancel`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * `email` sends it; `manual` records a hand over. An offer then waits for the applicant and gets its expiry date. Access: HRMS admins only.
+ * @summary Send an approved letter
+ */
+export const postApiV1HrmsLetterRequestsIdSend = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/letter-requests/${id}/send`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * The printable letter as an HTML page. Access: HRMS admins only.
+ * @summary Preview a letter
+ */
+export const getApiV1HrmsLetterRequestsIdPreview = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/letter-requests/${id}/preview`, options)
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Active confirmation policies
+ */
+export const getApiV1HrmsConfirmationPoliciesActive = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/confirmation/policies/active`, options)
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary List confirmation policies
+ */
+export const getApiV1HrmsConfirmationPolicies = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/confirmation/policies`, options)
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Create a confirmation policy
+ */
+export const postApiV1HrmsConfirmationPolicies = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(`/api/v1/hrms/confirmation/policies`, undefined, options)
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Get a confirmation policy
+ */
+export const getApiV1HrmsConfirmationPoliciesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/confirmation/policies/${id}`, options)
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Update a confirmation policy
+ */
+export const putApiV1HrmsConfirmationPoliciesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/confirmation/policies/${id}`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Remove a confirmation policy
+ */
+export const deleteApiV1HrmsConfirmationPoliciesId = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.delete(`/api/v1/hrms/confirmation/policies/${id}`, options)
+}
+
+/**
+ * `scope=probation` (default) lists open probations; `scope=all` every one. Access: HRMS admins only.
+ * @summary List probations
+ */
+export const getApiV1HrmsConfirmationEmployees = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/confirmation/employees`, options)
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary List confirmation / extension requests
+ */
+export const getApiV1HrmsConfirmationRequests = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/confirmation/requests`, options)
+}
+
+/**
+ * Starts the approval workflow of the policy. Access: HRMS admins only.
+ * @summary Raise a confirmation or extension request
+ */
+export const postApiV1HrmsConfirmationRequests = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(`/api/v1/hrms/confirmation/requests`, undefined, options)
+}
+
+/**
+ * Approving confirms the employee (and makes the confirmation letter) or extends the probation. Access: HRMS admins only.
+ * @summary Approve or decline a request
+ */
+export const postApiV1HrmsConfirmationRequestsIdDecision = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  id: number,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/confirmation/requests/${id}/decision`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Probation details template
+ */
+export const getApiV1HrmsConfirmationBulkUploadTemplate = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/confirmation/bulk-upload/template`, options)
+}
+
+/**
+ * CSV / XLSX (`file`, `policy_id`, `dry_run`). Access: HRMS admins only.
+ * @summary Upload probation details
+ */
+export const postApiV1HrmsConfirmationBulkUpload = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(`/api/v1/hrms/confirmation/bulk-upload`, undefined, options)
+}
+
+/**
+ * Access: HRMS admins only.
+ * @summary Send confirmation letters in bulk
+ */
+export const postApiV1HrmsConfirmationLettersBulkSend = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/confirmation/letters/bulk-send`,
+    undefined,
+    options,
+  )
+}
+
+/**
+ * Sends the reminders and escalations of the open clearance tasks that are due (the daily job does the same). Each open task gets at most one reminder per run; after `reminders_before_escalation` reminders an unfinished task is escalated once. Returns how many tasks were checked, reminded and escalated. Access: HRMS admins only.
+ * @summary Send the clearance task reminders now
+ */
+export const postApiV1HrmsExitOngoingRunReminders = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.post(
+    `/api/v1/hrms/exit/ongoing/run-reminders`,
+    undefined,
+    options,
+  )
 }
 
 /**
@@ -11451,9 +12159,105 @@ export type DeleteApiV1HrmsCompanyDocumentsFoldersIdResult =
   AxiosResponse<SuccessResponse>
 export type PostApiV1HrmsCompanyDocumentsFoldersIdDocumentsResult =
   AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsCompanyDocumentsReviewDueResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsCompanyDocumentsDocumentsIdAcknowledgeResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsCompanyDocumentsDocumentsIdAcknowledgementsResult =
+  AxiosResponse<SuccessResponse>
 export type PutApiV1HrmsCompanyDocumentsDocumentsIdResult =
   AxiosResponse<SuccessResponse>
 export type DeleteApiV1HrmsCompanyDocumentsDocumentsIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsOnboardingApplicantsStatsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsOnboardingApplicantsBulkUploadTemplateResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsOnboardingApplicantsBulkUploadResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsOnboardingApplicantsResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsOnboardingApplicantsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsOnboardingApplicantsIdResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsOnboardingApplicantsIdResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsOnboardingApplicantsIdResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsOnboardingApplicantsIdOfferStatusResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsOnboardingApplicantsIdBuddyResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsOnboardingApplicantsIdOfferLetterResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsOnboardingApplicantsIdConvertResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsOnboardingTemplatesActiveResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsOnboardingTemplatesResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsOnboardingTemplatesResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsOnboardingTemplatesIdResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsOnboardingTemplatesIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsOnboardingBatchesResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsOnboardingBatchesResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsOnboardingBatchesIdResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsOnboardingBatchesIdResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsOnboardingBatchesIdResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsOnboardingBatchesIdApplicantsResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsLetterTemplatesPlaceholdersResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsLetterTemplatesResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsLetterTemplatesResult = AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsLetterTemplatesIdResult = AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsLetterTemplatesIdResult = AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsLetterTemplatesIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsLetterRequestsResult = AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsLetterRequestsIdDecisionResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsLetterRequestsIdCancelResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsLetterRequestsIdSendResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsLetterRequestsIdPreviewResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsConfirmationPoliciesActiveResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsConfirmationPoliciesResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsConfirmationPoliciesResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsConfirmationPoliciesIdResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsConfirmationPoliciesIdResult =
+  AxiosResponse<SuccessResponse>
+export type DeleteApiV1HrmsConfirmationPoliciesIdResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsConfirmationEmployeesResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsConfirmationRequestsResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsConfirmationRequestsResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsConfirmationRequestsIdDecisionResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsConfirmationBulkUploadTemplateResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsConfirmationBulkUploadResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsConfirmationLettersBulkSendResult =
+  AxiosResponse<SuccessResponse>
+export type PostApiV1HrmsExitOngoingRunRemindersResult =
   AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsTimeMyTodayResult = AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsTimeMyAttendanceResult = AxiosResponse<SuccessResponse>

@@ -3,6 +3,7 @@ import { Transaction } from 'sequelize'
 import * as setup from '@/application/useCase/hrms/exitSetupUseCase'
 import * as policy from '@/application/useCase/hrms/exitPolicyUseCase'
 import * as record from '@/application/useCase/hrms/exitRecordUseCase'
+import { exitActivityRemindersUseCase } from '@/application/useCase/hrms/exitReminderUseCase'
 import { uploadFilesToS3 } from '@/application/utils/common/uploadsFiles'
 import { badRequestError } from '@/application/useCase/hrms/employeeCommon'
 import { queryNumber, runLeaveUseCase } from './leaveDeps'
@@ -16,6 +17,9 @@ const paging = (req: Request) => ({ page: queryNumber(req.query.page) ?? 1, page
 const handle =
   (work: (req: Request, transaction: Transaction) => Promise<unknown>) => (req: Request, res: Response, next: NextFunction) =>
     runLeaveUseCase(res, next, (t) => work(req, t))
+
+/** HR sends the due clearance task reminders / escalations now (the daily job does the same) */
+export const exitRemindersRun = handle((req, t) => exitActivityRemindersUseCase(t, undefined, actorOf(req)))
 
 export const exitSetupOptions = handle((_req, t) => setup.exitSetupOptionsUseCase(t))
 

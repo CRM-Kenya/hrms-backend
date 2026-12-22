@@ -1,0 +1,81 @@
+-- B201 Loan Management (admin side): loan policies, loan offer letter templates and loan requests.
+-- Run on the new_hrms schema. Safe to run again (CREATE TABLE IF NOT EXISTS).
+USE new_hrms;
+
+CREATE TABLE IF NOT EXISTS hr_loan_offer_templates (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(150) NOT NULL,
+  organization_id INT UNSIGNED NULL,
+  content LONGTEXT NULL,
+  file_path VARCHAR(500) NULL,
+  is_active TINYINT NOT NULL DEFAULT 1,
+  created_by INT NULL,
+  updated_by INT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY ix_hr_loan_offer_templates_org (organization_id, is_active)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS hr_loan_policies (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name VARCHAR(150) NOT NULL,
+  description TEXT NULL,
+  organization_id INT UNSIGNED NULL,
+  amount_type ENUM('fixed','percent_of_salary','salary_multiple') NOT NULL DEFAULT 'fixed',
+  amount DECIMAL(15,2) NOT NULL DEFAULT 0,
+  interest_type ENUM('none','flat','reducing') NOT NULL DEFAULT 'none',
+  interest_value DECIMAL(8,2) NOT NULL DEFAULT 0,
+  duration_type ENUM('none','fixed','maximum') NOT NULL DEFAULT 'none',
+  duration_months SMALLINT UNSIGNED NULL,
+  guarantor_count TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  repayment_mode ENUM('none','monthly_net','monthly_gross') NOT NULL DEFAULT 'monthly_net',
+  repayment_medium ENUM('payroll','off_payroll') NOT NULL DEFAULT 'payroll',
+  eligibility ENUM('confirmed','unconfirmed','all') NOT NULL DEFAULT 'confirmed',
+  ledger_code VARCHAR(50) NULL,
+  cut_off_day TINYINT UNSIGNED NULL,
+  payroll_batch TINYINT UNSIGNED NULL,
+  can_liquidate TINYINT NOT NULL DEFAULT 0,
+  allow_concurrent TINYINT NOT NULL DEFAULT 0,
+  apply_all_designations TINYINT NOT NULL DEFAULT 1,
+  designation_ids JSON NULL,
+  require_offer_letter TINYINT NOT NULL DEFAULT 1,
+  offer_template_id INT UNSIGNED NULL,
+  request_workflow_id INT UNSIGNED NULL,
+  booking_workflow_id INT UNSIGNED NULL,
+  is_active TINYINT NOT NULL DEFAULT 1,
+  created_by INT NULL,
+  updated_by INT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY ix_hr_loan_policies_org (organization_id, is_active),
+  KEY ix_hr_loan_policies_template (offer_template_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS hr_loan_requests (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  policy_id INT UNSIGNED NOT NULL,
+  employee_id INT UNSIGNED NOT NULL,
+  organization_id INT UNSIGNED NULL,
+  amount DECIMAL(15,2) NOT NULL,
+  interest_amount DECIMAL(15,2) NOT NULL DEFAULT 0,
+  duration_months SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+  monthly_deduction DECIMAL(15,2) NOT NULL DEFAULT 0,
+  start_month DATE NULL,
+  payment_date DATE NULL,
+  reason TEXT NULL,
+  status ENUM('pending','approved','declined','cancelled','booked','completed') NOT NULL DEFAULT 'pending',
+  offer_status ENUM('none','pending','sent','accepted','declined','expired') NOT NULL DEFAULT 'none',
+  offer_sent_at DATETIME NULL,
+  offer_responded_at DATETIME NULL,
+  outstanding_balance DECIMAL(15,2) NOT NULL DEFAULT 0,
+  created_by INT NULL,
+  updated_by INT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY ix_hr_loan_requests_policy (policy_id),
+  KEY ix_hr_loan_requests_employee (employee_id),
+  KEY ix_hr_loan_requests_org (organization_id, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

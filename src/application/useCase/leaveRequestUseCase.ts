@@ -77,6 +77,7 @@ import {
 } from '../utils/common/leaveCalculationUtils'
 import {
   buildBalanceSnapshot,
+  eligibleLeavePolicies,
   leaveDaysOf,
   refreshPolicyBalance,
   TPolicyBalanceSnapshot,
@@ -2320,6 +2321,44 @@ export const leaveScheduledNotificationsUseCase = async (deps: TLeaveDeps, trans
     if (request) await notifyLeave(LEAVE_EVENTS.reminder, [step.approver_id], request, request.emp_id, deps, transaction)
   }
   return { success: true, notifications: sent, reminders: reminders.length }
+}
+
+/**
+ * Daily leave balance job (accrual, proration and rollover): saves the balance row of every active employee for
+ * every leave policy they are eligible for, for the current year. A new year starts with the entitlement and the
+ * rollover of last year's available days (expiry date of the pay grade setting); accrued days move up as the
+ * policy's accrual frequency passes. Safe to run again: a row that is already right is saved with the same figures.
+ */
+export const leaveAccrualRolloverUseCase = async (deps: TLeaveDeps, transaction: Transaction, now = new Date()) => {
+  const today = dayjs(now).format('YYYY-MM-DD')
+  const year = dayjs(now).year()
+  const statuses = await deps.requestRepo.getLeaveStatuses(transaction)
+  const settings = await loadLeaveSettings(deps.settingRepo, transaction)
+  const policies = await deps.policyRepo.listWithSettings(null, transaction)
+  let employees = 0
+  let rows = 0
+  const pageSize = 200
+  for (let page = 0; ; page++) {
+    const { rows: batch } = await deps.balanceRepo.listEmployees({
+      where: { is_active: 1 },
+      attributes: ['id'],
+      order: [['id', 'ASC']],
+      limit: pageSize,
+      offset: page * pageSize,
+      transaction,
+    })
+    if (!batch.length) break
+    const people = await deps.requestRepo.getEmployeesForLeave(batch.map((e) => e.id), transaction)
+    for (const employee of people) {
+      employees++
+      for (const policy of eligibleLeavePolicies(policies, employee, today)) {
+        await refreshPolicyBalance({ employee, policy, year, statuses, hoursPerDay: settings.hoursPerDay, today }, deps, transaction)
+        rows++
+      }
+    }
+    if (batch.length < pageSize) break
+  }
+  return { success: true, year, employees, balances: rows }
 }
 
 /** Apply for leave: policies the logged-in employee is eligible for, with the settings the form needs */

@@ -20,6 +20,8 @@ import { mySqlAnnouncementRepoPort } from '@/application/port/mysql/hrms/mySqlAn
 import { mySqlAnnouncementParticipantRepoPort } from '@/application/port/mysql/hrms/mySqlAnnouncementParticipantRepoPort'
 import { Announcement } from '@/infrastructure/orm/sqlize/models/Announcement'
 import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
+import { sendHrNotification } from '@/application/useCase/hrms/hrNotificationUseCase'
+import { MySqlHrNotificationRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlHrNotificationRepository'
 import { HttpError } from '@/infrastructure/configs/commonDomains/httpError'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
 
@@ -131,10 +133,39 @@ const listParticipantsWithNames = async (
   }))
 }
 
+/** An announcement is expired from the day after its expiry date */
+const isExpired = (expiryDate: string | null | undefined) => Boolean(expiryDate) && String(expiryDate) < getKenyaTime().slice(0, 10)
+
+/** In-app notification to the audience when the announcement is published (skipped when the notification option is off) */
+const notifyPublished = async (
+  announcementId: number,
+  data: { title: string; summary: string; audience_type?: string; receive_in_app_notification?: number; expiry_date?: string | null },
+  participants: { filter_type: string; reference_id: number }[],
+  actorId: number | undefined,
+  participantRepo: Pick<mySqlAnnouncementParticipantRepoPort<Transaction>, 'findAudienceEmployeeIds'>,
+  transaction: Transaction,
+) => {
+  if (!actorId || Number(data.receive_in_app_notification) !== 1) return
+  const recipients = (await participantRepo.findAudienceEmployeeIds(data.audience_type ?? 'all_staff', participants, transaction)).filter((id) => id !== actorId)
+  await sendHrNotification(
+    {
+      eventKey: 'announcement.published',
+      recipientIds: recipients,
+      entityId: announcementId,
+      subjectName: data.title,
+      modulePath: '/hrms/announcements',
+      createdBy: actorId,
+      replacements: { '#Title': data.title, '#Summary': data.summary, '#ExpiryDate': data.expiry_date },
+    },
+    MySqlHrNotificationRepository,
+    transaction,
+  )
+}
+
 export const announcementCreateUseCase = async (
   input: PostApiV1HrmsAnnouncementsBody,
   announcementRepo: Pick<mySqlAnnouncementRepoPort<Transaction>, 'create'>,
-  participantRepo: Pick<mySqlAnnouncementParticipantRepoPort<Transaction>, 'replace' | 'findReferences'>,
+  participantRepo: Pick<mySqlAnnouncementParticipantRepoPort<Transaction>, 'replace' | 'findReferences' | 'findAudienceEmployeeIds'>,
   transaction: Transaction,
 ) => {
   const { data, participants } = normalizeAnnouncement(input)
@@ -152,6 +183,7 @@ export const announcementCreateUseCase = async (
     transaction,
   )
   await participantRepo.replace(announcement.id, participants, input.created_by, transaction)
+  if (data.is_published && data.is_active) await notifyPublished(announcement.id, data, participants, input.created_by, participantRepo, transaction)
   return { success: true, id: announcement.id }
 }
 
@@ -159,7 +191,7 @@ export const announcementEditUseCase = async (
   id: number,
   input: PutApiV1HrmsAnnouncementsIdBody,
   announcementRepo: Pick<mySqlAnnouncementRepoPort<Transaction>, 'edit' | 'getSingle'>,
-  participantRepo: Pick<mySqlAnnouncementParticipantRepoPort<Transaction>, 'replace' | 'findReferences'>,
+  participantRepo: Pick<mySqlAnnouncementParticipantRepoPort<Transaction>, 'replace' | 'findReferences' | 'findAudienceEmployeeIds'>,
   transaction: Transaction,
 ) => {
   const existing = await ensureAnnouncementExists(id, announcementRepo, transaction)
@@ -178,6 +210,10 @@ export const announcementEditUseCase = async (
     transaction,
   )
   await participantRepo.replace(id, participants, input.updated_by, transaction)
+  // only the first publish notifies: editing a published announcement does not tell everyone again
+  if (data.is_published && data.is_active && !existing.is_published && !isExpired(data.expiry_date)) {
+    await notifyPublished(id, data, participants, input.updated_by, participantRepo, transaction)
+  }
   return { success: true }
 }
 
@@ -266,7 +302,13 @@ export const announcementListUseCase = async (
     date_field,
     whereClause,
   )
-  return result
+  // each row says where it stands: draft, inactive, expired or published
+  const rows = (result.rows as { toJSON: () => Record<string, unknown> }[]).map((row) => {
+    const json = row.toJSON()
+    const status = !json['is_active'] ? 'inactive' : !json['is_published'] ? 'draft' : isExpired(json['expiry_date'] as string | null) ? 'expired' : 'published'
+    return { ...json, status }
+  })
+  return { ...result, rows }
 }
 
 export const getSingleAnnouncementUseCase = async (

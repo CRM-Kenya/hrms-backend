@@ -4729,8 +4729,80 @@ paths:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1company-documents~1folders~1{id}"
   /api/v1/hrms/company-documents/folders/{id}/documents:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1company-documents~1folders~1{id}~1documents"
+  /api/v1/hrms/company-documents/review-due:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1company-documents~1review-due"
+  /api/v1/hrms/company-documents/documents/{id}/acknowledge:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1company-documents~1documents~1{id}~1acknowledge"
+  /api/v1/hrms/company-documents/documents/{id}/acknowledgements:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1company-documents~1documents~1{id}~1acknowledgements"
   /api/v1/hrms/company-documents/documents/{id}:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1company-documents~1documents~1{id}"
+  /api/v1/hrms/onboarding/applicants/stats:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1applicants~1stats"
+  /api/v1/hrms/onboarding/applicants/bulk-upload/template:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1applicants~1bulk-upload~1template"
+  /api/v1/hrms/onboarding/applicants/bulk-upload:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1applicants~1bulk-upload"
+  /api/v1/hrms/onboarding/applicants:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1applicants"
+  /api/v1/hrms/onboarding/applicants/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1applicants~1{id}"
+  /api/v1/hrms/onboarding/applicants/{id}/offer-status:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1applicants~1{id}~1offer-status"
+  /api/v1/hrms/onboarding/applicants/{id}/buddy:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1applicants~1{id}~1buddy"
+  /api/v1/hrms/onboarding/applicants/{id}/offer-letter:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1applicants~1{id}~1offer-letter"
+  /api/v1/hrms/onboarding/applicants/{id}/convert:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1applicants~1{id}~1convert"
+  /api/v1/hrms/onboarding/templates/active:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1templates~1active"
+  /api/v1/hrms/onboarding/templates:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1templates"
+  /api/v1/hrms/onboarding/templates/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1templates~1{id}"
+  /api/v1/hrms/onboarding/batches:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1batches"
+  /api/v1/hrms/onboarding/batches/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1batches~1{id}"
+  /api/v1/hrms/onboarding/batches/{id}/applicants:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1batches~1{id}~1applicants"
+  /api/v1/hrms/letter-templates/placeholders:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1letter-templates~1placeholders"
+  /api/v1/hrms/letter-templates:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1letter-templates"
+  /api/v1/hrms/letter-templates/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1letter-templates~1{id}"
+  /api/v1/hrms/letter-requests:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1letter-requests"
+  /api/v1/hrms/letter-requests/{id}/decision:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1letter-requests~1{id}~1decision"
+  /api/v1/hrms/letter-requests/{id}/cancel:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1letter-requests~1{id}~1cancel"
+  /api/v1/hrms/letter-requests/{id}/send:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1letter-requests~1{id}~1send"
+  /api/v1/hrms/letter-requests/{id}/preview:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1letter-requests~1{id}~1preview"
+  /api/v1/hrms/confirmation/policies/active:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1confirmation~1policies~1active"
+  /api/v1/hrms/confirmation/policies:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1confirmation~1policies"
+  /api/v1/hrms/confirmation/policies/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1confirmation~1policies~1{id}"
+  /api/v1/hrms/confirmation/employees:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1confirmation~1employees"
+  /api/v1/hrms/confirmation/requests:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1confirmation~1requests"
+  /api/v1/hrms/confirmation/requests/{id}/decision:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1confirmation~1requests~1{id}~1decision"
+  /api/v1/hrms/confirmation/bulk-upload/template:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1confirmation~1bulk-upload~1template"
+  /api/v1/hrms/confirmation/bulk-upload:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1confirmation~1bulk-upload"
+  /api/v1/hrms/confirmation/letters/bulk-send:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1confirmation~1letters~1bulk-send"
+  /api/v1/hrms/exit/ongoing/run-reminders:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1ongoing~1run-reminders"
   /api/v1/hrms/time/my/today:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1time~1my~1today"
   /api/v1/hrms/time/my/attendance:
