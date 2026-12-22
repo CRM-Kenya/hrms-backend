@@ -13,6 +13,7 @@ import { canAct, stageApprovers, workflowStages } from './performanceWorkflow'
 import { PfSetting } from '@/infrastructure/orm/sqlize/models/PfSetting'
 import { forbiddenError } from './leaveCommon'
 import { isParticipant } from './performanceParticipants'
+import { employeeOrganizationId, reachesOrganization } from './performanceOrganization'
 import { wrapInTransaction } from '@/infrastructure/orm/sqlize'
 import { isHrAdmin } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/hrAdminAccess'
 
@@ -78,6 +79,8 @@ export const appraisalSubmitUseCase = async (cycleId: number, employeeId: number
   if ((cycle.data as TBody)?.is_archived) throw forbiddenError('Appraisal cycle is closed', 'This appraisal cycle is archived.')
   if (!(await isParticipant((cycle.data as TBody)?.participants, employeeId, transaction)))
     throw forbiddenError('Not in this cycle', 'You are not one of the participants of this appraisal cycle.')
+  if (!reachesOrganization(cycle.organization_id, await employeeOrganizationId(employeeId, transaction)))
+    throw forbiddenError('Not in this cycle', 'This appraisal cycle belongs to another organization.')
   if (existing && existing.status !== 'returned') throw conflictError('Appraisal already sent', 'You have already sent your appraisal for this cycle.')
   if (!objectives.length) throw badRequestError('No approved objectives', 'You need approved objectives in this cycle to take an appraisal.')
   if (on(rules, 'ga_score_all_obj')) {

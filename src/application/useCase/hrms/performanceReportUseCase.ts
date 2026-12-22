@@ -41,7 +41,7 @@ export const appraisalReportUseCase = async (cycleId: number) => {
   ])
   // a cycle for chosen people lists all of them (also those who have not started); a cycle for everyone lists who has acted
   const participants = normaliseParticipants(cycleData.participants)
-  const eligible = isRestricted(participants) ? (await matchEmployees(participants)).map((e) => e.id) : []
+  const eligible = isRestricted(participants) || cycle.organization_id ? (await matchEmployees(participants, undefined, cycle.organization_id)).map((e) => e.id) : []
   const employeeIds = [...new Set([...eligible, ...appraisals.map((a) => a.employee_id), ...objectives.map((o) => o.employee_id)].filter(Boolean))] as number[]
   const reviewerIds = appraisals.flatMap((a) => [a.data?.reviewer_id, a.data?.lm_id]).map(num).filter(Boolean) as number[]
   const people = await peopleByIds([...employeeIds, ...reviewerIds])

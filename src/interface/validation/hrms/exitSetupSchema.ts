@@ -34,10 +34,11 @@ export const exitModeEditSchema = joi.object({ id: id.required(), ...mode })
 export const exitModeSelectionSchema = joi.object({ active_ids: ids.min(1).required() })
 
 const reason = { name: joi.string().trim().max(150).required() }
-export const exitReasonCreateSchema = joi.object(reason)
+const organization = joi.number().integer().positive().optional().allow(null)
+export const exitReasonCreateSchema = joi.object({ ...reason, organization_id: organization })
 export const exitReasonEditSchema = joi.object({ id: id.required(), ...reason })
 export const exitReasonDeleteSchema = joi.object({ ids: ids.min(1).required() })
-export const exitReasonBulkSchema = joi.object({ names: joi.array().items(joi.string().max(150).allow('')).min(1).max(500).required() })
+export const exitReasonBulkSchema = joi.object({ names: joi.array().items(joi.string().max(150).allow('')).min(1).max(500).required(), organization_id: organization })
 
 const benefit = {
   category: joi.string().valid('general', 'other').required(),
@@ -83,6 +84,8 @@ export const exitActivityCreateSchema = joi.object(activity)
 export const exitActivityEditSchema = joi.object({ id: id.required(), ...activity })
 
 const policy = {
+  /** the organization of a new record (the admin's only one when left out) */
+  organization_id: joi.number().integer().positive().optional().allow(null),
   title: joi.string().trim().max(120).required(),
   description: optionalText(250),
   employee_category: joi.string().valid('confirmed', 'unconfirmed', 'both').required(),
@@ -153,7 +156,7 @@ const certificateTemplate = {
   approval_workflow_id: id.optional().allow(null),
   page_margin: optionalText(50),
 }
-export const certificateTemplateCreateSchema = joi.object(certificateTemplate)
+export const certificateTemplateCreateSchema = joi.object({ ...certificateTemplate, organization_id: joi.number().integer().positive().optional().allow(null) })
 export const certificateTemplateEditSchema = joi.object({ id: id.required(), ...certificateTemplate })
 export const certificateCreateSchema = joi.object({ employee_id: id.required(), template_id: id.required() })
 export const certificateActionSchema = joi.object({

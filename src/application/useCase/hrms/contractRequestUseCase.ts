@@ -4,6 +4,34 @@ import { badRequestError, conflictError, notFoundError } from '@/application/use
 import { EmployeeContractRequest } from '@/infrastructure/orm/sqlize/models/EmployeeContractRequest'
 import { EmployeeContract } from '@/infrastructure/orm/sqlize/models/EmployeeContract'
 import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
+import { EmployeesHistory } from '@/infrastructure/orm/sqlize/models/EmployeesHistory'
+import { MySqlApprovalRequestRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlApprovalRequestRepository'
+import { MySqlRedeploymentRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlRedeploymentRepository'
+import { MySqlHrNotificationRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlHrNotificationRepository'
+import { approveStep, cancelApproval, declineStep, startApproval, TApprovalOutcome } from '@/application/useCase/hrms/approvalEngine'
+import { sendHrNotification } from '@/application/useCase/hrms/hrNotificationUseCase'
+
+export const CONTRACT_REQUEST_MODULE_CODE = 'hrms.hris.contract_request'
+export const CONTRACT_REQUEST_ENTITY = 'employee_contract_request'
+const WORKFLOW_KEY = 'contract_request.approval_workflow'
+const approvalRepo = MySqlApprovalRequestRepository
+const settingsRepo = MySqlRedeploymentRepository
+
+/** HRIS > Contract requests: the approval workflow of the requests (none = HR decides directly) */
+export const contractRequestSettingsGetUseCase = async (transaction: Transaction) => {
+  const moduleId = await settingsRepo.findModuleIdByCode(CONTRACT_REQUEST_MODULE_CODE, transaction)
+  const rows = moduleId ? await settingsRepo.listSettings(moduleId, transaction) : []
+  return { approval_workflow_id: rows.find((r) => r.setting_key === WORKFLOW_KEY)?.approval_workflow_id ?? null }
+}
+
+export const contractRequestSettingsSaveUseCase = async (input: { approval_workflow_id?: number | null }, userId: number | undefined, transaction: Transaction) => {
+  const moduleId = await settingsRepo.findModuleIdByCode(CONTRACT_REQUEST_MODULE_CODE, transaction)
+  if (!moduleId) throw badRequestError('Module is not configured', `Module ${CONTRACT_REQUEST_MODULE_CODE} is missing: run db/hris_requests_setup.sql`)
+  const workflowId = input.approval_workflow_id ?? null
+  if (workflowId && !(await settingsRepo.isWorkflowActive(workflowId, transaction))) throw badRequestError('The approval workflow is not active', `Workflow ${workflowId} is not active`)
+  await settingsRepo.upsertSetting(moduleId, { setting_key: WORKFLOW_KEY, setting_value: null, value_type: 'string', approval_workflow_id: workflowId, description: 'Contract update / extension request approval workflow' }, userId, transaction)
+  return { success: true }
+}
 
 type TStatus = EmployeeContractRequest['status']
 type TType = EmployeeContractRequest['request_type']
@@ -124,6 +152,15 @@ export const contractRequestCreateUseCase = async (input: TContractRequestInput,
     { transaction },
   )
   await created.update({ code: `CRQ${String(created.id).padStart(6, '0')}` }, { transaction })
+  const { approval_workflow_id: workflowId } = await contractRequestSettingsGetUseCase(transaction)
+  if (workflowId) {
+    const outcome = await startApproval(
+      { moduleCode: CONTRACT_REQUEST_MODULE_CODE, entityType: CONTRACT_REQUEST_ENTITY, entityId: created.id, workflowId, policyId: null, requesterId: input.employee_id, initiatedBy: actorId },
+      approvalRepo,
+      transaction,
+    )
+    await settle(created, outcome, actorId, transaction)
+  }
   return { success: true, id: created.id }
 }
 
@@ -137,12 +174,57 @@ const effect = async (request: EmployeeContractRequest, actorId: number, transac
     )
   }
   if (request.request_type === 'update' && request.proposed_supervisor_id) {
+    // the old position is kept in the employee history, like a redeployment does
+    const employee = await Employee.findByPk(request.employee_id, { transaction })
+    if (employee) {
+      await EmployeesHistory.create(
+        {
+          emp_id: employee.id,
+          designation_id: employee.emp_designation_id ?? null,
+          department_id: employee.emp_department_id,
+          supervisor_id: employee.emp_direct_supervisor_name_id ?? null,
+          basic_salary: employee.emp_basic_salary ?? null,
+          gross_salary: employee.emp_gross_salary ?? null,
+          effective_end_date: dayjs().format('YYYY-MM-DD'),
+          change_type: 'other',
+          created_by: actorId,
+        } as never,
+        { transaction },
+      )
+    }
     await Employee.update(
       { emp_direct_supervisor_name_id: request.proposed_supervisor_id, updated_by: actorId },
       { where: { id: request.employee_id }, transaction },
     )
   }
   await request.update({ status: 'effected', updated_by: actorId }, { transaction })
+  await notifyEmployee('contract.request.effected', request, actorId, transaction)
+}
+
+const notifyEmployee = async (eventKey: string, request: EmployeeContractRequest, actorId: number, transaction: Transaction) => {
+  const actor = await Employee.findByPk(actorId, { attributes: ['employee_name'], transaction })
+  await sendHrNotification(
+    {
+      eventKey,
+      recipientIds: [request.employee_id],
+      entityId: request.id,
+      code: request.code,
+      modulePath: '/hrms/hris/contract-requests',
+      createdBy: actorId,
+      replacements: { '#RequestType': request.request_type, '#Code': request.code, '#UserName': actor?.employee_name },
+    },
+    MySqlHrNotificationRepository,
+    transaction,
+  )
+}
+
+/** the workflow decided: approved changes the contract, declined closes the request */
+const settle = async (request: EmployeeContractRequest, outcome: Pick<TApprovalOutcome, 'status'>, actorId: number, transaction: Transaction) => {
+  if (outcome.status === 'approved') await effect(request, actorId, transaction)
+  else if (outcome.status === 'declined') {
+    await request.update({ status: 'declined', updated_by: actorId }, { transaction })
+    await notifyEmployee('contract.request.declined', request, actorId, transaction)
+  }
 }
 
 export const contractRequestDecisionUseCase = async (
@@ -154,6 +236,14 @@ export const contractRequestDecisionUseCase = async (
   const request = await EmployeeContractRequest.findByPk(id, { transaction })
   if (!request) throw notFoundError('Contract request', id)
   if (request.status !== 'pending') throw badRequestError('Only a request waiting for a decision can be approved or declined')
+  // a request that went through an approval workflow is decided by its approvers, step by step
+  const approval = await approvalRepo.getCurrent(CONTRACT_REQUEST_ENTITY, id, transaction)
+  if (approval?.status === 'pending') {
+    const entity = { entityType: CONTRACT_REQUEST_ENTITY, entityId: id, actorId, comment: input.comment }
+    const outcome = input.decision === 'approve' ? await approveStep(entity, approvalRepo, transaction) : await declineStep(entity, approvalRepo, transaction)
+    await settle(request, outcome, actorId, transaction)
+    return { success: true, status: (await EmployeeContractRequest.findByPk(id, { transaction }))!.status }
+  }
   if (input.decision === 'approve') {
     await effect(request, actorId, transaction)
     return { success: true, status: 'effected' as const }
@@ -161,6 +251,7 @@ export const contractRequestDecisionUseCase = async (
   const reason = input.comment?.trim()
   if (!reason) throw badRequestError('Give a reason for declining the request')
   await request.update({ status: 'declined', details: [request.details, `Declined: ${reason}`].filter(Boolean).join('\n'), updated_by: actorId }, { transaction })
+  await notifyEmployee('contract.request.declined', request, actorId, transaction)
   return { success: true, status: 'declined' as const }
 }
 
@@ -168,6 +259,7 @@ export const contractRequestCancelUseCase = async (id: number, actorId: number, 
   const request = await EmployeeContractRequest.findByPk(id, { transaction })
   if (!request) throw notFoundError('Contract request', id)
   if (request.status !== 'pending') throw conflictError('Only a request waiting for a decision can be cancelled')
+  await cancelApproval({ entityType: CONTRACT_REQUEST_ENTITY, entityId: id, actorId }, approvalRepo, transaction)
   await request.update({ status: 'cancelled', updated_by: actorId }, { transaction })
   return { success: true }
 }

@@ -21,6 +21,8 @@ export const participantsSchema = joi.object({
   employee_ids: idList.optional(),
   excluded_employee_ids: idList.optional(),
   joined_before: joi.string().allow(null, '').max(10).optional(),
+  /** preview only: the organization of the cycle */
+  organization_id: id.allow(null).optional(),
 })
 
 export const cycleSchema = record({

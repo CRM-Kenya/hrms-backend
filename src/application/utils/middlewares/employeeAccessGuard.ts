@@ -12,6 +12,8 @@ import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
  * The decision logic does not touch the database: the HR check and the transaction runner are injected,
  * so the rules can be unit tested.
  */
+/** the organizations assigned to an HRMS admin, to scope the rest of the request */
+export type TOrgIds = (employeeId: number, transaction: Transaction) => Promise<number[]>
 export type TIsHrCheck = (
   employeeId: number,
   transaction: Transaction,
@@ -38,6 +40,8 @@ export const HR_ONLY_PROFILE_FIELDS = [
 export const buildEmployeeAccessGuards = (
   isHr: TIsHrCheck,
   run: TRunInTransaction,
+  orgIds?: TOrgIds,
+  scope?: <T>(organizationIds: number[], next: () => T) => T,
 ) => {
   const actorOf = (req: Request) => Number(req.user?.employee_id) || 0
 
@@ -55,7 +59,9 @@ export const buildEmployeeAccessGuards = (
       if (actorId === Number(req.params.employee_id)) return next()
       if (!(await checkHr(actorId)))
         throw forbidden('Only HR or the employee can access this', req)
-      next()
+      if (!orgIds || !scope) return next()
+      const organizationIds = await run((transaction) => orgIds(actorId, transaction))
+      scope(organizationIds, () => next())
     } catch (error) {
       next(error)
     }

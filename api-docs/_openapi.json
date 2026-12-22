@@ -8050,6 +8050,10 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "organization_id": {
+                    "type": "integer",
+                    "description": "Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards."
+                  },
                   "name": {
                     "type": "string",
                     "maxLength": 150,
@@ -10971,6 +10975,73 @@
         }
       }
     },
+    "/api/v1/hrms/employee-contracts/requests/settings": {
+      "get": {
+        "tags": [
+          "HRMS HRIS Contracts"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Approval workflow of contract requests",
+        "description": "The approval workflow new contract update / extension requests start (`approval_workflow_id`, null = HR decides directly). Access: HRMS admins only.",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "HRMS HRIS Contracts"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Set the approval workflow of contract requests",
+        "description": "Needs an active workflow, or null to let HR decide directly. With a workflow, the decision route approves or declines the current step and the change is applied when the last step approves.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "approval_workflow_id": {
+                    "type": "integer",
+                    "nullable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
+          },
+          "400": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
     "/api/v1/hrms/employee-contracts/requests/{id}": {
       "get": {
         "tags": [
@@ -11118,7 +11189,7 @@
           }
         ],
         "summary": "Company document folders",
-        "description": "Every folder with its documents (`url` is the S3 key; the frontend prefixes the file server). All signed-in employees see the same list.",
+        "description": "Every folder with its documents (`url` is the S3 key; the frontend prefixes the file server). An employee gets the folders of their own organization, an HRMS admin those of the organizations assigned to them, and everyone the shared ones (`organization_id` empty).",
         "responses": {
           "200": {
             "$ref": "#/components/responses/Success"
@@ -11138,7 +11209,7 @@
           }
         ],
         "summary": "Add a folder",
-        "description": "HRMS admins only. A folder name must be unique.",
+        "description": "HRMS admins only. A folder name must be unique within its organization.",
         "requestBody": {
           "required": true,
           "content": {
@@ -11154,6 +11225,10 @@
                   },
                   "description": {
                     "type": "string"
+                  },
+                  "organization_id": {
+                    "type": "integer",
+                    "description": "Organization of a new folder; the admin's only one when left out, 400 when several. Cannot be changed afterwards."
                   }
                 }
               }
@@ -11213,6 +11288,10 @@
                   },
                   "description": {
                     "type": "string"
+                  },
+                  "organization_id": {
+                    "type": "integer",
+                    "description": "Organization of a new folder; the admin's only one when left out, 400 when several. Cannot be changed afterwards."
                   }
                 }
               }
@@ -11833,6 +11912,10 @@
                   },
                   "is_active": {
                     "type": "boolean"
+                  },
+                  "organization_id": {
+                    "type": "integer",
+                    "description": "The organization of a new record; the admin's only organization when left out, 400 when several are assigned, 403 for one that is not assigned"
                   }
                 }
               }
@@ -11908,6 +11991,10 @@
                   },
                   "is_active": {
                     "type": "boolean"
+                  },
+                  "organization_id": {
+                    "type": "integer",
+                    "description": "The organization of a new record; the admin's only organization when left out, 400 when several are assigned, 403 for one that is not assigned"
                   }
                 }
               }
@@ -12440,6 +12527,10 @@
                   },
                   "is_active": {
                     "type": "boolean"
+                  },
+                  "organization_id": {
+                    "type": "integer",
+                    "description": "The organization of a new record; the admin's only organization when left out, 400 when several are assigned, 403 for one that is not assigned"
                   }
                 }
               }
@@ -12499,6 +12590,10 @@
                   },
                   "is_active": {
                     "type": "boolean"
+                  },
+                  "organization_id": {
+                    "type": "integer",
+                    "description": "The organization of a new record; the admin's only organization when left out, 400 when several are assigned, 403 for one that is not assigned"
                   }
                 }
               }
@@ -12689,6 +12784,10 @@
                   "category_id"
                 ],
                 "properties": {
+                  "organization_id": {
+                    "type": "integer",
+                    "description": "The organization of a new record; the admin's only organization when left out, 400 when several are assigned, 403 for one that is not assigned"
+                  },
                   "asset_tag": {
                     "type": "string"
                   },
@@ -12783,6 +12882,10 @@
                   "category_id"
                 ],
                 "properties": {
+                  "organization_id": {
+                    "type": "integer",
+                    "description": "The organization of a new record; the admin's only organization when left out, 400 when several are assigned, 403 for one that is not assigned"
+                  },
                   "asset_tag": {
                     "type": "string"
                   },
@@ -15415,6 +15518,10 @@
                   "title": {
                     "type": "string"
                   },
+                  "organization_id": {
+                    "type": "integer",
+                    "description": "Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards."
+                  },
                   "description": {
                     "type": "string",
                     "nullable": true
@@ -15900,6 +16007,10 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "organization_id": {
+                    "type": "integer",
+                    "description": "Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards."
+                  },
                   "name": {
                     "type": "string"
                   },
@@ -18788,6 +18899,10 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "organization_id": {
+                    "type": "integer",
+                    "description": "Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards."
+                  },
                   "name": {
                     "type": "string"
                   },
@@ -18931,6 +19046,10 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "organization_id": {
+                    "type": "integer",
+                    "description": "Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards."
+                  },
                   "name": {
                     "type": "string"
                   }
@@ -19083,6 +19202,10 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "organization_id": {
+                    "type": "integer",
+                    "description": "Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards."
+                  },
                   "name": {
                     "type": "string"
                   },
@@ -19404,6 +19527,10 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "organization_id": {
+                    "type": "integer",
+                    "description": "Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards."
+                  },
                   "letter_type": {
                     "type": "string"
                   },
@@ -24186,6 +24313,10 @@
                   "joined_before": {
                     "type": "string",
                     "nullable": true
+                  },
+                  "organization_id": {
+                    "type": "integer",
+                    "nullable": true
                   }
                 }
               }
@@ -24368,6 +24499,28 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/CommonError"
+          }
+        }
+      }
+    },
+    "/api/v1/hrms/performance/my/organizations": {
+      "get": {
+        "tags": [
+          "HRMS Performance"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Organizations the signed-in person can pick for Performance records",
+        "description": "An HRMS admin gets the organizations assigned in System Control > HRMS admins; an employee gets their own organization. A new appraisal cycle (organization_id) and a company objective (owner = organization id) or department objective (organization_id) belong to one of them. Without organization_id the admin's only organization is used (400 when several are assigned, 403 for one that is not).",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/Success"
           },
           "500": {
             "$ref": "#/components/responses/CommonError"
@@ -29329,6 +29482,10 @@
                     "maxLength": 50,
                     "description": "Document name, e.g. KRA PIN"
                   },
+                  "organization_id": {
+                    "type": "integer",
+                    "description": "Organization of a new document type; the admin's only one when left out, 400 when several. Cannot be changed afterwards."
+                  },
                   "code": {
                     "type": "string",
                     "maxLength": 30,
@@ -30151,6 +30308,10 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "organization_id": {
+                    "type": "integer",
+                    "description": "Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards."
+                  },
                   "policy_type": {
                     "type": "string",
                     "enum": [
@@ -31923,6 +32084,10 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "organization_id": {
+                    "type": "integer",
+                    "description": "Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards."
+                  },
                   "title": {
                     "type": "string",
                     "description": "Leave policy name (unique)",

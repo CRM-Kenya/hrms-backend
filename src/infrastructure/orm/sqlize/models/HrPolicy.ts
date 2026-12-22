@@ -34,6 +34,10 @@ import { RequisitionRequest } from './RequisitionRequest'
   underscored: true,
 })
 export class HrPolicy extends CommonModel {
+  /** the organization the record is for (employees.emp_doc_sponsor_id); empty = every organization */
+  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
+  organization_id: number | null
+
   /** System generated policy code */
   @Column({ type: DataType.STRING(20), allowNull: true })
   code: string | null

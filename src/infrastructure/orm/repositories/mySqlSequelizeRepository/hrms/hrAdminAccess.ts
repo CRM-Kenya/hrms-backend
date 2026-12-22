@@ -53,7 +53,12 @@ export const isSystemControlUser = async (employeeId: number, transaction: Trans
   (await isHrAdmin(employeeId, transaction)) || hasModuleView(employeeId, ADMIN_PANEL_MODULE_ID, transaction)
 
 /** Active HRMS admins (fallback approvers of an approval step nobody can approve) */
-export const listHrAdminIds = async (transaction: Transaction): Promise<number[]> => {
+export const listHrAdminIds = async (transaction: Transaction, organizationId?: number): Promise<number[]> => {
+  // for one organization only the admins assigned to it count (module access has no organization)
+  if (organizationId) {
+    const rows = await AssignAdminHrmsAccess.findAll({ where: { organization_id: organizationId }, attributes: ['employee_id'], raw: true, transaction })
+    return [...new Set(rows.map((r) => r.employee_id))]
+  }
   const assigned = await AssignAdminHrmsAccess.findAll({ attributes: ['employee_id'], raw: true, transaction })
   const byEmployee = await EmployeeModuleAccess.findAll({
     where: { isActive: 1, canView: true, moduleId: HR_MODULE_ID },
@@ -106,3 +111,9 @@ export const listDirectReportIds = async (managerId: number, transaction: Transa
 
 /** Access checks shared by the HRMS use cases */
 export const hrAccessRepository = { isHrAdmin, listDirectReportIds }
+
+/** the organizations System Control > HRMS admins assigned to the admin; none assigned = the admin sees no employee's records */
+export const adminOrganizationIds = async (employeeId: number, transaction?: Transaction): Promise<number[]> => {
+  const rows = await AssignAdminHrmsAccess.findAll({ where: { employee_id: employeeId }, attributes: ['organization_id'], raw: true, transaction })
+  return [...new Set(rows.map((r) => Number(r.organization_id)).filter((id) => id > 0))]
+}

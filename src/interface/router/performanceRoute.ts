@@ -9,6 +9,7 @@ import * as ev from '@/application/useCase/hrms/performanceEvaluationUseCase'
 import * as ap from '@/application/useCase/hrms/performanceAppraisalUseCase'
 import * as pt from '@/application/useCase/hrms/performanceParticipants'
 import * as sh from '@/application/useCase/hrms/performanceSharedObjectives'
+import * as org from '@/application/useCase/hrms/performanceOrganization'
 import * as rp from '@/application/useCase/hrms/performanceReportUseCase'
 import { runLeaveUseCase } from '../controller/hrms/leaveDeps'
 import * as s from '../validation/hrms/performanceSchema'
@@ -33,8 +34,9 @@ const byId = validation(s.idSchema)
 const filterOf = (req: Request) => ({ cycle_id: numberOf(req.query.cycle_id), employee_id: numberOf(req.query.employee_id) })
 
 // readable by every signed-in employee (the cycles and the setup lists show on Self Service too)
-routes.get('/cycles', read(() => p.recordListUseCase('cycles')))
-routes.post('/participants/preview', hr, validation(s.participantsSchema), write((req, t) => pt.participantsPreviewUseCase(req.body, t)))
+routes.get('/cycles', read((req) => p.recordListUseCase('cycles', {}, actorOf(req))))
+routes.get('/my/organizations', read((req) => org.myOrganizationsUseCase(actorOf(req))))
+routes.post('/participants/preview', hr, validation(s.participantsSchema), write((req, t) => pt.participantsPreviewUseCase(req.body, t, Number(req.body.organization_id) || null)))
 routes.get('/settings', read(() => p.settingsListUseCase()))
 
 // Self Service (the signed-in employee only)

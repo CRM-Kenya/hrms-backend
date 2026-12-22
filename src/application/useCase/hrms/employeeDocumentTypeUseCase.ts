@@ -1,3 +1,4 @@
+import { chooseOrganization } from '@/infrastructure/orm/sqlize/orgScope'
 import { Op, Transaction } from 'sequelize'
 import { searchSortAndPaginate } from '@/application/utils/common/searchSortAndPaginate'
 import { SearchParams, TModelsArray, TModuleIncluded, TSort, TWhereClause } from '@/domain/types/globalTypes'
@@ -50,6 +51,7 @@ export const employeeDocumentTypeCreateUseCase = async (
       allow_multiple: input.allow_multiple ?? 0,
       is_mandatory: input.is_mandatory ?? 0,
       is_active: input.is_active ?? 1,
+      organization_id: chooseOrganization(input.organization_id) ?? undefined,
       created_by: input.created_by,
     },
     transaction,

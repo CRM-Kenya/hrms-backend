@@ -11,6 +11,10 @@ export class HrCompanyFolder extends CommonModel {
   @Column({ type: DataType.STRING(255), allowNull: true })
   description: string | null
 
+  /** the organization the folder is for (employees.emp_doc_sponsor_id); empty = every organization */
+  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
+  organization_id: number | null
+
   /** lowest first */
   @Column({ type: DataType.INTEGER, allowNull: false, defaultValue: 0 })
   sort_order: number

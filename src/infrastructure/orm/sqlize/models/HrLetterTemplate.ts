@@ -14,6 +14,10 @@ import { Template } from './Template'
   underscored: true,
 })
 export class HrLetterTemplate extends CommonModel {
+  /** the organization the record is for (employees.emp_doc_sponsor_id); empty = every organization */
+  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
+  organization_id: number | null
+
   /** Existing template row holding name + HTML body */
   @ForeignKey(() => Template)
   @Column({ type: DataType.INTEGER, allowNull: false })

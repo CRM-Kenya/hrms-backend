@@ -11,6 +11,10 @@ import { CommonModel } from '../commonModel'
   underscored: true,
 })
 export class HrWorkDay extends CommonModel {
+  /** the organization the record is for (employees.emp_doc_sponsor_id); empty = every organization */
+  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
+  organization_id: number | null
+
   @Column({ type: DataType.ENUM('department', 'paygrade'), allowNull: false })
   target_type: 'department' | 'paygrade'
 

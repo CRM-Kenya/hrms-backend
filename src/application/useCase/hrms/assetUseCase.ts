@@ -2,6 +2,7 @@ import { Op, Transaction, WhereOptions, fn, col, literal } from 'sequelize'
 import dayjs from 'dayjs'
 import { badRequestError, conflictError, notFoundError } from '@/application/useCase/hrms/employeeCommon'
 import { peopleByIds } from '@/application/useCase/hrms/disciplinaryShared'
+import { chooseOrganization } from '@/infrastructure/orm/sqlize/orgScope'
 import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
 import { HrAsset, TAssetCondition, TAssetStatus } from '@/infrastructure/orm/sqlize/models/HrAsset'
 import { HrAssetAssignment } from '@/infrastructure/orm/sqlize/models/HrAssetAssignment'
@@ -18,20 +19,22 @@ export const assetCategoryListUseCase = async (transaction: Transaction) => {
     HrAsset.findAll({ attributes: ['category_id', [fn('COUNT', col('id')), 'total']], group: ['category_id'], raw: true, transaction }) as unknown as Promise<{ category_id: number; total: number }[]>,
   ])
   const total = new Map(counts.map((c) => [c.category_id, Number(c.total)]))
-  return rows.map((c) => ({ id: c.id, name: c.name, is_active: Boolean(c.is_active), assets: total.get(c.id) ?? 0 }))
+  return rows.map((c) => ({ id: c.id, name: c.name, is_active: Boolean(c.is_active), organization_id: c.organization_id ?? null, assets: total.get(c.id) ?? 0 }))
 }
 
-export const assetCategorySaveUseCase = async (id: number | null, input: { name: string; is_active?: boolean }, actorId: number, transaction: Transaction) => {
+export const assetCategorySaveUseCase = async (id: number | null, input: { name: string; is_active?: boolean; organization_id?: number | null }, actorId: number, transaction: Transaction) => {
   const name = input.name.trim()
-  const same = await HrAssetCategory.findOne({ where: { name }, transaction })
+  const row = id ? await HrAssetCategory.findByPk(id, { transaction }) : null
+  if (id && !row) throw notFoundError('Category', id)
+  // a category belongs to one organization, chosen when it is made; the name is unique inside it
+  const organizationId = row ? row.organization_id : chooseOrganization(input.organization_id)
+  const same = await HrAssetCategory.findOne({ where: { name, organization_id: organizationId }, transaction })
   if (same && same.id !== id) throw conflictError('A category with this name already exists')
-  if (id) {
-    const row = await HrAssetCategory.findByPk(id, { transaction })
-    if (!row) throw notFoundError('Category', id)
+  if (row) {
     await row.update({ name, is_active: input.is_active === false ? 0 : 1, updated_by: actorId }, { transaction })
     return { id }
   }
-  const created = await HrAssetCategory.create({ name, is_active: input.is_active === false ? 0 : 1, created_by: actorId } as never, { transaction })
+  const created = await HrAssetCategory.create({ name, organization_id: organizationId, is_active: input.is_active === false ? 0 : 1, created_by: actorId } as never, { transaction })
   return { id: created.id }
 }
 
@@ -51,6 +54,7 @@ const assetView = (a: HrAsset, holder?: { employee_id: number; name: string; iss
   name: a.name,
   category_id: a.category_id,
   category: a.category?.name ?? null,
+  organization_id: a.organization_id ?? null,
   serial_number: a.serial_number,
   purchase_date: a.purchase_date,
   purchase_cost: a.purchase_cost === null ? null : Number(a.purchase_cost),
@@ -103,6 +107,7 @@ type TAssetInput = {
   asset_tag: string
   name: string
   category_id: number
+  organization_id?: number | null
   serial_number?: string | null
   purchase_date?: string | null
   purchase_cost?: number | null
@@ -113,10 +118,15 @@ type TAssetInput = {
 
 export const assetSaveUseCase = async (id: number | null, input: TAssetInput, actorId: number, transaction: Transaction) => {
   const tag = input.asset_tag.trim()
-  const same = await HrAsset.findOne({ where: { asset_tag: tag }, transaction })
-  if (same && same.id !== id) throw conflictError('An asset with this tag already exists')
+  const row = id ? await HrAsset.findByPk(id, { transaction }) : null
+  if (id && !row) throw notFoundError('Asset', id)
   const category = await HrAssetCategory.findByPk(input.category_id, { transaction })
   if (!category) throw badRequestError('The category was not found')
+  // an asset belongs to one organization (its category's, or the one chosen); the tag is unique inside it
+  const organizationId = row ? row.organization_id : chooseOrganization(input.organization_id ?? category.organization_id)
+  if (category.organization_id && category.organization_id !== organizationId) throw badRequestError('The category belongs to another organization')
+  const same = await HrAsset.findOne({ where: { asset_tag: tag, organization_id: organizationId }, transaction })
+  if (same && same.id !== id) throw conflictError('An asset with this tag already exists')
   if (input.status === 'issued') throw badRequestError('Use "Issue" to give an asset to an employee')
   const values = {
     asset_tag: tag,
@@ -128,14 +138,12 @@ export const assetSaveUseCase = async (id: number | null, input: TAssetInput, ac
     condition: input.condition ?? 'good',
     notes: input.notes?.trim() || null,
   }
-  if (id) {
-    const row = await HrAsset.findByPk(id, { transaction })
-    if (!row) throw notFoundError('Asset', id)
+  if (row) {
     if (row.status === 'issued' && input.status) throw conflictError('This asset is with an employee. Return it first')
     await row.update({ ...values, ...(input.status && row.status !== 'issued' ? { status: input.status } : {}), updated_by: actorId }, { transaction })
     return { id }
   }
-  const created = await HrAsset.create({ ...values, status: input.status ?? 'available', created_by: actorId } as never, { transaction })
+  const created = await HrAsset.create({ ...values, organization_id: organizationId, status: input.status ?? 'available', created_by: actorId } as never, { transaction })
   return { id: created.id }
 }
 
@@ -158,8 +166,9 @@ export const assetIssueUseCase = async (
   const asset = await HrAsset.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE })
   if (!asset) throw notFoundError('Asset', id)
   if (asset.status !== 'available') throw conflictError(asset.status === 'issued' ? 'This asset is already with an employee' : 'Only an available asset can be issued')
-  const person = await Employee.findOne({ where: { id: input.employee_id }, attributes: ['id'], transaction })
+  const person = await Employee.findOne({ where: { id: input.employee_id }, attributes: ['id', 'emp_doc_sponsor_id'], transaction })
   if (!person) throw badRequestError('The employee was not found')
+  if (asset.organization_id && Number(person.emp_doc_sponsor_id) !== asset.organization_id) throw badRequestError('This asset belongs to another organization than the employee')
   const issuedOn = input.issued_on ?? dayjs().format(DAY)
   if (input.expected_return_on && dayjs(input.expected_return_on).isBefore(dayjs(issuedOn), 'day')) throw badRequestError('The return date is before the issue date')
   await HrAssetAssignment.create(

@@ -1,3 +1,4 @@
+import { chooseOrganization } from '@/infrastructure/orm/sqlize/orgScope'
 import { Op, Transaction } from 'sequelize'
 import { searchSortAndPaginate } from '@/application/utils/common/searchSortAndPaginate'
 import { SearchParams, TModelsArray, TModuleIncludedWithNested, TSort, TWhereClause } from '@/domain/types/globalTypes'
@@ -171,7 +172,7 @@ export const workflowCreateUseCase = async (
   const data = normalizeWorkflow(input)
   await ensureUniqueWorkflowName(data.name, workflowRepo, transaction)
   await ensureStepReferencesExist(data.steps, workflowRepo, transaction)
-  const workflow = await workflowRepo.create(data, transaction)
+  const workflow = await workflowRepo.create({ ...data, organization_id: chooseOrganization(input.organization_id) } as typeof data, transaction)
   await workflowRepo.saveSteps(workflow.id, data.steps, data.created_by, transaction)
   return { success: true, id: workflow.id }
 }
@@ -186,7 +187,8 @@ export const workflowEditUseCase = async (
   transaction: Transaction,
 ) => {
   const existing = await ensureWorkflowExists(id, workflowRepo, transaction)
-  const data = normalizeWorkflow(input)
+  // the organization of a workflow cannot change after it is made
+  const data = normalizeWorkflow({ ...input, organization_id: undefined })
   // making a workflow inactive would break the places that pick it: they must be changed first
   if (existing.is_active && !data.is_active) {
     const usages = await workflowRepo.activeUsages(id, transaction)

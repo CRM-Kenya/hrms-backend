@@ -1,3 +1,4 @@
+import { chooseOrganization } from '@/infrastructure/orm/sqlize/orgScope'
 import { Op, Transaction } from 'sequelize'
 import { HrPolicy } from '@/infrastructure/orm/sqlize/models/HrPolicy'
 import { HrExitPolicyDetail } from '@/infrastructure/orm/sqlize/models/HrExitPolicyDetail'
@@ -10,6 +11,8 @@ import { badRequestError, notFoundError } from './employeeCommon'
 const OWNER = 'hr_exit_policy_initiators'
 
 export type TExitPolicyInput = {
+  /** the organization of a new policy (the admin's only one when left out) */
+  organization_id?: number | null
   title: string
   description?: string | null
   employee_category: HrPolicy['employee_category']
@@ -150,7 +153,7 @@ export const exitPolicySaveUseCase = async (id: number | null, input: TExitPolic
   let policy_id = id
   if (policy_id) await HrPolicy.update({ ...header, updated_by: actorId }, { where: { id: policy_id }, transaction })
   else {
-    const created = await HrPolicy.create({ ...header, policy_type: 'exit', is_active: 1, created_by: actorId }, { transaction })
+    const created = await HrPolicy.create({ ...header, organization_id: chooseOrganization(input.organization_id), policy_type: 'exit', is_active: 1, created_by: actorId }, { transaction })
     policy_id = created.id
   }
 

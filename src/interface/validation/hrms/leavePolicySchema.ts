@@ -30,6 +30,8 @@ const paygrade = joi.object({
 })
 
 const policyFields = {
+  /** the organization of a new record (the admin's only one when left out) */
+  organization_id: joi.number().integer().positive().optional().allow(null),
   title: joi.string().trim().max(50).required(),
   description: joi.string().trim().max(250).required(),
   leave_type_id: optionalId,

@@ -5,6 +5,8 @@ import {
   contractRequestDecisionUseCase,
   contractRequestGetUseCase,
   contractRequestListUseCase,
+  contractRequestSettingsGetUseCase,
+  contractRequestSettingsSaveUseCase,
 } from '@/application/useCase/hrms/contractRequestUseCase'
 import { queryNumber, runLeaveUseCase } from './leaveDeps'
 
@@ -37,3 +39,9 @@ export const contractRequestDecisionController = (req: Request, res: Response, n
 
 export const contractRequestCancelController = (req: Request, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (t) => contractRequestCancelUseCase(idOf(req), actorOf(req), t))
+
+export const contractRequestSettingsGetController = (_req: Request, res: Response, next: NextFunction) =>
+  runLeaveUseCase(res, next, (t) => contractRequestSettingsGetUseCase(t))
+
+export const contractRequestSettingsSaveController = (req: Request, res: Response, next: NextFunction) =>
+  runLeaveUseCase(res, next, (t) => contractRequestSettingsSaveUseCase(req.body, actorOf(req), t))

@@ -144,6 +144,8 @@ export const MySqlRedeploymentRepository = {
       updated_by: input.requested_by,
     }
     if (input.proposed_supervisor_id) changes.emp_direct_supervisor_name_id = input.proposed_supervisor_id
+    // an inter-subsidiary move changes the company (organization) the employee belongs to
+    if (input.scope === 'Inter' && input.proposed_organization_id) changes.emp_doc_sponsor_id = input.proposed_organization_id
     if (input.proposed_designation_id) changes.emp_designation_id = input.proposed_designation_id
     if (allowSalary && input.proposed_gross_salary !== null) changes.emp_gross_salary = String(input.proposed_gross_salary)
     if (input.contract_type) changes.emp_contract_type = input.contract_type as Contract_Type

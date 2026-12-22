@@ -20,6 +20,8 @@ import {
 } from '../validation/hrms/workflowSchema'
 import {
   requireHrAdmin as hr,
+  scopeIfHrAdmin,
+  scopeByViewer,
   requireHrAdminOrSelf as hrOrSelf,
   requireHrForProfileHrFields,
   requireHrForExtraHrFields,
@@ -146,8 +148,10 @@ import {
   contractRequestDecisionController,
   contractRequestGetController,
   contractRequestListController,
+  contractRequestSettingsGetController,
+  contractRequestSettingsSaveController,
 } from '../controller/hrms/contractRequestController'
-import { contractRequestCreateSchema, contractRequestDecisionSchema } from '../validation/hrms/contractRequestSchema'
+import { contractRequestCreateSchema, contractRequestDecisionSchema, contractRequestSettingsSchema } from '../validation/hrms/contractRequestSchema'
 import {
   companyDocumentDeleteController,
   companyDocumentRenameController,
@@ -465,9 +469,9 @@ routes.post('/workflows/routing-rules', requireSystemControl, validation(routing
 routes.post('/workflows/routing-rules/test', requireSystemControl, validation(routingRuleTestSchema), routingRuleTestController)
 routes.put('/workflows/routing-rules/:id', requireSystemControl, validation(routingRuleSchema), routingRuleEditController)
 routes.delete('/workflows/routing-rules/:id', requireSystemControl, routingRuleDeleteController)
-routes.get('/workflows', workflowListController)
-routes.get('/workflows/active', workflowActiveListController)
-routes.get('/workflows/:id', getWorkflowController)
+routes.get('/workflows', scopeIfHrAdmin, workflowListController)
+routes.get('/workflows/active', scopeIfHrAdmin, workflowActiveListController)
+routes.get('/workflows/:id', scopeIfHrAdmin, getWorkflowController)
 routes.put(
   '/workflows/:id',
   requireSystemControl,
@@ -699,6 +703,8 @@ routes.put('/assets/:id', hr, validation(assetSchema), assets.assetEdit)
 routes.delete('/assets/:id', hr, assets.assetDelete)
 
 // HRIS: contract update and extension requests
+routes.get('/employee-contracts/requests/settings', hr, contractRequestSettingsGetController)
+routes.put('/employee-contracts/requests/settings', hr, validation(contractRequestSettingsSchema), contractRequestSettingsSaveController)
 routes.get('/employee-contracts/requests', hr, contractRequestListController)
 routes.post('/employee-contracts/requests', hr, validation(contractRequestCreateSchema), contractRequestCreateController)
 routes.get('/employee-contracts/requests/:id', hr, contractRequestGetController)
@@ -732,7 +738,7 @@ routes.put(
 
 // Employee module (B102): document types master. Also HRIS > Employee Settings > Documents: the type plus its settings
 // (description, copies required, accepted formats, expiry and an optional template file sent as multipart "template").
-routes.get('/employee-document-types', documentSettingListController)
+routes.get('/employee-document-types', scopeByViewer, documentSettingListController)
 routes.post(
   '/employee-document-types',
   hr,
@@ -740,8 +746,8 @@ routes.post(
   validation(documentSettingCreateSchema),
   documentSettingCreateController,
 )
-routes.get('/employee-document-types/active', documentSettingActiveListController)
-routes.get('/employee-document-types/:id', documentSettingGetController)
+routes.get('/employee-document-types/active', scopeByViewer, documentSettingActiveListController)
+routes.get('/employee-document-types/:id', scopeByViewer, documentSettingGetController)
 routes.put(
   '/employee-document-types/:id',
   hr,
@@ -1071,26 +1077,31 @@ routes.get(
 )
 routes.get(
   '/requisition/policies',
+  hr,
   validation(requisitionPolicyListSchema),
   requisitionPolicyListController,
 )
 routes.post(
   '/requisition/policies',
+  hr,
   validation(requisitionPolicyCreateSchema),
   requisitionPolicyCreateController,
 )
 routes.get(
   '/requisition/policies/:id',
+  hr,
   validation(requisitionIdSchema),
   getRequisitionPolicyController,
 )
 routes.put(
   '/requisition/policies/:id',
+  hr,
   validation(requisitionPolicyEditSchema),
   requisitionPolicyEditController,
 )
 routes.delete(
   '/requisition/policies/:id',
+  hr,
   validation(requisitionIdSchema),
   requisitionPolicyDeleteController,
 )

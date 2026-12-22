@@ -15,7 +15,10 @@ import { PfSetting } from '@/infrastructure/orm/sqlize/models/PfSetting'
 import { peopleByIds, TPerson } from './disciplinaryShared'
 import { badRequestError, notFoundError } from './employeeCommon'
 import { forbiddenError } from './leaveCommon'
+import { Organization } from '@/infrastructure/orm/sqlize/models/Organization'
+import { chooseOrganization, currentOrgScope } from '@/infrastructure/orm/sqlize/orgScope'
 import { validateParticipants } from './performanceParticipants'
+import { visibleOrganizationIds } from './performanceOrganization'
 import { ensureBeforeDeadline, ensureWeightFits, loadOpenCycle, loadRules, on } from './performanceRules'
 
 /*
@@ -47,7 +50,7 @@ const idOrNull = (v: unknown) => {
   return Number.isInteger(n) && n > 0 ? n : null
 }
 /** fields that live in columns (or are filled in on the way out) and never go into the JSON */
-const COLUMN_FIELDS = ['id', 'cycle', 'cycle_id', 'employee_id', 'status', 'created_at', 'employee_name', 'employee_code', 'position']
+const COLUMN_FIELDS = ['id', 'cycle', 'cycle_id', 'employee_id', 'organization_id', 'status', 'created_at', 'employee_name', 'employee_code', 'position']
 
 export const asView = (row: TRow, people?: Map<number, TPerson>, plainName = false): TBody => {
   const person = row.employee_id ? people?.get(row.employee_id) : undefined
@@ -59,6 +62,7 @@ export const asView = (row: TRow, people?: Map<number, TPerson>, plainName = fal
     cycle,
     cycle_id: cycle,
     employee_id: row.employee_id ? String(row.employee_id) : null,
+    ...((row as { organization_id?: number | null }).organization_id !== undefined ? { organization_id: (row as { organization_id?: number | null }).organization_id ?? null } : {}),
     ...(row.status !== null && row.status !== undefined ? { status: row.status } : {}),
     created_at: row.created_at,
     ...(person
@@ -78,6 +82,7 @@ const split = (body: TBody) => {
     data,
     cycle_id: idOrNull(body.cycle_id ?? body.cycle),
     employee_id: idOrNull(body.employee_id),
+    organization_id: idOrNull(body.organization_id),
     status: body.status === undefined || body.status === null ? undefined : text(body.status),
   }
 }
@@ -91,12 +96,17 @@ const ensureEmployee = async (employeeId: number | null, transaction?: Transacti
 
 /* ------------------------------ plain records ------------------------------ */
 
-export const recordListUseCase = async (kind: TKind, filter: { cycle_id?: number; employee_id?: number } = {}) => {
+export const recordListUseCase = async (kind: TKind, filter: { cycle_id?: number; employee_id?: number } = {}, actorId?: number) => {
   const { model, plainName } = KINDS[kind]
   const where: Record<string, unknown> = {}
   if (filter.cycle_id) where.cycle_id = filter.cycle_id
   if (filter.employee_id) where.employee_id = filter.employee_id
-  const rows = await model.findAll({ where, order: [['id', 'DESC']], limit: 5000 })
+  let rows = await model.findAll({ where, order: [['id', 'DESC']], limit: 5000 })
+  // the cycle list is open to every signed-in employee: an HR admin sees the cycles of their organizations, an employee those of their own
+  if (kind === 'cycles' && actorId && !currentOrgScope()) {
+    const visible = await visibleOrganizationIds(actorId)
+    rows = rows.filter((r) => !(r as PfCycle).organization_id || visible.includes(Number((r as PfCycle).organization_id)))
+  }
   const people = await peopleByIds(rows.map((r) => r.employee_id))
   return rows.map((r) => asView(r, people, plainName))
 }
@@ -121,7 +131,9 @@ export const recordCreateUseCase = async (kind: TKind, body: TBody, actorId: num
     if (!reviewer) throw notFoundError('Employee', Number(parts.data.reviewer_id))
     parts.data = { ...parts.data, reviewer_id: reviewer.id, reviewer: reviewer.employee_name }
   }
-  const row = await KINDS[kind].model.create({ data: parts.data, cycle_id: kind === 'cycles' ? null : parts.cycle_id, employee_id: parts.employee_id, status: parts.status ?? null, created_by: actorId } as never, { transaction })
+  // a cycle belongs to one organization of the admin; a company or department objective was given its organization by the bulk create
+  const organization = kind === 'cycles' ? chooseOrganization(parts.organization_id) : kind === 'objectives' ? parts.organization_id : undefined
+  const row = await KINDS[kind].model.create({ data: parts.data, cycle_id: kind === 'cycles' ? null : parts.cycle_id, employee_id: parts.employee_id, ...(organization !== undefined ? { organization_id: organization } : {}), status: parts.status ?? null, created_by: actorId } as never, { transaction })
   return viewOne(kind, row)
 }
 
@@ -156,8 +168,16 @@ export const recordBulkCreateUseCase = async (kind: TKind, rows: TBody[], actorI
     for (const row of rows) {
       const keys = KEYS[text(row.scope)]
       if (keys && !keys.every((k) => on(rules, k))) throw forbiddenError('Objective type switched off', `Admins can't create ${text(row.scope) === 'employee' ? 'individual' : text(row.scope)} objectives. Change this in Performance Settings > Objectives.`)
-      if (text(row.scope) === 'company' && text(row.owner) !== 'company') throw badRequestError('A company objective belongs to the company', 'Use "company" as the owner of a company objective.')
-      if (text(row.scope) === 'department' && !(await Department.findByPk(Number(row.owner) || 0, { attributes: ['id'], transaction }))) throw notFoundError('Department', Number(row.owner) || 0)
+      // a company objective belongs to the organization named as its owner; a department objective to the organization chosen with it
+      if (text(row.scope) === 'company') {
+        const organizationId = chooseOrganization(row.owner)
+        if (!(await Organization.findByPk(organizationId ?? 0, { attributes: ['id'], transaction }))) throw notFoundError('Organization', Number(row.owner) || 0)
+        row.organization_id = organizationId
+        row.owner = String(organizationId)
+      } else if (text(row.scope) === 'department') {
+        if (!(await Department.findByPk(Number(row.owner) || 0, { attributes: ['id'], transaction }))) throw notFoundError('Department', Number(row.owner) || 0)
+        row.organization_id = chooseOrganization(row.organization_id)
+      }
     }
   }
   const codes = [...new Set(rows.map((r) => text(r.employee_code).trim()).filter(Boolean))]

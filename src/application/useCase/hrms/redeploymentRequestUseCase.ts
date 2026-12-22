@@ -22,6 +22,8 @@ import { MOffices } from '@/infrastructure/orm/sqlize/models/MOffices'
 import { Organization } from '@/infrastructure/orm/sqlize/models/Organization'
 import { MRedeploymentReason } from '@/infrastructure/orm/sqlize/models/MRedeploymentReason'
 import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
+import { MySqlHrNotificationRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlHrNotificationRepository'
+import { sendHrNotification } from '@/application/useCase/hrms/hrNotificationUseCase'
 
 export const REDEPLOYMENT_ENTITY = 'employee_redeployment_request'
 const approvalRepo = MySqlApprovalRequestRepository
@@ -272,13 +274,39 @@ const effect = async (request: EmployeeRedeploymentRequest, actorId: number, tra
     transaction,
   )
   await request.update({ status: 'effected', effected_at: new Date(), updated_by: actorId }, { transaction })
+  await notifyRedeployment('redeployment.effected', request, actorId, transaction)
+}
+
+/** In-app notification to the employee the request is about (skipped when the template is missing) */
+const notifyRedeployment = async (eventKey: string, request: EmployeeRedeploymentRequest, actorId: number, transaction: Transaction) => {
+  const [actor, department, role] = await Promise.all([
+    Employee.findByPk(actorId, { attributes: ['employee_name'], transaction }),
+    Department.findByPk(request.department_id, { attributes: ['name'], transaction }),
+    MJobRoles.findByPk(request.job_role_id, { attributes: ['name'], transaction }),
+  ])
+  await sendHrNotification(
+    {
+      eventKey,
+      recipientIds: [request.employee_id],
+      entityId: request.id,
+      code: request.code,
+      modulePath: '/hrms/hris/redeployment',
+      createdBy: actorId,
+      replacements: { '#Code': request.code, '#UserName': actor?.employee_name, '#Department': department?.name, '#JobRole': role?.name, '#StartDate': dayjs(request.proposed_start_date).format('DD MMM YYYY') },
+    },
+    MySqlHrNotificationRepository,
+    transaction,
+  )
 }
 
 const settle = async (id: number, outcome: Pick<TApprovalOutcome, 'status'>, actorId: number, transaction: Transaction) => {
   const request = await EmployeeRedeploymentRequest.findByPk(id, { transaction })
   if (!request) throw notFoundError('Redeployment request', id)
   if (outcome.status === 'approved') await effect(request, actorId, transaction)
-  else if (outcome.status === 'declined') await request.update({ status: 'declined', updated_by: actorId }, { transaction })
+  else if (outcome.status === 'declined') {
+    await request.update({ status: 'declined', updated_by: actorId }, { transaction })
+    await notifyRedeployment('redeployment.declined', request, actorId, transaction)
+  }
 }
 
 export const redeploymentListUseCase = async (

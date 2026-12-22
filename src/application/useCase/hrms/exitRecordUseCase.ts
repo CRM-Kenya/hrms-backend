@@ -1,3 +1,4 @@
+import { chooseOrganization } from '@/infrastructure/orm/sqlize/orgScope'
 import { Op, Transaction } from 'sequelize'
 import dayjs from 'dayjs'
 import { ExitRequest } from '@/infrastructure/orm/sqlize/models/ExitRequest'
@@ -59,6 +60,8 @@ const person = (e?: Employee | null) =>
 /* --------------------------- certificate templates -------------------------- */
 
 export type TCertificateTemplateInput = {
+  /** the organization of a new template (the admin's only one when left out) */
+  organization_id?: number | null
   name: string
   description?: string | null
   content: string
@@ -156,7 +159,7 @@ export const certificateTemplateSaveUseCase = async (
       { transaction },
     )
     row = await HrLetterTemplate.create(
-      { ...settings, template_id: template.id, letter_type: CERTIFICATE, is_active: 1, created_by: actorId },
+      { ...settings, organization_id: chooseOrganization(input.organization_id), template_id: template.id, letter_type: CERTIFICATE, is_active: 1, created_by: actorId },
       { transaction },
     )
   }

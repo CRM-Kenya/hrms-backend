@@ -311,6 +311,8 @@ export type TLeaveEligibilityInput = {
     is_visible_to_all: number
     employee_category: 'confirmed' | 'unconfirmed' | 'both'
     apply_all_paygrades: number
+    /** the organization the policy is for; empty = every organization */
+    organization_id?: number | null
   }
   detail: {
     eligible_gender: 'both' | 'male' | 'female'
@@ -325,6 +327,7 @@ export type TLeaveEligibilityInput = {
     employment_status?: 'confirmed' | 'unconfirmed' | null
     emp_per_gender?: string | null
     emp_join_date?: Date | string | null
+    emp_doc_sponsor_id?: number | null
   }
   today: string
 }
@@ -336,6 +339,7 @@ export type TLeaveEligibilityInput = {
 export const checkLeaveEligibility = ({ policy, detail, paygradeIds, employee, today }: TLeaveEligibilityInput): string[] => {
   const reasons: string[] = []
   if (!policy.is_active) reasons.push('Leave policy is inactive')
+  if (policy.organization_id && Number(policy.organization_id) !== Number(employee.emp_doc_sponsor_id ?? 0)) reasons.push('This leave policy belongs to another organization')
 
   const paygradeEligible =
     Boolean(policy.apply_all_paygrades) ||

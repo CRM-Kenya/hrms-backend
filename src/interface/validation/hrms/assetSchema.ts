@@ -9,6 +9,7 @@ export const assetCategorySchema = joi.object({
   id: joi.number().optional(),
   name: joi.string().trim().min(1).max(100).required(),
   is_active: joi.boolean().optional(),
+  organization_id: id.optional().allow(null),
 })
 
 /** POST /hrms/assets and PUT /hrms/assets/:id */
@@ -17,6 +18,7 @@ export const assetSchema = joi.object({
   asset_tag: joi.string().trim().min(1).max(60).required(),
   name: joi.string().trim().min(1).max(150).required(),
   category_id: id.required(),
+  organization_id: id.optional().allow(null),
   serial_number: joi.string().trim().max(100).optional().allow('', null),
   purchase_date: day.optional().allow(null),
   purchase_cost: joi.number().min(0).max(999999999999).optional().allow(null),

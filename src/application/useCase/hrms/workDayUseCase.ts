@@ -1,5 +1,6 @@
 import { Transaction } from 'sequelize'
 import { mySqlWorkDayRepoPort, TWorkDayTarget } from '@/application/port/mysql/hrms/mySqlWorkDayRepoPort'
+import { assertOrganizationInScope, chooseOrganization, currentOrgScope } from '@/infrastructure/orm/sqlize/orgScope'
 import { HttpError } from '@/infrastructure/configs/commonDomains/httpError'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
 
@@ -18,28 +19,36 @@ const daysOf = (row?: Partial<Record<TWeekDay, number>> | null): TWorkDays =>
   ) as TWorkDays
 
 export const workDayListUseCase = async (
-  query: { target_type: TWorkDayTarget; search?: string },
+  query: { target_type: TWorkDayTarget; search?: string; organization_id?: number | null },
   repo: mySqlWorkDayRepoPort<Transaction>,
   transaction: Transaction,
 ) => {
+  // reading needs no choice: the asked organization, the admin's only one, or the shared rows
+  const asked = Number(query.organization_id) || null
+  assertOrganizationInScope(asked)
+  const scope = currentOrgScope()
+  const organizationId = asked ?? (scope?.organizationIds.length === 1 ? scope.organizationIds[0]! : null)
   const [targets, rows] = await Promise.all([
     repo.listTargets(query.target_type, transaction),
-    repo.listRows(query.target_type, transaction),
+    repo.listRows(query.target_type, organizationId, transaction),
   ])
-  const byTarget = new Map(rows.map((r) => [Number(r.target_id), r]))
+  // the organization's own row wins over the shared one
+  const byTarget = new Map<number, (typeof rows)[number]>()
+  for (const r of rows) if (!byTarget.has(Number(r.target_id)) || r.organization_id) byTarget.set(Number(r.target_id), r)
   const search = query.search?.trim().toLowerCase()
   const items = targets
     .filter((t) => !search || t.name.toLowerCase().includes(search))
     .map((t) => ({ target_id: t.id, name: t.name, ...daysOf(byTarget.get(t.id)) }))
-  return { target_type: query.target_type, count: items.length, rows: items }
+  return { target_type: query.target_type, organization_id: organizationId, count: items.length, rows: items }
 }
 
 export const workDaySaveUseCase = async (
-  input: { target_type: TWorkDayTarget; items: ({ target_id: number } & Partial<TWorkDays>)[] },
+  input: { target_type: TWorkDayTarget; organization_id?: number | null; items: ({ target_id: number } & Partial<TWorkDays>)[] },
   employeeId: number | undefined,
   repo: mySqlWorkDayRepoPort<Transaction>,
   transaction: Transaction,
 ) => {
+  const organizationId = chooseOrganization(input.organization_id)
   const known = new Set((await repo.listTargets(input.target_type, transaction)).map((t) => t.id))
   const unknown = input.items.filter((i) => !known.has(Number(i.target_id)))
   if (unknown.length) {
@@ -55,7 +64,7 @@ export const workDaySaveUseCase = async (
         message: { tag: `At least one working day is needed (${input.target_type} ${item.target_id})` },
       })
     }
-    await repo.upsert(input.target_type, Number(item.target_id), daysOf(item), employeeId, transaction)
+    await repo.upsert(input.target_type, Number(item.target_id), organizationId, daysOf(item), employeeId, transaction)
   }
   return { saved: input.items.length }
 }

@@ -18,6 +18,10 @@ import { HrPolicy } from './HrPolicy'
   underscored: true,
 })
 export class ApprovalWorkflow extends CommonModel {
+  /** the organization the record is for (employees.emp_doc_sponsor_id); empty = every organization */
+  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
+  organization_id: number | null
+
   /** Workflow name (e.g. Annual Leave, Profile Update, Probation Confirmation) */
   @Column({ type: DataType.STRING(150), allowNull: false })
   name: string

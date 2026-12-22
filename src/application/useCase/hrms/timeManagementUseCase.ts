@@ -1,5 +1,6 @@
 import { Op, Transaction, WhereOptions } from 'sequelize'
 import dayjs from 'dayjs'
+import { chooseOrganization } from '@/infrastructure/orm/sqlize/orgScope'
 import { badRequestError, conflictError, notFoundError } from '@/application/useCase/hrms/employeeCommon'
 import { peopleByIds } from '@/application/useCase/hrms/disciplinaryShared'
 import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
@@ -34,6 +35,7 @@ const shiftView = (s: TShiftRow) => ({
   grace_minutes: s.grace_minutes,
   location: s.location,
   is_active: Boolean(s.is_active),
+  organization_id: s.organization_id ?? null,
 })
 
 const assignmentView = (a: HrShiftAssignment) => ({
@@ -205,13 +207,17 @@ export const teamTimeRequestDecisionUseCase = async (
 export const shiftListUseCase = async (transaction: Transaction) =>
   (await HrShift.findAll({ order: [['name', 'ASC']], transaction })).map(shiftView)
 
-export type TShiftInput = { name: string; start_time: string; end_time: string; grace_minutes?: number; location?: string | null; is_active?: boolean }
+export type TShiftInput = { name: string; start_time: string; end_time: string; grace_minutes?: number; location?: string | null; is_active?: boolean; organization_id?: number | null }
 
 export const shiftSaveUseCase = async (id: number | null, input: TShiftInput, actorId: number, transaction: Transaction) => {
   const name = input.name.trim()
   if (!name) throw badRequestError('Enter the shift name')
   if (input.start_time === input.end_time) throw badRequestError('The shift must start and end at different times')
-  const others = await HrShift.findAll({ where: id ? { id: { [Op.ne]: id } } : {}, attributes: ['name'], transaction })
+  const shift = id ? await HrShift.findByPk(id, { transaction }) : null
+  if (id && !shift) throw notFoundError('Shift', id)
+  // a shift belongs to one organization, chosen when it is made
+  const organizationId = shift ? shift.organization_id : chooseOrganization(input.organization_id)
+  const others = await HrShift.findAll({ where: { ...(id ? { id: { [Op.ne]: id } } : {}), organization_id: organizationId }, attributes: ['name'], transaction })
   if (others.some((s) => s.name.trim().toLowerCase() === name.toLowerCase())) throw conflictError('A shift with this name already exists')
   const data = {
     name,
@@ -221,13 +227,11 @@ export const shiftSaveUseCase = async (id: number | null, input: TShiftInput, ac
     location: input.location?.trim() || null,
     is_active: input.is_active === false ? 0 : 1,
   }
-  if (id) {
-    const shift = await HrShift.findByPk(id, { transaction })
-    if (!shift) throw notFoundError('Shift', id)
+  if (shift) {
     await shift.update({ ...data, updated_by: actorId }, { transaction })
     return { id }
   }
-  const created = await HrShift.create({ ...data, created_by: actorId } as never, { transaction })
+  const created = await HrShift.create({ ...data, organization_id: organizationId, created_by: actorId } as never, { transaction })
   return { id: created.id }
 }
 
@@ -261,6 +265,9 @@ export const rosterAssignUseCase = async (input: TRosterInput, actorId: number, 
   const employeeIds = [...new Set(input.employee_ids)]
   const found = await Employee.count({ where: { id: { [Op.in]: employeeIds }, is_active: 1 }, transaction })
   if (found !== employeeIds.length) throw badRequestError('One or more employees were not found or have exited')
+  // a shift of one organization is for the employees of that organization
+  if (shift.organization_id && (await Employee.count({ where: { id: { [Op.in]: employeeIds }, is_active: 1, emp_doc_sponsor_id: shift.organization_id }, transaction })) !== employeeIds.length)
+    throw badRequestError('Some employees belong to another organization than the shift')
   const days = rosterDays(input)
   await HrShiftAssignment.destroy({ where: { employee_id: { [Op.in]: employeeIds }, work_date: { [Op.in]: days } }, transaction })
   await HrShiftAssignment.bulkCreate(

@@ -4715,6 +4715,8 @@ paths:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts"
   /api/v1/hrms/employee-contracts/requests:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts~1requests"
+  /api/v1/hrms/employee-contracts/requests/settings:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts~1requests~1settings"
   /api/v1/hrms/employee-contracts/requests/{id}:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts~1requests~1{id}"
   /api/v1/hrms/employee-contracts/requests/{id}/decision:
@@ -5109,6 +5111,8 @@ paths:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1shared-objectives~1{id}~1copy"
   /api/v1/hrms/performance/objectives/{id}/duplicate:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1objectives~1{id}~1duplicate"
+  /api/v1/hrms/performance/my/organizations:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1organizations"
   /api/v1/hrms/performance/reports/appraisals:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1reports~1appraisals"
   /api/v1/hrms/performance/my/team/appraisals/{id}/reject:

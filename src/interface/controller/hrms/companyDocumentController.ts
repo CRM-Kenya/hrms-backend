@@ -28,8 +28,8 @@ const FILE_TYPES = [
   'image/jpeg',
 ]
 
-export const companyFoldersController = (_req: Request, res: Response, next: NextFunction) =>
-  runLeaveUseCase(res, next, (t) => companyFoldersUseCase(t))
+export const companyFoldersController = (req: Request, res: Response, next: NextFunction) =>
+  runLeaveUseCase(res, next, (t) => companyFoldersUseCase(actorOf(req), t))
 
 export const companyFolderCreateController = (req: Request, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (t) => companyFolderSaveUseCase(null, req.body, actorOf(req), t))

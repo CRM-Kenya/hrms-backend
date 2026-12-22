@@ -2826,6 +2826,8 @@ export type PostApiV1HrmsLeavePoliciesBody = {
   los_operator?: PostApiV1HrmsLeavePoliciesBodyLosOperator
   /** Approval step: Resumption and Leave Commencement Notifications (replaces the saved list) */
   notifications?: PostApiV1HrmsLeavePoliciesBodyNotificationsItem[]
+  /** Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards. */
+  organization_id?: number
   /**
    * [PENDING CONFIRMATION] e.g. Full Pay
    * @maxLength 30
@@ -3985,6 +3987,30 @@ export const PostApiV1HrmsRequisitionPoliciesBodyIsAccrued = {
   NUMBER_1: 1,
 } as const
 
+/**
+ * 1 = every paygrade is eligible (paygrades is ignored)
+ */
+export type PostApiV1HrmsRequisitionPoliciesBodyApplyAllPaygrades =
+  (typeof PostApiV1HrmsRequisitionPoliciesBodyApplyAllPaygrades)[keyof typeof PostApiV1HrmsRequisitionPoliciesBodyApplyAllPaygrades]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsRequisitionPoliciesBodyApplyAllPaygrades = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+/**
+ * 1 = every department (department_ids is ignored)
+ */
+export type PostApiV1HrmsRequisitionPoliciesBodyApplyAllDepartments =
+  (typeof PostApiV1HrmsRequisitionPoliciesBodyApplyAllDepartments)[keyof typeof PostApiV1HrmsRequisitionPoliciesBodyApplyAllDepartments]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsRequisitionPoliciesBodyApplyAllDepartments = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
 export type PostApiV1HrmsRequisitionPoliciesBody = {
   /** 1 = every department (department_ids is ignored) */
   apply_all_departments?: PostApiV1HrmsRequisitionPoliciesBodyApplyAllDepartments
@@ -4018,6 +4044,8 @@ export type PostApiV1HrmsRequisitionPoliciesBody = {
   is_visible_to_all?: PostApiV1HrmsRequisitionPoliciesBodyIsVisibleToAll
   /** Policy metadata (key / value pairs) */
   metadata?: PostApiV1HrmsRequisitionPoliciesBodyMetadataItem[]
+  /** Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards. */
+  organization_id?: number
   /** Eligible paygrades; amount (fixed) or min_amount / max_amount (range) for expense policies */
   paygrades?: PostApiV1HrmsRequisitionPoliciesBodyPaygradesItem[]
   policy_type: PostApiV1HrmsRequisitionPoliciesBodyPolicyType
@@ -4175,30 +4203,6 @@ export type PostApiV1HrmsRequisitionPoliciesBodyCustomFieldsItem = {
   /** @nullable */
   options?: string[] | null
 }
-
-/**
- * 1 = every paygrade is eligible (paygrades is ignored)
- */
-export type PostApiV1HrmsRequisitionPoliciesBodyApplyAllPaygrades =
-  (typeof PostApiV1HrmsRequisitionPoliciesBodyApplyAllPaygrades)[keyof typeof PostApiV1HrmsRequisitionPoliciesBodyApplyAllPaygrades]
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
-export const PostApiV1HrmsRequisitionPoliciesBodyApplyAllPaygrades = {
-  NUMBER_0: 0,
-  NUMBER_1: 1,
-} as const
-
-/**
- * 1 = every department (department_ids is ignored)
- */
-export type PostApiV1HrmsRequisitionPoliciesBodyApplyAllDepartments =
-  (typeof PostApiV1HrmsRequisitionPoliciesBodyApplyAllDepartments)[keyof typeof PostApiV1HrmsRequisitionPoliciesBodyApplyAllDepartments]
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
-export const PostApiV1HrmsRequisitionPoliciesBodyApplyAllDepartments = {
-  NUMBER_0: 0,
-  NUMBER_1: 1,
-} as const
 
 export type GetApiV1HrmsRequisitionPoliciesPolicyType =
   (typeof GetApiV1HrmsRequisitionPoliciesPolicyType)[keyof typeof GetApiV1HrmsRequisitionPoliciesPolicyType]
@@ -4494,6 +4498,8 @@ export type PostApiV1HrmsEmployeeDocumentTypesBody = {
    * @maxLength 50
    */
   name: string
+  /** Organization of a new document type; the admin's only one when left out, 400 when several. Cannot be changed afterwards. */
+  organization_id?: number
   /** Optional template file: doc, docx, pdf, jpg, jpeg or png, 10MB at most */
   template?: Blob
 }
@@ -4511,22 +4517,6 @@ export type GetApiV1HrmsEmployeeDocumentTypesParams = {
   sortDirection?: string
   is_active?: number
   category?: string
-}
-
-export type PutApiV1HrmsExpiryRemindersIdBody = {
-  /** A contract type with an end date */
-  contract_type_id?: number
-  /** @maxLength 255 */
-  description?: string
-  is_active?: PutApiV1HrmsExpiryRemindersIdBodyIsActive
-  /**
-   * Who gets notified. Sending the array on update replaces the existing blocks.
-   * @minItems 1
-   * @maxItems 10
-   */
-  notifications?: PutApiV1HrmsExpiryRemindersIdBodyNotificationsItem[]
-  /** @maxLength 191 */
-  title?: string
 }
 
 /**
@@ -4588,6 +4578,22 @@ export const PutApiV1HrmsExpiryRemindersIdBodyIsActive = {
   NUMBER_0: 0,
   NUMBER_1: 1,
 } as const
+
+export type PutApiV1HrmsExpiryRemindersIdBody = {
+  /** A contract type with an end date */
+  contract_type_id?: number
+  /** @maxLength 255 */
+  description?: string
+  is_active?: PutApiV1HrmsExpiryRemindersIdBodyIsActive
+  /**
+   * Who gets notified. Sending the array on update replaces the existing blocks.
+   * @minItems 1
+   * @maxItems 10
+   */
+  notifications?: PutApiV1HrmsExpiryRemindersIdBodyNotificationsItem[]
+  /** @maxLength 191 */
+  title?: string
+}
 
 export type PostApiV1HrmsExpiryRemindersIdTestBody = {
   /** Where the test mail goes */
@@ -6540,6 +6546,8 @@ export type PostApiV1HrmsPerformanceParticipantsPreviewBody = {
   /** @nullable */
   joined_before?: string | null
   mode: PostApiV1HrmsPerformanceParticipantsPreviewBodyMode
+  /** @nullable */
+  organization_id?: number | null
 }
 
 export type PostApiV1HrmsPerformanceAppraisalsIdReopenBody = {
@@ -7156,6 +7164,8 @@ export type PostApiV1HrmsDisciplinaryLetterTemplatesBody = {
   content?: string
   letter_type: string
   name: string
+  /** Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards. */
+  organization_id?: number
   respond_hours?: number
 }
 
@@ -7187,6 +7197,8 @@ export type PostApiV1HrmsDisciplinarySanctionTypesBody = {
   affected_modules: string[]
   description?: string
   name: string
+  /** Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards. */
+  organization_id?: number
 }
 
 export type PutApiV1HrmsDisciplinaryCategoriesIdBody = {
@@ -7195,6 +7207,8 @@ export type PutApiV1HrmsDisciplinaryCategoriesIdBody = {
 
 export type PostApiV1HrmsDisciplinaryCategoriesBody = {
   name: string
+  /** Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards. */
+  organization_id?: number
 }
 
 export type PutApiV1HrmsDisciplinaryOffencesIdBody = {
@@ -7205,6 +7219,8 @@ export type PutApiV1HrmsDisciplinaryOffencesIdBody = {
 export type PostApiV1HrmsDisciplinaryOffencesBody = {
   category_ids: number[]
   name: string
+  /** Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards. */
+  organization_id?: number
 }
 
 export type PostApiV1HrmsDisciplinaryAdminsBody = {
@@ -7620,6 +7636,8 @@ export type PostApiV1HrmsExitCertificateTemplatesBody = {
   /** @nullable */
   description?: string | null
   name: string
+  /** Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards. */
+  organization_id?: number
   /** @nullable */
   page_margin?: string | null
   requires_approval?: boolean
@@ -7758,6 +7776,8 @@ export type PostApiV1HrmsExitPoliciesBody = {
   employee_category: PostApiV1HrmsExitPoliciesBodyEmployeeCategory
   exit_mode_id: number
   initiators: PostApiV1HrmsExitPoliciesBodyInitiatorsItem[]
+  /** Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards. */
+  organization_id?: number
   paygrades?: PostApiV1HrmsExitPoliciesBodyPaygradesItem[]
   prorate_annual_allowance?: boolean
   send_certificate_of_service?: boolean
@@ -8356,6 +8376,8 @@ export type PutApiV1HrmsAssetsIdBody = {
   condition?: PutApiV1HrmsAssetsIdBodyCondition
   name: string
   notes?: string
+  /** The organization of a new record; the admin's only organization when left out, 400 when several are assigned, 403 for one that is not assigned */
+  organization_id?: number
   purchase_cost?: number
   purchase_date?: string
   serial_number?: string
@@ -8389,6 +8411,8 @@ export type PostApiV1HrmsAssetsBody = {
   condition?: PostApiV1HrmsAssetsBodyCondition
   name: string
   notes?: string
+  /** The organization of a new record; the admin's only organization when left out, 400 when several are assigned, 403 for one that is not assigned */
+  organization_id?: number
   purchase_cost?: number
   purchase_date?: string
   serial_number?: string
@@ -8418,11 +8442,15 @@ export type GetApiV1HrmsAssetsParams = {
 export type PutApiV1HrmsAssetsCategoriesIdBody = {
   is_active?: boolean
   name: string
+  /** The organization of a new record; the admin's only organization when left out, 400 when several are assigned, 403 for one that is not assigned */
+  organization_id?: number
 }
 
 export type PostApiV1HrmsAssetsCategoriesBody = {
   is_active?: boolean
   name: string
+  /** The organization of a new record; the admin's only organization when left out, 400 when several are assigned, 403 for one that is not assigned */
+  organization_id?: number
 }
 
 export type PutApiV1HrmsTimeAttendanceBodyStatus =
@@ -8498,6 +8526,8 @@ export type PutApiV1HrmsTimeShiftsIdBody = {
   is_active?: boolean
   location?: string
   name: string
+  /** The organization of a new record; the admin's only organization when left out, 400 when several are assigned, 403 for one that is not assigned */
+  organization_id?: number
   /** HH:mm */
   start_time: string
 }
@@ -8509,6 +8539,8 @@ export type PostApiV1HrmsTimeShiftsBody = {
   is_active?: boolean
   location?: string
   name: string
+  /** The organization of a new record; the admin's only organization when left out, 400 when several are assigned, 403 for one that is not assigned */
+  organization_id?: number
   /** HH:mm */
   start_time: string
 }
@@ -8566,11 +8598,15 @@ export type PostApiV1HrmsCompanyDocumentsFoldersIdDocumentsBody = {
 export type PutApiV1HrmsCompanyDocumentsFoldersIdBody = {
   description?: string
   name: string
+  /** Organization of a new folder; the admin's only one when left out, 400 when several. Cannot be changed afterwards. */
+  organization_id?: number
 }
 
 export type PostApiV1HrmsCompanyDocumentsFoldersBody = {
   description?: string
   name: string
+  /** Organization of a new folder; the admin's only one when left out, 400 when several. Cannot be changed afterwards. */
+  organization_id?: number
 }
 
 export type PostApiV1HrmsEmployeeContractsRequestsIdDecisionBodyDecision =
@@ -8585,6 +8621,11 @@ export const PostApiV1HrmsEmployeeContractsRequestsIdDecisionBodyDecision = {
 export type PostApiV1HrmsEmployeeContractsRequestsIdDecisionBody = {
   comment?: string
   decision: PostApiV1HrmsEmployeeContractsRequestsIdDecisionBodyDecision
+}
+
+export type PutApiV1HrmsEmployeeContractsRequestsSettingsBody = {
+  /** @nullable */
+  approval_workflow_id?: number | null
 }
 
 export type PostApiV1HrmsEmployeeContractsRequestsBodyRequestType =
@@ -9400,6 +9441,8 @@ export type PostApiV1HrmsWorkflowsBody = {
   maker_checker_enabled?: PostApiV1HrmsWorkflowsBodyMakerCheckerEnabled
   /** @maxLength 150 */
   name: string
+  /** Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards. */
+  organization_id?: number
   /**
    * Approval steps in order (step_order is the position in this array)
    * @minItems 1

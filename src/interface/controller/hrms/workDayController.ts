@@ -9,7 +9,7 @@ export const workDayListController = async (req: Request, res: Response, next: N
   try {
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx((transaction) =>
       workDayListUseCase(
-        { target_type: (req.query.target_type as 'department' | 'paygrade') ?? 'department', search: req.query.search as string | undefined },
+        { target_type: (req.query.target_type as 'department' | 'paygrade') ?? 'department', search: req.query.search as string | undefined, organization_id: Number(req.query.organization_id) || null },
         MySqlWorkDayRepository,
         transaction,
       ),

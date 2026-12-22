@@ -5,6 +5,7 @@ import { PfSetting } from '@/infrastructure/orm/sqlize/models/PfSetting'
 import { forbiddenError } from './leaveCommon'
 import { notFoundError } from './employeeCommon'
 import { isParticipant } from './performanceParticipants'
+import { employeeOrganizationId, reachesOrganization } from './performanceOrganization'
 
 /*
  * Performance settings that the API enforces. The screens save every switch under the "settings" key;
@@ -43,6 +44,8 @@ export const loadOpenCycle = async (cycleId: number, transaction?: Transaction, 
     throw forbiddenError('Appraisal cycle is closed', 'This appraisal cycle is not open for objectives (it is a draft, archived or already over).')
   if (employeeId && !(await isParticipant(d.participants, employeeId, transaction)))
     throw forbiddenError('Not in this cycle', 'You are not one of the participants of this appraisal cycle.')
+  if (employeeId && !reachesOrganization(cycle.organization_id, await employeeOrganizationId(employeeId, transaction)))
+    throw forbiddenError('Not in this cycle', 'This appraisal cycle belongs to another organization.')
   return { cycle, data: d }
 }
 

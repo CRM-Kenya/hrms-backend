@@ -106,16 +106,16 @@ export const concernSchema = joi.object({
 
 export const adminSchema = joi.object({ employee_ids: ids.min(1).max(50).required() })
 const offence = { name: text(500), category_ids: ids.min(1).required() }
-export const offenceCreateSchema = joi.object(offence)
+export const offenceCreateSchema = joi.object({ ...offence, organization_id: joi.number().integer().positive().optional().allow(null) })
 export const offenceEditSchema = joi.object({ id: id.required(), ...offence })
-export const categoryCreateSchema = joi.object({ name: text(120) })
+export const categoryCreateSchema = joi.object({ name: text(120), organization_id: joi.number().integer().positive().optional().allow(null) })
 export const categoryEditSchema = joi.object({ id: id.required(), name: text(120) })
 const sanctionType = {
   name: text(120),
   description: optionalText(500),
   affected_modules: joi.array().items(joi.string().valid('Authentication', 'Payroll', 'Performance Management')).unique().required(),
 }
-export const sanctionTypeCreateSchema = joi.object(sanctionType)
+export const sanctionTypeCreateSchema = joi.object({ ...sanctionType, organization_id: joi.number().integer().positive().optional().allow(null) })
 export const sanctionTypeEditSchema = joi.object({ id: id.required(), ...sanctionType })
 export const termSchema = joi.object({ default_term: text(60), current_term: text(60) })
 export const settingSchema = joi.object({
@@ -130,5 +130,5 @@ const template = {
   content: joi.string().max(50000).allow('').optional(),
   respond_hours: joi.number().integer().min(1).max(2000).allow(null).optional(),
 }
-export const templateCreateSchema = joi.object({ ...template, letter_type: joi.string().valid('query', 'sanction').required() })
+export const templateCreateSchema = joi.object({ ...template, letter_type: joi.string().valid('query', 'sanction').required(), organization_id: joi.number().integer().positive().optional().allow(null) })
 export const templateEditSchema = joi.object({ id: id.required(), ...template })

@@ -8,6 +8,10 @@ export type TAssetCondition = 'new' | 'good' | 'fair' | 'poor'
 /** Asset Management: one company asset */
 @Table({ tableName: 'hr_assets', timestamps: true, underscored: true })
 export class HrAsset extends CommonModel {
+  /** the organization the record belongs to; empty = shared by every organization */
+  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
+  organization_id: number | null
+
   @Column({ type: DataType.STRING(60), allowNull: false })
   asset_tag: string
 

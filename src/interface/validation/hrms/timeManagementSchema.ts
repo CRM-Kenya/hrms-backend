@@ -28,6 +28,8 @@ export const shiftSchema = joi.object({
   grace_minutes: joi.number().integer().min(0).max(240).optional(),
   location: joi.string().trim().max(150).optional().allow('', null),
   is_active: joi.boolean().optional(),
+  /** the organization of a new shift (the admin's only one when left out) */
+  organization_id: joi.number().integer().positive().optional().allow(null),
 })
 
 /** PUT and DELETE-style /hrms/time/roster */

@@ -4,6 +4,7 @@ import { formatError } from '@/infrastructure/helpers/response'
 import { AsyncLocalStorage } from 'async_hooks'
 import { Sequelize } from 'sequelize-typescript'
 import { Transaction } from 'sequelize'
+import { registerOrgScopeHooks } from './orgScope'
 
 /**
  * Sequelize connection. Originally, it may be undefined, but it is cast on the assumption that createSequelizeConnection is executed at the beginning of the program
@@ -69,6 +70,9 @@ export const createSequelizeConnection = () => {
   // Sequelize joins `schema` and table into one quoted name for MySQL (`db.table`). Treat the schema as a real
   // database qualifier (`db`.`table`), so the CRM reference models can read tables of the CRM database.
   ;(sequelize as unknown as { dialect: { supports: { schemas: boolean } } }).dialect.supports.schemas = true
+
+  // an HRMS admin's queries are limited to the organizations assigned to them (see orgScope.ts)
+  registerOrgScopeHooks(sequelize)
 }
 
 export const transactionStorage = new AsyncLocalStorage<{

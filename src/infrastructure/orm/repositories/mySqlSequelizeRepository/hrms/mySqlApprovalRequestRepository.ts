@@ -60,7 +60,7 @@ export const MySqlApprovalRequestRepository: mySqlApprovalRequestRepoPort<Transa
 
   getEmployee: async (id: number, transaction: Transaction) => {
     const employee = await Employee.findByPk(id, {
-      attributes: ['id', 'employee_name', 'emp_direct_supervisor_name_id', 'emp_department_id', 'emp_designation_id', 'job_role_id', 'partner_employee_id'],
+      attributes: ['id', 'employee_name', 'emp_direct_supervisor_name_id', 'emp_department_id', 'emp_designation_id', 'job_role_id', 'partner_employee_id', 'emp_doc_sponsor_id'],
       raw: true,
       transaction,
     })
@@ -73,6 +73,7 @@ export const MySqlApprovalRequestRepository: mySqlApprovalRequestRepoPort<Transa
           emp_designation_id: employee.emp_designation_id ?? null,
           job_role_id: employee.job_role_id ?? null,
           partner_employee_id: employee.partner_employee_id ?? null,
+          organization_id: employee.emp_doc_sponsor_id ?? null,
         }
       : null
   },
@@ -286,5 +287,11 @@ export const MySqlApprovalRequestRepository: mySqlApprovalRequestRepoPort<Transa
     return rows.map((r) => ({ employee_id: r.emp_id, relief_officer_id: r.relief_officer_id ?? null }))
   },
 
-  findHrAdminIds: (transaction: Transaction) => listHrAdminIds(transaction),
+  findHrAdminIds: (transaction: Transaction, organizationId?: number) => listHrAdminIds(transaction, organizationId),
+
+  filterEmployeeIdsByOrganization: async (ids: number[], organizationId: number, transaction: Transaction) => {
+    if (!ids.length) return []
+    const rows = await Employee.findAll({ where: { id: { [Op.in]: ids }, emp_doc_sponsor_id: organizationId }, attributes: ['id'], raw: true, transaction })
+    return rows.map((r) => r.id)
+  },
 }

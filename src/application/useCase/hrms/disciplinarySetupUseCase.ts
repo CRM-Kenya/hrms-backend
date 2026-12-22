@@ -1,3 +1,4 @@
+import { chooseOrganization } from '@/infrastructure/orm/sqlize/orgScope'
 import { col, fn, Op, Transaction, where } from 'sequelize'
 import { DcAdmin } from '@/infrastructure/orm/sqlize/models/DcAdmin'
 import { DcCase } from '@/infrastructure/orm/sqlize/models/DcCase'
@@ -172,7 +173,7 @@ export const offenceListUseCase = async () => {
 
 export const offenceSaveUseCase = async (
   id: number | null,
-  input: { name: string; category_ids: number[] },
+  input: { name: string; category_ids: number[]; organization_id?: number | null },
   actorId: number,
   transaction: Transaction,
 ) => {
@@ -182,9 +183,15 @@ export const offenceSaveUseCase = async (
   })
   if (duplicate) throw badRequestError('This offence already exists')
   const data = { name: input.name.trim(), category_ids: input.category_ids }
-  if (!id) return DcOffence.create({ ...data, is_active: 1, created_by: actorId }, { transaction })
-  const offence = await DcOffence.findByPk(id, { transaction })
-  if (!offence) throw notFoundError('Offence', id)
+  const offence = id ? await DcOffence.findByPk(id, { transaction }) : null
+  if (id && !offence) throw notFoundError('Offence', id)
+  const organizationId = offence ? offence.organization_id ?? null : chooseOrganization(input.organization_id)
+  // an offence only uses the categories of its own organization (or shared ones)
+  const categories = await DcOffenceCategory.findAll({ where: { id: input.category_ids }, attributes: ['id', 'organization_id'], transaction })
+  if (categories.length !== new Set(input.category_ids).size || categories.some((c) => c.organization_id && organizationId && Number(c.organization_id) !== Number(organizationId))) {
+    throw badRequestError('Choose categories of the same organization as the offence')
+  }
+  if (!offence) return DcOffence.create({ ...data, organization_id: organizationId, is_active: 1, created_by: actorId }, { transaction })
   return offence.update({ ...data, updated_by: actorId }, { transaction })
 }
 
@@ -194,13 +201,13 @@ export const offenceDeleteUseCase = async (id: number, actorId: number, transact
   return { id }
 }
 
-export const categorySaveUseCase = async (id: number | null, input: { name: string }, actorId: number, transaction: Transaction) => {
+export const categorySaveUseCase = async (id: number | null, input: { name: string; organization_id?: number | null }, actorId: number, transaction: Transaction) => {
   const duplicate = await DcOffenceCategory.findOne({
     where: { [Op.and]: [sameName(input.name), { is_active: 1 }, ...(id ? [{ id: { [Op.ne]: id } }] : [])] },
     transaction,
   })
   if (duplicate) throw badRequestError('This category already exists')
-  if (!id) return DcOffenceCategory.create({ name: input.name.trim(), is_active: 1, created_by: actorId }, { transaction })
+  if (!id) return DcOffenceCategory.create({ name: input.name.trim(), organization_id: chooseOrganization(input.organization_id), is_active: 1, created_by: actorId }, { transaction })
   const category = await DcOffenceCategory.findByPk(id, { transaction })
   if (!category) throw notFoundError('Category', id)
   return category.update({ name: input.name.trim(), updated_by: actorId }, { transaction })
@@ -221,7 +228,7 @@ export const sanctionTypeListUseCase = () => DcSanctionType.findAll({ where: { i
 
 export const sanctionTypeSaveUseCase = async (
   id: number | null,
-  input: { name: string; description?: string | null; affected_modules: string[] },
+  input: { name: string; description?: string | null; affected_modules: string[]; organization_id?: number | null },
   actorId: number,
   transaction: Transaction,
 ) => {
@@ -231,7 +238,7 @@ export const sanctionTypeSaveUseCase = async (
   })
   if (duplicate) throw badRequestError('This sanction type already exists')
   const data = { name: input.name.trim(), description: input.description?.trim() || null, affected_modules: input.affected_modules }
-  if (!id) return DcSanctionType.create({ ...data, is_active: 1, created_by: actorId }, { transaction })
+  if (!id) return DcSanctionType.create({ ...data, organization_id: chooseOrganization(input.organization_id), is_active: 1, created_by: actorId }, { transaction })
   const type = await DcSanctionType.findByPk(id, { transaction })
   if (!type) throw notFoundError('Sanction type', id)
   return type.update({ ...data, updated_by: actorId }, { transaction })
@@ -261,15 +268,17 @@ export const templateGetUseCase = async (id: number) => {
 
 export const templateSaveUseCase = async (
   id: number | null,
-  input: { letter_type?: 'query' | 'sanction'; name: string; content?: string; respond_hours?: number | null },
+  input: { letter_type?: 'query' | 'sanction'; name: string; content?: string; respond_hours?: number | null; organization_id?: number | null },
   actorId: number,
   transaction: Transaction,
 ) => {
   if (!id) {
     if (!input.letter_type) throw badRequestError('Choose the letter type')
-    const count = await DcLetterTemplate.count({ transaction })
+    // the code counts every template of every organization, not only the ones this admin can see
+    const count = Number(await DcLetterTemplate.count({ transaction, orgScopeOff: true } as never))
     return DcLetterTemplate.create(
       {
+        organization_id: chooseOrganization(input.organization_id),
         letter_type: input.letter_type,
         code: `${input.letter_type === 'query' ? 'DQT' : 'DST'}${String(count + 1).padStart(5, '0')}`,
         name: input.name.trim(),

@@ -7,6 +7,7 @@ import { badRequestError, conflictError, notFoundError } from './employeeCommon'
 import { forbiddenError } from './leaveCommon'
 import { ensureBeforeDeadline, ensureWeightFits, loadOpenCycle, loadRules, on } from './performanceRules'
 import { ensureSelfCreate } from './performanceUseCase'
+import { employeeOrganizationId, reachesOrganization } from './performanceOrganization'
 
 /*
  * Company and Department objectives. HR sets them up like the other objectives (scope "company" with owner
@@ -31,11 +32,12 @@ const sharedRows = async (scope: 'company' | 'department', transaction?: Transac
 export const mySharedObjectivesUseCase = async (employeeId: number) => {
   const [rules, employee] = await Promise.all([loadRules(), Employee.findByPk(employeeId, { attributes: ['id', 'emp_department_id'] })])
   const departmentId = employee?.emp_department_id ?? null
+  const organization = await employeeOrganizationId(employeeId)
   const department = departmentId ? await Department.findByPk(departmentId, { attributes: ['id', 'name'] }) : null
   const [company, dept] = await Promise.all([on(rules, 'ss_company') ? sharedRows('company') : [], on(rules, 'ss_department') && departmentId ? sharedRows('department') : []])
   return {
-    company: company.map((r) => view(r)),
-    department: dept.filter((r) => text(r.data?.owner) === String(departmentId)).map((r) => view(r, department?.name)),
+    company: company.filter((r) => reachesOrganization(r.organization_id, organization)).map((r) => view(r)),
+    department: dept.filter((r) => text(r.data?.owner) === String(departmentId) && reachesOrganization(r.organization_id, organization)).map((r) => view(r, department?.name)),
     department_name: department?.name ?? null,
     can_copy_company: on(rules, 'du_emp_comp'),
     can_copy_department: on(rules, 'du_emp_dept'),
@@ -57,6 +59,7 @@ export const mySharedObjectiveCopyUseCase = async (sourceId: number, cycleId: nu
     const employee = await Employee.findByPk(employeeId, { attributes: ['id', 'emp_department_id'], transaction })
     if (!employee?.emp_department_id || text(source.data?.owner) !== String(employee.emp_department_id)) throw notFoundError('Objective', sourceId)
   }
+  if (!reachesOrganization(source.organization_id, await employeeOrganizationId(employeeId, transaction))) throw notFoundError('Objective', sourceId)
   ensureSelfCreate(rules)
   const { data: cycle } = await loadOpenCycle(cycleId, transaction, employeeId)
   ensureBeforeDeadline(cycle)
@@ -78,7 +81,8 @@ export const mySharedObjectiveCopyUseCase = async (sourceId: number, cycleId: nu
 export const objectiveDuplicateUseCase = async (id: number, toScope: 'employee' | 'department', toOwner: string, actorId: number, transaction: Transaction) => {
   const source = await PfObjective.findByPk(id, { transaction })
   const from = text(source?.data?.scope)
-  if (!source || (from !== 'company' && from !== 'department')) throw badRequestError('Only company and department objectives can be copied here')
+  if (!source) throw notFoundError('Objective', id)
+  if (from !== 'company' && from !== 'department') throw badRequestError('Only company and department objectives can be copied here')
   const key = `du_admin_${from === 'company' ? 'comp' : 'dept'}_${toScope === 'employee' ? 'emp' : 'dept'}`
   const rules = await loadRules(transaction)
   if (!on(rules, key)) throw forbiddenError('Copying is switched off', `Admins can't copy ${from} objectives to ${toScope === 'employee' ? 'an employee' : 'another department'}. Change this in Performance settings.`)
@@ -97,7 +101,7 @@ export const objectiveDuplicateUseCase = async (id: number, toScope: 'employee' 
   }
   const d = (source.data ?? {}) as TBody
   const row = await PfObjective.create(
-    { cycle_id: source.cycle_id, employee_id: employeeId, status: 'active', data: { ...d, scope: toScope, owner: String(toOwner), owner_label: label, copied_from: id }, created_by: actorId } as never,
+    { cycle_id: source.cycle_id, employee_id: employeeId, organization_id: toScope === 'employee' ? null : source.organization_id, status: 'active', data: { ...d, scope: toScope, owner: String(toOwner), owner_label: label, copied_from: id }, created_by: actorId } as never,
     { transaction }
   )
   return { id: String(row.id), scope: toScope, owner: String(toOwner), owner_label: label }

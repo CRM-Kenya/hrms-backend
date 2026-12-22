@@ -1,3 +1,4 @@
+import { chooseOrganization } from '@/infrastructure/orm/sqlize/orgScope'
 import { Op, Transaction } from 'sequelize'
 import { searchSortAndPaginate } from '@/application/utils/common/searchSortAndPaginate'
 import { SearchParams, TModelsArray, TModuleIncludedWithNested, TSort, TWhereClause } from '@/domain/types/globalTypes'
@@ -234,7 +235,7 @@ export const leavePolicyCreateUseCase = async (input: PostApiV1HrmsLeavePolicies
   await validateReferences(data, repo, transaction)
   const leaveTypeId = await resolveLeaveType(data, repo, transaction)
   const policy = await repo.create(
-    { ...data.header, code: await repo.nextCode(transaction), created_by: input.created_by },
+    { ...data.header, organization_id: chooseOrganization(input.organization_id), code: await repo.nextCode(transaction), created_by: input.created_by },
     transaction,
   )
   await savePolicySteps(policy.id, data, leaveTypeId, input.created_by, repo, transaction)

@@ -10,6 +10,10 @@ export class PfCycle extends CommonModel {
   @Column({ type: DataType.INTEGER, allowNull: true })
   employee_id: number | null
 
+  /** the organization the record belongs to; empty = shared by every organization (records made before organizations were added) */
+  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
+  organization_id: number | null
+
   @Column({ type: DataType.STRING(30), allowNull: true })
   status: string | null
 

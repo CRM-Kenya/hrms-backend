@@ -16,6 +16,7 @@ import { ApprovalWorkflow } from '@/infrastructure/orm/sqlize/models/ApprovalWor
 import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
 import { Survey } from '@/infrastructure/orm/sqlize/models/Survey'
 import { loadTargets, loadTargetsOfMany, removeTargets, saveTargets, TRecipients } from './exitTargets'
+import { chooseOrganization } from '@/infrastructure/orm/sqlize/orgScope'
 import { badRequestError, notFoundError } from './employeeCommon'
 
 const ACTIVITY_OWNER = 'exit_activities'
@@ -101,17 +102,19 @@ export const exitReasonListUseCase = async (query: TPaging, transaction: Transac
     transaction,
   })
 
-export const exitReasonSaveUseCase = async (id: number | null, input: { name: string }, actorId: number, transaction: Transaction) => {
+export const exitReasonSaveUseCase = async (id: number | null, input: { name: string; organization_id?: number | null }, actorId: number, transaction: Transaction) => {
   const name = input.name.trim()
-  const existing = await MExitReason.findOne({ where: { [Op.and]: [sameName(name), ...(id ? [{ id: { [Op.ne]: id } }] : [])] }, transaction })
+  const reason = id ? await MExitReason.findByPk(id, { transaction }) : null
+  if (id && !reason) throw notFoundError('Exit reason', id)
+  // a name only clashes inside its organization
+  const organizationId = reason ? reason.organization_id ?? null : chooseOrganization(input.organization_id)
+  const existing = await MExitReason.findOne({ where: { [Op.and]: [sameName(name), { organization_id: organizationId }, ...(id ? [{ id: { [Op.ne]: id } }] : [])] }, transaction })
   if (existing?.is_active) throw badRequestError('This exit reason already exists')
   if (!id) {
     if (existing) return existing.update({ name, is_active: 1, updated_by: actorId }, { transaction })
-    return MExitReason.create({ name, is_system: 1, is_active: 1, created_by: actorId }, { transaction })
+    return MExitReason.create({ name, organization_id: organizationId, is_system: 1, is_active: 1, created_by: actorId }, { transaction })
   }
-  const reason = await MExitReason.findByPk(id, { transaction })
-  if (!reason) throw notFoundError('Exit reason', id)
-  return reason.update({ name, updated_by: actorId }, { transaction })
+  return reason!.update({ name, updated_by: actorId }, { transaction })
 }
 
 export const exitReasonDeleteUseCase = async (ids: number[], actorId: number, transaction: Transaction) => {
@@ -119,17 +122,18 @@ export const exitReasonDeleteUseCase = async (ids: number[], actorId: number, tr
   return { deleted }
 }
 
-export const exitReasonBulkUseCase = async (input: { names: string[] }, actorId: number, transaction: Transaction) => {
+export const exitReasonBulkUseCase = async (input: { names: string[]; organization_id?: number | null }, actorId: number, transaction: Transaction) => {
+  const organizationId = chooseOrganization(input.organization_id)
   let created = 0
   const skipped: string[] = []
   for (const name of [...new Set(input.names.map((n) => n.trim()).filter(Boolean))]) {
-    const existing = await MExitReason.findOne({ where: sameName(name), transaction })
+    const existing = await MExitReason.findOne({ where: { [Op.and]: [sameName(name), { organization_id: organizationId }] }, transaction })
     if (existing?.is_active) {
       skipped.push(name)
       continue
     }
     if (existing) await existing.update({ is_active: 1, updated_by: actorId }, { transaction })
-    else await MExitReason.create({ name, is_system: 1, is_active: 1, created_by: actorId }, { transaction })
+    else await MExitReason.create({ name, organization_id: organizationId, is_system: 1, is_active: 1, created_by: actorId }, { transaction })
     created += 1
   }
   return { created, skipped }

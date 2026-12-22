@@ -381,6 +381,7 @@ import type {
   PutApiV1HrmsEmployeeContractsEmployeeEmployeeIdEmploymentStartBody,
   PutApiV1HrmsEmployeeContractsEmployeeEmployeeIdSupervisorsBody,
   PutApiV1HrmsEmployeeContractsIdBody,
+  PutApiV1HrmsEmployeeContractsRequestsSettingsBody,
   PutApiV1HrmsEmployeeDocumentTypesIdBody,
   PutApiV1HrmsEmployeeGroupsIdBody,
   PutApiV1HrmsEmployeesEmployeeIdAddressesIdBody,
@@ -2676,6 +2677,35 @@ export const postApiV1HrmsEmployeeContractsRequests = <
 }
 
 /**
+ * The approval workflow new contract update / extension requests start (`approval_workflow_id`, null = HR decides directly). Access: HRMS admins only.
+ * @summary Approval workflow of contract requests
+ */
+export const getApiV1HrmsEmployeeContractsRequestsSettings = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/employee-contracts/requests/settings`, options)
+}
+
+/**
+ * Needs an active workflow, or null to let HR decide directly. With a workflow, the decision route approves or declines the current step and the change is applied when the last step approves.
+ * @summary Set the approval workflow of contract requests
+ */
+export const putApiV1HrmsEmployeeContractsRequestsSettings = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  putApiV1HrmsEmployeeContractsRequestsSettingsBody: PutApiV1HrmsEmployeeContractsRequestsSettingsBody,
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.put(
+    `/api/v1/hrms/employee-contracts/requests/settings`,
+    putApiV1HrmsEmployeeContractsRequestsSettingsBody,
+    options,
+  )
+}
+
+/**
  * The request with the employee's current end date and supervisor next to the proposed ones.
  * @summary A contract request
  */
@@ -2724,7 +2754,7 @@ export const putApiV1HrmsEmployeeContractsRequestsIdCancel = <
 }
 
 /**
- * Every folder with its documents (`url` is the S3 key; the frontend prefixes the file server). All signed-in employees see the same list.
+ * Every folder with its documents (`url` is the S3 key; the frontend prefixes the file server). An employee gets the folders of their own organization, an HRMS admin those of the organizations assigned to them, and everyone the shared ones (`organization_id` empty).
  * @summary Company document folders
  */
 export const getApiV1HrmsCompanyDocumentsFolders = <
@@ -2736,7 +2766,7 @@ export const getApiV1HrmsCompanyDocumentsFolders = <
 }
 
 /**
- * HRMS admins only. A folder name must be unique.
+ * HRMS admins only. A folder name must be unique within its organization.
  * @summary Add a folder
  */
 export const postApiV1HrmsCompanyDocumentsFolders = <
@@ -6812,6 +6842,18 @@ export const postApiV1HrmsPerformanceObjectivesIdDuplicate = <
 }
 
 /**
+ * An HRMS admin gets the organizations assigned in System Control > HRMS admins; an employee gets their own organization. A new appraisal cycle (organization_id) and a company objective (owner = organization id) or department objective (organization_id) belong to one of them. Without organization_id the admin's only organization is used (400 when several are assigned, 403 for one that is not).
+ * @summary Organizations the signed-in person can pick for Performance records
+ */
+export const getApiV1HrmsPerformanceMyOrganizations = <
+  TData = AxiosResponse<SuccessResponse>,
+>(
+  options?: AxiosRequestConfig,
+): Promise<TData> => {
+  return axios.get(`/api/v1/hrms/performance/my/organizations`, options)
+}
+
+/**
  * rows: every employee with active objectives or a sent appraisal (status not_sent, submitted, review, returned, completed), the stage, weighted self and manager ratings, final score, rating tag, potential, rerouted_to and days_waiting. summary: totals, completion rate, average score, counts by status, by rating tag and by department.
  * @summary Appraisal report and analytics of a cycle (HR)
  */
@@ -7854,6 +7896,12 @@ export const postApiV1HrmsEmployeeDocumentTypes = <
 ): Promise<TData> => {
   const formData = new FormData()
   formData.append('name', postApiV1HrmsEmployeeDocumentTypesBody.name)
+  if (postApiV1HrmsEmployeeDocumentTypesBody.organization_id !== undefined) {
+    formData.append(
+      'organization_id',
+      postApiV1HrmsEmployeeDocumentTypesBody.organization_id.toString(),
+    )
+  }
   if (postApiV1HrmsEmployeeDocumentTypesBody.code !== undefined) {
     formData.append('code', postApiV1HrmsEmployeeDocumentTypesBody.code)
   }
@@ -11383,6 +11431,10 @@ export type GetApiV1HrmsEmployeeContractsRequestsResult =
   AxiosResponse<SuccessResponse>
 export type PostApiV1HrmsEmployeeContractsRequestsResult =
   AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsEmployeeContractsRequestsSettingsResult =
+  AxiosResponse<SuccessResponse>
+export type PutApiV1HrmsEmployeeContractsRequestsSettingsResult =
+  AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsEmployeeContractsRequestsIdResult =
   AxiosResponse<SuccessResponse>
 export type PostApiV1HrmsEmployeeContractsRequestsIdDecisionResult =
@@ -11835,6 +11887,8 @@ export type GetApiV1HrmsPerformanceMySharedObjectivesResult =
 export type PostApiV1HrmsPerformanceMySharedObjectivesIdCopyResult =
   AxiosResponse<SuccessResponse>
 export type PostApiV1HrmsPerformanceObjectivesIdDuplicateResult =
+  AxiosResponse<SuccessResponse>
+export type GetApiV1HrmsPerformanceMyOrganizationsResult =
   AxiosResponse<SuccessResponse>
 export type GetApiV1HrmsPerformanceReportsAppraisalsResult =
   AxiosResponse<SuccessResponse>
