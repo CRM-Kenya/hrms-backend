@@ -1,9 +1,7 @@
 import { Op, Transaction } from 'sequelize'
 import dayjs from 'dayjs'
-import { ExitActivity } from '@/infrastructure/orm/sqlize/models/ExitActivity'
-import { ExitActivityExitMode } from '@/infrastructure/orm/sqlize/models/ExitActivityExitMode'
+import { mySqlExitActivityGeneratorDataRepository as exitActivityGeneratorData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlExitActivityGeneratorDataRepository'
 import { ExitRequest } from '@/infrastructure/orm/sqlize/models/ExitRequest'
-import { ExitRequestActivity } from '@/infrastructure/orm/sqlize/models/ExitRequestActivity'
 import { loadTargetsOfMany, TRecipients } from './exitTargets'
 import { resolveExitRecipients } from './exitRecipients'
 
@@ -15,10 +13,10 @@ export const ACTIVITY_OWNER = 'exit_activities'
  * an activity with nobody resolved is still created, unassigned, so HR can see it. Safe to call twice.
  */
 export const generateExitActivities = async (request: ExitRequest, actorId: number, transaction: Transaction) => {
-  if (await ExitRequestActivity.count({ where: { exit_request_id: request.id }, transaction })) return 0
-  const links = await ExitActivityExitMode.findAll({ where: { exit_mode_id: request.exit_mode_id }, transaction })
+  if (await exitActivityGeneratorData.exitRequestActivity.count({ where: { exit_request_id: request.id }, transaction })) return 0
+  const links = await exitActivityGeneratorData.exitActivityExitMode.findAll({ where: { exit_mode_id: request.exit_mode_id }, transaction })
   if (!links.length) return 0
-  const activities = await ExitActivity.findAll({
+  const activities = await exitActivityGeneratorData.exitActivity.findAll({
     where: { id: { [Op.in]: links.map((l) => l.exit_activity_id) }, is_active: 1 },
     order: [['id', 'ASC']],
     transaction,
@@ -51,6 +49,6 @@ export const generateExitActivities = async (request: ExitRequest, actorId: numb
     const due_date = dayjs(request.last_working_day).subtract(offset, 'day').format('YYYY-MM-DD')
     rows.push({ exit_request_id: request.id, exit_activity_id: activity.id, assignee_id, due_date, status: 'not_started', created_by: actorId })
   }
-  await ExitRequestActivity.bulkCreate(rows, { transaction })
+  await exitActivityGeneratorData.exitRequestActivity.bulkCreate(rows, { transaction })
   return rows.length
 }

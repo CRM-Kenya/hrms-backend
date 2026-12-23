@@ -2,6 +2,9 @@ import { NextFunction, Request, Response } from 'express'
 import { ParamsDictionary } from 'express-serve-static-core'
 import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlCommonRepository'
 import {
+  GetApiV1HrmsLeaveMyPlansParams,
+  GetApiV1HrmsLeavePlansHistoryParams,
+  GetApiV1LeavePlansParams,
   PostApiV1LeavePlansBody,
   PutApiV1LeavePlansIdBody,
 } from '@/domain/types/models/api.schemas'
@@ -100,7 +103,7 @@ export const leavePlanEditController = async (
 }
 
 export const leavePlanListController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1LeavePlansParams>,
   res: Response<LeavePlan[]>,
   next: NextFunction,
 ) => {
@@ -118,16 +121,16 @@ export const leavePlanListController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) => {
         return await leaveListUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           mySqlLeavePlanRepository,
           start_date as string,
           end_date as string,
           transaction,
-          emp_id ? parseInt(emp_id as string) : undefined,
-          approver_id ? parseInt(approver_id as string) : undefined
+          emp_id ? Number(emp_id) : undefined,
+          approver_id ? Number(approver_id) : undefined
         )
       },
     )
@@ -191,7 +194,7 @@ export const getLeavePlanCountsController = async (
 
 /* ------------------------------ B107 HRMS leave plans ------------------------------ */
 
-export const myLeavePlanController = (req: Request, res: Response, next: NextFunction) =>
+export const myLeavePlanController = (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsLeaveMyPlansParams>, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (transaction) =>
     myLeavePlanUseCase(
       Number(req.user?.employee_id),
@@ -222,7 +225,7 @@ export const declineLeavePlanController = (req: Request<ParamsDictionary, null, 
     declineLeavePlanUseCase(Number(req.params.id), { actorId: Number(req.user?.employee_id), comment: req.body.comment }, leavePlanDeps, transaction),
   )
 
-export const leavePlanHistoryController = (req: Request, res: Response, next: NextFunction) =>
+export const leavePlanHistoryController = (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsLeavePlansHistoryParams>, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (transaction) =>
     leavePlanHistoryUseCase(
       {

@@ -21,6 +21,16 @@ import { MBanks } from '../../sqlize/models/MBanks'
 import { payrollEmployeeJoinDateWhereClause } from '@/application/utils/common/payrollEmployeeWhere'
 
 export const MySqlEmpPayRollRepository: MySqlEmpPayRollRepoPort<Transaction> = {
+  createMany: async (
+    inputs: (PostApiV1EmpPayrollBodyDeductionsItem & { created_by?: number })[],
+    transaction: Transaction,
+  ) => {
+    // one insert for the whole payroll instead of one round trip per employee
+    await EmpPayRoll.bulkCreate(
+      inputs.map((input) => ({ ...input })),
+      { transaction },
+    )
+  },
   create: async (
     input: PostApiV1EmpPayrollBodyDeductionsItem & { created_by?: number },
     transaction: Transaction,

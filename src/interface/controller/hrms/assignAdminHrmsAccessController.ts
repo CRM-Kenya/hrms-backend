@@ -1,3 +1,4 @@
+import { ParsedQs } from 'qs'
 import { NextFunction, Request, Response } from 'express'
 import { Transaction } from 'sequelize'
 import { ParamsDictionary } from 'express-serve-static-core'
@@ -24,6 +25,9 @@ import { logger } from '@/infrastructure/helpers/logger'
 import { MySqlAssignAdminHrmsAccessRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlAssignAdminHrmsAccessRepository'
 import { MySqlHrmsRoleRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlHrmsRoleRepository'
 import {
+  GetApiV1HrmsAdminAccessAdminsParams,
+  GetApiV1HrmsAdminAccessParams,
+  PostApiV1HrmsAdminAccessAdminsEmployeeIdCopyBody,
   PostApiV1HrmsAdminAccessBody,
   PutApiV1HrmsAdminAccessAdminsEmployeeIdBody,
   PutApiV1HrmsAdminAccessIdBody,
@@ -75,13 +79,13 @@ export const assignAdminHrmsAccessEditController = async (
   }
 }
 
-export const assignAdminHrmsAccessListController = async (req: Request, res: Response, next: NextFunction) => {
+export const assignAdminHrmsAccessListController = async (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsAdminAccessParams>, res: Response, next: NextFunction) => {
   const { page = 1, pageSize = 10, searchQuery, sortDirection, roles_id = '' } = req.query
   try {
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(async (transaction) => {
       return await assignAdminHrmsAccessListUseCase(
-        parseInt(page as string),
-        parseInt(pageSize as string),
+        Number(page),
+        Number(pageSize),
         searchQuery as string,
         sortDirection as string,
         roles_id as string,
@@ -141,7 +145,7 @@ const runAdminUseCase = async <R>(res: Response, next: NextFunction, run: (trans
   }
 }
 
-export const hrmsAdminListController = (req: Request, res: Response, next: NextFunction) =>
+export const hrmsAdminListController = (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsAdminAccessAdminsParams>, res: Response, next: NextFunction) =>
   runAdminUseCase(res, next, (transaction) =>
     hrmsAdminListUseCase(
       {
@@ -179,7 +183,7 @@ export const hrmsAdminDeleteController = (req: Request, res: Response, next: Nex
     hrmsAdminDeleteUseCase(Number(req.params.employee_id), MySqlAssignAdminHrmsAccessRepository, transaction),
   )
 
-export const hrmsAdminCopyController = (req: Request, res: Response, next: NextFunction) =>
+export const hrmsAdminCopyController = (req: Request<ParamsDictionary, unknown, PostApiV1HrmsAdminAccessAdminsEmployeeIdCopyBody, ParsedQs>, res: Response, next: NextFunction) =>
   runAdminUseCase(res, next, (transaction) =>
     hrmsAdminCopyUseCase(
       Number(req.params.employee_id),

@@ -9,6 +9,10 @@ import { EmpPayRoll } from '@/infrastructure/orm/sqlize/models/EmpPayRoll'
 import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
 
 export type MySqlEmpPayRollRepoPort<T> = {
+  createMany: (
+    inputs: (PostApiV1EmpPayrollBodyDeductionsItem & { created_by?: number })[],
+    transaction: T,
+  ) => Promise<void>
   create: (
     input: PostApiV1EmpPayrollBodyDeductionsItem & { created_by?: number },
     transaction: T,

@@ -1,9 +1,5 @@
 import { Op, Transaction } from 'sequelize'
-import { CpAssessment } from '@/infrastructure/orm/sqlize/models/CpAssessment'
-import { CpCategory } from '@/infrastructure/orm/sqlize/models/CpCategory'
-import { CpCompetency } from '@/infrastructure/orm/sqlize/models/CpCompetency'
-import { CpReviewRequest } from '@/infrastructure/orm/sqlize/models/CpReviewRequest'
-import { CpReviewRequestItem } from '@/infrastructure/orm/sqlize/models/CpReviewRequestItem'
+import { mySqlCompetencyMyDataRepository as competencyMyData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlCompetencyMyDataRepository'
 import { peopleByIds } from './disciplinaryShared'
 import { badRequestError, conflictError } from './employeeCommon'
 import { assessmentViews, latestScores } from './competencyAssessmentUseCase'
@@ -13,8 +9,8 @@ import { employeeRoleOf, getSettings, roleCompetenciesOf } from './competencySha
 
 /** Active competencies (in an active category) that can be requested for a review */
 const requestableOf = async () => {
-  const categories = await CpCategory.findAll({ where: { is_active: 1 }, attributes: ['id', 'title'] })
-  const competencies = categories.length ? await CpCompetency.findAll({ where: { is_active: 1, category_id: { [Op.in]: categories.map((c) => c.id) } }, order: [['name', 'ASC']] }) : []
+  const categories = await competencyMyData.cpCategory.findAll({ where: { is_active: 1 }, attributes: ['id', 'title'] })
+  const competencies = categories.length ? await competencyMyData.cpCompetency.findAll({ where: { is_active: 1, category_id: { [Op.in]: categories.map((c) => c.id) } }, order: [['name', 'ASC']] }) : []
   const category = new Map(categories.map((c) => [c.id, c.title]))
   return competencies.map((c) => ({ id: c.id, name: c.name, category: category.get(c.category_id) ?? '-', description: c.description ?? null }))
 }
@@ -25,17 +21,17 @@ export const myCompetencyUseCase = async (employeeId: number) => {
     getSettings(),
     roleCompetenciesOf(employee?.emp_department_id, employee?.job_role_id),
     latestScores([employeeId]),
-    CpReviewRequest.findAll({ where: { employee_id: employeeId }, order: [['id', 'DESC']], limit: 100 }),
-    CpAssessment.findAll({ where: { employee_id: employeeId, status: { [Op.in]: ['pending', 'completed'] } }, order: [['id', 'DESC']], limit: 100 }),
+    competencyMyData.cpReviewRequest.findAll({ where: { employee_id: employeeId }, order: [['id', 'DESC']], limit: 100 }),
+    competencyMyData.cpAssessment.findAll({ where: { employee_id: employeeId, status: { [Op.in]: ['pending', 'completed'] } }, order: [['id', 'DESC']], limit: 100 }),
     requestableOf(),
   ])
   const scoredIds = scores.map((s) => s.competency_id)
-  const requestItems = requests.length ? await CpReviewRequestItem.findAll({ where: { request_id: { [Op.in]: requests.map((r) => r.id) } } }) : []
+  const requestItems = requests.length ? await competencyMyData.cpReviewRequestItem.findAll({ where: { request_id: { [Op.in]: requests.map((r) => r.id) } } }) : []
   const extraIds = [...new Set([...requestItems.map((i) => i.competency_id), ...scoredIds])]
-  const extra = extraIds.length ? await CpCompetency.findAll({ where: { id: { [Op.in]: extraIds } } }) : []
+  const extra = extraIds.length ? await competencyMyData.cpCompetency.findAll({ where: { id: { [Op.in]: extraIds } } }) : []
   const categoryIds = [...new Set([...role.map((r) => r.competency.category_id), ...extra.map((c) => c.category_id)])]
   const [categories, people, views] = await Promise.all([
-    categoryIds.length ? CpCategory.findAll({ where: { id: { [Op.in]: categoryIds } }, attributes: ['id', 'title'] }) : [],
+    categoryIds.length ? competencyMyData.cpCategory.findAll({ where: { id: { [Op.in]: categoryIds } }, attributes: ['id', 'title'] }) : [],
     peopleByIds([...requests.map((r) => r.decided_by), ...scores.map((s) => s.rated_by)]),
     assessmentViews(assessments),
   ])
@@ -79,12 +75,12 @@ export const myCompetencyUseCase = async (employeeId: number) => {
 }
 
 export const myReviewRequestUseCase = async (input: { competency_ids: number[]; note?: string | null }, employeeId: number, transaction: Transaction) => {
-  if (await CpReviewRequest.count({ where: { employee_id: employeeId, status: 'pending' }, transaction })) throw conflictError('You already have a review request waiting for HR')
-  if (await CpAssessment.count({ where: { employee_id: employeeId, status: 'pending' }, transaction })) throw conflictError('You already have an assessment in progress')
+  if (await competencyMyData.cpReviewRequest.count({ where: { employee_id: employeeId, status: 'pending' }, transaction })) throw conflictError('You already have a review request waiting for HR')
+  if (await competencyMyData.cpAssessment.count({ where: { employee_id: employeeId, status: 'pending' }, transaction })) throw conflictError('You already have an assessment in progress')
   const allowed = new Set((await requestableOf()).map((c) => c.id))
   const ids = [...new Set(input.competency_ids)]
   if (!ids.length || ids.some((id) => !allowed.has(id))) throw badRequestError('Choose competencies that are open for review')
-  const request = await CpReviewRequest.create({ employee_id: employeeId, note: input.note?.trim() || null, status: 'pending', created_by: employeeId }, { transaction })
-  await CpReviewRequestItem.bulkCreate(ids.map((competency_id) => ({ request_id: request.id, competency_id, created_by: employeeId })), { transaction })
+  const request = await competencyMyData.cpReviewRequest.create({ employee_id: employeeId, note: input.note?.trim() || null, status: 'pending', created_by: employeeId }, { transaction })
+  await competencyMyData.cpReviewRequestItem.bulkCreate(ids.map((competency_id) => ({ request_id: request.id, competency_id, created_by: employeeId })), { transaction })
   return { id: request.id }
 }

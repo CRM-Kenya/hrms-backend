@@ -1,12 +1,7 @@
 import { Op, Transaction } from 'sequelize'
 import dayjs from 'dayjs'
-import { DcAppeal } from '@/infrastructure/orm/sqlize/models/DcAppeal'
-import { DcCase } from '@/infrastructure/orm/sqlize/models/DcCase'
-import { DcCaseEmployee } from '@/infrastructure/orm/sqlize/models/DcCaseEmployee'
-import { DcCaseNote } from '@/infrastructure/orm/sqlize/models/DcCaseNote'
-import { DcQuery } from '@/infrastructure/orm/sqlize/models/DcQuery'
-import { DcSanction } from '@/infrastructure/orm/sqlize/models/DcSanction'
-import { DcSanctionType } from '@/infrastructure/orm/sqlize/models/DcSanctionType'
+import { mySqlDisciplinaryMyDataRepository as disciplinaryMyData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlDisciplinaryMyDataRepository'
+import type { DcCase } from '@/infrastructure/orm/sqlize/models/DcCase'
 import { addLog, caseSaveUseCase, TAttachment, TCaseInput } from './disciplinaryRecordUseCase'
 import { getSetting } from './disciplinarySetupUseCase'
 import { badRequestError, notFoundError } from './employeeCommon'
@@ -15,22 +10,22 @@ import { badRequestError, notFoundError } from './employeeCommon'
 
 export const myRecordsUseCase = async (employeeId: number) => {
   const [links, queries, sanctions, appeals, types, permissions, appealPolicy] = await Promise.all([
-    DcCaseEmployee.findAll({ where: { employee_id: employeeId }, raw: true }),
-    DcQuery.findAll({ where: { employee_id: employeeId }, order: [['id', 'DESC']] }),
-    DcSanction.findAll({ where: { employee_id: employeeId }, order: [['id', 'DESC']], raw: true }),
-    DcAppeal.findAll({ where: { employee_id: employeeId }, order: [['id', 'DESC']] }),
-    DcSanctionType.findAll({ attributes: ['id', 'name'], raw: true }),
+    disciplinaryMyData.dcCaseEmployee.findAll({ where: { employee_id: employeeId }, raw: true }),
+    disciplinaryMyData.dcQuery.findAll({ where: { employee_id: employeeId }, order: [['id', 'DESC']] }),
+    disciplinaryMyData.dcSanction.findAll({ where: { employee_id: employeeId }, order: [['id', 'DESC']], raw: true }),
+    disciplinaryMyData.dcAppeal.findAll({ where: { employee_id: employeeId }, order: [['id', 'DESC']] }),
+    disciplinaryMyData.dcSanctionType.findAll({ attributes: ['id', 'name'], raw: true }),
     getSetting('policy_permissions'),
     getSetting('policy_appeal'),
   ])
   // an employee named in a grievance or whistle must not see it: only once it is a disciplinary case.
   // The reporter always sees their own report
-  const cases = await DcCase.findAll({
+  const cases = await disciplinaryMyData.dcCase.findAll({
     where: { [Op.or]: [{ id: { [Op.in]: links.map((l) => l.case_id) }, case_type: 'case' }, { reported_by: employeeId }] },
     order: [['id', 'DESC']],
   })
   const comments = permissions.show_comments
-    ? await DcCaseNote.findAll({
+    ? await disciplinaryMyData.dcCaseNote.findAll({
         where: { case_id: { [Op.in]: cases.map((c) => c.id) }, kind: 'comment', audience: 'everyone' },
         order: [['id', 'ASC']],
       })
@@ -96,7 +91,7 @@ export const myConcernUseCase = async (
   )
 
 export const myWithdrawUseCase = async (id: number, employeeId: number, transaction: Transaction) => {
-  const record = await DcCase.findOne({ where: { id, reported_by: employeeId, case_type: 'grievance' }, transaction })
+  const record = await disciplinaryMyData.dcCase.findOne({ where: { id, reported_by: employeeId, case_type: 'grievance' }, transaction })
   if (!record) throw notFoundError('Grievance', id)
   if (record.status !== 'open') throw badRequestError('Only an open grievance can be withdrawn')
   await record.update({ status: 'closed', closed_at: new Date(), updated_by: employeeId }, { transaction })
@@ -110,7 +105,7 @@ export const myQueryRespondUseCase = async (
   employeeId: number,
   transaction: Transaction,
 ) => {
-  const query = await DcQuery.findOne({ where: { id, employee_id: employeeId }, transaction })
+  const query = await disciplinaryMyData.dcQuery.findOne({ where: { id, employee_id: employeeId }, transaction })
   if (!query) throw notFoundError('Query', id)
   if (query.status !== 'sent') throw badRequestError('This query is no longer waiting for a response')
   await query.update(
@@ -132,13 +127,13 @@ export const myAppealUseCase = async (
   employeeId: number,
   transaction: Transaction,
 ) => {
-  const sanction = await DcSanction.findOne({ where: { id: input.sanction_id, employee_id: employeeId }, transaction })
+  const sanction = await disciplinaryMyData.dcSanction.findOne({ where: { id: input.sanction_id, employee_id: employeeId }, transaction })
   if (!sanction) throw notFoundError('Sanction', input.sanction_id)
   const policy = await getSetting('policy_appeal', transaction)
   if (!policy.allow_appeals) throw badRequestError('Appeals are not open in your organisation')
   if (dayjs().diff(dayjs(sanction.created_at), 'day') > policy.window_days) throw badRequestError('The time to appeal has passed')
-  if (await DcAppeal.count({ where: { sanction_id: sanction.id }, transaction })) throw badRequestError('You have already appealed this')
-  await DcAppeal.create(
+  if (await disciplinaryMyData.dcAppeal.count({ where: { sanction_id: sanction.id }, transaction })) throw badRequestError('You have already appealed this')
+  await disciplinaryMyData.dcAppeal.create(
     {
       sanction_id: sanction.id,
       employee_id: employeeId,

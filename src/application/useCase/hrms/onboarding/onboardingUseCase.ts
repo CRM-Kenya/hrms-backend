@@ -1,22 +1,10 @@
 import { Op, Sequelize, Transaction } from 'sequelize'
 import dayjs from 'dayjs'
 import { chooseOrganization } from '@/infrastructure/orm/sqlize/orgScope'
-import { OnboardingApplicant } from '@/infrastructure/orm/sqlize/models/OnboardingApplicant'
-import { OnboardingBatch } from '@/infrastructure/orm/sqlize/models/OnboardingBatch'
-import { OnboardingBatchApplicant } from '@/infrastructure/orm/sqlize/models/OnboardingBatchApplicant'
-import { OnboardingTemplate } from '@/infrastructure/orm/sqlize/models/OnboardingTemplate'
-import { HrPolicy } from '@/infrastructure/orm/sqlize/models/HrPolicy'
-import { HrConfirmationPolicyDetail } from '@/infrastructure/orm/sqlize/models/HrConfirmationPolicyDetail'
-import { EmployeeConfirmation } from '@/infrastructure/orm/sqlize/models/EmployeeConfirmation'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
-import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
-import { Department } from '@/infrastructure/orm/sqlize/models/Department'
-import { MJobRoles } from '@/infrastructure/orm/sqlize/models/MJobRoles'
-import { MOffices } from '@/infrastructure/orm/sqlize/models/MOffices'
-import { MCountries } from '@/infrastructure/orm/sqlize/models/MCountries'
-import { MState } from '@/infrastructure/orm/sqlize/models/MState'
-import { MCity } from '@/infrastructure/orm/sqlize/models/MCity'
-import { Organization } from '@/infrastructure/orm/sqlize/models/Organization'
+import type { OnboardingApplicant } from '@/infrastructure/orm/sqlize/models/OnboardingApplicant'
+import type { OnboardingBatch } from '@/infrastructure/orm/sqlize/models/OnboardingBatch'
+import { mySqlOnboardingDataRepository as onboardingData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlOnboardingDataRepository'
+import type { OnboardingTemplate } from '@/infrastructure/orm/sqlize/models/OnboardingTemplate'
 import { TBulkUploadColumn, TBulkUploadFile, TBulkUploadRow } from '@/application/services/bulkUpload/bulkUploadTypes'
 import { BulkUploadRowError, buildBulkUploadTemplateCsv, bulkCell, parseBulkUploadFile, processBulkUpload } from '@/application/services/bulkUpload/bulkUploadService'
 import { badRequestError, conflictError, notFoundError } from '../employeeCommon'
@@ -93,23 +81,23 @@ const APPLICANT_FIELDS = [
 ] as const
 
 // no nested includes: two employee joins with the same nested aliases clash in one query
-const employeeRefInclude = (as: string) => ({ model: Employee, as, attributes: EMPLOYEE_REF_ATTRIBUTES })
+const employeeRefInclude = (as: string) => ({ model: onboardingData.employee, as, attributes: EMPLOYEE_REF_ATTRIBUTES })
 
 const applicantIncludes = () => [
-  { model: MCountries, as: 'country', attributes: ['id', 'name'] },
-  { model: MState, as: 'state', attributes: ['id', 'name'] },
-  { model: MCity, as: 'city', attributes: ['id', 'name'] },
-  { model: MOffices, as: 'office', attributes: ['id', 'name'] },
-  { model: MJobRoles, as: 'job_role', attributes: ['id', 'name'] },
-  { model: Department, as: 'department', attributes: ['id', 'name'] },
-  { model: Designation, as: 'designation', attributes: ['id', 'name'] },
+  { model: onboardingData.mCountries, as: 'country', attributes: ['id', 'name'] },
+  { model: onboardingData.mState, as: 'state', attributes: ['id', 'name'] },
+  { model: onboardingData.mCity, as: 'city', attributes: ['id', 'name'] },
+  { model: onboardingData.mOffices, as: 'office', attributes: ['id', 'name'] },
+  { model: onboardingData.mJobRoles, as: 'job_role', attributes: ['id', 'name'] },
+  { model: onboardingData.department, as: 'department', attributes: ['id', 'name'] },
+  { model: onboardingData.designation, as: 'designation', attributes: ['id', 'name'] },
   employeeRefInclude('reporting_line'),
   employeeRefInclude('buddy_employee'),
   {
-    model: OnboardingBatchApplicant,
+    model: onboardingData.onboardingBatchApplicant,
     as: 'onboarding_batch_applicants',
     attributes: ['id', 'batch_id', 'status'],
-    include: [{ model: OnboardingBatch, as: 'batch', attributes: ['id', 'title'] }],
+    include: [{ model: onboardingData.onboardingBatch, as: 'batch', attributes: ['id', 'title'] }],
   },
 ]
 
@@ -146,7 +134,7 @@ const applicantOut = (a: OnboardingApplicant) => {
 }
 
 const batchApplicantsTable = () => {
-  const table = OnboardingBatchApplicant.getTableName() as string | { tableName: string; schema?: string }
+  const table = onboardingData.onboardingBatchApplicant.getTableName() as string | { tableName: string; schema?: string }
   return typeof table === 'string' ? `\`${table}\`` : `${table.schema ? `\`${table.schema}\`.` : ''}\`${table.tableName}\``
 }
 
@@ -162,7 +150,7 @@ export const applicantListUseCase = async (
   if (query.batch_id) and.push(Sequelize.literal(`\`OnboardingApplicant\`.\`id\` IN (SELECT applicant_id FROM ${batchApplicantsTable()} WHERE batch_id = ${Number(query.batch_id)})`))
   if (query.unbatched) and.push(Sequelize.literal(`\`OnboardingApplicant\`.\`id\` NOT IN (SELECT applicant_id FROM ${batchApplicantsTable()})`))
   if (and.length) where[Op.and] = and
-  const { rows, count } = await OnboardingApplicant.findAndCountAll({
+  const { rows, count } = await onboardingData.onboardingApplicant.findAndCountAll({
     where,
     include: applicantIncludes(),
     order: [['id', 'DESC']],
@@ -174,7 +162,7 @@ export const applicantListUseCase = async (
 }
 
 const findApplicant = async (id: number, transaction: Transaction) => {
-  const applicant = await OnboardingApplicant.findOne({ where: { id, is_active: 1 }, include: applicantIncludes(), transaction })
+  const applicant = await onboardingData.onboardingApplicant.findOne({ where: { id, is_active: 1 }, include: applicantIncludes(), transaction })
   if (!applicant) throw notFoundError('Applicant', id)
   return applicant
 }
@@ -183,10 +171,10 @@ export const applicantGetUseCase = async (id: number, transaction: Transaction) 
 
 export const applicantStatsUseCase = async (transaction: Transaction) => {
   const count = (where: Record<string, unknown>, batchStatus?: 'ongoing' | 'completed' | 'any') =>
-    OnboardingApplicant.count({
+    onboardingData.onboardingApplicant.count({
       where: { is_active: 1, ...where },
       ...(batchStatus
-        ? { include: [{ model: OnboardingBatchApplicant, as: 'onboarding_batch_applicants', required: true, attributes: [], ...(batchStatus !== 'any' ? { where: { status: batchStatus } } : {}) }], distinct: true, col: 'id' }
+        ? { include: [{ model: onboardingData.onboardingBatchApplicant, as: 'onboarding_batch_applicants', required: true, attributes: [], ...(batchStatus !== 'any' ? { where: { status: batchStatus } } : {}) }], distinct: true, col: 'id' }
         : {}),
       transaction,
     })
@@ -201,7 +189,7 @@ export const applicantStatsUseCase = async (transaction: Transaction) => {
 }
 
 const ensureEmailFree = async (email: string, transaction: Transaction, excludeId?: number) => {
-  const other = await OnboardingApplicant.findOne({
+  const other = await onboardingData.onboardingApplicant.findOne({
     where: { email, is_active: 1, ...(excludeId ? { id: { [Op.ne]: excludeId } } : {}) },
     attributes: ['id'],
     transaction,
@@ -223,7 +211,7 @@ const applicantValues = (input: Partial<TApplicantInput>) => {
 export const applicantCreateUseCase = async (input: TApplicantInput, actorId: number, transaction: Transaction, source: 'manual' | 'bulk' = 'manual') => {
   const values = applicantValues(input)
   await ensureEmailFree(String(values.email), transaction)
-  const applicant = await OnboardingApplicant.create(
+  const applicant = await onboardingData.onboardingApplicant.create(
     {
       ...values,
       organization_id: chooseOrganization(input.organization_id),
@@ -252,7 +240,7 @@ export const applicantUpdateUseCase = async (id: number, input: TApplicantInput,
 export const applicantDeleteUseCase = async (id: number, actorId: number, transaction: Transaction) => {
   const applicant = await findApplicant(id, transaction)
   if (applicant.employee_id) throw conflictError('This applicant is already an employee')
-  await OnboardingBatchApplicant.destroy({ where: { applicant_id: id }, transaction })
+  await onboardingData.onboardingBatchApplicant.destroy({ where: { applicant_id: id }, transaction })
   await applicant.update({ is_active: 0, updated_by: actorId }, { transaction })
   return { id }
 }
@@ -268,7 +256,7 @@ export const applicantOfferStatusUseCase = async (id: number, offerStatus: TOffe
 export const applicantBuddyUseCase = async (id: number, buddyId: number | null, actorId: number, transaction: Transaction) => {
   const applicant = await findApplicant(id, transaction)
   if (buddyId) {
-    const buddy = await Employee.findOne({ where: { id: buddyId, is_active: 1 }, attributes: ['id'], transaction })
+    const buddy = await onboardingData.employee.findOne({ where: { id: buddyId, is_active: 1 }, attributes: ['id'], transaction })
     if (!buddy) throw badRequestError('Choose an active employee as the buddy')
   }
   await applicant.update({ buddy_employee_id: buddyId, updated_by: actorId }, { transaction })
@@ -291,11 +279,11 @@ export const applicantConvertUseCase = async (
   if (applicant.offer_status !== 'accepted') throw badRequestError('Only an applicant who accepted the offer can become an employee')
   const code = input.code.trim()
   if (!code) throw badRequestError('Enter the Staff ID')
-  const taken = await Employee.findOne({ where: { code }, attributes: ['id'], transaction, orgScopeOff: true } as never)
+  const taken = await onboardingData.employee.findOne({ where: { code }, attributes: ['id'], transaction, orgScopeOff: true } as never)
   if (taken) throw conflictError('This Staff ID is already used by another employee')
   const organizationId = applicant.organization_id ?? chooseOrganization(null)
   const joinDate = input.join_date || applicant.resumption_date || today()
-  const employee = await Employee.create(
+  const employee = await onboardingData.employee.create(
     {
       code,
       employee_name: fullNameOf(applicant).slice(0, 50),
@@ -326,10 +314,10 @@ export const applicantConvertUseCase = async (
   let confirmationId: number | null = null
   const membership = applicant.onboarding_batch_applicants?.[0]
   if (membership) {
-    const batch = await OnboardingBatch.findByPk(membership.batch_id, { transaction })
-    const detail = batch ? await HrConfirmationPolicyDetail.findOne({ where: { policy_id: batch.confirmation_policy_id }, transaction }) : null
+    const batch = await onboardingData.onboardingBatch.findByPk(membership.batch_id, { transaction })
+    const detail = batch ? await onboardingData.hrConfirmationPolicyDetail.findOne({ where: { policy_id: batch.confirmation_policy_id }, transaction }) : null
     if (batch && detail) {
-      const confirmation = await EmployeeConfirmation.create(
+      const confirmation = await onboardingData.employeeConfirmation.create(
         {
           employee_id: employee.id,
           policy_id: batch.confirmation_policy_id,
@@ -343,7 +331,7 @@ export const applicantConvertUseCase = async (
       )
       confirmationId = confirmation.id
     }
-    await OnboardingBatchApplicant.update({ status: 'completed' }, { where: { id: membership.id }, transaction })
+    await onboardingData.onboardingBatchApplicant.update({ status: 'completed' }, { where: { id: membership.id }, transaction })
   }
   return { id, employee_id: employee.id, confirmation_id: confirmationId }
 }
@@ -390,14 +378,14 @@ const nameMap = async <M extends { id: number; name: string }>(rows: Promise<M[]
 export const applicantBulkUploadUseCase = async (file: TBulkUploadFile | undefined, dryRun: boolean, actorId: number, transaction: Transaction) => {
   const rows = await parseBulkUploadFile(file, APPLICANT_COLUMNS as unknown as TBulkUploadColumn<TApplicantKey>[])
   const [departments, jobRoles, designations, offices, organizations] = await Promise.all([
-    nameMap(Department.findAll({ attributes: ['id', 'name'], transaction })),
-    nameMap(MJobRoles.findAll({ attributes: ['id', 'name'], transaction })),
-    nameMap(Designation.findAll({ attributes: ['id', 'name'], transaction })),
-    nameMap(MOffices.findAll({ attributes: ['id', 'name'], where: { is_active: 1 }, transaction })),
-    nameMap(Organization.findAll({ attributes: ['id', 'name'], transaction })),
+    nameMap(onboardingData.department.findAll({ attributes: ['id', 'name'], transaction })),
+    nameMap(onboardingData.mJobRoles.findAll({ attributes: ['id', 'name'], transaction })),
+    nameMap(onboardingData.designation.findAll({ attributes: ['id', 'name'], transaction })),
+    nameMap(onboardingData.mOffices.findAll({ attributes: ['id', 'name'], where: { is_active: 1 }, transaction })),
+    nameMap(onboardingData.organization.findAll({ attributes: ['id', 'name'], transaction })),
   ])
   const codes = [...new Set(rows.map((r) => bulkCell.text(r.values.reporting_line, header('reporting_line'))).filter((v): v is string => Boolean(v)))]
-  const managers = codes.length ? await Employee.findAll({ where: { code: { [Op.in]: codes }, is_active: 1 }, attributes: ['id', 'code'], transaction, orgScopeOff: true } as never) : []
+  const managers = codes.length ? await onboardingData.employee.findAll({ where: { code: { [Op.in]: codes }, is_active: 1 }, attributes: ['id', 'code'], transaction, orgScopeOff: true } as never) : []
   const managerByCode = new Map(managers.map((m) => [norm(m.code ?? ''), m.id]))
   const emails = new Map<string, number[]>()
   rows.forEach((r) => {
@@ -405,7 +393,7 @@ export const applicantBulkUploadUseCase = async (file: TBulkUploadFile | undefin
     if (email) emails.set(email, [...(emails.get(email) ?? []), r.rowNumber])
   })
   const existing = new Set(
-    (await OnboardingApplicant.findAll({ where: { email: { [Op.in]: [...emails.keys()] }, is_active: 1 }, attributes: ['email'], transaction })).map((a) => a.email.toLowerCase()),
+    (await onboardingData.onboardingApplicant.findAll({ where: { email: { [Op.in]: [...emails.keys()] }, is_active: 1 }, attributes: ['email'], transaction })).map((a) => a.email.toLowerCase()),
   )
 
   const lookup = <V>(map: Map<string, V>, row: TBulkUploadRow<TApplicantKey>, key: TApplicantKey, label: string) => {
@@ -470,7 +458,36 @@ export const applicantBulkUploadUseCase = async (file: TBulkUploadFile | undefin
 
 /* ------------------------------ onboarding templates ------------------------------ */
 
-const onboardingTemplateOut = (t: OnboardingTemplate) => ({
+export type TTemplateActivityInput = { activity_name: string; description?: string | null; duration_days?: number | null }
+
+type TTemplateActivityRow = { id: number; template_id: number; activity_name: string; description: string | null; duration_days: number | null; sequence_no: number }
+
+const templateActivityOut = (a: TTemplateActivityRow) => ({
+  id: a.id,
+  activity_name: a.activity_name,
+  description: a.description,
+  duration_days: a.duration_days,
+  sequence_no: a.sequence_no,
+})
+
+/** the induction pack (activities in order) of the given templates, grouped by template */
+const templateActivitiesOf = async (templateIds: number[], transaction: Transaction) => {
+  const grouped = new Map<number, ReturnType<typeof templateActivityOut>[]>()
+  if (!templateIds.length) return grouped
+  const rows = await onboardingData.onboardingTemplateActivity.findAll({
+    where: { template_id: { [Op.in]: templateIds }, is_active: 1 },
+    order: [['template_id', 'ASC'], ['sequence_no', 'ASC'], ['id', 'ASC']],
+    transaction,
+  })
+  for (const row of rows) {
+    const list = grouped.get(row.template_id) ?? []
+    list.push(templateActivityOut(row))
+    grouped.set(row.template_id, list)
+  }
+  return grouped
+}
+
+const onboardingTemplateOut = (t: OnboardingTemplate, activities: ReturnType<typeof templateActivityOut>[] = []) => ({
   id: t.id,
   organization_id: t.organization_id ?? null,
   name: t.name,
@@ -479,20 +496,25 @@ const onboardingTemplateOut = (t: OnboardingTemplate) => ({
   activity_duration_days: t.activity_duration_days,
   is_active: t.is_active,
   created_at: t.get('created_at'),
+  activities,
 })
 
 export const onboardingTemplateListUseCase = async (query: TPaging, transaction: Transaction) => {
-  const { rows, count } = await OnboardingTemplate.findAndCountAll({
+  const { rows, count } = await onboardingData.onboardingTemplate.findAndCountAll({
     where: { is_active: { [Op.in]: [0, 1] }, ...(query.search ? { name: { [Op.like]: `%${query.search}%` } } : {}) },
     order: [['id', 'DESC']],
     ...pageOf(query),
     transaction,
   })
-  return { count, rows: rows.map(onboardingTemplateOut) }
+  const activities = await templateActivitiesOf(rows.map((r) => r.id), transaction)
+  return { count, rows: rows.map((r) => onboardingTemplateOut(r, activities.get(r.id) ?? [])) }
 }
 
-export const onboardingTemplateActiveUseCase = async (transaction: Transaction) =>
-  (await OnboardingTemplate.findAll({ where: { is_active: 1 }, order: [['name', 'ASC']], transaction })).map(onboardingTemplateOut)
+export const onboardingTemplateActiveUseCase = async (transaction: Transaction) => {
+  const rows = await onboardingData.onboardingTemplate.findAll({ where: { is_active: 1 }, order: [['name', 'ASC']], transaction })
+  const activities = await templateActivitiesOf(rows.map((r) => r.id), transaction)
+  return rows.map((r) => onboardingTemplateOut(r, activities.get(r.id) ?? []))
+}
 
 export type TOnboardingTemplateInput = {
   organization_id?: number | null
@@ -501,10 +523,12 @@ export type TOnboardingTemplateInput = {
   days_to_full_account?: number | null
   activity_duration_days?: number | null
   is_active?: number
+  /** the induction pack: the whole list replaces the saved one (omit to keep it) */
+  activities?: TTemplateActivityInput[]
 }
 
 const findOnboardingTemplate = async (id: number, transaction: Transaction) => {
-  const row = await OnboardingTemplate.findOne({ where: { id, is_active: { [Op.in]: [0, 1] } }, transaction })
+  const row = await onboardingData.onboardingTemplate.findOne({ where: { id, is_active: { [Op.in]: [0, 1] } }, transaction })
   if (!row) throw notFoundError('Onboarding template', id)
   return row
 }
@@ -517,20 +541,34 @@ export const onboardingTemplateSaveUseCase = async (id: number | null, input: TO
     activity_duration_days: input.activity_duration_days ?? null,
     is_active: input.is_active ?? 1,
   }
-  const same = await OnboardingTemplate.findOne({ where: { name: values.name, is_active: { [Op.in]: [0, 1] }, ...(id ? { id: { [Op.ne]: id } } : {}) }, attributes: ['id'], transaction })
+  const same = await onboardingData.onboardingTemplate.findOne({ where: { name: values.name, is_active: { [Op.in]: [0, 1] }, ...(id ? { id: { [Op.ne]: id } } : {}) }, attributes: ['id'], transaction })
   if (same) throw conflictError('An onboarding template with this name already exists')
+  let row: OnboardingTemplate
   if (id) {
-    const row = await findOnboardingTemplate(id, transaction)
+    row = await findOnboardingTemplate(id, transaction)
     await row.update({ ...values, updated_by: actorId }, { transaction })
-    return onboardingTemplateOut(row)
+  } else {
+    row = await onboardingData.onboardingTemplate.create({ ...values, organization_id: chooseOrganization(input.organization_id), created_by: actorId } as never, { transaction })
   }
-  const row = await OnboardingTemplate.create({ ...values, organization_id: chooseOrganization(input.organization_id), created_by: actorId } as never, { transaction })
-  return onboardingTemplateOut(row)
+  if (input.activities) {
+    await onboardingData.onboardingTemplateActivity.destroy({ where: { template_id: row.id }, transaction })
+    const activities = input.activities
+      .map((a) => ({ activity_name: a.activity_name.trim(), description: a.description?.trim() || null, duration_days: a.duration_days ?? null }))
+      .filter((a) => a.activity_name)
+    if (activities.length) {
+      await onboardingData.onboardingTemplateActivity.bulkCreate(
+        activities.map((a, i) => ({ ...a, template_id: row.id, sequence_no: i + 1, is_active: 1, created_by: actorId })) as never,
+        { transaction },
+      )
+    }
+  }
+  const saved = await templateActivitiesOf([row.id], transaction)
+  return onboardingTemplateOut(row, saved.get(row.id) ?? [])
 }
 
 export const onboardingTemplateDeleteUseCase = async (id: number, actorId: number, transaction: Transaction) => {
   const row = await findOnboardingTemplate(id, transaction)
-  const used = await OnboardingBatch.count({ where: { onboarding_template_id: id, is_active: 1 }, transaction })
+  const used = await onboardingData.onboardingBatch.count({ where: { onboarding_template_id: id, is_active: 1 }, transaction })
   if (used) throw conflictError('Onboarding batches use this template: change them first')
   await row.update({ is_active: 2, updated_by: actorId } as never, { transaction })
   return { id }
@@ -549,8 +587,8 @@ const batchStatusOf = (start: string, end: string): TBatchStatus => {
 }
 
 const batchIncludes = () => [
-  { model: HrPolicy, as: 'confirmation_policy', attributes: ['id', 'title'] },
-  { model: OnboardingTemplate, as: 'onboarding_template', attributes: ['id', 'name'] },
+  { model: onboardingData.hrPolicy, as: 'confirmation_policy', attributes: ['id', 'title'] },
+  { model: onboardingData.onboardingTemplate, as: 'onboarding_template', attributes: ['id', 'name'] },
 ]
 
 const batchOut = (b: OnboardingBatch, applicants?: OnboardingApplicant[]) => ({
@@ -579,7 +617,7 @@ const statusWhere = (status?: string) => {
 }
 
 export const batchListUseCase = async (query: TPaging & { status?: string }, transaction: Transaction) => {
-  const { rows, count } = await OnboardingBatch.findAndCountAll({
+  const { rows, count } = await onboardingData.onboardingBatch.findAndCountAll({
     where: { is_active: 1, ...statusWhere(query.status), ...(query.search ? { title: { [Op.like]: `%${query.search}%` } } : {}) },
     attributes: { include: [[Sequelize.literal(`(SELECT COUNT(*) FROM ${batchApplicantsTable()} ba WHERE ba.batch_id = \`OnboardingBatch\`.\`id\`)`), 'applicants_count']] },
     include: batchIncludes(),
@@ -592,19 +630,19 @@ export const batchListUseCase = async (query: TPaging & { status?: string }, tra
 }
 
 const findBatch = async (id: number, transaction: Transaction) => {
-  const batch = await OnboardingBatch.findOne({ where: { id, is_active: 1 }, include: batchIncludes(), transaction })
+  const batch = await onboardingData.onboardingBatch.findOne({ where: { id, is_active: 1 }, include: batchIncludes(), transaction })
   if (!batch) throw notFoundError('Onboarding batch', id)
   return batch
 }
 
 const batchApplicants = async (batchId: number, transaction: Transaction) => {
-  const links = await OnboardingBatchApplicant.findAll({ where: { batch_id: batchId }, attributes: ['applicant_id'], transaction })
+  const links = await onboardingData.onboardingBatchApplicant.findAll({ where: { batch_id: batchId }, attributes: ['applicant_id'], transaction })
   if (!links.length) return []
-  return OnboardingApplicant.findAll({
+  return onboardingData.onboardingApplicant.findAll({
     where: { id: { [Op.in]: links.map((l) => l.applicant_id) }, is_active: 1 },
     include: [
-      { model: Designation, as: 'designation', attributes: ['id', 'name'] },
-      { model: MJobRoles, as: 'job_role', attributes: ['id', 'name'] },
+      { model: onboardingData.designation, as: 'designation', attributes: ['id', 'name'] },
+      { model: onboardingData.mJobRoles, as: 'job_role', attributes: ['id', 'name'] },
     ],
     order: [['first_name', 'ASC']],
     transaction,
@@ -628,9 +666,9 @@ export type TBatchInput = {
 
 export const batchSaveUseCase = async (id: number | null, input: TBatchInput, actorId: number, transaction: Transaction) => {
   if (input.end_date < input.start_date) throw badRequestError('The end date must be on or after the start date')
-  const policy = await HrPolicy.findOne({ where: { id: input.confirmation_policy_id, policy_type: 'confirmation', is_active: 1 }, attributes: ['id'], transaction })
+  const policy = await onboardingData.hrPolicy.findOne({ where: { id: input.confirmation_policy_id, policy_type: 'confirmation', is_active: 1 }, attributes: ['id'], transaction })
   if (!policy) throw badRequestError('Choose an active confirmation policy')
-  const template = await OnboardingTemplate.findOne({ where: { id: input.onboarding_template_id, is_active: 1 }, attributes: ['id'], transaction })
+  const template = await onboardingData.onboardingTemplate.findOne({ where: { id: input.onboarding_template_id, is_active: 1 }, attributes: ['id'], transaction })
   if (!template) throw badRequestError('Choose an active onboarding template')
   const values = {
     title: input.title.trim(),
@@ -646,15 +684,15 @@ export const batchSaveUseCase = async (id: number | null, input: TBatchInput, ac
     await batch.update({ ...values, updated_by: actorId }, { transaction })
     return batchGetUseCase(id, transaction)
   }
-  const batch = await OnboardingBatch.create({ ...values, organization_id: chooseOrganization(input.organization_id), is_active: 1, created_by: actorId } as never, { transaction })
+  const batch = await onboardingData.onboardingBatch.create({ ...values, organization_id: chooseOrganization(input.organization_id), is_active: 1, created_by: actorId } as never, { transaction })
   return batchGetUseCase(batch.id, transaction)
 }
 
 export const batchDeleteUseCase = async (id: number, actorId: number, transaction: Transaction) => {
   const batch = await findBatch(id, transaction)
-  const converted = await EmployeeConfirmation.count({ where: { batch_id: id }, transaction })
+  const converted = await onboardingData.employeeConfirmation.count({ where: { batch_id: id }, transaction })
   if (converted) throw conflictError('Employees of this batch are already on probation: the batch cannot be removed')
-  await OnboardingBatchApplicant.destroy({ where: { batch_id: id }, transaction })
+  await onboardingData.onboardingBatchApplicant.destroy({ where: { batch_id: id }, transaction })
   await batch.update({ is_active: 0, updated_by: actorId }, { transaction })
   return { id }
 }
@@ -664,22 +702,22 @@ export const batchApplicantsSetUseCase = async (id: number, applicantIds: number
   const batch = await findBatch(id, transaction)
   const ids = [...new Set(applicantIds.map(Number))]
   if (ids.length) {
-    const found = await OnboardingApplicant.findAll({ where: { id: { [Op.in]: ids }, is_active: 1 }, attributes: ['id', 'first_name', 'last_name', 'organization_id'], transaction })
+    const found = await onboardingData.onboardingApplicant.findAll({ where: { id: { [Op.in]: ids }, is_active: 1 }, attributes: ['id', 'first_name', 'last_name', 'organization_id'], transaction })
     if (found.length !== ids.length) throw badRequestError('Some of the applicants were not found')
     const otherOrg = found.find((a) => batch.organization_id && a.organization_id && a.organization_id !== batch.organization_id)
     if (otherOrg) throw badRequestError(`${fullNameOf(otherOrg)} belongs to another organization than the batch`)
-    const elsewhere = await OnboardingBatchApplicant.findAll({ where: { applicant_id: { [Op.in]: ids }, batch_id: { [Op.ne]: id } }, attributes: ['applicant_id'], transaction })
+    const elsewhere = await onboardingData.onboardingBatchApplicant.findAll({ where: { applicant_id: { [Op.in]: ids }, batch_id: { [Op.ne]: id } }, attributes: ['applicant_id'], transaction })
     if (elsewhere.length) {
       const names = found.filter((a) => elsewhere.some((e) => e.applicant_id === a.id)).map(fullNameOf)
       throw conflictError(`Already in another batch: ${names.join(', ')}`)
     }
   }
-  const current = await OnboardingBatchApplicant.findAll({ where: { batch_id: id }, attributes: ['id', 'applicant_id'], transaction })
+  const current = await onboardingData.onboardingBatchApplicant.findAll({ where: { batch_id: id }, attributes: ['id', 'applicant_id'], transaction })
   const keep = new Set(ids)
   const removed = current.filter((c) => !keep.has(c.applicant_id)).map((c) => c.id)
-  if (removed.length) await OnboardingBatchApplicant.destroy({ where: { id: { [Op.in]: removed } }, transaction })
+  if (removed.length) await onboardingData.onboardingBatchApplicant.destroy({ where: { id: { [Op.in]: removed } }, transaction })
   const have = new Set(current.map((c) => c.applicant_id))
   const added = ids.filter((applicantId) => !have.has(applicantId))
-  if (added.length) await OnboardingBatchApplicant.bulkCreate(added.map((applicantId) => ({ batch_id: id, applicant_id: applicantId, status: 'ongoing', created_by: actorId })) as never[], { transaction })
+  if (added.length) await onboardingData.onboardingBatchApplicant.bulkCreate(added.map((applicantId) => ({ batch_id: id, applicant_id: applicantId, status: 'ongoing', created_by: actorId })) as never[], { transaction })
   return { id, applicant_ids: ids }
 }

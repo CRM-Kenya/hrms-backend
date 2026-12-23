@@ -1,3 +1,10 @@
+import { ParamsDictionary } from 'express-serve-static-core'
+import {
+  PostApiV1HrmsEmployeeContractsBulkExtendBody,
+  PostApiV1HrmsEmployeeContractsBulkExtendParams,
+  PostApiV1HrmsEmployeeContractsBulkUploadBody,
+  PostApiV1HrmsEmployeeContractsBulkUploadParams,
+} from '@/domain/types/models/api.schemas'
 import { NextFunction, Request, Response } from 'express'
 import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlCommonRepository'
 import { successResponse } from '@/infrastructure/helpers/response'
@@ -10,7 +17,7 @@ import {
 } from '@/application/useCase/hrms/employeeContractUseCase'
 import { MySqlEmployeeContractRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlEmployeeContractRepository'
 
-export const employeeContractBulkUploadController = async (req: Request, res: Response, next: NextFunction) => {
+export const employeeContractBulkUploadController = async (req: Request<ParamsDictionary, unknown, PostApiV1HrmsEmployeeContractsBulkUploadBody, PostApiV1HrmsEmployeeContractsBulkUploadParams>, res: Response, next: NextFunction) => {
   const dryRun = ['1', 'true'].includes(String(req.query.dry_run ?? '').toLowerCase())
   try {
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(async (transaction) => {
@@ -38,7 +45,7 @@ export const employeeContractBulkTemplateController = async (_req: Request, res:
   }
 }
 
-export const employeeContractExtendController = async (req: Request, res: Response, next: NextFunction) => {
+export const employeeContractExtendController = async (req: Request<ParamsDictionary, unknown, PostApiV1HrmsEmployeeContractsBulkExtendBody, PostApiV1HrmsEmployeeContractsBulkExtendParams>, res: Response, next: NextFunction) => {
   const dryRun = ['1', 'true'].includes(String(req.query.dry_run ?? '').toLowerCase())
   try {
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(async (transaction) => {

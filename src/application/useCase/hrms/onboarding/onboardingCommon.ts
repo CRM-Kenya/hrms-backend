@@ -2,9 +2,8 @@ import { Op, Transaction, WhereOptions } from 'sequelize'
 import dayjs from 'dayjs'
 import { env } from '@/infrastructure/env/env'
 import { currentOrgScope } from '@/infrastructure/orm/sqlize/orgScope'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
-import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
-import { Department } from '@/infrastructure/orm/sqlize/models/Department'
+import type { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
+import { mySqlOnboardingCommonDataRepository as onboardingCommonData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlOnboardingCommonDataRepository'
 import { badRequestError } from '../employeeCommon'
 
 /** B205 Onboarding and Confirmation: helpers shared by applicants, letters and confirmations */
@@ -28,8 +27,8 @@ export const employeeOrganizationCondition = (): WhereOptions => {
   return ids ? { emp_doc_sponsor_id: { [Op.in]: ids.length ? ids : [0] } } : {}
 }
 
-export const designationInclude = { model: Designation, as: 'empDesignation', attributes: ['id', 'name'] }
-export const departmentInclude = { model: Department, as: 'empDepartment', attributes: ['id', 'name'] }
+export const designationInclude = { model: onboardingCommonData.designation, as: 'empDesignation', attributes: ['id', 'name'] }
+export const departmentInclude = { model: onboardingCommonData.department, as: 'empDepartment', attributes: ['id', 'name'] }
 export const EMPLOYEE_REF_ATTRIBUTES = ['id', 'code', 'employee_name', 'emp_designation_id', 'emp_department_id']
 
 export const employeeRef = (e?: Employee | null) =>
@@ -72,5 +71,5 @@ export const unique = (ids: (number | null | undefined)[]) => [...new Set(ids.fi
 
 export const findEmployees = (ids: number[], transaction: Transaction) =>
   ids.length
-    ? Employee.findAll({ where: { id: { [Op.in]: ids } }, attributes: EMPLOYEE_REF_ATTRIBUTES, include: [designationInclude, departmentInclude], transaction })
+    ? onboardingCommonData.employee.findAll({ where: { id: { [Op.in]: ids } }, attributes: EMPLOYEE_REF_ATTRIBUTES, include: [designationInclude, departmentInclude], transaction })
     : Promise.resolve([] as Employee[])

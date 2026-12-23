@@ -1,16 +1,10 @@
 import { Op, Transaction } from 'sequelize'
 import dayjs from 'dayjs'
 import { chooseOrganization, assertOrganizationInScope } from '@/infrastructure/orm/sqlize/orgScope'
-import { HrPolicy } from '@/infrastructure/orm/sqlize/models/HrPolicy'
-import { HrConfirmationPolicyDetail } from '@/infrastructure/orm/sqlize/models/HrConfirmationPolicyDetail'
-import { HrPolicyDesignation } from '@/infrastructure/orm/sqlize/models/HrPolicyDesignation'
-import { HrPolicyMetadata } from '@/infrastructure/orm/sqlize/models/HrPolicyMetadata'
-import { ApprovalWorkflow } from '@/infrastructure/orm/sqlize/models/ApprovalWorkflow'
-import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
-import { EmployeeConfirmation } from '@/infrastructure/orm/sqlize/models/EmployeeConfirmation'
-import { EmployeeConfirmationRequest } from '@/infrastructure/orm/sqlize/models/EmployeeConfirmationRequest'
-import { OnboardingBatch } from '@/infrastructure/orm/sqlize/models/OnboardingBatch'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
+import type { HrPolicy } from '@/infrastructure/orm/sqlize/models/HrPolicy'
+import { mySqlConfirmationDataRepository as confirmationData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlConfirmationDataRepository'
+import type { EmployeeConfirmation } from '@/infrastructure/orm/sqlize/models/EmployeeConfirmation'
+import type { EmployeeConfirmationRequest } from '@/infrastructure/orm/sqlize/models/EmployeeConfirmationRequest'
 import { MySqlApprovalRequestRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlApprovalRequestRepository'
 import { MySqlHrNotificationRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlHrNotificationRepository'
 import { approveStep, declineStep, describeApprovalStatus, startApproval } from '../approvalEngine'
@@ -57,10 +51,10 @@ export type TConfirmationPolicyInput = {
 }
 
 const policyIncludes = () => [
-  { model: HrConfirmationPolicyDetail, as: 'hr_confirmation_policy_details' },
-  { model: HrPolicyDesignation, as: 'hr_policy_designations', attributes: ['id', 'designation_id'] },
-  { model: HrPolicyMetadata, as: 'hr_policy_metadata', attributes: ['id', 'meta_key', 'meta_value'] },
-  { model: ApprovalWorkflow, as: 'approval_workflow', attributes: ['id', 'name'] },
+  { model: confirmationData.hrConfirmationPolicyDetail, as: 'hr_confirmation_policy_details' },
+  { model: confirmationData.hrPolicyDesignation, as: 'hr_policy_designations', attributes: ['id', 'designation_id'] },
+  { model: confirmationData.hrPolicyMetadata, as: 'hr_policy_metadata', attributes: ['id', 'meta_key', 'meta_value'] },
+  { model: confirmationData.approvalWorkflow, as: 'approval_workflow', attributes: ['id', 'name'] },
 ]
 
 const policyOut = (p: HrPolicy, designations: Map<number, string>) => {
@@ -90,12 +84,12 @@ const policyOut = (p: HrPolicy, designations: Map<number, string>) => {
 const designationNames = async (policies: HrPolicy[], transaction: Transaction) => {
   const ids = [...new Set(policies.flatMap((p) => (p.hr_policy_designations ?? []).map((d) => d.designation_id)))]
   if (!ids.length) return new Map<number, string>()
-  const rows = await Designation.findAll({ where: { id: { [Op.in]: ids } }, attributes: ['id', 'name'], transaction })
+  const rows = await confirmationData.designation.findAll({ where: { id: { [Op.in]: ids } }, attributes: ['id', 'name'], transaction })
   return new Map(rows.map((r) => [r.id, r.name]))
 }
 
 export const confirmationPolicyListUseCase = async (query: TPaging, transaction: Transaction) => {
-  const { rows, count } = await HrPolicy.findAndCountAll({
+  const { rows, count } = await confirmationData.hrPolicy.findAndCountAll({
     where: { policy_type: 'confirmation', is_active: { [Op.in]: [0, 1] }, ...(query.search ? { title: { [Op.like]: `%${query.search}%` } } : {}) },
     include: policyIncludes(),
     order: [['id', 'DESC']],
@@ -108,10 +102,10 @@ export const confirmationPolicyListUseCase = async (query: TPaging, transaction:
 }
 
 export const confirmationPolicyActiveUseCase = async (transaction: Transaction) =>
-  (await HrPolicy.findAll({ where: { policy_type: 'confirmation', is_active: 1 }, attributes: ['id', 'title'], order: [['title', 'ASC']], transaction })).map((p) => ({ id: p.id, title: p.title }))
+  (await confirmationData.hrPolicy.findAll({ where: { policy_type: 'confirmation', is_active: 1 }, attributes: ['id', 'title'], order: [['title', 'ASC']], transaction })).map((p) => ({ id: p.id, title: p.title }))
 
 const findPolicy = async (id: number, transaction: Transaction) => {
-  const policy = await HrPolicy.findOne({ where: { id, policy_type: 'confirmation', is_active: { [Op.in]: [0, 1] } }, include: policyIncludes(), transaction })
+  const policy = await confirmationData.hrPolicy.findOne({ where: { id, policy_type: 'confirmation', is_active: { [Op.in]: [0, 1] } }, include: policyIncludes(), transaction })
   if (!policy) throw notFoundError('Confirmation policy', id)
   return policy
 }
@@ -123,14 +117,14 @@ export const confirmationPolicyGetUseCase = async (id: number, transaction: Tran
 
 export const confirmationPolicySaveUseCase = async (id: number | null, input: TConfirmationPolicyInput, actorId: number, transaction: Transaction) => {
   const title = input.title.trim()
-  const same = await HrPolicy.findOne({
+  const same = await confirmationData.hrPolicy.findOne({
     where: { policy_type: 'confirmation', title, is_active: { [Op.in]: [0, 1] }, ...(id ? { id: { [Op.ne]: id } } : {}) },
     attributes: ['id'],
     transaction,
   })
   if (same) throw conflictError('A confirmation policy with this title already exists')
   if (input.approval_workflow_id) {
-    const workflow = await ApprovalWorkflow.findOne({ where: { id: input.approval_workflow_id, is_active: 1 }, attributes: ['id'], transaction })
+    const workflow = await confirmationData.approvalWorkflow.findOne({ where: { id: input.approval_workflow_id, is_active: 1 }, attributes: ['id'], transaction })
     if (!workflow) throw badRequestError('The approval workflow is not active')
   }
   if (input.attach_confirmation_letter) {
@@ -152,7 +146,7 @@ export const confirmationPolicySaveUseCase = async (id: number | null, input: TC
     await policy.update({ ...header, updated_by: actorId }, { transaction })
     policyId = policy.id
   } else {
-    const created = await HrPolicy.create({ ...header, organization_id: chooseOrganization(input.organization_id), policy_type: 'confirmation', created_by: actorId } as never, { transaction })
+    const created = await confirmationData.hrPolicy.create({ ...header, organization_id: chooseOrganization(input.organization_id), policy_type: 'confirmation', created_by: actorId } as never, { transaction })
     await created.update({ code: `CNF${String(created.id).padStart(4, '0')}` }, { transaction })
     policyId = created.id
   }
@@ -164,27 +158,27 @@ export const confirmationPolicySaveUseCase = async (id: number | null, input: TC
     appraise_employee: input.appraise_employee ? 1 : 0,
     reminder_enabled: input.reminder_enabled ? 1 : 0,
   }
-  const existing = await HrConfirmationPolicyDetail.findOne({ where: { policy_id: policyId }, transaction })
+  const existing = await confirmationData.hrConfirmationPolicyDetail.findOne({ where: { policy_id: policyId }, transaction })
   if (existing) await existing.update({ ...detail, updated_by: actorId }, { transaction })
-  else await HrConfirmationPolicyDetail.create({ ...detail, policy_id: policyId, created_by: actorId } as never, { transaction })
+  else await confirmationData.hrConfirmationPolicyDetail.create({ ...detail, policy_id: policyId, created_by: actorId } as never, { transaction })
 
-  await HrPolicyDesignation.destroy({ where: { policy_id: policyId }, transaction })
+  await confirmationData.hrPolicyDesignation.destroy({ where: { policy_id: policyId }, transaction })
   if (designationIds.length) {
-    await HrPolicyDesignation.bulkCreate(designationIds.map((designationId) => ({ policy_id: policyId, designation_id: designationId, created_by: actorId })) as never[], { transaction })
+    await confirmationData.hrPolicyDesignation.bulkCreate(designationIds.map((designationId) => ({ policy_id: policyId, designation_id: designationId, created_by: actorId })) as never[], { transaction })
   }
-  await HrPolicyMetadata.destroy({ where: { policy_id: policyId, meta_key: REMINDER_KEY }, transaction })
+  await confirmationData.hrPolicyMetadata.destroy({ where: { policy_id: policyId, meta_key: REMINDER_KEY }, transaction })
   const days = [...new Set((input.reminder_days ?? []).map(Number))].filter((n) => n > 0).sort((a, b) => b - a)
   if (input.reminder_enabled && days.length) {
-    await HrPolicyMetadata.create({ policy_id: policyId, meta_key: REMINDER_KEY, meta_value: days.join(','), created_by: actorId } as never, { transaction })
+    await confirmationData.hrPolicyMetadata.create({ policy_id: policyId, meta_key: REMINDER_KEY, meta_value: days.join(','), created_by: actorId } as never, { transaction })
   }
   return confirmationPolicyGetUseCase(policyId, transaction)
 }
 
 export const confirmationPolicyDeleteUseCase = async (id: number, actorId: number, transaction: Transaction) => {
   const policy = await findPolicy(id, transaction)
-  const used = await OnboardingBatch.count({ where: { confirmation_policy_id: id, is_active: 1 }, transaction })
+  const used = await confirmationData.onboardingBatch.count({ where: { confirmation_policy_id: id, is_active: 1 }, transaction })
   if (used) throw conflictError('Onboarding batches use this policy: change them first')
-  const open = await EmployeeConfirmation.count({ where: { policy_id: id, status: { [Op.in]: ['on_probation', 'pending_confirmation', 'extended'] } }, transaction })
+  const open = await confirmationData.employeeConfirmation.count({ where: { policy_id: id, status: { [Op.in]: ['on_probation', 'pending_confirmation', 'extended'] } }, transaction })
   if (open) throw conflictError('Employees on probation follow this policy: it cannot be removed')
   await policy.update({ is_active: REMOVED, updated_by: actorId }, { transaction })
   return { id }
@@ -211,7 +205,7 @@ const confirmationIncludes = (search?: string, organizationId?: number) => {
   const like = search ? { [Op.like]: `%${search}%` } : null
   return [
     {
-      model: Employee,
+      model: confirmationData.employee,
       as: 'employee',
       attributes: [...EMPLOYEE_REF_ATTRIBUTES, 'emp_doc_sponsor_id'],
       include: [designationInclude, departmentInclude],
@@ -222,8 +216,8 @@ const confirmationIncludes = (search?: string, organizationId?: number) => {
         ...(like ? { [Op.or]: [{ employee_name: like }, { code: like }] } : {}),
       },
     },
-    { model: HrPolicy, as: 'policy', attributes: ['id', 'title'] },
-    { model: OnboardingBatch, as: 'batch', attributes: ['id', 'title'] },
+    { model: confirmationData.hrPolicy, as: 'policy', attributes: ['id', 'title'] },
+    { model: confirmationData.onboardingBatch, as: 'batch', attributes: ['id', 'title'] },
   ]
 }
 
@@ -233,7 +227,7 @@ export const confirmationListUseCase = async (
 ) => {
   if (query.organization_id) assertOrganizationInScope(query.organization_id)
   const status = query.status ? { status: query.status } : query.scope === 'all' ? {} : { status: { [Op.in]: [...OPEN_STATUSES] } }
-  const { rows, count } = await EmployeeConfirmation.findAndCountAll({
+  const { rows, count } = await confirmationData.employeeConfirmation.findAndCountAll({
     where: status,
     include: confirmationIncludes(query.search, query.organization_id),
     order: [['due_date', 'ASC'], ['id', 'DESC']],
@@ -245,7 +239,7 @@ export const confirmationListUseCase = async (
 }
 
 const findConfirmation = async (id: number, transaction: Transaction) => {
-  const confirmation = await EmployeeConfirmation.findOne({ where: { id }, include: confirmationIncludes(), transaction })
+  const confirmation = await confirmationData.employeeConfirmation.findOne({ where: { id }, include: confirmationIncludes(), transaction })
   if (!confirmation) throw notFoundError('Confirmation', id)
   return confirmation
 }
@@ -261,7 +255,7 @@ export type TConfirmationRequestInput = {
 }
 
 const notify = async (eventKey: string, employeeId: number, entityId: number, actorId: number, replacements: Record<string, string | null | undefined>, transaction: Transaction) => {
-  const actor = await Employee.findByPk(actorId, { attributes: ['employee_name'], transaction })
+  const actor = await confirmationData.employee.findByPk(actorId, { attributes: ['employee_name'], transaction })
   await sendHrNotification(
     { eventKey, recipientIds: [employeeId], entityId, modulePath: '/hrms/confirmation/ongoing-probation', createdBy: actorId, replacements: { ...replacements, '#UserName': actor?.employee_name } },
     MySqlHrNotificationRepository,
@@ -275,8 +269,8 @@ const effect = async (request: EmployeeConfirmationRequest, actorId: number, tra
   if (request.request_type === 'confirmation') {
     const date = request.proposed_date || today()
     await confirmation.update({ status: 'confirmed', confirmed_date: date, updated_by: actorId }, { transaction })
-    await Employee.update({ employment_status: 'confirmed', confirmation_date: date, updated_by: actorId } as never, { where: { id: confirmation.employee_id }, transaction })
-    const detail = confirmation.policy_id ? await HrConfirmationPolicyDetail.findOne({ where: { policy_id: confirmation.policy_id }, transaction }) : null
+    await confirmationData.employee.update({ employment_status: 'confirmed', confirmation_date: date, updated_by: actorId } as never, { where: { id: confirmation.employee_id }, transaction })
+    const detail = confirmation.policy_id ? await confirmationData.hrConfirmationPolicyDetail.findOne({ where: { policy_id: confirmation.policy_id }, transaction }) : null
     if (detail?.attach_confirmation_letter && detail.letter_template_id) {
       await generateConfirmationLetter(confirmation.employee_id, detail.letter_template_id, confirmation, actorId, transaction)
     }
@@ -301,9 +295,9 @@ export const confirmationRequestCreateUseCase = async (input: TConfirmationReque
   const confirmation = await findConfirmation(input.confirmation_id, transaction)
   if (!(OPEN_STATUSES as readonly string[]).includes(confirmation.status)) throw badRequestError('This employee is not on probation')
   if (input.request_type === 'extension' && !input.extension_months && !input.proposed_date) throw badRequestError('Enter the extension in months')
-  const open = await EmployeeConfirmationRequest.findOne({ where: { confirmation_id: confirmation.id, status: 'pending' }, attributes: ['id'], transaction })
+  const open = await confirmationData.employeeConfirmationRequest.findOne({ where: { confirmation_id: confirmation.id, status: 'pending' }, attributes: ['id'], transaction })
   if (open) throw conflictError('A request for this probation is already waiting for a decision')
-  const request = await EmployeeConfirmationRequest.create(
+  const request = await confirmationData.employeeConfirmationRequest.create(
     {
       confirmation_id: confirmation.id,
       request_type: input.request_type,
@@ -317,7 +311,7 @@ export const confirmationRequestCreateUseCase = async (input: TConfirmationReque
     { transaction },
   )
   await confirmation.update({ status: 'pending_confirmation', updated_by: actorId }, { transaction })
-  const policy = confirmation.policy_id ? await HrPolicy.findByPk(confirmation.policy_id, { attributes: ['id', 'approval_workflow_id'], transaction }) : null
+  const policy = confirmation.policy_id ? await confirmationData.hrPolicy.findByPk(confirmation.policy_id, { attributes: ['id', 'approval_workflow_id'], transaction }) : null
   if (policy?.approval_workflow_id) {
     const outcome = await startApproval(
       { moduleCode: MODULE_CODE, entityType: REQUEST_ENTITY, entityId: request.id, workflowId: policy.approval_workflow_id, policyId: policy.id, requesterId: confirmation.employee_id, initiatedBy: actorId },
@@ -326,7 +320,7 @@ export const confirmationRequestCreateUseCase = async (input: TConfirmationReque
     )
     if (outcome.status === 'approved') await effect(request, actorId, transaction)
   }
-  return { id: request.id, status: (await EmployeeConfirmationRequest.findByPk(request.id, { transaction }))!.status }
+  return { id: request.id, status: (await confirmationData.employeeConfirmationRequest.findByPk(request.id, { transaction }))!.status }
 }
 
 export const confirmationRequestListUseCase = async (
@@ -334,15 +328,15 @@ export const confirmationRequestListUseCase = async (
   actorId: number,
   transaction: Transaction,
 ) => {
-  const { rows, count } = await EmployeeConfirmationRequest.findAndCountAll({
+  const { rows, count } = await confirmationData.employeeConfirmationRequest.findAndCountAll({
     where: { request_type: query.request_type, ...(query.status ? { status: query.status } : {}) },
-    include: [{ model: EmployeeConfirmation, as: 'confirmation', required: true, include: confirmationIncludes(query.search) }],
+    include: [{ model: confirmationData.employeeConfirmation, as: 'confirmation', required: true, include: confirmationIncludes(query.search) }],
     order: [['id', 'DESC']],
     distinct: true,
     ...pageOf(query),
     transaction,
   })
-  const requesters = await Employee.findAll({ where: { id: { [Op.in]: [...new Set(rows.map((r) => r.requested_by))] } }, attributes: ['id', 'employee_name'], transaction })
+  const requesters = await confirmationData.employee.findAll({ where: { id: { [Op.in]: [...new Set(rows.map((r) => r.requested_by))] } }, attributes: ['id', 'employee_name'], transaction })
   const requesterOf = new Map(requesters.map((e) => [e.id, { id: e.id, employee_name: e.employee_name }]))
   const approvals = await approvalRepo.getCurrentForEntities(REQUEST_ENTITY, rows.map((r) => r.id), transaction)
   const approvalOf = new Map(approvals.map((a) => [a.entity_id, a]))
@@ -378,7 +372,7 @@ export const confirmationRequestDecisionUseCase = async (
   actorId: number,
   transaction: Transaction,
 ) => {
-  const request = await EmployeeConfirmationRequest.findByPk(id, { transaction })
+  const request = await confirmationData.employeeConfirmationRequest.findByPk(id, { transaction })
   if (!request) throw notFoundError('Confirmation request', id)
   const confirmation = await findConfirmation(request.confirmation_id, transaction)
   if (request.status !== 'pending') throw badRequestError('Only a request waiting for a decision can be approved or declined')
@@ -395,7 +389,7 @@ export const confirmationRequestDecisionUseCase = async (
     await request.update({ remarks: [request.remarks, `Declined: ${input.comment.trim()}`].filter(Boolean).join('\n') }, { transaction })
     await decline(request, actorId, transaction)
   }
-  return { id, status: (await EmployeeConfirmationRequest.findByPk(id, { transaction }))!.status }
+  return { id, status: (await confirmationData.employeeConfirmationRequest.findByPk(id, { transaction }))!.status }
 }
 
 /* ------------------------------ confirmation bulk upload ------------------------------ */
@@ -423,7 +417,7 @@ export const confirmationBulkUploadUseCase = async (file: TBulkUploadFile | unde
   const rows = await parseBulkUploadFile(file, CONFIRMATION_COLUMNS as unknown as TBulkUploadColumn<TConfirmationKey>[])
   const codes = [...new Set(rows.map((r) => bulkCell.text(r.values.code, header('code'))).filter((v): v is string => Boolean(v)))]
   const employees = codes.length
-    ? await Employee.findAll({ where: { code: { [Op.in]: codes }, is_active: 1, ...employeeOrganizationCondition() }, attributes: ['id', 'code', 'employment_status'], transaction, orgScopeOff: true } as never)
+    ? await confirmationData.employee.findAll({ where: { code: { [Op.in]: codes }, is_active: 1, ...employeeOrganizationCondition() }, attributes: ['id', 'code', 'employment_status'], transaction, orgScopeOff: true } as never)
     : []
   const byCode = new Map(employees.map((e) => [normCode(e.code ?? ''), e]))
   const seen = new Map<string, number>()
@@ -444,10 +438,10 @@ export const confirmationBulkUploadUseCase = async (file: TBulkUploadFile | unde
       return { employeeId: employee.id, start, due }
     },
     persistRow: async ({ data }) => {
-      const open = await EmployeeConfirmation.findOne({ where: { employee_id: data.employeeId, status: { [Op.in]: [...OPEN_STATUSES] } }, transaction })
+      const open = await confirmationData.employeeConfirmation.findOne({ where: { employee_id: data.employeeId, status: { [Op.in]: [...OPEN_STATUSES] } }, transaction })
       if (open) await open.update({ policy_id: policyId, probation_start_date: data.start, due_date: data.due, updated_by: actorId }, { transaction })
       else {
-        await EmployeeConfirmation.create(
+        await confirmationData.employeeConfirmation.create(
           { employee_id: data.employeeId, policy_id: policyId, probation_start_date: data.start, due_date: data.due, status: 'on_probation', created_by: actorId } as never,
           { transaction },
         )
@@ -465,12 +459,12 @@ export const confirmationLettersBulkSendUseCase = async (
   assertOrganizationInScope(input.organization_id)
   await findLetterTemplate(input.letter_template_id, 'confirmation_letter', transaction)
   const ids = [...new Set(input.employee_ids.map(Number))]
-  const employees = await Employee.findAll({ where: { id: { [Op.in]: ids }, emp_doc_sponsor_id: input.organization_id }, attributes: ['id'], transaction })
+  const employees = await confirmationData.employee.findAll({ where: { id: { [Op.in]: ids }, emp_doc_sponsor_id: input.organization_id }, attributes: ['id'], transaction })
   if (employees.length !== ids.length) throw badRequestError('Some of the employees are not in the chosen organization')
   let sent = 0
   let waiting = 0
   for (const id of ids) {
-    const confirmation = await EmployeeConfirmation.findOne({ where: { employee_id: id, status: 'confirmed' }, order: [['id', 'DESC']], transaction })
+    const confirmation = await confirmationData.employeeConfirmation.findOne({ where: { employee_id: id, status: 'confirmed' }, order: [['id', 'DESC']], transaction })
     const letter = await generateConfirmationLetter(id, input.letter_template_id, confirmation, actorId, transaction)
     if (letter.status === 'approved') {
       await letterSendUseCase(letter.id, input.delivery_mode, actorId, transaction)

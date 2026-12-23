@@ -10,7 +10,8 @@ import { HttpError } from '@/infrastructure/configs/commonDomains/httpError'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
 import { mySqlSurveyQuestionCategoryRepoPort } from '@/application/port/mysql/hrms/mySqlSurveyQuestionCategoryRepoPort'
 import { mySqlSurveyQuestionRepoPort } from '@/application/port/mysql/hrms/mySqlSurveyQuestionRepoPort'
-import { MSurveyQuestionCategory } from '@/infrastructure/orm/sqlize/models/MSurveyQuestionCategory'
+import type { MSurveyQuestionCategory } from '@/infrastructure/orm/sqlize/models/MSurveyQuestionCategory'
+import { mySqlSurveyQuestionCategoryDataRepository as surveyQuestionCategoryData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlSurveyQuestionCategoryDataRepository'
 
 const ensureUniqueCategoryTitle = async (
   title: string,
@@ -109,7 +110,7 @@ export const surveyQuestionCategoryListUseCase = async (
     whereClause[Op.and].push({ is_active: Number(is_active) })
   }
 
-  const updatedList: string[] = Object.keys(MSurveyQuestionCategory.getAttributes()).filter(
+  const updatedList: string[] = Object.keys(surveyQuestionCategoryData.mSurveyQuestionCategory.getAttributes()).filter(
     (column: string) => !removedColumnsFromList.includes(column),
   )
 

@@ -4,7 +4,7 @@ import {
   PostApiV1EmpLoansBody,
   PostApiV1EmpLoansBodyWardrobeLoanItem,
 } from '@/domain/types/models/api.schemas'
-import { EmpLoans } from '@/infrastructure/orm/sqlize/models/EmpLoans'
+import { mySqlEmpLoanDataRepository as empLoanData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlEmpLoanDataRepository'
 import { MySqlEmpLoanRepoPort } from '@/application/port/mysql/mySqlEmpLoanRepoPort'
 import {
   SearchParams,
@@ -14,8 +14,6 @@ import {
 } from '@/domain/types/globalTypes'
 import { removedColumnsFromList } from '@/infrastructure/configs/constants/commonConstant'
 import { searchSortAndPaginate } from '@/application/utils/common/searchSortAndPaginate'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
-import { Organization } from '@/infrastructure/orm/sqlize/models/Organization'
 import { generateWhereClause } from 'test/utils/common'
 
 export const loansCreateUseCase = async (
@@ -103,7 +101,7 @@ export const loansListUseCase = async (
     multipleSort = JSON.parse(sortDirection)
   }
 
-  const updatedList: string[] = Object.keys(EmpLoans.getAttributes()).filter(
+  const updatedList: string[] = Object.keys(empLoanData.empLoans.getAttributes()).filter(
     (column: string) => !removedColumnsFromList.includes(column),
   )
   const models: TModelsArray[] = []
@@ -128,13 +126,13 @@ export const loansListUseCase = async (
     employeeCodeWhereClause,
   ].filter(Boolean)
   include.push({
-    model: Employee,
+    model: empLoanData.employee,
     attributes: ['id', 'employee_name', 'code', 'emp_doc_sponsor_id'],
     as: 'employee',
     required: !!(employeeWhereParts.length || organizationWhereClause),
     include: [
       {
-        model: Organization,
+        model: empLoanData.organization,
         as: 'empOrganization',
         attributes: ['id', 'name'],
         required: !!organizationWhereClause,
@@ -170,12 +168,12 @@ export const getSingleLoansUseCase = async (
 ) => {
   let include: TModuleIncludedWithNested<TModelsArray> = []
   include.push({
-    model: Employee,
+    model: empLoanData.employee,
     attributes: ['id', 'employee_name', 'code', 'emp_doc_sponsor_id'],
     as: 'employee',
     include: [
       {
-        model: Organization,
+        model: empLoanData.organization,
         as: 'empOrganization',
         attributes: ['id', 'name'],
         required: false,

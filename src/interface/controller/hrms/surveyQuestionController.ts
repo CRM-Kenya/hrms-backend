@@ -16,6 +16,8 @@ import { MySqlSurveyQuestionCategoryRepository } from '@/infrastructure/orm/repo
 import { MySqlSurveyQuestionAssignmentRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlSurveyQuestionAssignmentRepository'
 import { MySqlSurveyResponseRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlSurveyResponseRepository'
 import {
+  GetApiV1HrmsSurveyQuestionsActiveParams,
+  GetApiV1HrmsSurveyQuestionsParams,
   PostApiV1HrmsSurveyQuestionsBody,
   PutApiV1HrmsSurveyQuestionsIdBody,
 } from '@/domain/types/models/api.schemas'
@@ -67,13 +69,13 @@ export const surveyQuestionEditController = async (
   }
 }
 
-export const surveyQuestionListController = async (req: Request, res: Response, next: NextFunction) => {
+export const surveyQuestionListController = async (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsSurveyQuestionsParams>, res: Response, next: NextFunction) => {
   const { page = 1, pageSize = 10, searchQuery, sortDirection, is_active = '', category_id = '' } = req.query
   try {
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(async (transaction) => {
       return await surveyQuestionListUseCase(
-        parseInt(page as string),
-        parseInt(pageSize as string),
+        Number(page),
+        Number(pageSize),
         searchQuery as string,
         sortDirection as string,
         is_active as string,
@@ -88,7 +90,7 @@ export const surveyQuestionListController = async (req: Request, res: Response, 
   }
 }
 
-export const surveyQuestionActiveListController = async (req: Request, res: Response, next: NextFunction) => {
+export const surveyQuestionActiveListController = async (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsSurveyQuestionsActiveParams>, res: Response, next: NextFunction) => {
   const categoryId = req.query.category_id ? Number(req.query.category_id) : undefined
   try {
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(async (transaction) => {

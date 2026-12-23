@@ -178,6 +178,8 @@ import {
   promotionDecisionController,
   promotionEmployeeController,
   promotionGetController,
+  promotionLetterController,
+  promotionMyLetterController,
   promotionListController,
   promotionMastersController,
   promotionMineController,
@@ -395,8 +397,13 @@ import { hrmsLeaveRoute } from './hrmsLeaveRoute'
 import { hrmsExitRoute } from './hrmsExitRoute'
 import { onboardingRoute } from './onboardingRoute'
 import { inventoryRoute } from './inventoryRoute'
+import { loanRoute } from './loanRoute'
+import { myTrainingRoute, trainingRoute } from './trainingRoute'
+import { myLoanRoute } from './myLoanRoute'
+import { workspaceRoute } from './workspaceRoute'
+import { myWhistleblowingRoute, whistleblowingRoute } from './whistleblowingRoute'
 import * as ll from '../controller/hrms/lettersLookupController'
-import { departmentHodList, departmentHodSet, runApprovalReminders, runLeaveAccrualRollover, runLeaveNotifications } from '../controller/hrms/hrmsJobsController'
+import { departmentHodList, departmentHodSet, runApprovalReminders, runCelebrationNotifications, runLeaveAccrualRollover, runLeaveNotifications } from '../controller/hrms/hrmsJobsController'
 
 const routes = Router()
 
@@ -640,6 +647,7 @@ routes.post('/hris/redeployment/bulk-upload', hr, bulkUploadFile(), redeployment
 
 // Promotions & Salary Reviews (admin side; /mine is the employee's own list; the approval engine checks who may decide)
 routes.get('/promotions/mine', promotionMineController)
+routes.get('/promotions/mine/:id/letter', promotionMyLetterController)
 routes.get('/promotions/overview', hr, promotionOverviewController)
 routes.get('/promotions/masters', hr, promotionMastersController)
 routes.get('/promotions/settings', hr, promotionSettingsGetController)
@@ -650,6 +658,7 @@ routes.get('/promotions/employee/:employee_id', hr, promotionEmployeeController)
 routes.get('/promotions', hr, promotionListController)
 routes.post('/promotions', hr, validation(promotionCreateSchema), promotionCreateController)
 routes.get('/promotions/:id', hr, promotionGetController)
+routes.get('/promotions/:id/letter', hr, promotionLetterController)
 routes.post('/promotions/:id/decision', validation(promotionDecisionSchema), promotionDecisionController)
 routes.post('/promotions/:id/cancel', hr, promotionCancelController)
 
@@ -693,6 +702,8 @@ routes.put('/time/roster', hr, validation(rosterSchema), tm.rosterAssign)
 routes.post('/time/roster/clear', hr, validation(rosterSchema), tm.rosterClear)
 routes.get('/time/attendance', hr, tm.attendanceList)
 routes.put('/time/attendance', hr, validation(attendanceSchema), tm.attendanceSave)
+routes.get('/time/reports/summary', hr, tm.attendanceSummaryReport)
+routes.get('/time/reports/trend', hr, tm.attendanceTrendReport)
 
 // Reports and Analytics: HR standard reports
 
@@ -1200,6 +1211,17 @@ routes.use('/exit', hrmsExitRoute)
 // Onboarding and Confirmation (B205)
 routes.use('/', onboardingRoute)
 routes.use('/inventory', hr, inventoryRoute)
+// the Loans router checks the permission of each screen and then the HR admin guard itself
+routes.use('/loans', loanRoute)
+// Training Management (B301): HRMS admins only, limited to the admin's organizations
+routes.use('/training', trainingRoute)
+// the employee's own training requests (Self Service): no HR guard, every call is limited to the signed-in employee
+routes.use('/my-training', myTrainingRoute)
+// the employee's own loans (Self Service): no HR guard, every call is limited to the signed-in employee
+routes.use('/my-loans', myLoanRoute)
+routes.use('/my-workspace', workspaceRoute)
+routes.use('/my-whistleblowing', myWhistleblowingRoute)
+routes.use('/whistleblowing', whistleblowingRoute)
 // B103 generated letters register / generation service and lookup values (HR only)
 routes.get('/letters/types', hr, ll.registerTypes)
 routes.get('/letters', hr, ll.registerList)
@@ -1217,5 +1239,6 @@ routes.put('/departments/:id/hod', hr, departmentHodSet)
 routes.post('/jobs/leave-accrual-rollover', hr, runLeaveAccrualRollover)
 routes.post('/jobs/leave-notifications', hr, runLeaveNotifications)
 routes.post('/jobs/approval-reminders', hr, runApprovalReminders)
+routes.post('/jobs/celebrations', hr, runCelebrationNotifications)
 
 export const hrmsRoute = routes

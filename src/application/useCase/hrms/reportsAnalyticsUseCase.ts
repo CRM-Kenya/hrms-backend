@@ -3,12 +3,10 @@ import dayjs from 'dayjs'
 import { badRequestError, conflictError, notFoundError } from '@/application/useCase/hrms/employeeCommon'
 import { peopleByIds } from '@/application/useCase/hrms/disciplinaryShared'
 import { isHrAdmin } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/hrAdminAccess'
-import { HrReportDefinition } from '@/infrastructure/orm/sqlize/models/HrReportDefinition'
-import { HrReportSchedule } from '@/infrastructure/orm/sqlize/models/HrReportSchedule'
-import { HrReportDashboard, TDashboardCard, TDashboardChart } from '@/infrastructure/orm/sqlize/models/HrReportDashboard'
-import { HrReportSetting } from '@/infrastructure/orm/sqlize/models/HrReportSetting'
-import { HrReportAudit } from '@/infrastructure/orm/sqlize/models/HrReportAudit'
-import { ApprovalWorkflow } from '@/infrastructure/orm/sqlize/models/ApprovalWorkflow'
+import type { HrReportDefinition } from '@/infrastructure/orm/sqlize/models/HrReportDefinition'
+import type { HrReportSchedule } from '@/infrastructure/orm/sqlize/models/HrReportSchedule'
+import { TDashboardCard, TDashboardChart } from '@/infrastructure/orm/sqlize/models/HrReportDashboard'
+import { mySqlReportsAnalyticsDataRepository as reportsAnalyticsData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlReportsAnalyticsDataRepository'
 import { MODULES, TObject, TProp, TRow, getObject, getObjects, loadRows } from '@/application/useCase/hrms/reportRegistry'
 
 export type TFilter = { property: string; op: string; value?: string; value2?: string }
@@ -24,7 +22,7 @@ const MAX_ROWS_EXPORT = 20000
 type TSettings = { share_requires_approval: boolean; approval_workflow_id: number | null; pii_fields: string[] | null }
 
 const readSettings = async (t?: Transaction): Promise<TSettings> => {
-  const row = await HrReportSetting.findOne({ where: { setting_key: SETTINGS_KEY }, transaction: t })
+  const row = await reportsAnalyticsData.hrReportSetting.findOne({ where: { setting_key: SETTINGS_KEY }, transaction: t })
   const v = (row?.setting_value ?? {}) as Partial<TSettings>
   return { share_requires_approval: Boolean(v.share_requires_approval), approval_workflow_id: v.approval_workflow_id ?? null, pii_fields: Array.isArray(v.pii_fields) ? v.pii_fields : null }
 }
@@ -35,7 +33,7 @@ const piiSet = (settings: TSettings) =>
 
 export const reportSettingsUseCase = async (t: Transaction) => {
   const s = await readSettings(t)
-  const workflow = s.approval_workflow_id ? await ApprovalWorkflow.findByPk(s.approval_workflow_id, { attributes: ['id', 'name'], transaction: t }) : null
+  const workflow = s.approval_workflow_id ? await reportsAnalyticsData.approvalWorkflow.findByPk(s.approval_workflow_id, { attributes: ['id', 'name'], transaction: t }) : null
   return { share_requires_approval: s.share_requires_approval, approval_workflow_id: s.approval_workflow_id, approval_workflow_name: workflow?.name ?? null, pii_fields: [...piiSet(s)] }
 }
 
@@ -45,13 +43,13 @@ export const reportSettingsSaveUseCase = async (input: { share_requires_approval
   if (bad) throw badRequestError(`"${bad}" is not a report property.`)
   if (input.share_requires_approval && !input.approval_workflow_id) throw badRequestError('Choose an approval workflow when sharing needs approval.')
   if (input.approval_workflow_id) {
-    const wf = await ApprovalWorkflow.findByPk(input.approval_workflow_id, { attributes: ['id'], transaction: t })
+    const wf = await reportsAnalyticsData.approvalWorkflow.findByPk(input.approval_workflow_id, { attributes: ['id'], transaction: t })
     if (!wf) throw notFoundError('Approval workflow', input.approval_workflow_id)
   }
   const value = { share_requires_approval: input.share_requires_approval, approval_workflow_id: input.approval_workflow_id ?? null, pii_fields: [...new Set(input.pii_fields)] }
-  const row = await HrReportSetting.findOne({ where: { setting_key: SETTINGS_KEY }, transaction: t })
+  const row = await reportsAnalyticsData.hrReportSetting.findOne({ where: { setting_key: SETTINGS_KEY }, transaction: t })
   if (row) await row.update({ setting_value: value, updated_by: actorId }, { transaction: t })
-  else await HrReportSetting.create({ setting_key: SETTINGS_KEY, setting_value: value, created_by: actorId } as never, { transaction: t })
+  else await reportsAnalyticsData.hrReportSetting.create({ setting_key: SETTINGS_KEY, setting_value: value, created_by: actorId } as never, { transaction: t })
   await audit('settings_updated', 'settings', null, 'Reports settings', `Sharing approval ${value.share_requires_approval ? 'on' : 'off'}, ${value.pii_fields.length} personal data fields`, actorId, t)
   return reportSettingsUseCase(t)
 }
@@ -59,16 +57,16 @@ export const reportSettingsSaveUseCase = async (input: { share_requires_approval
 /* ------------------------------------ audit ----------------------------------- */
 
 const audit = (action: string, targetType: string, targetId: string | number | null, targetName: string | null, detail: string | null, actorId: number, t: Transaction) =>
-  HrReportAudit.create({ action, target_type: targetType, target_id: targetId === null ? null : String(targetId), target_name: targetName, detail, actor_id: actorId, created_by: actorId } as never, { transaction: t })
+  reportsAnalyticsData.hrReportAudit.create({ action, target_type: targetType, target_id: targetId === null ? null : String(targetId), target_name: targetName, detail, actor_id: actorId, created_by: actorId } as never, { transaction: t })
 
 export const reportAuditUseCase = async (query: { action?: string; q?: string; from?: string; to?: string; page: number; pageSize: number }, t: Transaction) => {
   const where: Record<string, unknown> = {}
   if (query.action) where.action = query.action
   if (query.q) where[Op.or as never] = [{ target_name: { [Op.like]: `%${query.q}%` } }, { detail: { [Op.like]: `%${query.q}%` } }] as never
   if (query.from || query.to) where.created_at = { ...(query.from ? { [Op.gte]: dayjs(query.from).startOf('day').toDate() } : {}), ...(query.to ? { [Op.lte]: dayjs(query.to).endOf('day').toDate() } : {}) }
-  const result = await HrReportAudit.findAndCountAll({ where, order: [['id', 'DESC']], limit: query.pageSize, offset: (query.page - 1) * query.pageSize, transaction: t })
+  const result = await reportsAnalyticsData.hrReportAudit.findAndCountAll({ where, order: [['id', 'DESC']], limit: query.pageSize, offset: (query.page - 1) * query.pageSize, transaction: t })
   const people = await peopleByIds(result.rows.map((r) => r.actor_id), t)
-  const actions = (await HrReportAudit.findAll({ attributes: ['action'], group: ['action'], raw: true, transaction: t })).map((r) => r.action)
+  const actions = (await reportsAnalyticsData.hrReportAudit.findAll({ attributes: ['action'], group: ['action'], raw: true, transaction: t })).map((r) => r.action)
   return {
     count: result.count,
     actions,
@@ -80,7 +78,7 @@ export const reportAuditUseCase = async (query: { action?: string; q?: string; f
 
 export const reportCatalogUseCase = async (t: Transaction) => {
   const pii = piiSet(await readSettings(t))
-  const custom = await HrReportDefinition.findAll({ where: { is_active: 1 }, attributes: ['module_key'], transaction: t })
+  const custom = await reportsAnalyticsData.hrReportDefinition.findAll({ where: { is_active: 1 }, attributes: ['module_key'], transaction: t })
   const objects = getObjects()
   return {
     modules: MODULES.map((m) => ({
@@ -233,7 +231,7 @@ const resolveReport = async (ref: string, t: Transaction) => {
     const o = objectOf(ref.slice(2))
     return { id: ref, name: o.label, description: o.description, module_key: o.module, object_key: o.key, properties: o.props.map((p) => p.key), filters: [] as TFilter[], is_default: true, owner_id: null as number | null, shared_with: [] as number[], share_status: 'none' }
   }
-  const row = await HrReportDefinition.findOne({ where: { id: Number(ref), is_active: 1 }, transaction: t })
+  const row = await reportsAnalyticsData.hrReportDefinition.findOne({ where: { id: Number(ref), is_active: 1 }, transaction: t })
   if (!row) throw notFoundError('Report', Number(String(ref).replace(/\D/g, '')) || 0)
   return { id: String(row.id), name: row.name, description: row.description, module_key: row.module_key, object_key: row.object_key, properties: row.config.properties, filters: (row.config.filters ?? []) as TFilter[], is_default: false, owner_id: row.owner_id, shared_with: row.shared_with ?? [], share_status: row.share_status as string }
 }
@@ -247,7 +245,7 @@ const definitionView = (r: HrReportDefinition, people: Map<number, { employee_na
 export const reportLibraryUseCase = async (query: { module?: string; q?: string; page: number; pageSize: number }, t: Transaction) => {
   const q = query.q?.trim().toLowerCase()
   const defaults = getObjects().filter((o) => !query.module || o.module === query.module).map(defaultReport)
-  const custom = await HrReportDefinition.findAll({ where: { is_active: 1, ...(query.module ? { module_key: query.module } : {}) }, order: [['id', 'DESC']], transaction: t })
+  const custom = await reportsAnalyticsData.hrReportDefinition.findAll({ where: { is_active: 1, ...(query.module ? { module_key: query.module } : {}) }, order: [['id', 'DESC']], transaction: t })
   const people = await peopleByIds(custom.map((c) => c.owner_id), t)
   const all = [
     ...defaults.map((d) => ({ ...d, properties: [] as string[], filters: [], owner: null, shared_with: [] as number[], share_status: 'none', created_at: null as Date | null, updated_at: null as Date | null })),
@@ -258,8 +256,8 @@ export const reportLibraryUseCase = async (query: { module?: string; q?: string;
 
 export const reportOverviewUseCase = async (t: Transaction) => {
   const [recent, schedules] = await Promise.all([
-    HrReportDefinition.findAll({ where: { is_active: 1 }, order: [['id', 'DESC']], limit: 6, transaction: t }),
-    HrReportSchedule.findAll({ where: { status: 'active' }, order: [['start_date', 'ASC']], limit: 3, transaction: t }),
+    reportsAnalyticsData.hrReportDefinition.findAll({ where: { is_active: 1 }, order: [['id', 'DESC']], limit: 6, transaction: t }),
+    reportsAnalyticsData.hrReportSchedule.findAll({ where: { status: 'active' }, order: [['start_date', 'ASC']], limit: 3, transaction: t }),
   ])
   const people = await peopleByIds([...recent.map((r) => r.owner_id), ...schedules.map((s) => s.created_by)], t)
   const { charts } = await dashboardGetUseCase('default', t)
@@ -281,13 +279,13 @@ const cleanConfig = (o: TObject, input: { properties: string[]; filters?: TFilte
 export const reportCreateUseCase = async (input: { name: string; description?: string | null; object_key: string; properties: string[]; filters?: TFilter[] }, actorId: number, t: Transaction) => {
   const o = objectOf(input.object_key)
   const config = cleanConfig(o, input)
-  const row = await HrReportDefinition.create({ name: input.name.trim(), description: input.description?.trim() || null, module_key: o.module, object_key: o.key, config, owner_id: actorId, share_status: 'none', is_active: 1, created_by: actorId } as never, { transaction: t })
+  const row = await reportsAnalyticsData.hrReportDefinition.create({ name: input.name.trim(), description: input.description?.trim() || null, module_key: o.module, object_key: o.key, config, owner_id: actorId, share_status: 'none', is_active: 1, created_by: actorId } as never, { transaction: t })
   await audit('created', 'report', row.id, row.name, `${o.label}, ${config.properties.length} properties`, actorId, t)
   return reportGetUseCase(String(row.id), t)
 }
 
 const ownReport = async (id: number, actorId: number, t: Transaction) => {
-  const row = await HrReportDefinition.findOne({ where: { id, is_active: 1 }, transaction: t })
+  const row = await reportsAnalyticsData.hrReportDefinition.findOne({ where: { id, is_active: 1 }, transaction: t })
   if (!row) throw notFoundError('Report', id)
   void actorId
   return row
@@ -316,7 +314,7 @@ export const reportRenameUseCase = async (id: number, name: string, actorId: num
 
 export const reportDuplicateUseCase = async (ref: string, actorId: number, t: Transaction) => {
   const src = await resolveReport(ref, t)
-  const row = await HrReportDefinition.create({ name: `Copy of ${src.name}`.slice(0, 150), description: src.description, module_key: src.module_key, object_key: src.object_key, config: { properties: src.properties, filters: src.filters }, owner_id: actorId, share_status: 'none', is_active: 1, created_by: actorId } as never, { transaction: t })
+  const row = await reportsAnalyticsData.hrReportDefinition.create({ name: `Copy of ${src.name}`.slice(0, 150), description: src.description, module_key: src.module_key, object_key: src.object_key, config: { properties: src.properties, filters: src.filters }, owner_id: actorId, share_status: 'none', is_active: 1, created_by: actorId } as never, { transaction: t })
   await audit('duplicated', 'report', row.id, row.name, `From "${src.name}"`, actorId, t)
   return reportGetUseCase(String(row.id), t)
 }
@@ -324,7 +322,7 @@ export const reportDuplicateUseCase = async (ref: string, actorId: number, t: Tr
 export const reportDeleteUseCase = async (id: number, actorId: number, t: Transaction) => {
   const row = await ownReport(id, actorId, t)
   await row.update({ is_active: 0, updated_by: actorId }, { transaction: t })
-  await HrReportSchedule.update({ status: 'cancelled', updated_by: actorId }, { where: { report_ref: String(row.id), status: 'active' }, transaction: t })
+  await reportsAnalyticsData.hrReportSchedule.update({ status: 'cancelled', updated_by: actorId }, { where: { report_ref: String(row.id), status: 'active' }, transaction: t })
   await audit('deleted', 'report', row.id, row.name, null, actorId, t)
   return { success: true }
 }
@@ -351,7 +349,7 @@ export const reportShareDecisionUseCase = async (id: number, decision: 'approved
 
 /** reports other people shared with me and that are approved */
 export const reportsSharedWithMeUseCase = async (actorId: number, t: Transaction) => {
-  const rows = await HrReportDefinition.findAll({ where: { is_active: 1, share_status: 'approved' }, order: [['id', 'DESC']], transaction: t })
+  const rows = await reportsAnalyticsData.hrReportDefinition.findAll({ where: { is_active: 1, share_status: 'approved' }, order: [['id', 'DESC']], transaction: t })
   const mine = rows.filter((r) => (r.shared_with ?? []).includes(actorId))
   const people = await peopleByIds(mine.map((r) => r.owner_id), t)
   return mine.map((r) => definitionView(r, people))
@@ -383,7 +381,7 @@ export const reportSchedulesUseCase = async (query: { q?: string; status?: strin
   const where: Record<string, unknown> = {}
   if (query.status) where.status = query.status
   if (query.q) where.name = { [Op.like]: `%${query.q}%` }
-  const result = await HrReportSchedule.findAndCountAll({ where, order: [['id', 'DESC']], limit: query.pageSize, offset: (query.page - 1) * query.pageSize, transaction: t })
+  const result = await reportsAnalyticsData.hrReportSchedule.findAndCountAll({ where, order: [['id', 'DESC']], limit: query.pageSize, offset: (query.page - 1) * query.pageSize, transaction: t })
   const people = await peopleByIds([...result.rows.flatMap((s) => [s.created_by, ...(s.recipients ?? [])])], t)
   return { count: result.count, rows: result.rows.map((s) => scheduleView(s, people)) }
 }
@@ -398,14 +396,14 @@ export const reportScheduleCreateUseCase = async (input: { name: string; report_
   const people = await peopleByIds(recipients, t)
   const missing = recipients.find((i) => !people.has(i))
   if (missing) throw notFoundError('Employee', missing)
-  const row = await HrReportSchedule.create({ name: input.name.trim(), report_ref: report.id, report_name: report.name, frequency: input.frequency, start_date: input.start_date, end_date: input.end_date ?? null, run_time: input.run_time, share_report: input.share_report ? 1 : 0, recipients, status: 'active', created_by: actorId } as never, { transaction: t })
+  const row = await reportsAnalyticsData.hrReportSchedule.create({ name: input.name.trim(), report_ref: report.id, report_name: report.name, frequency: input.frequency, start_date: input.start_date, end_date: input.end_date ?? null, run_time: input.run_time, share_report: input.share_report ? 1 : 0, recipients, status: 'active', created_by: actorId } as never, { transaction: t })
   await audit('scheduled', 'schedule', row.id, row.name, `${report.name}, ${input.frequency} from ${input.start_date}`, actorId, t)
   const names = await peopleByIds([actorId, ...recipients], t)
   return scheduleView(row, names)
 }
 
 export const reportScheduleCancelUseCase = async (id: number, actorId: number, t: Transaction) => {
-  const row = await HrReportSchedule.findByPk(id, { transaction: t })
+  const row = await reportsAnalyticsData.hrReportSchedule.findByPk(id, { transaction: t })
   if (!row) throw notFoundError('Schedule', id)
   if (row.status === 'cancelled') throw conflictError('This schedule is already cancelled.')
   await row.update({ status: 'cancelled', updated_by: actorId }, { transaction: t })
@@ -414,7 +412,7 @@ export const reportScheduleCancelUseCase = async (id: number, actorId: number, t
 }
 
 export const reportScheduleDeleteUseCase = async (id: number, actorId: number, t: Transaction) => {
-  const row = await HrReportSchedule.findByPk(id, { transaction: t })
+  const row = await reportsAnalyticsData.hrReportSchedule.findByPk(id, { transaction: t })
   if (!row) throw notFoundError('Schedule', id)
   await row.destroy({ transaction: t })
   await audit('schedule_deleted', 'schedule', id, row.name, null, actorId, t)
@@ -432,7 +430,11 @@ export const DEFAULT_CHARTS: TDashboardChart[] = [
 ]
 const DEFAULT_DASHBOARD = { id: 'default', name: 'Default dashboard', description: 'Staff demographics', is_default: true, config: { charts: DEFAULT_CHARTS, cards: [] as TDashboardCard[] } }
 
-const cleanDashboardConfig = (config: { charts: TDashboardChart[]; cards: TDashboardCard[] }) => {
+// the saved shape, where the id is optional on the way in (it is made when left out)
+type TDashboardChartInput = Omit<TDashboardChart, 'id'> & { id?: string }
+type TDashboardCardInput = Omit<TDashboardCard, 'id'> & { id?: string }
+
+const cleanDashboardConfig = (config: { charts: TDashboardChartInput[]; cards: TDashboardCardInput[] }) => {
   if (config.charts.length > 12) throw badRequestError('A dashboard can hold up to 12 charts.')
   if (config.cards.length > 8) throw badRequestError('A dashboard can hold up to 8 number cards.')
   config.charts.forEach((c) => propOf(objectOf(c.object_key), c.group_by))
@@ -447,7 +449,7 @@ const cleanDashboardConfig = (config: { charts: TDashboardChart[]; cards: TDashb
 }
 
 export const dashboardsListUseCase = async (t: Transaction) => {
-  const rows = await HrReportDashboard.findAll({ where: { is_active: 1 }, order: [['id', 'DESC']], transaction: t })
+  const rows = await reportsAnalyticsData.hrReportDashboard.findAll({ where: { is_active: 1 }, order: [['id', 'DESC']], transaction: t })
   const people = await peopleByIds(rows.map((r) => r.owner_id), t)
   return [
     { id: 'default', name: DEFAULT_DASHBOARD.name, description: DEFAULT_DASHBOARD.description, is_default: true, owner: null, created_at: null as Date | null, charts: DEFAULT_CHARTS.length },
@@ -459,7 +461,7 @@ export const dashboardGetUseCase = async (ref: string, t: Transaction) => {
   let base: { id: string; name: string; description: string | null; is_default: boolean; config: { charts: TDashboardChart[]; cards: TDashboardCard[] } }
   if (ref === 'default') base = DEFAULT_DASHBOARD
   else {
-    const row = await HrReportDashboard.findOne({ where: { id: Number(ref), is_active: 1 }, transaction: t })
+    const row = await reportsAnalyticsData.hrReportDashboard.findOne({ where: { id: Number(ref), is_active: 1 }, transaction: t })
     if (!row) throw notFoundError('Dashboard', Number(ref) || 0)
     base = { id: String(row.id), name: row.name, description: row.description, is_default: false, config: row.config }
   }
@@ -477,13 +479,13 @@ export const dashboardGetUseCase = async (ref: string, t: Transaction) => {
 }
 
 export const dashboardCreateUseCase = async (input: { name: string; description?: string | null }, actorId: number, t: Transaction) => {
-  const row = await HrReportDashboard.create({ name: input.name.trim(), description: input.description?.trim() || null, config: { charts: [], cards: [] }, owner_id: actorId, is_active: 1, created_by: actorId } as never, { transaction: t })
+  const row = await reportsAnalyticsData.hrReportDashboard.create({ name: input.name.trim(), description: input.description?.trim() || null, config: { charts: [], cards: [] }, owner_id: actorId, is_active: 1, created_by: actorId } as never, { transaction: t })
   await audit('dashboard_created', 'dashboard', row.id, row.name, null, actorId, t)
   return dashboardGetUseCase(String(row.id), t)
 }
 
-export const dashboardUpdateUseCase = async (id: number, input: { name: string; description?: string | null; charts: TDashboardChart[]; cards: TDashboardCard[] }, actorId: number, t: Transaction) => {
-  const row = await HrReportDashboard.findOne({ where: { id, is_active: 1 }, transaction: t })
+export const dashboardUpdateUseCase = async (id: number, input: { name: string; description?: string | null; charts: TDashboardChartInput[]; cards: TDashboardCardInput[] }, actorId: number, t: Transaction) => {
+  const row = await reportsAnalyticsData.hrReportDashboard.findOne({ where: { id, is_active: 1 }, transaction: t })
   if (!row) throw notFoundError('Dashboard', id)
   const config = cleanDashboardConfig({ charts: input.charts, cards: input.cards })
   await row.update({ name: input.name.trim(), description: input.description?.trim() || null, config, updated_by: actorId }, { transaction: t })
@@ -497,13 +499,13 @@ export const dashboardDuplicateUseCase = async (ref: string, actorId: number, t:
     charts: src.charts.map((c): TDashboardChart => ({ id: c.id, title: c.title, object_key: c.object_key, group_by: c.group_by, chart_type: c.chart_type })),
     cards: src.cards.map((c): TDashboardCard => ({ id: c.id, title: c.title, object_key: c.object_key, metric: c.metric, property: c.property })),
   }
-  const row = await HrReportDashboard.create({ name: `Copy of ${src.name}`.slice(0, 100), description: src.description, config, owner_id: actorId, is_active: 1, created_by: actorId } as never, { transaction: t })
+  const row = await reportsAnalyticsData.hrReportDashboard.create({ name: `Copy of ${src.name}`.slice(0, 100), description: src.description, config, owner_id: actorId, is_active: 1, created_by: actorId } as never, { transaction: t })
   await audit('dashboard_duplicated', 'dashboard', row.id, row.name, `From "${src.name}"`, actorId, t)
   return dashboardGetUseCase(String(row.id), t)
 }
 
 export const dashboardDeleteUseCase = async (id: number, actorId: number, t: Transaction) => {
-  const row = await HrReportDashboard.findOne({ where: { id, is_active: 1 }, transaction: t })
+  const row = await reportsAnalyticsData.hrReportDashboard.findOne({ where: { id, is_active: 1 }, transaction: t })
   if (!row) throw notFoundError('Dashboard', id)
   await row.update({ is_active: 0, updated_by: actorId }, { transaction: t })
   await audit('dashboard_deleted', 'dashboard', row.id, row.name, null, actorId, t)

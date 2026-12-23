@@ -15,6 +15,7 @@ export const REMINDER_ENTITY_TYPES: Record<string, string> = {
   employee_promotion: 'promotion',
   onboarding_applicant: 'onboarding',
   leave_plans: 'leave plan',
+  hr_loan_request: 'loan',
 }
 
 export const APPROVAL_REMINDER_EVENT = 'approval.reminder'

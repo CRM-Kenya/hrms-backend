@@ -1,131 +1,177 @@
 import { NextFunction, Request, Response } from 'express'
 import { ParamsDictionary } from 'express-serve-static-core'
+import { ParsedQs } from 'qs'
+import { Transaction } from 'sequelize'
+import {
+  PostApiV1HrmsInventoryAssetTypesBody,
+  GetApiV1HrmsInventoryAssetTypesParams,
+  PostApiV1HrmsInventorySuppliersBody,
+  GetApiV1HrmsInventorySuppliersParams,
+  PostApiV1HrmsInventorySubAssetTypesBody,
+  GetApiV1HrmsInventorySubAssetTypesParams,
+  PostApiV1HrmsInventoryAssignAssetTypeSupplierBody,
+  GetApiV1HrmsInventoryAssignAssetTypeSupplierParams,
+  PostApiV1HrmsInventoryScheduleMasterBody,
+  GetApiV1HrmsInventoryScheduleMasterParams,
+  PostApiV1HrmsInventoryAssignScheduleInventoryBody,
+  GetApiV1HrmsInventoryAssignScheduleInventoryParams,
+  PostApiV1HrmsInventoryScheduleInventoryReplacementsBody,
+  GetApiV1HrmsInventoryScheduleInventoryReplacementsParams,
+  PostApiV1HrmsInventoryScheduleSummaryBody,
+  GetApiV1HrmsInventoryScheduleSummaryParams,
+} from '@/domain/types/models/api.schemas'
 import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlCommonRepository'
 import { successResponse } from '@/infrastructure/helpers/response'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
 import * as useCase from '@/application/useCase/hrms/inventory/inventoryUseCase'
 
-const parseQuery = (req: Request) => ({
-  page: parseInt((req.query.page as string) || '1'),
-  pageSize: parseInt((req.query.pageSize as string) || '10'),
-  searchQuery: (req.query.searchQuery as string) || '',
-  sortDirection: (req.query.sortDirection as string) || '',
-  is_active: (req.query.is_active as string) || '',
+// HRMS > Asset Management > Inventory (moved from crm-api). The body and query types come from api-docs/hrms.yaml (npm run orval).
+
+type TListQuery = { page?: number; pageSize?: number; searchQuery?: string; sortDirection?: string; is_active?: number }
+
+const parseQuery = (query: TListQuery) => ({
+  page: Number(query.page ?? 1) || 1,
+  pageSize: Number(query.pageSize ?? 10) || 10,
+  searchQuery: query.searchQuery ?? '',
+  sortDirection: query.sortDirection ?? '',
+  is_active: query.is_active === undefined ? '' : String(query.is_active),
 })
 
-const crud = (create: any, edit: any, list: any, getById: any, del: any) => ({
-  create: async (req: Request<ParamsDictionary, null, any>, res: Response, next: NextFunction) => {
-    try {
-      const result = await MySQLCommonRepository.wrapInWorkUnitCtx((t) => create(req.body, t))
-      successResponse(res, StatusCodes.OK, result)
-    } catch (e) { next(e) }
+type TCrudUseCases<B> = {
+  create: (body: B, t: Transaction) => Promise<unknown>
+  edit: (id: number, body: B, t: Transaction) => Promise<unknown>
+  list: (page: number, pageSize: number, searchQuery: string, sortDirection: string, isActive: string, t: Transaction) => Promise<unknown>
+  getById: (id: number, t: Transaction) => Promise<unknown>
+  remove: (id: number, t: Transaction) => Promise<unknown>
+}
+
+const send = async (res: Response, next: NextFunction, work: (t: Transaction) => Promise<unknown>) => {
+  try {
+    successResponse(res, StatusCodes.OK, await MySQLCommonRepository.wrapInWorkUnitCtx(work))
+  } catch (error) {
+    next(error)
+  }
+}
+
+const crud = <B, Q extends TListQuery>(u: TCrudUseCases<B>) => ({
+  create: (req: Request<ParamsDictionary, unknown, B>, res: Response, next: NextFunction) => send(res, next, (t) => u.create(req.body, t)),
+  edit: (req: Request<ParamsDictionary, unknown, B>, res: Response, next: NextFunction) => send(res, next, (t) => u.edit(Number(req.params.id), req.body, t)),
+  list: (req: Request<ParamsDictionary, unknown, unknown, Q & ParsedQs>, res: Response, next: NextFunction) => {
+    const q = parseQuery(req.query)
+    return send(res, next, (t) => u.list(q.page, q.pageSize, q.searchQuery, q.sortDirection, q.is_active, t))
   },
-  edit: async (req: Request<ParamsDictionary, null, any>, res: Response, next: NextFunction) => {
-    try {
-      const id = Number(req.params.id)
-      const result = await MySQLCommonRepository.wrapInWorkUnitCtx((t) => edit(id, req.body, t))
-      successResponse(res, StatusCodes.OK, result)
-    } catch (e) { next(e) }
-  },
-  list: async (req: Request, res: Response, next: NextFunction, extra?: (q: any) => any) => {
-    try {
-      const q = parseQuery(req)
-      const result = await MySQLCommonRepository.wrapInWorkUnitCtx((t) =>
-        list(q.page, q.pageSize, q.searchQuery, q.sortDirection, extra ? extra(q) : q.is_active, t))
-      successResponse(res, StatusCodes.OK, result)
-    } catch (e) { next(e) }
-  },
-  getById: async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const id = Number(req.params.id)
-      const result = await MySQLCommonRepository.wrapInWorkUnitCtx((t) => getById(id, t))
-      successResponse(res, StatusCodes.OK, result)
-    } catch (e) { next(e) }
-  },
-  delete: async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const id = Number(req.params.id)
-      const result = await MySQLCommonRepository.wrapInWorkUnitCtx((t) => del(id, t))
-      successResponse(res, StatusCodes.OK, result)
-    } catch (e) { next(e) }
-  },
+  getById: (req: Request, res: Response, next: NextFunction) => send(res, next, (t) => u.getById(Number(req.params.id), t)),
+  remove: (req: Request, res: Response, next: NextFunction) => send(res, next, (t) => u.remove(Number(req.params.id), t)),
 })
 
-export const inventoryAssetTypeCreateController = crud(useCase.inventoryAssetTypeCreateUseCase, useCase.inventoryAssetTypeEditUseCase, useCase.inventoryAssetTypeListUseCase, useCase.inventoryAssetTypeGetByIdUseCase, useCase.inventoryAssetTypeDeleteUseCase).create
-export const inventoryAssetTypeEditController = crud(useCase.inventoryAssetTypeCreateUseCase, useCase.inventoryAssetTypeEditUseCase, useCase.inventoryAssetTypeListUseCase, useCase.inventoryAssetTypeGetByIdUseCase, useCase.inventoryAssetTypeDeleteUseCase).edit
-export const inventoryAssetTypeListController = (req: Request, res: Response, next: NextFunction) =>
-  crud(useCase.inventoryAssetTypeCreateUseCase, useCase.inventoryAssetTypeEditUseCase, useCase.inventoryAssetTypeListUseCase, useCase.inventoryAssetTypeGetByIdUseCase, useCase.inventoryAssetTypeDeleteUseCase).list(req, res, next)
-export const inventoryAssetTypeGetByIdController = crud(useCase.inventoryAssetTypeCreateUseCase, useCase.inventoryAssetTypeEditUseCase, useCase.inventoryAssetTypeListUseCase, useCase.inventoryAssetTypeGetByIdUseCase, useCase.inventoryAssetTypeDeleteUseCase).getById
-export const inventoryAssetTypeDeleteController = crud(useCase.inventoryAssetTypeCreateUseCase, useCase.inventoryAssetTypeEditUseCase, useCase.inventoryAssetTypeListUseCase, useCase.inventoryAssetTypeGetByIdUseCase, useCase.inventoryAssetTypeDeleteUseCase).delete
+const inventoryAssetType = crud<PostApiV1HrmsInventoryAssetTypesBody, GetApiV1HrmsInventoryAssetTypesParams>({
+  create: useCase.inventoryAssetTypeCreateUseCase,
+  edit: useCase.inventoryAssetTypeEditUseCase,
+  list: useCase.inventoryAssetTypeListUseCase,
+  getById: useCase.inventoryAssetTypeGetByIdUseCase,
+  remove: useCase.inventoryAssetTypeDeleteUseCase,
+})
+export const inventoryAssetTypeCreateController = inventoryAssetType.create
+export const inventoryAssetTypeEditController = inventoryAssetType.edit
+export const inventoryAssetTypeListController = inventoryAssetType.list
+export const inventoryAssetTypeGetByIdController = inventoryAssetType.getById
+export const inventoryAssetTypeDeleteController = inventoryAssetType.remove
 
-export const inventorySupplierCreateController = crud(useCase.inventorySupplierCreateUseCase, useCase.inventorySupplierEditUseCase, useCase.inventorySupplierListUseCase, useCase.inventorySupplierGetByIdUseCase, useCase.inventorySupplierDeleteUseCase).create
-export const inventorySupplierEditController = crud(useCase.inventorySupplierCreateUseCase, useCase.inventorySupplierEditUseCase, useCase.inventorySupplierListUseCase, useCase.inventorySupplierGetByIdUseCase, useCase.inventorySupplierDeleteUseCase).edit
-export const inventorySupplierListController = (req: Request, res: Response, next: NextFunction) =>
-  crud(useCase.inventorySupplierCreateUseCase, useCase.inventorySupplierEditUseCase, useCase.inventorySupplierListUseCase, useCase.inventorySupplierGetByIdUseCase, useCase.inventorySupplierDeleteUseCase).list(req, res, next)
-export const inventorySupplierGetByIdController = crud(useCase.inventorySupplierCreateUseCase, useCase.inventorySupplierEditUseCase, useCase.inventorySupplierListUseCase, useCase.inventorySupplierGetByIdUseCase, useCase.inventorySupplierDeleteUseCase).getById
-export const inventorySupplierDeleteController = crud(useCase.inventorySupplierCreateUseCase, useCase.inventorySupplierEditUseCase, useCase.inventorySupplierListUseCase, useCase.inventorySupplierGetByIdUseCase, useCase.inventorySupplierDeleteUseCase).delete
+const inventorySupplier = crud<PostApiV1HrmsInventorySuppliersBody, GetApiV1HrmsInventorySuppliersParams>({
+  create: useCase.inventorySupplierCreateUseCase,
+  edit: useCase.inventorySupplierEditUseCase,
+  list: useCase.inventorySupplierListUseCase,
+  getById: useCase.inventorySupplierGetByIdUseCase,
+  remove: useCase.inventorySupplierDeleteUseCase,
+})
+export const inventorySupplierCreateController = inventorySupplier.create
+export const inventorySupplierEditController = inventorySupplier.edit
+export const inventorySupplierListController = inventorySupplier.list
+export const inventorySupplierGetByIdController = inventorySupplier.getById
+export const inventorySupplierDeleteController = inventorySupplier.remove
 
-export const inventorySubAssetTypeCreateController = crud(useCase.inventorySubAssetTypeCreateUseCase, useCase.inventorySubAssetTypeEditUseCase, useCase.inventorySubAssetTypeListUseCase, useCase.inventorySubAssetTypeGetByIdUseCase, useCase.inventorySubAssetTypeDeleteUseCase).create
-export const inventorySubAssetTypeEditController = crud(useCase.inventorySubAssetTypeCreateUseCase, useCase.inventorySubAssetTypeEditUseCase, useCase.inventorySubAssetTypeListUseCase, useCase.inventorySubAssetTypeGetByIdUseCase, useCase.inventorySubAssetTypeDeleteUseCase).edit
-export const inventorySubAssetTypeListController = (req: Request, res: Response, next: NextFunction) =>
-  crud(useCase.inventorySubAssetTypeCreateUseCase, useCase.inventorySubAssetTypeEditUseCase, useCase.inventorySubAssetTypeListUseCase, useCase.inventorySubAssetTypeGetByIdUseCase, useCase.inventorySubAssetTypeDeleteUseCase).list(req, res, next)
-export const inventorySubAssetTypeListByAssetTypeController = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const assetTypeId = Number(req.params.asset_type_id)
-    const result = await MySQLCommonRepository.wrapInWorkUnitCtx((t) => useCase.inventorySubAssetTypeListByAssetTypeUseCase(assetTypeId, t))
-    successResponse(res, StatusCodes.OK, result)
-  } catch (e) { next(e) }
-}
-export const inventorySubAssetTypeGetByIdController = crud(useCase.inventorySubAssetTypeCreateUseCase, useCase.inventorySubAssetTypeEditUseCase, useCase.inventorySubAssetTypeListUseCase, useCase.inventorySubAssetTypeGetByIdUseCase, useCase.inventorySubAssetTypeDeleteUseCase).getById
-export const inventorySubAssetTypeDeleteController = crud(useCase.inventorySubAssetTypeCreateUseCase, useCase.inventorySubAssetTypeEditUseCase, useCase.inventorySubAssetTypeListUseCase, useCase.inventorySubAssetTypeGetByIdUseCase, useCase.inventorySubAssetTypeDeleteUseCase).delete
+const inventorySubAssetType = crud<PostApiV1HrmsInventorySubAssetTypesBody, GetApiV1HrmsInventorySubAssetTypesParams>({
+  create: useCase.inventorySubAssetTypeCreateUseCase,
+  edit: useCase.inventorySubAssetTypeEditUseCase,
+  list: useCase.inventorySubAssetTypeListUseCase,
+  getById: useCase.inventorySubAssetTypeGetByIdUseCase,
+  remove: useCase.inventorySubAssetTypeDeleteUseCase,
+})
+export const inventorySubAssetTypeCreateController = inventorySubAssetType.create
+export const inventorySubAssetTypeEditController = inventorySubAssetType.edit
+export const inventorySubAssetTypeListController = inventorySubAssetType.list
+export const inventorySubAssetTypeGetByIdController = inventorySubAssetType.getById
+export const inventorySubAssetTypeDeleteController = inventorySubAssetType.remove
 
-export const inventorySuppliersByAssetTypeController = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const assetTypeId = Number(req.params.asset_type_id)
-    const result = await MySQLCommonRepository.wrapInWorkUnitCtx((t) => useCase.inventorySuppliersByAssetTypeUseCase(assetTypeId, t))
-    successResponse(res, StatusCodes.OK, result)
-  } catch (e) { next(e) }
-}
+const assignAssetTypeSupplier = crud<PostApiV1HrmsInventoryAssignAssetTypeSupplierBody, GetApiV1HrmsInventoryAssignAssetTypeSupplierParams>({
+  create: useCase.assignAssetTypeSupplierCreateUseCase,
+  edit: useCase.assignAssetTypeSupplierEditUseCase,
+  list: useCase.assignAssetTypeSupplierListUseCase,
+  getById: useCase.assignAssetTypeSupplierGetByIdUseCase,
+  remove: useCase.assignAssetTypeSupplierDeleteUseCase,
+})
+export const assignAssetTypeSupplierCreateController = assignAssetTypeSupplier.create
+export const assignAssetTypeSupplierEditController = assignAssetTypeSupplier.edit
+export const assignAssetTypeSupplierListController = assignAssetTypeSupplier.list
+export const assignAssetTypeSupplierGetByIdController = assignAssetTypeSupplier.getById
+export const assignAssetTypeSupplierDeleteController = assignAssetTypeSupplier.remove
 
-export const assignAssetTypeSupplierCreateController = crud(useCase.assignAssetTypeSupplierCreateUseCase, useCase.assignAssetTypeSupplierEditUseCase, useCase.assignAssetTypeSupplierListUseCase, useCase.assignAssetTypeSupplierGetByIdUseCase, useCase.assignAssetTypeSupplierDeleteUseCase).create
-export const assignAssetTypeSupplierEditController = crud(useCase.assignAssetTypeSupplierCreateUseCase, useCase.assignAssetTypeSupplierEditUseCase, useCase.assignAssetTypeSupplierListUseCase, useCase.assignAssetTypeSupplierGetByIdUseCase, useCase.assignAssetTypeSupplierDeleteUseCase).edit
-export const assignAssetTypeSupplierListController = (req: Request, res: Response, next: NextFunction) =>
-  crud(useCase.assignAssetTypeSupplierCreateUseCase, useCase.assignAssetTypeSupplierEditUseCase, useCase.assignAssetTypeSupplierListUseCase, useCase.assignAssetTypeSupplierGetByIdUseCase, useCase.assignAssetTypeSupplierDeleteUseCase).list(req, res, next)
-export const assignAssetTypeSupplierGetByIdController = crud(useCase.assignAssetTypeSupplierCreateUseCase, useCase.assignAssetTypeSupplierEditUseCase, useCase.assignAssetTypeSupplierListUseCase, useCase.assignAssetTypeSupplierGetByIdUseCase, useCase.assignAssetTypeSupplierDeleteUseCase).getById
-export const assignAssetTypeSupplierDeleteController = crud(useCase.assignAssetTypeSupplierCreateUseCase, useCase.assignAssetTypeSupplierEditUseCase, useCase.assignAssetTypeSupplierListUseCase, useCase.assignAssetTypeSupplierGetByIdUseCase, useCase.assignAssetTypeSupplierDeleteUseCase).delete
+const scheduleMaster = crud<PostApiV1HrmsInventoryScheduleMasterBody, GetApiV1HrmsInventoryScheduleMasterParams>({
+  create: useCase.scheduleMasterCreateUseCase,
+  edit: useCase.scheduleMasterEditUseCase,
+  list: useCase.scheduleMasterListUseCase,
+  getById: useCase.scheduleMasterGetByIdUseCase,
+  remove: useCase.scheduleMasterDeleteUseCase,
+})
+export const scheduleMasterCreateController = scheduleMaster.create
+export const scheduleMasterEditController = scheduleMaster.edit
+export const scheduleMasterListController = scheduleMaster.list
+export const scheduleMasterGetByIdController = scheduleMaster.getById
+export const scheduleMasterDeleteController = scheduleMaster.remove
 
-export const scheduleMasterCreateController = crud(useCase.scheduleMasterCreateUseCase, useCase.scheduleMasterEditUseCase, useCase.scheduleMasterListUseCase, useCase.scheduleMasterGetByIdUseCase, useCase.scheduleMasterDeleteUseCase).create
-export const scheduleMasterEditController = crud(useCase.scheduleMasterCreateUseCase, useCase.scheduleMasterEditUseCase, useCase.scheduleMasterListUseCase, useCase.scheduleMasterGetByIdUseCase, useCase.scheduleMasterDeleteUseCase).edit
-export const scheduleMasterListController = (req: Request, res: Response, next: NextFunction) =>
-  crud(useCase.scheduleMasterCreateUseCase, useCase.scheduleMasterEditUseCase, useCase.scheduleMasterListUseCase, useCase.scheduleMasterGetByIdUseCase, useCase.scheduleMasterDeleteUseCase).list(req, res, next)
-export const scheduleMasterGetByIdController = crud(useCase.scheduleMasterCreateUseCase, useCase.scheduleMasterEditUseCase, useCase.scheduleMasterListUseCase, useCase.scheduleMasterGetByIdUseCase, useCase.scheduleMasterDeleteUseCase).getById
-export const scheduleMasterDeleteController = crud(useCase.scheduleMasterCreateUseCase, useCase.scheduleMasterEditUseCase, useCase.scheduleMasterListUseCase, useCase.scheduleMasterGetByIdUseCase, useCase.scheduleMasterDeleteUseCase).delete
+const assignScheduleInventory = crud<PostApiV1HrmsInventoryAssignScheduleInventoryBody, GetApiV1HrmsInventoryAssignScheduleInventoryParams>({
+  create: useCase.assignScheduleInventoryCreateUseCase,
+  edit: useCase.assignScheduleInventoryEditUseCase,
+  list: useCase.assignScheduleInventoryListUseCase,
+  getById: useCase.assignScheduleInventoryGetByIdUseCase,
+  remove: useCase.assignScheduleInventoryDeleteUseCase,
+})
+export const assignScheduleInventoryCreateController = assignScheduleInventory.create
+export const assignScheduleInventoryEditController = assignScheduleInventory.edit
+export const assignScheduleInventoryListController = assignScheduleInventory.list
+export const assignScheduleInventoryGetByIdController = assignScheduleInventory.getById
+export const assignScheduleInventoryDeleteController = assignScheduleInventory.remove
 
-export const assignScheduleInventoryCreateController = crud(useCase.assignScheduleInventoryCreateUseCase, useCase.assignScheduleInventoryEditUseCase, useCase.assignScheduleInventoryListUseCase, useCase.assignScheduleInventoryGetByIdUseCase, useCase.assignScheduleInventoryDeleteUseCase).create
-export const assignScheduleInventoryEditController = crud(useCase.assignScheduleInventoryCreateUseCase, useCase.assignScheduleInventoryEditUseCase, useCase.assignScheduleInventoryListUseCase, useCase.assignScheduleInventoryGetByIdUseCase, useCase.assignScheduleInventoryDeleteUseCase).edit
-export const assignScheduleInventoryListController = (req: Request, res: Response, next: NextFunction) =>
-  crud(useCase.assignScheduleInventoryCreateUseCase, useCase.assignScheduleInventoryEditUseCase, useCase.assignScheduleInventoryListUseCase, useCase.assignScheduleInventoryGetByIdUseCase, useCase.assignScheduleInventoryDeleteUseCase).list(req, res, next)
-export const assignScheduleInventoryGetByIdController = crud(useCase.assignScheduleInventoryCreateUseCase, useCase.assignScheduleInventoryEditUseCase, useCase.assignScheduleInventoryListUseCase, useCase.assignScheduleInventoryGetByIdUseCase, useCase.assignScheduleInventoryDeleteUseCase).getById
-export const assignScheduleInventoryDeleteController = crud(useCase.assignScheduleInventoryCreateUseCase, useCase.assignScheduleInventoryEditUseCase, useCase.assignScheduleInventoryListUseCase, useCase.assignScheduleInventoryGetByIdUseCase, useCase.assignScheduleInventoryDeleteUseCase).delete
-export const assignScheduleInventoryEmployeesByScheduleController = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const scheduleMasterId = Number(req.params.schedule_master_id)
-    const result = await MySQLCommonRepository.wrapInWorkUnitCtx((t) =>
-      useCase.assignScheduleInventoryEmployeesByScheduleUseCase(scheduleMasterId, t))
-    successResponse(res, StatusCodes.OK, result)
-  } catch (e) { next(e) }
-}
+const scheduleInventoryReplacement = crud<PostApiV1HrmsInventoryScheduleInventoryReplacementsBody, GetApiV1HrmsInventoryScheduleInventoryReplacementsParams>({
+  create: useCase.scheduleInventoryReplacementCreateUseCase,
+  edit: useCase.scheduleInventoryReplacementEditUseCase,
+  list: useCase.scheduleInventoryReplacementListUseCase,
+  getById: useCase.scheduleInventoryReplacementGetByIdUseCase,
+  remove: useCase.scheduleInventoryReplacementDeleteUseCase,
+})
+export const scheduleInventoryReplacementCreateController = scheduleInventoryReplacement.create
+export const scheduleInventoryReplacementEditController = scheduleInventoryReplacement.edit
+export const scheduleInventoryReplacementListController = scheduleInventoryReplacement.list
+export const scheduleInventoryReplacementGetByIdController = scheduleInventoryReplacement.getById
+export const scheduleInventoryReplacementDeleteController = scheduleInventoryReplacement.remove
 
-export const scheduleInventoryReplacementCreateController = crud(useCase.scheduleInventoryReplacementCreateUseCase, useCase.scheduleInventoryReplacementEditUseCase, useCase.scheduleInventoryReplacementListUseCase, useCase.scheduleInventoryReplacementGetByIdUseCase, useCase.scheduleInventoryReplacementDeleteUseCase).create
-export const scheduleInventoryReplacementEditController = crud(useCase.scheduleInventoryReplacementCreateUseCase, useCase.scheduleInventoryReplacementEditUseCase, useCase.scheduleInventoryReplacementListUseCase, useCase.scheduleInventoryReplacementGetByIdUseCase, useCase.scheduleInventoryReplacementDeleteUseCase).edit
-export const scheduleInventoryReplacementListController = (req: Request, res: Response, next: NextFunction) =>
-  crud(useCase.scheduleInventoryReplacementCreateUseCase, useCase.scheduleInventoryReplacementEditUseCase, useCase.scheduleInventoryReplacementListUseCase, useCase.scheduleInventoryReplacementGetByIdUseCase, useCase.scheduleInventoryReplacementDeleteUseCase).list(req, res, next)
-export const scheduleInventoryReplacementGetByIdController = crud(useCase.scheduleInventoryReplacementCreateUseCase, useCase.scheduleInventoryReplacementEditUseCase, useCase.scheduleInventoryReplacementListUseCase, useCase.scheduleInventoryReplacementGetByIdUseCase, useCase.scheduleInventoryReplacementDeleteUseCase).getById
-export const scheduleInventoryReplacementDeleteController = crud(useCase.scheduleInventoryReplacementCreateUseCase, useCase.scheduleInventoryReplacementEditUseCase, useCase.scheduleInventoryReplacementListUseCase, useCase.scheduleInventoryReplacementGetByIdUseCase, useCase.scheduleInventoryReplacementDeleteUseCase).delete
+const scheduleSummary = crud<PostApiV1HrmsInventoryScheduleSummaryBody, GetApiV1HrmsInventoryScheduleSummaryParams>({
+  create: useCase.scheduleSummaryCreateUseCase,
+  edit: useCase.scheduleSummaryEditUseCase,
+  list: useCase.scheduleSummaryListUseCase,
+  getById: useCase.scheduleSummaryGetByIdUseCase,
+  remove: useCase.scheduleSummaryDeleteUseCase,
+})
+export const scheduleSummaryCreateController = scheduleSummary.create
+export const scheduleSummaryEditController = scheduleSummary.edit
+export const scheduleSummaryListController = scheduleSummary.list
+export const scheduleSummaryGetByIdController = scheduleSummary.getById
+export const scheduleSummaryDeleteController = scheduleSummary.remove
 
-export const scheduleSummaryCreateController = crud(useCase.scheduleSummaryCreateUseCase, useCase.scheduleSummaryEditUseCase, useCase.scheduleSummaryListUseCase, useCase.scheduleSummaryGetByIdUseCase, useCase.scheduleSummaryDeleteUseCase).create
-export const scheduleSummaryEditController = crud(useCase.scheduleSummaryCreateUseCase, useCase.scheduleSummaryEditUseCase, useCase.scheduleSummaryListUseCase, useCase.scheduleSummaryGetByIdUseCase, useCase.scheduleSummaryDeleteUseCase).edit
-export const scheduleSummaryListController = (req: Request, res: Response, next: NextFunction) =>
-  crud(useCase.scheduleSummaryCreateUseCase, useCase.scheduleSummaryEditUseCase, useCase.scheduleSummaryListUseCase, useCase.scheduleSummaryGetByIdUseCase, useCase.scheduleSummaryDeleteUseCase).list(req, res, next)
-export const scheduleSummaryGetByIdController = crud(useCase.scheduleSummaryCreateUseCase, useCase.scheduleSummaryEditUseCase, useCase.scheduleSummaryListUseCase, useCase.scheduleSummaryGetByIdUseCase, useCase.scheduleSummaryDeleteUseCase).getById
-export const scheduleSummaryDeleteController = crud(useCase.scheduleSummaryCreateUseCase, useCase.scheduleSummaryEditUseCase, useCase.scheduleSummaryListUseCase, useCase.scheduleSummaryGetByIdUseCase, useCase.scheduleSummaryDeleteUseCase).delete
+// lists of one parent
+export const inventorySubAssetTypeListByAssetTypeController = (req: Request, res: Response, next: NextFunction) =>
+  send(res, next, (t) => useCase.inventorySubAssetTypeListByAssetTypeUseCase(Number(req.params.asset_type_id), t))
+export const inventorySuppliersByAssetTypeController = (req: Request, res: Response, next: NextFunction) =>
+  send(res, next, (t) => useCase.inventorySuppliersByAssetTypeUseCase(Number(req.params.asset_type_id), t))
+export const assignScheduleInventoryEmployeesByScheduleController = (req: Request, res: Response, next: NextFunction) =>
+  send(res, next, (t) => useCase.assignScheduleInventoryEmployeesByScheduleUseCase(Number(req.params.schedule_master_id), t))

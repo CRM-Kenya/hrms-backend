@@ -8,7 +8,7 @@ import {
 } from '@/domain/types/models/api.schemas'
 import { removedColumnsFromList } from '@/infrastructure/configs/constants/commonConstant'
 import { mySqlEmployeeDocumentTypeRepoPort } from '@/application/port/mysql/hrms/mySqlEmployeeDocumentTypeRepoPort'
-import { MEmployeeDocumentType } from '@/infrastructure/orm/sqlize/models/MEmployeeDocumentType'
+import { mySqlEmployeeDocumentTypeDataRepository as employeeDocumentTypeData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlEmployeeDocumentTypeDataRepository'
 import { conflictError, notFoundError } from './employeeCommon'
 
 type Repo = mySqlEmployeeDocumentTypeRepoPort<Transaction>
@@ -98,7 +98,7 @@ export const employeeDocumentTypeListUseCase = async (
   if (category) conditions.push({ category })
   const whereClause = { [Op.and]: conditions } as TWhereClause
 
-  const columns: string[] = Object.keys(MEmployeeDocumentType.getAttributes()).filter(
+  const columns: string[] = Object.keys(employeeDocumentTypeData.mEmployeeDocumentType.getAttributes()).filter(
     (column: string) => !removedColumnsFromList.includes(column),
   )
   const include: TModuleIncluded<TModelsArray> = []

@@ -1,8 +1,11 @@
+import { ParsedQs } from 'qs'
 import { NextFunction, Request, Response } from 'express'
 import { ParamsDictionary } from 'express-serve-static-core'
 import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlCommonRepository'
 import {
+  GetApiV1FinalSettlementParams,
   PostApiV1FinalSettlementBody,
+  PostApiV1FinalSettlementCalculateBody,
   PutApiV1FinalSettlementIdBody,
 } from '@/domain/types/models/api.schemas'
 import { logger } from '@/infrastructure/helpers/logger'
@@ -15,7 +18,6 @@ import {
   finalSettlementUpdateUseCase,
   empWorkingDaysUseCase,
   finalSettlementCalculationUseCase,
-  FinalSettlementCalculationInput,
 } from '@/application/useCase/empFinalSettlementUseCase'
 import { MySqlEmpFinalSettlementRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlEmpFinalSettlementRepository'
 import eventEmitter from '@/infrastructure/webserver/express/eventEmitter'
@@ -26,7 +28,7 @@ import { MySqlEmployeeRepository } from '@/infrastructure/orm/repositories/mySql
 import { MySqlEmployeePayrollReportRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlEmployeePayrollReportRepository'
 
 export const finalSettlementCalculationController = async (
-  req: Request<ParamsDictionary, null, FinalSettlementCalculationInput>,
+  req: Request<ParamsDictionary, unknown, PostApiV1FinalSettlementCalculateBody, ParsedQs>,
   res: Response,
   next: NextFunction,
 ) => {
@@ -72,7 +74,7 @@ export const finalSettlementCreateController = async (
 }
 
 export const finalSettlementListController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1FinalSettlementParams>,
   res: Response<EmpFinalSettlement[]>,
   next: NextFunction,
 ) => {
@@ -89,8 +91,8 @@ export const finalSettlementListController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) => {
         return await finalSettlementListUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           MySqlEmpFinalSettlementRepository,

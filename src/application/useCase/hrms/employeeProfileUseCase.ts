@@ -13,13 +13,7 @@ import {
 } from '@/application/port/mysql/hrms/mySqlEmployeeRecordRepoPort'
 import { mySqlEmployeeDocumentRepoPort } from '@/application/port/mysql/hrms/mySqlEmployeeDocumentRepoPort'
 import { mySqlEmployeeDocumentTypeRepoPort } from '@/application/port/mysql/hrms/mySqlEmployeeDocumentTypeRepoPort'
-import { Department } from '@/infrastructure/orm/sqlize/models/Department'
-import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
-import { MJobRoles } from '@/infrastructure/orm/sqlize/models/MJobRoles'
-import { MNationality } from '@/infrastructure/orm/sqlize/models/MNationality'
-import { MOffices } from '@/infrastructure/orm/sqlize/models/MOffices'
-import { MCountries } from '@/infrastructure/orm/sqlize/models/MCountries'
-import { MState } from '@/infrastructure/orm/sqlize/models/MState'
+import { mySqlEmployeeProfileDataRepository as employeeProfileData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlEmployeeProfileDataRepository'
 import {
   badRequestError,
   ensureEmployeeExists,
@@ -234,13 +228,13 @@ export const parseDetailTabs = (tabs?: string): EmployeeDetailTab[] => {
 }
 
 export const profileInclude = [
-  { model: Designation, as: 'empDesignation', attributes: ['id', 'name'] },
-  { model: Department, as: 'empDepartment', attributes: ['id', 'name'] },
-  { model: MJobRoles, as: 'employeeJobRoles', attributes: ['id', 'name'] },
-  { model: MNationality, as: 'empNationality', attributes: ['id', 'name'] },
-  { model: MOffices, as: 'office', attributes: ['id', 'name'] },
-  { model: MCountries, as: 'origin_country', attributes: ['id', 'name'] },
-  { model: MState, as: 'origin_state', attributes: ['id', 'name'] },
+  { model: employeeProfileData.designation, as: 'empDesignation', attributes: ['id', 'name'] },
+  { model: employeeProfileData.department, as: 'empDepartment', attributes: ['id', 'name'] },
+  { model: employeeProfileData.mJobRoles, as: 'employeeJobRoles', attributes: ['id', 'name'] },
+  { model: employeeProfileData.mNationality, as: 'empNationality', attributes: ['id', 'name'] },
+  { model: employeeProfileData.mOffices, as: 'office', attributes: ['id', 'name'] },
+  { model: employeeProfileData.mCountries, as: 'origin_country', attributes: ['id', 'name'] },
+  { model: employeeProfileData.mState, as: 'origin_state', attributes: ['id', 'name'] },
 ]
 
 export type EmployeeDetailRepos = {

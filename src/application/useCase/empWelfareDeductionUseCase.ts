@@ -12,8 +12,7 @@ import {
 } from '@/domain/types/globalTypes'
 import { removedColumnsFromList } from '@/infrastructure/configs/constants/commonConstant'
 import { searchSortAndPaginate } from '@/application/utils/common/searchSortAndPaginate'
-import { EmpWelfareDeductions } from '@/infrastructure/orm/sqlize/models/EmpWelfareDeductions'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
+import { mySqlEmpWelfareDeductionDataRepository as empWelfareDeductionData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlEmpWelfareDeductionDataRepository'
 import { generateWhereClause } from 'test/utils/common'
 
 export const empWelfareDeductionCreateUseCase = async (
@@ -64,7 +63,7 @@ export const empWelfareDeductionListUseCase = async (
   let multipleSort: TSort = []
   if (searchQueryByColumn) parsedSearch = JSON.parse(searchQueryByColumn as string)
   if (sortDirection) multipleSort = JSON.parse(sortDirection)
-  const updatedList = Object.keys(EmpWelfareDeductions.getAttributes()).filter(
+  const updatedList = Object.keys(empWelfareDeductionData.empWelfareDeductions.getAttributes()).filter(
     (c) => !removedColumnsFromList.includes(c),
   )
   const employeeNameWhereClause = generateWhereClause(
@@ -77,7 +76,7 @@ export const empWelfareDeductionListUseCase = async (
   )
   const include: TModuleIncluded<TModelsArray> = [
     {
-      model: Employee,
+      model: empWelfareDeductionData.employee,
       attributes: ['id', 'employee_name', 'code'],
       as: 'employee',
       ...(employeeNameWhereClause && { where: employeeNameWhereClause }),
@@ -107,7 +106,7 @@ export const getSingleEmpWelfareDeductionUseCase = async (
 ) => {
   const include: TModuleIncluded<TModelsArray> = [
     {
-      model: Employee,
+      model: empWelfareDeductionData.employee,
       attributes: ['id', 'employee_name', 'code'],
       as: 'employee',
     },

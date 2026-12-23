@@ -1,3 +1,5 @@
+import { ParamsDictionary } from 'express-serve-static-core'
+import { ParsedQs } from 'qs'
 import { NextFunction, Request, Response } from 'express'
 import { Transaction } from 'sequelize'
 import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlCommonRepository'
@@ -5,6 +7,7 @@ import { successResponse } from '@/infrastructure/helpers/response'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
 import {
   GetApiV1HrmsEmployeesEmployeeIdDocumentsParams,
+  PostApiV1HrmsEmployeesEmployeeIdDocumentsBody,
   PutApiV1HrmsEmployeesEmployeeIdDocumentsIdBody,
   PutApiV1HrmsEmployeesEmployeeIdDocumentsIdVerificationBody,
 } from '@/domain/types/models/api.schemas'
@@ -21,6 +24,10 @@ import { MySqlEmployeeDocumentTypeRepository } from '@/infrastructure/orm/reposi
 import { MySqlEmployeeDocumentRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlEmployeeDocumentRepository'
 import { MySqlEmployeeProfileRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlEmployeeProfileRepository'
 
+// a request whose body and query are typed by the handler (helpers read any of them)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type TAnyReq = Request<ParamsDictionary, any, any, any>
+
 const run = async (
   res: Response,
   next: NextFunction,
@@ -34,7 +41,7 @@ const run = async (
   }
 }
 
-const userOf = (req: Request) => req?.user?.employee_id
+const userOf = (req: TAnyReq) => req?.user?.employee_id
 
 /** Employee documents are stored like the existing employee attachments: uploads/employee/{employee code}/ */
 const s3Uploader: FileUploader = async (file, employeeCode) => {
@@ -47,7 +54,7 @@ const s3Uploader: FileUploader = async (file, employeeCode) => {
 /*                              EMPLOYEE DOCUMENTS                            */
 /* -------------------------------------------------------------------------- */
 
-export const employeeDocumentListController = (req: Request, res: Response, next: NextFunction) => {
+export const employeeDocumentListController = (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsEmployeesEmployeeIdDocumentsParams>, res: Response, next: NextFunction) => {
   const filters: GetApiV1HrmsEmployeesEmployeeIdDocumentsParams = {
     document_type_id: req.query.document_type_id ? Number(req.query.document_type_id) : undefined,
     verification_status: req.query.verification_status as GetApiV1HrmsEmployeesEmployeeIdDocumentsParams['verification_status'],
@@ -64,7 +71,7 @@ export const employeeDocumentListController = (req: Request, res: Response, next
   )
 }
 
-export const employeeDocumentUploadController = (req: Request, res: Response, next: NextFunction) =>
+export const employeeDocumentUploadController = (req: Request<ParamsDictionary, unknown, PostApiV1HrmsEmployeesEmployeeIdDocumentsBody, ParsedQs>, res: Response, next: NextFunction) =>
   run(res, next, (t) =>
     employeeDocumentUploadUseCase(
       Number(req.params.employee_id),
@@ -78,7 +85,7 @@ export const employeeDocumentUploadController = (req: Request, res: Response, ne
     ),
   )
 
-export const employeeDocumentEditController = (req: Request, res: Response, next: NextFunction) => {
+export const employeeDocumentEditController = (req: Request<ParamsDictionary, unknown, PutApiV1HrmsEmployeesEmployeeIdDocumentsIdBody, ParsedQs>, res: Response, next: NextFunction) => {
   const input = req.body as PutApiV1HrmsEmployeesEmployeeIdDocumentsIdBody
   input.updated_by = userOf(req)
   return run(res, next, (t) =>
@@ -104,7 +111,7 @@ export const employeeDocumentDeleteController = (req: Request, res: Response, ne
     ),
   )
 
-export const employeeDocumentVerifyController = (req: Request, res: Response, next: NextFunction) => {
+export const employeeDocumentVerifyController = (req: Request<ParamsDictionary, unknown, PutApiV1HrmsEmployeesEmployeeIdDocumentsIdVerificationBody, ParsedQs>, res: Response, next: NextFunction) => {
   const input = req.body as PutApiV1HrmsEmployeesEmployeeIdDocumentsIdVerificationBody
   input.updated_by = userOf(req)
   return run(res, next, (t) =>

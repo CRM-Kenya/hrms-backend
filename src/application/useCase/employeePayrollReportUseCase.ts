@@ -7,18 +7,9 @@ import {
 } from '@/domain/types/globalTypes'
 import { removedColumnsFromList } from '@/infrastructure/configs/constants/commonConstant'
 import { searchSortAndPaginate } from '@/application/utils/common/searchSortAndPaginate'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
+import { mySqlEmployeePayrollReportDataRepository as employeePayrollReportData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlEmployeePayrollReportDataRepository'
 import { generateWhereClause } from 'test/utils/common'
-import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
-import { Department } from '@/infrastructure/orm/sqlize/models/Department'
-import { Organization } from '@/infrastructure/orm/sqlize/models/Organization'
-import { Employee_Salary_Details } from '@/infrastructure/orm/sqlize/models/Employee_Salary_Details'
-import { Allowance } from '@/infrastructure/orm/sqlize/models/Allowance'
-import { Currency } from '@/infrastructure/orm/sqlize/models/Currency'
-import { EmployeeBankDetails } from '@/infrastructure/orm/sqlize/models/EmployeeBankDetails'
-import { MBanks } from '@/infrastructure/orm/sqlize/models/MBanks'
 import dayjs from 'dayjs'
-import { EmpPayRoll } from '@/infrastructure/orm/sqlize/models/EmpPayRoll'
 import { MySqlEmployeePayrollReportRepoPort } from '@/application/port/mysql/mySqlEmployeePayrollReportRepoPort'
 import { payrollEmployeeJoinDateWhereClause } from '@/application/utils/common/payrollEmployeeWhere'
 
@@ -67,7 +58,7 @@ export const employeePayrollReportUseCase = async (
   )
 
   if (user && user.designation === 9 && user.employee_id !== 260) {
-    const partnerEmployee = await Employee.findByPk(user.employee_id, {
+    const partnerEmployee = await employeePayrollReportData.employee.findByPk(user.employee_id, {
       attributes: ['id', 'emp_doc_sponsor_id'],
       transaction,
     })
@@ -88,7 +79,7 @@ export const employeePayrollReportUseCase = async (
     multipleSort = JSON.parse(sortDirection)
   }
 
-  const updatedList: string[] = Object.keys(Employee.getAttributes()).filter(
+  const updatedList: string[] = Object.keys(employeePayrollReportData.employee.getAttributes()).filter(
     (column: string) => !removedColumnsFromList.includes(column),
   )
 
@@ -135,14 +126,14 @@ export const employeePayrollReportUseCase = async (
 
   include.push(
     {
-      model: EmpPayRoll,
+      model: employeePayrollReportData.empPayRoll,
       as: 'empPayRoll',
       attributes: ['id', 'payroll_run', 'verified', 'approved'],
       where: { effective_month: `${effectiveMonth}` },
       required: false,
     },
     {
-      model: Designation,
+      model: employeePayrollReportData.designation,
       as: 'empDesignation',
       attributes: ['id', 'name'],
       ...(designationWhereClause && {
@@ -150,7 +141,7 @@ export const employeePayrollReportUseCase = async (
       }),
     },
     {
-      model: Department,
+      model: employeePayrollReportData.department,
       as: 'empDepartment',
       attributes: ['id', 'name'],
       ...(departmentWhereClause && {
@@ -158,7 +149,7 @@ export const employeePayrollReportUseCase = async (
       }),
     },
     {
-      model: Organization,
+      model: employeePayrollReportData.organization,
       as: 'empOrganization',
       attributes: ['id', 'name'],
       ...(organizationWhereClause && {
@@ -166,19 +157,19 @@ export const employeePayrollReportUseCase = async (
       }),
     },
     {
-      model: Employee_Salary_Details,
+      model: employeePayrollReportData.employee_Salary_Details,
       as: 'salaryDetails',
       attributes: ['id', 'amount', 'allowance_id', 'currency_id'],
       include: [
         {
-          model: Allowance,
+          model: employeePayrollReportData.allowance,
           attributes: ['id', 'allowance', 'base_price'],
         },
       ],
       required: false,
     },
     {
-      model: EmployeeBankDetails,
+      model: employeePayrollReportData.employeeBankDetails,
       as: 'bankDetails',
       attributes: [
         'id',
@@ -190,11 +181,11 @@ export const employeePayrollReportUseCase = async (
       ],
       include: [
         {
-          model: Currency,
+          model: employeePayrollReportData.currency,
           attributes: ['id', 'currency_name'],
         },
         {
-          model: MBanks,
+          model: employeePayrollReportData.mBanks,
           attributes: ['id', 'name', 'swift_code'],
         },
       ],

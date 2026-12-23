@@ -26,10 +26,9 @@ import { refreshPolicyBalance } from '../leaveBalanceUseCase'
 import { sendHrNotification } from './hrNotificationUseCase'
 import { loadLeaveSettings } from './leaveSettingUseCase'
 import { badRequestError, currentYear, LEAVE_EVENTS, LEAVE_FRONT_URLS, LEAVE_MODULE_CODES, notFoundError, TPaged } from './leaveCommon'
-import { LeaveDayAdjustment } from '@/infrastructure/orm/sqlize/models/LeaveDayAdjustment'
-import { LeaveDayAdjustmentEmployee } from '@/infrastructure/orm/sqlize/models/LeaveDayAdjustmentEmployee'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
-import { HrPolicy } from '@/infrastructure/orm/sqlize/models/HrPolicy'
+import type { LeaveDayAdjustment } from '@/infrastructure/orm/sqlize/models/LeaveDayAdjustment'
+import type { LeaveDayAdjustmentEmployee } from '@/infrastructure/orm/sqlize/models/LeaveDayAdjustmentEmployee'
+import type { HrPolicy } from '@/infrastructure/orm/sqlize/models/HrPolicy'
 import { roundDays } from '@/application/utils/common/leaveCalculationUtils'
 import { searchSortAndPaginate } from '@/application/utils/common/searchSortAndPaginate'
 import { SearchParams, TModelsArray, TModuleIncludedWithNested, TSort, TWhereClause } from '@/domain/types/globalTypes'
@@ -41,6 +40,7 @@ import {
   processBulkUpload,
 } from '@/application/services/bulkUpload/bulkUploadService'
 import { TBulkUploadColumn, TBulkUploadFile, TBulkUploadRow } from '@/application/services/bulkUpload/bulkUploadTypes'
+import { mySqlLeaveDayAdjustmentDataRepository as leaveDayAdjustmentData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlLeaveDayAdjustmentDataRepository'
 
 /**
  * B107 Reserved, Additional and Blocked Leave Days. The three screens share leave_day_adjustments
@@ -325,21 +325,21 @@ export const leaveAdjustmentListUseCase = async (
   }
   const include = [
     {
-      model: LeaveDayAdjustment,
+      model: leaveDayAdjustmentData.leaveDayAdjustment,
       as: 'adjustment',
       required: true,
       where: { adjustment_type: type, is_active: 1 },
       attributes: ['id', 'adjustment_type', 'target_mode', 'year', 'is_recurrent', 'total_days', 'start_date', 'end_date', 'remarks', 'notify_employees', 'enable_rollover', 'created_at'],
     },
-    { model: Employee, as: 'employee', attributes: ['id', 'code', 'employee_name', 'profile_image'] },
-    { model: HrPolicy, as: 'policy', attributes: ['id', 'title'] },
+    { model: leaveDayAdjustmentData.employee, as: 'employee', attributes: ['id', 'code', 'employee_name', 'profile_image'] },
+    { model: leaveDayAdjustmentData.hrPolicy, as: 'policy', attributes: ['id', 'title'] },
   ] as TModuleIncludedWithNested<TModelsArray>
   const result = await searchSortAndPaginate(
     parsedSearch,
     query.page,
     query.pageSize,
     multipleSort,
-    Object.keys(LeaveDayAdjustmentEmployee.getAttributes()),
+    Object.keys(leaveDayAdjustmentData.leaveDayAdjustmentEmployee.getAttributes()),
     { list: deps.adjustmentRepo.listEmployeeRows },
     transaction,
     include,

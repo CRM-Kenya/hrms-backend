@@ -10,13 +10,14 @@ import { mySqlSurveyQuestionAssignmentRepoPort } from '@/application/port/mysql/
 import { mySqlSurveyAdministrationRepoPort } from '@/application/port/mysql/hrms/mySqlSurveyAdministrationRepoPort'
 import { mySqlSurveyParticipantRepoPort } from '@/application/port/mysql/hrms/mySqlSurveyParticipantRepoPort'
 import { mySqlSurveyResponseRepoPort } from '@/application/port/mysql/hrms/mySqlSurveyResponseRepoPort'
-import { Survey } from '@/infrastructure/orm/sqlize/models/Survey'
+import type { Survey } from '@/infrastructure/orm/sqlize/models/Survey'
 import {
   ensureSurveyExists,
   listAdministrationsWithDetails,
   SURVEY_STATUS,
   surveyQuestionsInclude,
 } from '@/application/useCase/hrms/surveyCommon'
+import { mySqlSurveyDataRepository as surveyData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlSurveyDataRepository'
 
 export const surveyCreateUseCase = async (
   input: PostApiV1HrmsSurveysBody,
@@ -85,7 +86,7 @@ export const surveyListUseCase = async (
     whereClause[Op.and].push({ status })
   }
 
-  const updatedList: string[] = Object.keys(Survey.getAttributes()).filter(
+  const updatedList: string[] = Object.keys(surveyData.survey.getAttributes()).filter(
     (column: string) => !removedColumnsFromList.includes(column),
   )
 

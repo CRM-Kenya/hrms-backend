@@ -11,12 +11,8 @@ import { removedColumnsFromList } from '@/infrastructure/configs/constants/commo
 import { HttpError } from '@/infrastructure/configs/commonDomains/httpError'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
 import { mySqlWorkflowRepoPort, TWorkflowStepReference } from '@/application/port/mysql/hrms/mySqlWorkflowRepoPort'
-import { ApprovalWorkflow } from '@/infrastructure/orm/sqlize/models/ApprovalWorkflow'
-import { ApprovalWorkflowStep } from '@/infrastructure/orm/sqlize/models/ApprovalWorkflowStep'
-import { Department } from '@/infrastructure/orm/sqlize/models/Department'
-import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
-import { MJobRoles } from '@/infrastructure/orm/sqlize/models/MJobRoles'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
+import { mySqlWorkflowDataRepository as workflowData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlWorkflowDataRepository'
+import type { ApprovalWorkflowStep } from '@/infrastructure/orm/sqlize/models/ApprovalWorkflowStep'
 
 type TWorkflowBody = PostApiV1HrmsWorkflowsBody | PutApiV1HrmsWorkflowsIdBody
 
@@ -107,7 +103,7 @@ const ensureStepReferencesExist = async (
 
 const stepsInclude = (): TModuleIncludedWithNested<TModelsArray> => [
   {
-    model: ApprovalWorkflowStep,
+    model: workflowData.approvalWorkflowStep,
     as: 'approval_workflow_steps',
     attributes: [
       'id',
@@ -123,10 +119,10 @@ const stepsInclude = (): TModuleIncludedWithNested<TModelsArray> => [
     where: { is_active: 1 },
     required: false,
     include: [
-      { model: Department, as: 'department', attributes: ['id', 'name'] },
-      { model: Designation, as: 'designation', attributes: ['id', 'name'] },
-      { model: MJobRoles, as: 'job_role', attributes: ['id', 'name'] },
-      { model: Employee, as: 'employee', attributes: ['id', 'code', 'employee_name'] },
+      { model: workflowData.department, as: 'department', attributes: ['id', 'name'] },
+      { model: workflowData.designation, as: 'designation', attributes: ['id', 'name'] },
+      { model: workflowData.mJobRoles, as: 'job_role', attributes: ['id', 'name'] },
+      { model: workflowData.employee, as: 'employee', attributes: ['id', 'code', 'employee_name'] },
     ],
   },
 ]
@@ -232,7 +228,7 @@ export const workflowListUseCase = async (
     whereClause[Op.and].push({ is_active: Number(is_active) })
   }
 
-  const updatedList: string[] = Object.keys(ApprovalWorkflow.getAttributes()).filter(
+  const updatedList: string[] = Object.keys(workflowData.approvalWorkflow.getAttributes()).filter(
     (column: string) => !removedColumnsFromList.includes(column),
   )
 

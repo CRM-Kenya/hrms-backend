@@ -1,9 +1,12 @@
+import { ParamsDictionary } from 'express-serve-static-core'
+import { ParsedQs } from 'qs'
 import { NextFunction, Request, Response } from 'express'
 import { Transaction } from 'sequelize'
 import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlCommonRepository'
 import { successResponse } from '@/infrastructure/helpers/response'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
 import {
+  GetApiV1HrmsEmployeesEmployeeIdFamilyParams,
   PostApiV1HrmsEmployeesEmployeeIdAddressesBody,
   PostApiV1HrmsEmployeesEmployeeIdCertificationsBody,
   PostApiV1HrmsEmployeesEmployeeIdEducationBody,
@@ -58,6 +61,10 @@ import {
   MySqlEmployeeFamilyRepository,
 } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlEmployeeRecordRepository'
 
+// a request whose body and query are typed by the handler (helpers read any of them)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type TAnyReq = Request<ParamsDictionary, any, any, any>
+
 /** Runs a use case in a transaction and sends the standard success response */
 const run = async (
   res: Response,
@@ -72,9 +79,9 @@ const run = async (
   }
 }
 
-const employeeIdOf = (req: Request) => Number(req.params.employee_id)
-const idOf = (req: Request) => Number(req.params.id)
-const userOf = (req: Request) => req?.user?.employee_id
+const employeeIdOf = (req: TAnyReq) => Number(req.params.employee_id)
+const idOf = (req: TAnyReq) => Number(req.params.id)
+const userOf = (req: TAnyReq) => req?.user?.employee_id
 
 /* -------------------------------------------------------------------------- */
 /*                                  ADDRESSES                                 */
@@ -88,7 +95,7 @@ export const employeeAddressListController = (req: Request, res: Response, next:
 export const getEmployeeAddressController = (req: Request, res: Response, next: NextFunction) =>
   run(res, next, (t) => getEmployeeAddressUseCase(employeeIdOf(req), idOf(req), MySqlEmployeeAddressRepository, t))
 
-export const employeeAddressCreateController = (req: Request, res: Response, next: NextFunction) => {
+export const employeeAddressCreateController = (req: Request<ParamsDictionary, unknown, PostApiV1HrmsEmployeesEmployeeIdAddressesBody, ParsedQs>, res: Response, next: NextFunction) => {
   const input = req.body as PostApiV1HrmsEmployeesEmployeeIdAddressesBody
   input.created_by = userOf(req)
   return run(res, next, (t) =>
@@ -103,7 +110,7 @@ export const employeeAddressCreateController = (req: Request, res: Response, nex
   )
 }
 
-export const employeeAddressEditController = (req: Request, res: Response, next: NextFunction) => {
+export const employeeAddressEditController = (req: Request<ParamsDictionary, unknown, PutApiV1HrmsEmployeesEmployeeIdAddressesIdBody, ParsedQs>, res: Response, next: NextFunction) => {
   const input = req.body as PutApiV1HrmsEmployeesEmployeeIdAddressesIdBody
   input.updated_by = userOf(req)
   return run(res, next, (t) =>
@@ -128,7 +135,7 @@ export const employeeAddressDeleteController = (req: Request, res: Response, nex
 /*                                    FAMILY                                  */
 /* -------------------------------------------------------------------------- */
 
-export const employeeFamilyListController = (req: Request, res: Response, next: NextFunction) =>
+export const employeeFamilyListController = (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsEmployeesEmployeeIdFamilyParams>, res: Response, next: NextFunction) =>
   run(res, next, (t) =>
     employeeFamilyListUseCase(
       employeeIdOf(req),
@@ -142,7 +149,7 @@ export const employeeFamilyListController = (req: Request, res: Response, next: 
 export const getEmployeeFamilyController = (req: Request, res: Response, next: NextFunction) =>
   run(res, next, (t) => getEmployeeFamilyUseCase(employeeIdOf(req), idOf(req), MySqlEmployeeFamilyRepository, t))
 
-export const employeeFamilyCreateController = (req: Request, res: Response, next: NextFunction) => {
+export const employeeFamilyCreateController = (req: Request<ParamsDictionary, unknown, PostApiV1HrmsEmployeesEmployeeIdFamilyBody, ParsedQs>, res: Response, next: NextFunction) => {
   const input = req.body as PostApiV1HrmsEmployeesEmployeeIdFamilyBody
   input.created_by = userOf(req)
   return run(res, next, (t) =>
@@ -150,7 +157,7 @@ export const employeeFamilyCreateController = (req: Request, res: Response, next
   )
 }
 
-export const employeeFamilyEditController = (req: Request, res: Response, next: NextFunction) => {
+export const employeeFamilyEditController = (req: Request<ParamsDictionary, unknown, PutApiV1HrmsEmployeesEmployeeIdFamilyIdBody, ParsedQs>, res: Response, next: NextFunction) => {
   const input = req.body as PutApiV1HrmsEmployeesEmployeeIdFamilyIdBody
   input.updated_by = userOf(req)
   return run(res, next, (t) =>
@@ -175,7 +182,7 @@ export const employeeEducationListController = (req: Request, res: Response, nex
 export const getEmployeeEducationController = (req: Request, res: Response, next: NextFunction) =>
   run(res, next, (t) => getEmployeeEducationUseCase(employeeIdOf(req), idOf(req), MySqlEmployeeEducationRepository, t))
 
-export const employeeEducationCreateController = (req: Request, res: Response, next: NextFunction) => {
+export const employeeEducationCreateController = (req: Request<ParamsDictionary, unknown, PostApiV1HrmsEmployeesEmployeeIdEducationBody, ParsedQs>, res: Response, next: NextFunction) => {
   const input = req.body as PostApiV1HrmsEmployeesEmployeeIdEducationBody
   input.created_by = userOf(req)
   return run(res, next, (t) =>
@@ -190,7 +197,7 @@ export const employeeEducationCreateController = (req: Request, res: Response, n
   )
 }
 
-export const employeeEducationEditController = (req: Request, res: Response, next: NextFunction) => {
+export const employeeEducationEditController = (req: Request<ParamsDictionary, unknown, PutApiV1HrmsEmployeesEmployeeIdEducationIdBody, ParsedQs>, res: Response, next: NextFunction) => {
   const input = req.body as PutApiV1HrmsEmployeesEmployeeIdEducationIdBody
   input.updated_by = userOf(req)
   return run(res, next, (t) =>
@@ -222,7 +229,7 @@ export const employeeExperienceListController = (req: Request, res: Response, ne
 export const getEmployeeExperienceController = (req: Request, res: Response, next: NextFunction) =>
   run(res, next, (t) => getEmployeeExperienceUseCase(employeeIdOf(req), idOf(req), MySqlEmployeeExperienceRepository, t))
 
-export const employeeExperienceCreateController = (req: Request, res: Response, next: NextFunction) => {
+export const employeeExperienceCreateController = (req: Request<ParamsDictionary, unknown, PostApiV1HrmsEmployeesEmployeeIdExperienceBody, ParsedQs>, res: Response, next: NextFunction) => {
   const input = req.body as PostApiV1HrmsEmployeesEmployeeIdExperienceBody
   input.created_by = userOf(req)
   return run(res, next, (t) =>
@@ -236,7 +243,7 @@ export const employeeExperienceCreateController = (req: Request, res: Response, 
   )
 }
 
-export const employeeExperienceEditController = (req: Request, res: Response, next: NextFunction) => {
+export const employeeExperienceEditController = (req: Request<ParamsDictionary, unknown, PutApiV1HrmsEmployeesEmployeeIdExperienceIdBody, ParsedQs>, res: Response, next: NextFunction) => {
   const input = req.body as PutApiV1HrmsEmployeesEmployeeIdExperienceIdBody
   input.updated_by = userOf(req)
   return run(res, next, (t) =>
@@ -268,7 +275,7 @@ export const getEmployeeCertificationController = (req: Request, res: Response, 
     getEmployeeCertificationUseCase(employeeIdOf(req), idOf(req), MySqlEmployeeCertificationRepository, t),
   )
 
-export const employeeCertificationCreateController = (req: Request, res: Response, next: NextFunction) => {
+export const employeeCertificationCreateController = (req: Request<ParamsDictionary, unknown, PostApiV1HrmsEmployeesEmployeeIdCertificationsBody, ParsedQs>, res: Response, next: NextFunction) => {
   const input = req.body as PostApiV1HrmsEmployeesEmployeeIdCertificationsBody
   input.created_by = userOf(req)
   return run(res, next, (t) =>
@@ -283,7 +290,7 @@ export const employeeCertificationCreateController = (req: Request, res: Respons
   )
 }
 
-export const employeeCertificationEditController = (req: Request, res: Response, next: NextFunction) => {
+export const employeeCertificationEditController = (req: Request<ParamsDictionary, unknown, PutApiV1HrmsEmployeesEmployeeIdCertificationsIdBody, ParsedQs>, res: Response, next: NextFunction) => {
   const input = req.body as PutApiV1HrmsEmployeesEmployeeIdCertificationsIdBody
   input.updated_by = userOf(req)
   return run(res, next, (t) =>

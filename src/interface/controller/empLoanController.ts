@@ -3,7 +3,11 @@ import { ParamsDictionary } from 'express-serve-static-core'
 import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlCommonRepository'
 import { successResponse } from '@/infrastructure/helpers/response'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
-import {PutApiV1EmpLoansIdBody , PostApiV1EmpLoansBody } from "@/domain/types/models/api.schemas";
+import {
+  GetApiV1EmpLoansParams,
+  PostApiV1EmpLoansBody,
+  PutApiV1EmpLoansIdBody,
+} from '@/domain/types/models/api.schemas'
 import { EmpLoans } from "@/infrastructure/orm/sqlize/models/EmpLoans";
 
 import {
@@ -65,7 +69,7 @@ export const loansEditController = async (
 }
 
 export const loansListController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1EmpLoansParams>,
   res: Response<EmpLoans[]>,
   next: NextFunction,
 ) => {
@@ -82,8 +86,8 @@ export const loansListController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) => {
         return await loansListUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           MySqlEmpLoanRepository,

@@ -1,6 +1,7 @@
 import { Column, DataType, HasMany, Table } from 'sequelize-typescript'
 import { CommonModel } from '../commonModel'
 import { OnboardingBatch } from './OnboardingBatch'
+import { OnboardingTemplateActivity } from './OnboardingTemplateActivity'
 
 /**
  * B205 - Onboarding and Confirmation
@@ -37,4 +38,7 @@ export class OnboardingTemplate extends CommonModel {
 
   @HasMany(() => OnboardingBatch, 'onboarding_template_id')
   onboarding_batches: OnboardingBatch[]
+
+  @HasMany(() => OnboardingTemplateActivity, 'template_id')
+  activities: OnboardingTemplateActivity[]
 }

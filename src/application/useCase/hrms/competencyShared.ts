@@ -1,9 +1,5 @@
 import { Op, Transaction } from 'sequelize'
-import { CpBulkAction } from '@/infrastructure/orm/sqlize/models/CpBulkAction'
-import { CpCompetency } from '@/infrastructure/orm/sqlize/models/CpCompetency'
-import { CpRoleCompetency } from '@/infrastructure/orm/sqlize/models/CpRoleCompetency'
-import { CpSetting } from '@/infrastructure/orm/sqlize/models/CpSetting'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
+import { mySqlCompetencySharedDataRepository as competencySharedData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlCompetencySharedDataRepository'
 
 /*
  * Competency: shared rules. The database is in another region, so reads run without a transaction and in
@@ -17,12 +13,12 @@ export const RATING_MIN = 1
 export const RATING_MAX = 5
 
 export const getSettings = async (transaction?: Transaction): Promise<TSettings> => {
-  const row = await CpSetting.findByPk(1, { transaction })
+  const row = await competencySharedData.cpSetting.findByPk(1, { transaction })
   return { weighted: Boolean(row?.weighted), manager_share: row?.manager_share ?? 100, decimals: row?.decimals ?? 2 }
 }
 
 export const logBulk = (action: string, records: number, actorId: number, transaction: Transaction) =>
-  CpBulkAction.create({ action, records, created_by: actorId }, { transaction })
+  competencySharedData.cpBulkAction.create({ action, records, created_by: actorId }, { transaction })
 
 export const roundTo = (value: number, decimals: number) => Number(value.toFixed(decimals))
 
@@ -47,9 +43,9 @@ export const overallScore = (items: { final_score: number | null; weight: number
 /** Competencies of an employee's department and job role (only active competencies) */
 export const roleCompetenciesOf = async (departmentId: number | null | undefined, jobRoleId: number | null | undefined, transaction?: Transaction) => {
   if (!departmentId || !jobRoleId) return []
-  const setups = await CpRoleCompetency.findAll({ where: { department_id: departmentId, job_role_id: jobRoleId }, transaction })
+  const setups = await competencySharedData.cpRoleCompetency.findAll({ where: { department_id: departmentId, job_role_id: jobRoleId }, transaction })
   if (!setups.length) return []
-  const competencies = await CpCompetency.findAll({ where: { id: { [Op.in]: setups.map((s) => s.competency_id) }, is_active: 1 }, transaction })
+  const competencies = await competencySharedData.cpCompetency.findAll({ where: { id: { [Op.in]: setups.map((s) => s.competency_id) }, is_active: 1 }, transaction })
   const byId = new Map(competencies.map((c) => [c.id, c]))
   return setups.flatMap((s) => {
     const competency = byId.get(s.competency_id)
@@ -58,7 +54,7 @@ export const roleCompetenciesOf = async (departmentId: number | null | undefined
 }
 
 export const employeeRoleOf = async (employeeId: number, transaction?: Transaction) =>
-  Employee.findByPk(employeeId, { attributes: ['id', 'employee_name', 'emp_department_id', 'job_role_id'], transaction })
+  competencySharedData.employee.findByPk(employeeId, { attributes: ['id', 'employee_name', 'emp_department_id', 'job_role_id'], transaction })
 
 export const csvResult = (total_rows: number, errors: TCsvError[]) => {
   const failed_count = new Set(errors.map((e) => e.row)).size

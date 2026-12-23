@@ -1,8 +1,7 @@
 import { Transaction } from 'sequelize'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
 import { PfAppraisal } from '@/infrastructure/orm/sqlize/models/PfAppraisal'
 import { PfCycle } from '@/infrastructure/orm/sqlize/models/PfCycle'
-import { PfSetting } from '@/infrastructure/orm/sqlize/models/PfSetting'
+import { mySqlPerformanceWorkflowDataRepository as performanceWorkflowData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlPerformanceWorkflowDataRepository'
 import { isHrAdmin } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/hrAdminAccess'
 import { on, TRules } from './performanceRules'
 
@@ -24,7 +23,7 @@ export const SUPPORTED_STAGES = ['Reviewer', 'Countersigning Supervisor', 'ARC',
 const DEFAULT_WORKFLOWS: TWorkflowSetting[] = [{ id: 'wf-2', roles: [{ role: 'Employee' }, { role: 'Line Manager', actions: ['Total Appraisal', 'Attestation'] }, { role: 'Reviewer', actions: ['Total Appraisal', 'Attestation'] }] }]
 
 export const workflowStages = async (rules: TRules, transaction?: Transaction): Promise<TStage[]> => {
-  const row = await PfSetting.findOne({ where: { skey: 'workflows' }, transaction })
+  const row = await performanceWorkflowData.pfSetting.findOne({ where: { skey: 'workflows' }, transaction })
   const list = (Array.isArray(row?.svalue) && (row?.svalue as TWorkflowSetting[]).length ? (row?.svalue as TWorkflowSetting[]) : DEFAULT_WORKFLOWS)
   const wf = list.find((w) => w.id === rules.wf_default) ?? list[0]
   const stages = (wf?.roles ?? []).filter((r) => SUPPORTED_STAGES.includes(r.role)).map((r) => ({ role: r.role, actions: r.actions ?? [] }))
@@ -39,7 +38,7 @@ export const stageApprovers = async (role: string, appraisal: PfAppraisal, cycle
   const d = (appraisal.data ?? {}) as Record<string, unknown>
   if (role === 'Reviewer') return d.reviewer_id ? { ids: [Number(d.reviewer_id)], deciders: [Number(d.reviewer_id)], admin: false } : null
   if (role === 'Countersigning Supervisor') {
-    const lm = d.lm_id ? await Employee.findByPk(Number(d.lm_id), { attributes: ['id', 'emp_direct_supervisor_name_id'], transaction }) : null
+    const lm = d.lm_id ? await performanceWorkflowData.employee.findByPk(Number(d.lm_id), { attributes: ['id', 'emp_direct_supervisor_name_id'], transaction }) : null
     const id = lm?.emp_direct_supervisor_name_id
     return id ? { ids: [id], deciders: [id], admin: false } : null
   }

@@ -1,9 +1,6 @@
 import { Op, Transaction } from 'sequelize'
 import dayjs from 'dayjs'
-import { ExitRequest } from '@/infrastructure/orm/sqlize/models/ExitRequest'
-import { ExitRequestActivity } from '@/infrastructure/orm/sqlize/models/ExitRequestActivity'
-import { ExitActivity } from '@/infrastructure/orm/sqlize/models/ExitActivity'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
+import { mySqlExitReminderDataRepository as exitReminderData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlExitReminderDataRepository'
 import { MySqlHrNotificationRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlHrNotificationRepository'
 import { sendHrNotification } from './hrNotificationUseCase'
 import { loadTargetsOfMany } from './exitTargets'
@@ -34,18 +31,18 @@ export const dueReminderCount = (dueDate: string, daysBefore: number, frequency:
  * twice in a day sends nothing the second time.
  */
 export const exitActivityRemindersUseCase = async (transaction: Transaction, now = dayjs(), actorId = 0) => {
-  const tasks = await ExitRequestActivity.findAll({
+  const tasks = await exitReminderData.exitRequestActivity.findAll({
     where: { status: { [Op.in]: OPEN }, due_date: { [Op.ne]: null } } as never,
     include: [
-      { model: ExitRequest, as: 'exit_request', required: true, where: { status: { [Op.in]: RUNNING_REQUESTS } } },
-      { model: ExitActivity, as: 'exit_activity', required: true, where: { is_active: 1, reminder_enabled: 1 } },
+      { model: exitReminderData.exitRequest, as: 'exit_request', required: true, where: { status: { [Op.in]: RUNNING_REQUESTS } } },
+      { model: exitReminderData.exitActivity, as: 'exit_activity', required: true, where: { is_active: 1, reminder_enabled: 1 } },
     ],
     order: [['id', 'ASC']],
     transaction,
   })
   if (!tasks.length) return { checked: 0, reminded: 0, escalated: 0 }
   const targets = await loadTargetsOfMany(ACTIVITY_OWNER, [...new Set(tasks.map((t) => t.exit_activity_id))], ['reminder', 'reminder_assignee', 'escalation'], transaction)
-  const people = await Employee.findAll({
+  const people = await exitReminderData.employee.findAll({
     where: { id: { [Op.in]: [...new Set(tasks.flatMap((t) => [t.exit_request.employee_id, t.assignee_id ?? 0]).filter(Boolean))] } },
     attributes: ['id', 'employee_name'],
     transaction,

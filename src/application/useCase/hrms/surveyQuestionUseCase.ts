@@ -12,10 +12,7 @@ import { mySqlSurveyQuestionRepoPort } from '@/application/port/mysql/hrms/mySql
 import { mySqlSurveyQuestionCategoryRepoPort } from '@/application/port/mysql/hrms/mySqlSurveyQuestionCategoryRepoPort'
 import { mySqlSurveyQuestionAssignmentRepoPort } from '@/application/port/mysql/hrms/mySqlSurveyQuestionAssignmentRepoPort'
 import { mySqlSurveyResponseRepoPort } from '@/application/port/mysql/hrms/mySqlSurveyResponseRepoPort'
-import { SurveyQuestion } from '@/infrastructure/orm/sqlize/models/SurveyQuestion'
-import { SurveyQuestionJobRole } from '@/infrastructure/orm/sqlize/models/SurveyQuestionJobRole'
-import { MSurveyQuestionCategory } from '@/infrastructure/orm/sqlize/models/MSurveyQuestionCategory'
-import { MJobRoles } from '@/infrastructure/orm/sqlize/models/MJobRoles'
+import { mySqlSurveyQuestionDataRepository as surveyQuestionData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlSurveyQuestionDataRepository'
 import { surveyBadRequest } from '@/application/useCase/hrms/surveyCommon'
 
 const ANSWER_FORMAT_DROPDOWN = 'dropdown'
@@ -23,12 +20,12 @@ const ANSWER_FORMAT_DROPDOWN = 'dropdown'
 type TSurveyQuestionBody = PostApiV1HrmsSurveyQuestionsBody | PutApiV1HrmsSurveyQuestionsIdBody
 
 const questionInclude = (): TModuleIncludedWithNested<TModelsArray> => [
-  { model: MSurveyQuestionCategory, as: 'category', attributes: ['id', 'title'] },
+  { model: surveyQuestionData.mSurveyQuestionCategory, as: 'category', attributes: ['id', 'title'] },
   {
-    model: SurveyQuestionJobRole,
+    model: surveyQuestionData.surveyQuestionJobRole,
     as: 'survey_question_job_roles',
     attributes: ['id', 'job_role_id'],
-    include: [{ model: MJobRoles, as: 'job_role', attributes: ['id', 'name'] }],
+    include: [{ model: surveyQuestionData.mJobRoles, as: 'job_role', attributes: ['id', 'name'] }],
   },
 ]
 
@@ -168,7 +165,7 @@ export const surveyQuestionListUseCase = async (
     whereClause[Op.and].push({ category_id: Number(category_id) })
   }
 
-  const updatedList: string[] = Object.keys(SurveyQuestion.getAttributes()).filter(
+  const updatedList: string[] = Object.keys(surveyQuestionData.surveyQuestion.getAttributes()).filter(
     (column: string) => !removedColumnsFromList.includes(column),
   )
 

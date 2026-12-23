@@ -12,14 +12,9 @@ import {
 import { generateExitActivities } from '@/application/useCase/hrms/exitActivityGenerator'
 import { peopleByIds } from '@/application/useCase/hrms/disciplinaryShared'
 import { badRequestError, conflictError, notFoundError } from '@/application/useCase/hrms/employeeCommon'
-import { ExitRequest } from '@/infrastructure/orm/sqlize/models/ExitRequest'
-import { ExitRequestReason } from '@/infrastructure/orm/sqlize/models/ExitRequestReason'
-import { ExitRequestActivity } from '@/infrastructure/orm/sqlize/models/ExitRequestActivity'
-import { ExitActivity } from '@/infrastructure/orm/sqlize/models/ExitActivity'
-import { ExitActivityDependency } from '@/infrastructure/orm/sqlize/models/ExitActivityDependency'
-import { MExitReason } from '@/infrastructure/orm/sqlize/models/MExitReason'
-import { MSeparationMaster } from '@/infrastructure/orm/sqlize/models/MSeparationMaster'
-import { AssignHrAttachment } from '@/infrastructure/orm/sqlize/models/AssignHrAttachment'
+import type { ExitRequest } from '@/infrastructure/orm/sqlize/models/ExitRequest'
+import { mySqlExitSelfDataRepository as exitSelfData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlExitSelfDataRepository'
+import type { AssignHrAttachment } from '@/infrastructure/orm/sqlize/models/AssignHrAttachment'
 
 const LETTER_ENTITY = 'exit_request'
 const LETTER_PURPOSE = 'resignation_letter'
@@ -29,11 +24,11 @@ const OPEN = ['pending', 'approved', 'ongoing'] as const
 const today = () => dayjs().format('YYYY-MM-DD')
 
 const loadMine = (employeeId: number, transaction: Transaction) =>
-  ExitRequest.findAll({
+  exitSelfData.exitRequest.findAll({
     where: { employee_id: employeeId, initiator_type: 'employee' },
     include: [
-      { model: MSeparationMaster, as: 'exit_mode', attributes: ['id', 'name'] },
-      { model: ExitRequestReason, as: 'exit_request_reasons', include: [{ model: MExitReason, as: 'exit_reason', attributes: ['id', 'name'] }] },
+      { model: exitSelfData.mSeparationMaster, as: 'exit_mode', attributes: ['id', 'name'] },
+      { model: exitSelfData.exitRequestReason, as: 'exit_request_reasons', include: [{ model: exitSelfData.mExitReason, as: 'exit_reason', attributes: ['id', 'name'] }] },
     ],
     order: [['id', 'DESC']],
     transaction,
@@ -65,7 +60,7 @@ const shape = (request: ExitRequest, letters: Map<number, AssignHrAttachment>) =
 export const myExitUseCase = async (employeeId: number, transaction: Transaction) => {
   const requests = await loadMine(employeeId, transaction)
   const files = requests.length
-    ? await AssignHrAttachment.findAll({
+    ? await exitSelfData.assignHrAttachment.findAll({
         where: { entity_type: LETTER_ENTITY, entity_id: { [Op.in]: requests.map((r) => r.id) }, attachment_purpose: LETTER_PURPOSE },
         order: [['id', 'DESC']],
         transaction,
@@ -140,7 +135,7 @@ export const myExitCreateUseCase = async (input: TMyExitInput, actorId: number, 
   await deps.exitRepo.update(created.id, { code: `EXR-${String(created.id).padStart(5, '0')}` }, transaction)
   await deps.exitRepo.setReasons(created.id, reasonIds, transaction)
   if (letterPath) {
-    await AssignHrAttachment.create(
+    await exitSelfData.assignHrAttachment.create(
       {
         entity_type: LETTER_ENTITY,
         entity_id: created.id,
@@ -181,7 +176,7 @@ export const myExitCreateUseCase = async (input: TMyExitInput, actorId: number, 
 
 /** The employee withdraws their own request while it is still waiting for a decision */
 export const myExitCancelUseCase = async (id: number, actorId: number, deps: TExitDeps, transaction: Transaction) => {
-  const request = await ExitRequest.findOne({ where: { id, employee_id: actorId, initiator_type: 'employee' }, transaction })
+  const request = await exitSelfData.exitRequest.findOne({ where: { id, employee_id: actorId, initiator_type: 'employee' }, transaction })
   if (!request) throw notFoundError('Exit request', id)
   if (request.status !== 'pending') throw conflictError('Only a request that is waiting for a decision can be cancelled')
   await cancelApproval({ entityType: EXIT_ENTITY, entityId: id, actorId }, deps.approvalRepo, transaction)
@@ -196,11 +191,11 @@ const CLOSED_REQUESTS = ['cancelled', 'declined', 'reinstated']
 
 /** Clearance tasks assigned to the signed-in employee for colleagues who are leaving */
 export const myExitTasksUseCase = async (actorId: number, transaction: Transaction) => {
-  const rows = await ExitRequestActivity.findAll({
+  const rows = await exitSelfData.exitRequestActivity.findAll({
     where: { assignee_id: actorId },
     include: [
-      { model: ExitRequest, as: 'exit_request', where: { status: { [Op.notIn]: CLOSED_REQUESTS } }, required: true },
-      { model: ExitActivity, as: 'exit_activity', required: true },
+      { model: exitSelfData.exitRequest, as: 'exit_request', where: { status: { [Op.notIn]: CLOSED_REQUESTS } }, required: true },
+      { model: exitSelfData.exitActivity, as: 'exit_activity', required: true },
     ],
     order: [['due_date', 'ASC'], ['id', 'ASC']],
     transaction,
@@ -234,11 +229,11 @@ export const myExitTaskUpdateUseCase = async (
   actorId: number,
   transaction: Transaction,
 ) => {
-  const row = await ExitRequestActivity.findOne({
+  const row = await exitSelfData.exitRequestActivity.findOne({
     where: { id, assignee_id: actorId },
     include: [
-      { model: ExitRequest, as: 'exit_request' },
-      { model: ExitActivity, as: 'exit_activity' },
+      { model: exitSelfData.exitRequest, as: 'exit_request' },
+      { model: exitSelfData.exitActivity, as: 'exit_activity' },
     ],
     transaction,
   })
@@ -249,9 +244,9 @@ export const myExitTaskUpdateUseCase = async (
   if (input.status === 'completed') {
     if (!activity.assignee_can_confirm) throw badRequestError('Only an administrator can sign off this task')
     if (activity.assignee_comment_required && !comment) throw badRequestError('Add a comment to sign this task off')
-    const dependencies = await ExitActivityDependency.findAll({ where: { exit_activity_id: activity.id }, transaction })
+    const dependencies = await exitSelfData.exitActivityDependency.findAll({ where: { exit_activity_id: activity.id }, transaction })
     if (dependencies.length) {
-      const pending = await ExitRequestActivity.count({
+      const pending = await exitSelfData.exitRequestActivity.count({
         where: {
           exit_request_id: row.exit_request_id,
           exit_activity_id: { [Op.in]: dependencies.map((d) => d.depends_on_activity_id) },

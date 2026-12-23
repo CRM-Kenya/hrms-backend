@@ -1,20 +1,9 @@
 import { col, fn, Op, Transaction, where } from 'sequelize'
-import { ExitActivity } from '@/infrastructure/orm/sqlize/models/ExitActivity'
-import { ExitActivityExitMode } from '@/infrastructure/orm/sqlize/models/ExitActivityExitMode'
-import { ExitActivityDependency } from '@/infrastructure/orm/sqlize/models/ExitActivityDependency'
-import { MSeparationMaster } from '@/infrastructure/orm/sqlize/models/MSeparationMaster'
-import { MExitReason } from '@/infrastructure/orm/sqlize/models/MExitReason'
-import { HrExitBenefit } from '@/infrastructure/orm/sqlize/models/HrExitBenefit'
-import { HrModuleSetting } from '@/infrastructure/orm/sqlize/models/HrModuleSetting'
-import { HrNotificationSetting } from '@/infrastructure/orm/sqlize/models/HrNotificationSetting'
-import { HrLetterTemplate } from '@/infrastructure/orm/sqlize/models/HrLetterTemplate'
-import { Template } from '@/infrastructure/orm/sqlize/models/Template'
-import { Module } from '@/infrastructure/orm/sqlize/models/Module'
-import { MHrmsRoles } from '@/infrastructure/orm/sqlize/models/MHrmsRoles'
-import { MEmployeeGroup } from '@/infrastructure/orm/sqlize/models/MEmployeeGroup'
-import { ApprovalWorkflow } from '@/infrastructure/orm/sqlize/models/ApprovalWorkflow'
-import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
-import { Survey } from '@/infrastructure/orm/sqlize/models/Survey'
+import type { ExitActivity } from '@/infrastructure/orm/sqlize/models/ExitActivity'
+import type { ExitActivityExitMode } from '@/infrastructure/orm/sqlize/models/ExitActivityExitMode'
+import type { ExitActivityDependency } from '@/infrastructure/orm/sqlize/models/ExitActivityDependency'
+import { mySqlExitSetupDataRepository as exitSetupData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlExitSetupDataRepository'
+import type { HrExitBenefit } from '@/infrastructure/orm/sqlize/models/HrExitBenefit'
 import { loadTargets, loadTargetsOfMany, removeTargets, saveTargets, TRecipients } from './exitTargets'
 import { chooseOrganization } from '@/infrastructure/orm/sqlize/orgScope'
 import { badRequestError, notFoundError } from './employeeCommon'
@@ -27,7 +16,7 @@ type TPaging = { page: number; pageSize: number; search?: string }
 const pageOf = ({ page, pageSize }: TPaging) => ({ offset: (page - 1) * pageSize, limit: pageSize })
 
 export const exitModuleId = async (transaction: Transaction) => {
-  const module = await Module.findOne({ where: { code: 'hrms.exit' }, attributes: ['id'], transaction })
+  const module = await exitSetupData.module.findOne({ where: { code: 'hrms.exit' }, attributes: ['id'], transaction })
   if (!module) throw badRequestError('The Exit Management module is not registered')
   return module.id
 }
@@ -41,16 +30,16 @@ export const exitSetupOptionsUseCase = async (transaction: Transaction) => {
   const attributes = ['id', 'name']
   const order: [string, string][] = [['name', 'ASC']]
   const [modes, adminRoles, employeeGroups, workflows, designations, surveys, templates] = await Promise.all([
-    MSeparationMaster.findAll({ where: { is_active: 1 }, attributes, order: [['id', 'ASC']], transaction }),
-    MHrmsRoles.findAll({ where: { is_active: 1 }, attributes, order, transaction }),
-    MEmployeeGroup.findAll({ where: { is_active: 1 }, attributes, order, transaction }),
-    ApprovalWorkflow.findAll({ where: { is_active: 1 }, attributes, order, transaction }),
-    Designation.findAll({ attributes, order, transaction }),
-    Survey.findAll({ attributes: ['id', 'title'], order: [['title', 'ASC']], transaction }),
-    HrLetterTemplate.findAll({
+    exitSetupData.mSeparationMaster.findAll({ where: { is_active: 1 }, attributes, order: [['id', 'ASC']], transaction }),
+    exitSetupData.mHrmsRoles.findAll({ where: { is_active: 1 }, attributes, order, transaction }),
+    exitSetupData.mEmployeeGroup.findAll({ where: { is_active: 1 }, attributes, order, transaction }),
+    exitSetupData.approvalWorkflow.findAll({ where: { is_active: 1 }, attributes, order, transaction }),
+    exitSetupData.designation.findAll({ attributes, order, transaction }),
+    exitSetupData.survey.findAll({ attributes: ['id', 'title'], order: [['title', 'ASC']], transaction }),
+    exitSetupData.hrLetterTemplate.findAll({
       where: { letter_type: 'certificate_of_service', is_active: 1 },
       attributes: ['id', 'template_id'],
-      include: [{ model: Template, as: 'template', attributes }],
+      include: [{ model: exitSetupData.template, as: 'template', attributes }],
       transaction,
     }),
   ])
@@ -68,17 +57,17 @@ export const exitSetupOptionsUseCase = async (transaction: Transaction) => {
 /* -------------------------------- exit modes -------------------------------- */
 
 export const exitModeListUseCase = (transaction: Transaction) =>
-  MSeparationMaster.findAll({ attributes: ['id', 'name', 'is_active'], order: [['id', 'ASC']], transaction })
+  exitSetupData.mSeparationMaster.findAll({ attributes: ['id', 'name', 'is_active'], order: [['id', 'ASC']], transaction })
 
 export const exitModeSaveUseCase = async (id: number | null, input: { name: string; is_active?: number }, transaction: Transaction) => {
-  const duplicate = await MSeparationMaster.findOne({
+  const duplicate = await exitSetupData.mSeparationMaster.findOne({
     where: { [Op.and]: [sameName(input.name), ...(id ? [{ id: { [Op.ne]: id } }] : [])] },
     transaction,
   })
   if (duplicate) throw badRequestError('An exit mode with this name already exists')
   const data = { name: input.name.trim(), is_active: input.is_active ?? 1 }
-  if (!id) return MSeparationMaster.create(data, { transaction })
-  const mode = await MSeparationMaster.findByPk(id, { transaction })
+  if (!id) return exitSetupData.mSeparationMaster.create(data, { transaction })
+  const mode = await exitSetupData.mSeparationMaster.findByPk(id, { transaction })
   if (!mode) throw notFoundError('Exit mode', id)
   return mode.update(data, { transaction })
 }
@@ -86,15 +75,15 @@ export const exitModeSaveUseCase = async (id: number | null, input: { name: stri
 /** The "applicable to your organisation" checklist */
 export const exitModeSelectionUseCase = async (input: { active_ids: number[] }, transaction: Transaction) => {
   if (!input.active_ids.length) throw badRequestError('Select at least one exit mode')
-  await MSeparationMaster.update({ is_active: 1 }, { where: { id: { [Op.in]: input.active_ids } }, transaction })
-  await MSeparationMaster.update({ is_active: 0 }, { where: { id: { [Op.notIn]: input.active_ids } }, transaction })
+  await exitSetupData.mSeparationMaster.update({ is_active: 1 }, { where: { id: { [Op.in]: input.active_ids } }, transaction })
+  await exitSetupData.mSeparationMaster.update({ is_active: 0 }, { where: { id: { [Op.notIn]: input.active_ids } }, transaction })
   return { active: input.active_ids.length }
 }
 
 /* ------------------------------- exit reasons ------------------------------- */
 
 export const exitReasonListUseCase = async (query: TPaging, transaction: Transaction) =>
-  MExitReason.findAndCountAll({
+  exitSetupData.mExitReason.findAndCountAll({
     where: { is_active: 1, ...(query.search ? { name: { [Op.like]: `%${query.search}%` } } : {}) },
     attributes: ['id', 'name'],
     order: [['id', 'ASC']],
@@ -104,21 +93,21 @@ export const exitReasonListUseCase = async (query: TPaging, transaction: Transac
 
 export const exitReasonSaveUseCase = async (id: number | null, input: { name: string; organization_id?: number | null }, actorId: number, transaction: Transaction) => {
   const name = input.name.trim()
-  const reason = id ? await MExitReason.findByPk(id, { transaction }) : null
+  const reason = id ? await exitSetupData.mExitReason.findByPk(id, { transaction }) : null
   if (id && !reason) throw notFoundError('Exit reason', id)
   // a name only clashes inside its organization
   const organizationId = reason ? reason.organization_id ?? null : chooseOrganization(input.organization_id)
-  const existing = await MExitReason.findOne({ where: { [Op.and]: [sameName(name), { organization_id: organizationId }, ...(id ? [{ id: { [Op.ne]: id } }] : [])] }, transaction })
+  const existing = await exitSetupData.mExitReason.findOne({ where: { [Op.and]: [sameName(name), { organization_id: organizationId }, ...(id ? [{ id: { [Op.ne]: id } }] : [])] }, transaction })
   if (existing?.is_active) throw badRequestError('This exit reason already exists')
   if (!id) {
     if (existing) return existing.update({ name, is_active: 1, updated_by: actorId }, { transaction })
-    return MExitReason.create({ name, organization_id: organizationId, is_system: 1, is_active: 1, created_by: actorId }, { transaction })
+    return exitSetupData.mExitReason.create({ name, organization_id: organizationId, is_system: 1, is_active: 1, created_by: actorId }, { transaction })
   }
   return reason!.update({ name, updated_by: actorId }, { transaction })
 }
 
 export const exitReasonDeleteUseCase = async (ids: number[], actorId: number, transaction: Transaction) => {
-  const [deleted] = await MExitReason.update({ is_active: 0, updated_by: actorId }, { where: { id: { [Op.in]: ids } }, transaction })
+  const [deleted] = await exitSetupData.mExitReason.update({ is_active: 0, updated_by: actorId }, { where: { id: { [Op.in]: ids } }, transaction })
   return { deleted }
 }
 
@@ -127,13 +116,13 @@ export const exitReasonBulkUseCase = async (input: { names: string[]; organizati
   let created = 0
   const skipped: string[] = []
   for (const name of [...new Set(input.names.map((n) => n.trim()).filter(Boolean))]) {
-    const existing = await MExitReason.findOne({ where: { [Op.and]: [sameName(name), { organization_id: organizationId }] }, transaction })
+    const existing = await exitSetupData.mExitReason.findOne({ where: { [Op.and]: [sameName(name), { organization_id: organizationId }] }, transaction })
     if (existing?.is_active) {
       skipped.push(name)
       continue
     }
     if (existing) await existing.update({ is_active: 1, updated_by: actorId }, { transaction })
-    else await MExitReason.create({ name, organization_id: organizationId, is_system: 1, is_active: 1, created_by: actorId }, { transaction })
+    else await exitSetupData.mExitReason.create({ name, organization_id: organizationId, is_system: 1, is_active: 1, created_by: actorId }, { transaction })
     created += 1
   }
   return { created, skipped }
@@ -152,7 +141,7 @@ export type TBenefitInput = {
 }
 
 export const exitBenefitListUseCase = async (query: TPaging & { category: string }, transaction: Transaction) =>
-  HrExitBenefit.findAndCountAll({
+  exitSetupData.hrExitBenefit.findAndCountAll({
     where: { is_active: 1, category: query.category, ...(query.search ? { title: { [Op.like]: `%${query.search}%` } } : {}) },
     order: [['id', 'DESC']],
     ...pageOf(query),
@@ -171,14 +160,14 @@ export const exitBenefitSaveUseCase = async (id: number | null, input: TBenefitI
     value: input.value,
     combine_mode: input.combine_mode ?? 'combine',
   }
-  if (!id) return HrExitBenefit.create({ ...data, is_active: 1, created_by: actorId }, { transaction })
-  const benefit = await HrExitBenefit.findByPk(id, { transaction })
+  if (!id) return exitSetupData.hrExitBenefit.create({ ...data, is_active: 1, created_by: actorId }, { transaction })
+  const benefit = await exitSetupData.hrExitBenefit.findByPk(id, { transaction })
   if (!benefit) throw notFoundError('Exit benefit', id)
   return benefit.update({ ...data, updated_by: actorId }, { transaction })
 }
 
 export const exitBenefitDeleteUseCase = async (id: number, actorId: number, transaction: Transaction) => {
-  const [deleted] = await HrExitBenefit.update({ is_active: 0, updated_by: actorId }, { where: { id, is_active: 1 }, transaction })
+  const [deleted] = await exitSetupData.hrExitBenefit.update({ is_active: 0, updated_by: actorId }, { where: { id, is_active: 1 }, transaction })
   if (!deleted) throw notFoundError('Exit benefit', id)
   return { id }
 }
@@ -215,8 +204,8 @@ export type TActivityInput = {
 }
 
 const activityInclude = [
-  { model: ExitActivityExitMode, as: 'exit_activity_exit_modes', include: [{ model: MSeparationMaster, as: 'exit_mode', attributes: ['id', 'name'] }] },
-  { model: ExitActivityDependency, as: 'exit_activity_dependencies_by_exit_activity' },
+  { model: exitSetupData.exitActivityExitMode, as: 'exit_activity_exit_modes', include: [{ model: exitSetupData.mSeparationMaster, as: 'exit_mode', attributes: ['id', 'name'] }] },
+  { model: exitSetupData.exitActivityDependency, as: 'exit_activity_dependencies_by_exit_activity' },
 ]
 
 export const exitActivityListUseCase = async (query: TPaging & { exit_mode_id?: number; activity_type?: string }, transaction: Transaction) => {
@@ -224,10 +213,10 @@ export const exitActivityListUseCase = async (query: TPaging & { exit_mode_id?: 
   if (query.search) and.push({ title: { [Op.like]: `%${query.search}%` } })
   if (query.activity_type) and.push({ activity_type: query.activity_type })
   if (query.exit_mode_id) {
-    const links = await ExitActivityExitMode.findAll({ where: { exit_mode_id: query.exit_mode_id }, transaction })
+    const links = await exitSetupData.exitActivityExitMode.findAll({ where: { exit_mode_id: query.exit_mode_id }, transaction })
     and.push({ id: { [Op.in]: links.map((l) => l.exit_activity_id) } })
   }
-  return ExitActivity.findAndCountAll({
+  return exitSetupData.exitActivity.findAndCountAll({
     where: { [Op.and]: [{ is_active: 1 }, ...and] },
     include: activityInclude,
     order: [['id', 'ASC']],
@@ -238,7 +227,7 @@ export const exitActivityListUseCase = async (query: TPaging & { exit_mode_id?: 
 }
 
 const findActivity = async (id: number, transaction: Transaction) => {
-  const activity = await ExitActivity.findOne({ where: { id, is_active: 1 }, include: activityInclude, transaction })
+  const activity = await exitSetupData.exitActivity.findOne({ where: { id, is_active: 1 }, include: activityInclude, transaction })
   if (!activity) throw notFoundError('Exit activity', id)
   return activity
 }
@@ -278,7 +267,7 @@ export const assertNoCycle = (activityId: number, dependencyIds: number[], links
 export const exitActivitySaveUseCase = async (id: number | null, input: TActivityInput, actorId: number, transaction: Transaction) => {
   if (id) {
     await findActivity(id, transaction)
-    assertNoCycle(id, input.dependency_ids ?? [], await ExitActivityDependency.findAll({ raw: true, transaction }))
+    assertNoCycle(id, input.dependency_ids ?? [], await exitSetupData.exitActivityDependency.findAll({ raw: true, transaction }))
   }
   if (input.completion_timing === 'days_before_last_working_day' && !input.completion_offset_days) {
     throw badRequestError('Enter the number of days before the last working day')
@@ -309,13 +298,13 @@ export const exitActivitySaveUseCase = async (id: number | null, input: TActivit
     reminders_before_escalation: escalate ? input.reminders_before_escalation ?? 1 : null,
   }
   let activityId = id
-  if (activityId) await ExitActivity.update({ ...data, updated_by: actorId }, { where: { id: activityId }, transaction })
-  else activityId = (await ExitActivity.create({ ...data, is_active: 1, created_by: actorId }, { transaction })).id
+  if (activityId) await exitSetupData.exitActivity.update({ ...data, updated_by: actorId }, { where: { id: activityId }, transaction })
+  else activityId = (await exitSetupData.exitActivity.create({ ...data, is_active: 1, created_by: actorId }, { transaction })).id
   const exit_activity_id = activityId
-  await ExitActivityExitMode.destroy({ where: { exit_activity_id }, transaction })
-  await ExitActivityExitMode.bulkCreate(input.exit_mode_ids.map((exit_mode_id) => ({ exit_activity_id, exit_mode_id })), { transaction })
-  await ExitActivityDependency.destroy({ where: { exit_activity_id }, transaction })
-  await ExitActivityDependency.bulkCreate(
+  await exitSetupData.exitActivityExitMode.destroy({ where: { exit_activity_id }, transaction })
+  await exitSetupData.exitActivityExitMode.bulkCreate(input.exit_mode_ids.map((exit_mode_id) => ({ exit_activity_id, exit_mode_id })), { transaction })
+  await exitSetupData.exitActivityDependency.destroy({ where: { exit_activity_id }, transaction })
+  await exitSetupData.exitActivityDependency.bulkCreate(
     (input.dependency_ids ?? []).map((depends_on_activity_id) => ({ exit_activity_id, depends_on_activity_id })),
     { transaction },
   )
@@ -359,7 +348,7 @@ export const exitActivityDuplicateUseCase = async (id: number, actorId: number, 
 
 export const exitActivityDeleteUseCase = async (id: number, actorId: number, transaction: Transaction) => {
   const activity = await findActivity(id, transaction)
-  if (await ExitActivityDependency.count({ where: { depends_on_activity_id: id }, transaction })) {
+  if (await exitSetupData.exitActivityDependency.count({ where: { depends_on_activity_id: id }, transaction })) {
     throw badRequestError('Other activities depend on this one. Remove the dependency first')
   }
   await activity.update({ is_active: 0, updated_by: actorId }, { transaction })
@@ -390,7 +379,7 @@ const REINSTATE_KEY = 'exit.reinstate_requires_approval'
 
 export const exitSettingsGetUseCase = async (transaction: Transaction) => {
   const module_id = await exitModuleId(transaction)
-  const rows = await HrModuleSetting.findAll({ where: { module_id }, transaction })
+  const rows = await exitSetupData.hrModuleSetting.findAll({ where: { module_id }, transaction })
   const settings = Object.fromEntries(
     Object.entries(EXIT_SETTING_DEFAULTS).map(([key, fallback]) => {
       const row = rows.find((r) => r.setting_key === key)
@@ -412,9 +401,9 @@ export const exitSettingsSaveUseCase = async (
       setting_value: value ? '1' : '0',
       approval_workflow_id: setting_key === REINSTATE_KEY && value ? input.reinstate_workflow_id ?? null : null,
     }
-    const row = await HrModuleSetting.findOne({ where: { module_id, setting_key }, transaction })
+    const row = await exitSetupData.hrModuleSetting.findOne({ where: { module_id, setting_key }, transaction })
     if (row) await row.update({ ...data, updated_by: actorId }, { transaction })
-    else await HrModuleSetting.create({ ...data, module_id, setting_key, value_type: 'boolean', created_by: actorId }, { transaction })
+    else await exitSetupData.hrModuleSetting.create({ ...data, module_id, setting_key, value_type: 'boolean', created_by: actorId }, { transaction })
   }
   return exitSettingsGetUseCase(transaction)
 }
@@ -423,7 +412,7 @@ export const EXIT_NOTIFICATION_EVENTS = ['exit.application', 'exit.approval', 'e
 
 export const exitNotificationGetUseCase = async (transaction: Transaction) => {
   const module_id = await exitModuleId(transaction)
-  const rows = await HrNotificationSetting.findAll({ where: { module_id, policy_id: null }, transaction })
+  const rows = await exitSetupData.hrNotificationSetting.findAll({ where: { module_id, policy_id: null }, transaction })
   const targets = await loadTargetsOfMany(NOTIFICATION_OWNER, rows.map((r) => r.id), ['recipient'], transaction)
   return EXIT_NOTIFICATION_EVENTS.map((event_key) => {
     const row = rows.find((r) => r.event_key === event_key)
@@ -438,9 +427,9 @@ export const exitNotificationSaveUseCase = async (
 ) => {
   const module_id = await exitModuleId(transaction)
   for (const { event_key, recipients } of input.events) {
-    let row = await HrNotificationSetting.findOne({ where: { module_id, event_key, policy_id: null }, transaction })
+    let row = await exitSetupData.hrNotificationSetting.findOne({ where: { module_id, event_key, policy_id: null }, transaction })
     if (!row) {
-      row = await HrNotificationSetting.create(
+      row = await exitSetupData.hrNotificationSetting.create(
         { module_id, event_key, is_enabled: 1, notify_via_email: 1, notify_in_app: 1, is_active: 1, created_by: actorId },
         { transaction },
       )

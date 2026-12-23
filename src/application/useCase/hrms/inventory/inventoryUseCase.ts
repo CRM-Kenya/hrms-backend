@@ -3,18 +3,9 @@ import { SearchParams, TModelsArray, TModuleIncluded, TModuleIncludedWithNested,
 import { removedColumnsFromList } from '@/infrastructure/configs/constants/commonConstant'
 import { searchSortAndPaginate } from '@/application/utils/common/searchSortAndPaginate'
 import { mysqlInventoryRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mysqlInventoryRepository'
-import { InventoryAssetType } from '@/infrastructure/orm/sqlize/models/InventoryAssetType'
-import { InventorySupplier } from '@/infrastructure/orm/sqlize/models/InventorySupplier'
-import { InventorySubAssetType } from '@/infrastructure/orm/sqlize/models/InventorySubAssetType'
-import { AssignAssetTypeSupplier } from '@/infrastructure/orm/sqlize/models/AssignAssetTypeSupplier'
-import { ScheduleMaster } from '@/infrastructure/orm/sqlize/models/ScheduleMaster'
-import { AssignScheduleInventory } from '@/infrastructure/orm/sqlize/models/AssignScheduleInventory'
 import { ScheduleInventoryReplacement } from '@/infrastructure/orm/sqlize/models/ScheduleInventoryReplacement'
 import { ScheduleSummary } from '@/infrastructure/orm/sqlize/models/ScheduleSummary'
-import { MOffices } from '@/infrastructure/orm/sqlize/models/MOffices'
-import { Organization } from '@/infrastructure/orm/sqlize/models/Organization'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
-import { Department } from '@/infrastructure/orm/sqlize/models/Department'
+import { mySqlInventoryDataRepository as inventoryData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlInventoryDataRepository'
 
 const buildList = async (
   page: number,
@@ -48,7 +39,7 @@ export const inventoryAssetTypeEditUseCase = async (id: number, input: any, tran
 export const inventoryAssetTypeListUseCase = async (page: number, pageSize: number, searchQuery: string, sortDirection: string, is_active: string, transaction: Transaction) => {
   const whereClause: any = { [Op.and]: [] }
   if (is_active !== '' && is_active !== undefined) whereClause[Op.and].push({ is_active: Number(is_active) })
-  return buildList(page, pageSize, searchQuery, sortDirection, InventoryAssetType, mysqlInventoryRepository.assetType, transaction, whereClause)
+  return buildList(page, pageSize, searchQuery, sortDirection, inventoryData.inventoryAssetType, mysqlInventoryRepository.assetType, transaction, whereClause)
 }
 
 export const inventoryAssetTypeGetByIdUseCase = async (id: number, transaction: Transaction) => {
@@ -74,7 +65,7 @@ export const inventorySupplierEditUseCase = async (id: number, input: any, trans
 export const inventorySupplierListUseCase = async (page: number, pageSize: number, searchQuery: string, sortDirection: string, is_active: string, transaction: Transaction) => {
   const whereClause: any = { [Op.and]: [] }
   if (is_active !== '' && is_active !== undefined) whereClause[Op.and].push({ is_active: Number(is_active) })
-  return buildList(page, pageSize, searchQuery, sortDirection, InventorySupplier, mysqlInventoryRepository.supplier, transaction, whereClause)
+  return buildList(page, pageSize, searchQuery, sortDirection, inventoryData.inventorySupplier, mysqlInventoryRepository.supplier, transaction, whereClause)
 }
 
 export const inventorySupplierGetByIdUseCase = async (id: number, transaction: Transaction) => {
@@ -101,9 +92,9 @@ export const inventorySubAssetTypeListUseCase = async (page: number, pageSize: n
   const whereClause: any = { [Op.and]: [] }
   if (is_active !== '' && is_active !== undefined) whereClause[Op.and].push({ is_active: Number(is_active) })
   const include: TModuleIncludedWithNested<TModelsArray> = [
-    { model: InventoryAssetType, as: 'assetType', attributes: ['id', 'asset_name', 'code', 'description', 'is_active'] },
+    { model: inventoryData.inventoryAssetType, as: 'assetType', attributes: ['id', 'asset_name', 'code', 'description', 'is_active'] },
   ]
-  return buildList(page, pageSize, searchQuery, sortDirection, InventorySubAssetType, mysqlInventoryRepository.subAssetType, transaction, whereClause, include)
+  return buildList(page, pageSize, searchQuery, sortDirection, inventoryData.inventorySubAssetType, mysqlInventoryRepository.subAssetType, transaction, whereClause, include)
 }
 
 export const inventorySubAssetTypeGetByIdUseCase = async (id: number, transaction: Transaction) => {
@@ -112,7 +103,7 @@ export const inventorySubAssetTypeGetByIdUseCase = async (id: number, transactio
 }
 
 export const inventorySubAssetTypeListByAssetTypeUseCase = async (assetTypeId: number, transaction: Transaction) => {
-  const data = await InventorySubAssetType.findAll({
+  const data = await inventoryData.inventorySubAssetType.findAll({
     where: { asset_type_id: assetTypeId, is_active: 1 },
     attributes: ['id', 'asset_type_id', 'sub_asset_name', 'is_active'],
     order: [['sub_asset_name', 'ASC']],
@@ -123,10 +114,10 @@ export const inventorySubAssetTypeListByAssetTypeUseCase = async (assetTypeId: n
 }
 
 export const inventorySuppliersByAssetTypeUseCase = async (assetTypeId: number, transaction: Transaction) => {
-  const data = await AssignAssetTypeSupplier.findAll({
+  const data = await inventoryData.assignAssetTypeSupplier.findAll({
     where: { asset_types_id: assetTypeId },
     include: [
-      { model: InventorySupplier, as: 'supplier', attributes: ['id', 'supplier_name', 'is_active'], where: { is_active: 1 }, required: true },
+      { model: inventoryData.inventorySupplier, as: 'supplier', attributes: ['id', 'supplier_name', 'is_active'], where: { is_active: 1 }, required: true },
     ],
     attributes: ['id'],
     transaction,
@@ -153,10 +144,10 @@ export const assignAssetTypeSupplierListUseCase = async (page: number, pageSize:
   const whereClause: any = { [Op.and]: [] }
   if (is_active !== '' && is_active !== undefined) whereClause[Op.and].push({ is_active: Number(is_active) })
   const include: TModuleIncludedWithNested<TModelsArray> = [
-    { model: InventoryAssetType, as: 'assetType', attributes: ['id', 'asset_name', 'code', 'description', 'is_active'] },
-    { model: InventorySupplier, as: 'supplier', attributes: ['id', 'supplier_name', 'is_active'] },
+    { model: inventoryData.inventoryAssetType, as: 'assetType', attributes: ['id', 'asset_name', 'code', 'description', 'is_active'] },
+    { model: inventoryData.inventorySupplier, as: 'supplier', attributes: ['id', 'supplier_name', 'is_active'] },
   ]
-  return buildList(page, pageSize, searchQuery, sortDirection, AssignAssetTypeSupplier, mysqlInventoryRepository.assignAssetTypeSupplier, transaction, whereClause, include)
+  return buildList(page, pageSize, searchQuery, sortDirection, inventoryData.assignAssetTypeSupplier, mysqlInventoryRepository.assignAssetTypeSupplier, transaction, whereClause, include)
 }
 
 export const assignAssetTypeSupplierGetByIdUseCase = async (id: number, transaction: Transaction) => {
@@ -182,7 +173,7 @@ export const scheduleMasterEditUseCase = async (id: number, input: any, transact
 export const scheduleMasterListUseCase = async (page: number, pageSize: number, searchQuery: string, sortDirection: string, is_active: string, transaction: Transaction) => {
   const whereClause: any = { [Op.and]: [] }
   if (is_active !== '' && is_active !== undefined) whereClause[Op.and].push({ is_active: Number(is_active) })
-  return buildList(page, pageSize, searchQuery, sortDirection, ScheduleMaster, mysqlInventoryRepository.scheduleMaster, transaction, whereClause)
+  return buildList(page, pageSize, searchQuery, sortDirection, inventoryData.scheduleMaster, mysqlInventoryRepository.scheduleMaster, transaction, whereClause)
 }
 
 export const scheduleMasterGetByIdUseCase = async (id: number, transaction: Transaction) => {
@@ -215,14 +206,14 @@ export const assignScheduleInventoryListUseCase = async (
 ) => {
   // Base include (same as before)
   const include: TModuleIncludedWithNested<TModelsArray> = [
-    { model: ScheduleMaster, as: 'scheduleMaster', attributes: ['id', 'schedule_master_name', 'is_active'] },
-    { model: InventoryAssetType, as: 'assetType', attributes: ['id', 'asset_name', 'code', 'description', 'is_active'] },
-    { model: InventorySubAssetType, as: 'subAssetType', attributes: ['id', 'asset_type_id', 'sub_asset_name', 'is_active'], required: false },
-    { model: InventorySupplier, as: 'supplier', attributes: ['id', 'supplier_name', 'is_active'] },
-    { model: MOffices, as: 'office', attributes: ['id', 'name'], required: false },
-    { model: Employee, as: 'employee', attributes: ['id', 'employee_name'], required: false },
-    { model: Department, as: 'department', attributes: ['id', 'name'], required: false },
-    { model: Organization, as: 'organization', attributes: ['id', 'name', 'short_name'], required: false },
+    { model: inventoryData.scheduleMaster, as: 'scheduleMaster', attributes: ['id', 'schedule_master_name', 'is_active'] },
+    { model: inventoryData.inventoryAssetType, as: 'assetType', attributes: ['id', 'asset_name', 'code', 'description', 'is_active'] },
+    { model: inventoryData.inventorySubAssetType, as: 'subAssetType', attributes: ['id', 'asset_type_id', 'sub_asset_name', 'is_active'], required: false },
+    { model: inventoryData.inventorySupplier, as: 'supplier', attributes: ['id', 'supplier_name', 'is_active'] },
+    { model: inventoryData.mOffices, as: 'office', attributes: ['id', 'name'], required: false },
+    { model: inventoryData.employee, as: 'employee', attributes: ['id', 'employee_name'], required: false },
+    { model: inventoryData.department, as: 'department', attributes: ['id', 'name'], required: false },
+    { model: inventoryData.organization, as: 'organization', attributes: ['id', 'name', 'short_name'], required: false },
   ]
 
   // Special handling: employee_id = 0 in searchQuery should mean "employee_id IS NULL OR employee_id = 0"
@@ -291,7 +282,7 @@ export const assignScheduleInventoryListUseCase = async (
     pageSize,
     effectiveSearchQuery,
     sortDirection,
-    AssignScheduleInventory,
+    inventoryData.assignScheduleInventory,
     mysqlInventoryRepository.assignScheduleInventory,
     transaction,
     whereClause,
@@ -311,11 +302,11 @@ export const assignScheduleInventoryDeleteUseCase = async (id: number, transacti
 
 /** Get distinct employees assigned to a schedule (for dropdown in replacement form) */
 export const assignScheduleInventoryEmployeesByScheduleUseCase = async (scheduleMasterId: number, transaction: Transaction) => {
-  const rows = await AssignScheduleInventory.findAll({
+  const rows = await inventoryData.assignScheduleInventory.findAll({
     where: { schedule_master_id: scheduleMasterId, employee_id: { [Op.ne]: null } },
     attributes: ['employee_id'],
     include: [
-      { model: Employee, as: 'employee', attributes: ['id', 'employee_name'], required: true },
+      { model: inventoryData.employee, as: 'employee', attributes: ['id', 'employee_name'], required: true },
     ],
     transaction,
     raw: false,
@@ -349,24 +340,24 @@ export const scheduleInventoryReplacementListUseCase = async (page: number, page
   let effectiveSearchQuery = searchQuery
   const assignScheduleInventoryAttrs = ['id', 'schedule_master_id', 'inventory_asset_types_id', 'inventory_sub_asset_types_id', 'inventory_suppliers_id', 'equipment', 'serial_number', 'quantity']
   const assignScheduleInventoryInclude = [
-    { model: ScheduleMaster, as: 'scheduleMaster', attributes: ['id', 'schedule_master_name'] },
-    { model: InventoryAssetType, as: 'assetType', attributes: ['id', 'asset_name', 'code', 'description'] },
-    { model: InventorySubAssetType, as: 'subAssetType', attributes: ['id', 'sub_asset_name'] },
-    { model: InventorySupplier, as: 'supplier', attributes: ['id', 'supplier_name'] },
+    { model: inventoryData.scheduleMaster, as: 'scheduleMaster', attributes: ['id', 'schedule_master_name'] },
+    { model: inventoryData.inventoryAssetType, as: 'assetType', attributes: ['id', 'asset_name', 'code', 'description'] },
+    { model: inventoryData.inventorySubAssetType, as: 'subAssetType', attributes: ['id', 'sub_asset_name'] },
+    { model: inventoryData.inventorySupplier, as: 'supplier', attributes: ['id', 'supplier_name'] },
   ]
   const include: TModuleIncludedWithNested<TModelsArray> = [
-    { model: ScheduleMaster, as: 'oldScheduleMaster', attributes: ['id', 'schedule_master_name'], required: false },
-    { model: ScheduleMaster, as: 'newScheduleMaster', attributes: ['id', 'schedule_master_name'], required: false },
-    { model: Employee, as: 'employee', attributes: ['id', 'employee_name'], required: false },
+    { model: inventoryData.scheduleMaster, as: 'oldScheduleMaster', attributes: ['id', 'schedule_master_name'], required: false },
+    { model: inventoryData.scheduleMaster, as: 'newScheduleMaster', attributes: ['id', 'schedule_master_name'], required: false },
+    { model: inventoryData.employee, as: 'employee', attributes: ['id', 'employee_name'], required: false },
     {
-      model: AssignScheduleInventory,
+      model: inventoryData.assignScheduleInventory,
       as: 'oldAssignScheduleInventory',
       attributes: ['id', 'serial_number', 'equipment'],
-      include: [{ model: ScheduleMaster, as: 'scheduleMaster', attributes: ['id', 'schedule_master_name'] }],
+      include: [{ model: inventoryData.scheduleMaster, as: 'scheduleMaster', attributes: ['id', 'schedule_master_name'] }],
       required: false,
     },
     {
-      model: AssignScheduleInventory,
+      model: inventoryData.assignScheduleInventory,
       as: 'newAssignScheduleInventory',
       attributes: assignScheduleInventoryAttrs,
       include: assignScheduleInventoryInclude,
@@ -443,8 +434,8 @@ export const scheduleSummaryListUseCase = async (page: number, pageSize: number,
   const whereClause: any = { [Op.and]: [] }
   if (is_active !== '' && is_active !== undefined) whereClause[Op.and].push({ is_active: Number(is_active) })
   const include: TModuleIncludedWithNested<TModelsArray> = [
-    { model: ScheduleMaster, as: 'scheduleMaster', attributes: ['id', 'schedule_master_name', 'is_active'] },
-    { model: InventoryAssetType, as: 'assetType', attributes: ['id', 'asset_name', 'code', 'description', 'is_active'] },
+    { model: inventoryData.scheduleMaster, as: 'scheduleMaster', attributes: ['id', 'schedule_master_name', 'is_active'] },
+    { model: inventoryData.inventoryAssetType, as: 'assetType', attributes: ['id', 'asset_name', 'code', 'description', 'is_active'] },
   ]
   return buildList(page, pageSize, searchQuery, sortDirection, ScheduleSummary, mysqlInventoryRepository.scheduleSummary, transaction, whereClause, include)
 }

@@ -2,6 +2,7 @@ import { CRM_SCHEMA } from '@/infrastructure/orm/sqlize/crmSchema'
 import { Op, QueryTypes, Sequelize, Transaction } from 'sequelize'
 import { sequelize } from '../../sqlize'
 import dayjs from 'dayjs'
+import customParseFormat from 'dayjs/plugin/customParseFormat'
 import { Employee } from '../../sqlize/models/Employee'
 import { Currency } from '../../sqlize/models/Currency'
 import { CurrencyExchangeRate } from '../../sqlize/models/CurrencyExchangeRate'
@@ -12,11 +13,10 @@ import {
   EMP_PAYROLL_NITA_DEFAULT,
   normalizeNssfExchangeParentageToRate,
 } from '@/application/utils/common/kenyaPayrollDeductions'
-import {
-  payrollSqlWorkingDaysCount,
-  payrollSqlWorkingDaysCountJoinProrated,
-} from './payrollReportSqlFragments'
+import { countPayrollWorkingDays, fetchHolidaySet } from './payrollWorkingDays'
 import { MySqlEmployeePayrollReportRepoPort } from '@/application/port/mysql/mySqlEmployeePayrollReportRepoPort'
+
+dayjs.extend(customParseFormat)
 
 const PAYROLL_DEDUCTION_TABLES = [
   'emp_loans',
@@ -49,12 +49,16 @@ const fetchDeductionTotalsByEmployee = async (
       `SELECT employee_id, IFNULL(SUM(CAST(amount AS DECIMAL(15,2))), 0) as amt, ${i} as src FROM ${t} WHERE effective_month = ? GROUP BY employee_id`,
   ).join(' UNION ALL ')
 
+  // B201 loans: the installments of this month's booked loans are the loan deduction (src 0 = total_loans)
+  const loanPart = `SELECT employee_id, IFNULL(SUM(amount), 0) as amt, 0 as src FROM hr_loan_repayments WHERE due_month = ? AND status <> 'liquidated' GROUP BY employee_id`
+  const monthStart = dayjs(effectiveMonth, 'MMM-YYYY').startOf('month').format('YYYY-MM-DD')
+
   const sumCases = DEDUCTION_ALIASES.map(
     (a, i) => `SUM(CASE WHEN src = ${i} THEN amt ELSE 0 END) as \`${a}\``,
   ).join(', ')
 
-  const sql = `SELECT employee_id, ${sumCases} FROM (${unionParts}) u GROUP BY employee_id`
-  const replacements = PAYROLL_DEDUCTION_TABLES.map(() => effectiveMonth)
+  const sql = `SELECT employee_id, ${sumCases} FROM (${unionParts} UNION ALL ${loanPart}) u GROUP BY employee_id`
+  const replacements = [...PAYROLL_DEDUCTION_TABLES.map(() => effectiveMonth), monthStart]
 
   const rows = (await sequelize.query(sql, {
     replacements,
@@ -106,6 +110,7 @@ const fetchFinalSettlementsByEmployee = async (
 
   return map
 }
+
 
 /** `m_currency.id` for USD in this deployment (salary_details use this for USD rows). */
 const USD_CURRENCY_ID = 1
@@ -343,6 +348,142 @@ function computeEmployeePayrollNetSalary(dv: Record<string, unknown>): number {
   return net
 }
 
+
+type TPayrollAggregate = Record<string, number | null>
+
+/**
+ * Everything the report used to compute with ~20 correlated sub-selects per employee row
+ * (bonus, salary lines, bank, timesheet days, leave days) — one grouped query each for the page's employees.
+ */
+const fetchPayrollAggregates = async (args: {
+  employees: { id: number; join: string | null }[]
+  effectiveMonth: string
+  startDate: string
+  endDate: string
+  holidays: Set<string>
+  workDays: number
+  fullMonthWorkDays: number
+  usdToKesRate: number
+  transaction?: Transaction
+}): Promise<Map<number, TPayrollAggregate & { primary_bank_id: number | null; currency_id: number | null }>> => {
+  const { employees, effectiveMonth, startDate, endDate, holidays, transaction } = args
+  const out = new Map<number, TPayrollAggregate & { primary_bank_id: number | null; currency_id: number | null }>()
+  const ids = employees.map((e) => e.id)
+  if (!ids.length) return out
+  const q = <T>(sql: string, replacements: unknown[]) =>
+    sequelize.query(sql, { replacements, transaction, type: QueryTypes.SELECT }) as Promise<T[]>
+
+  const [allowances, salaryLines, banks, timesheetDays, plans, requests] = await Promise.all([
+    q<{ employee_id: number; bonus: string; cross_selling: string; other: string }>(
+      `SELECT employee_id,
+        IFNULL(SUM(CASE WHEN allowance_type = 'Bonus' THEN amount ELSE 0 END), 0) AS bonus,
+        IFNULL(SUM(CASE WHEN allowance_type = 'Cross Selling Bonus' THEN amount ELSE 0 END), 0) AS cross_selling,
+        IFNULL(SUM(CASE WHEN allowance_type IS NULL OR (allowance_type <> 'Bonus' AND allowance_type <> 'Cross Selling Bonus') THEN amount ELSE 0 END), 0) AS other
+       FROM emp_other_allowance WHERE effective_month = ? AND employee_id IN (?) GROUP BY employee_id`,
+      [effectiveMonth, ids],
+    ),
+    q<{ emp_id: number; currency_id: number | null; amount: string; allowance: string | null; has_allowance: number }>(
+      `SELECT esd.emp_id, esd.currency_id, esd.amount, ma.allowance, IF(ma.id IS NULL, 0, 1) AS has_allowance
+       FROM ${CRM_SCHEMA}.employee_salary_details esd
+       LEFT JOIN ${CRM_SCHEMA}.m_allowance ma ON ma.id = esd.allowance_id
+       WHERE esd.emp_id IN (?) ORDER BY esd.id ASC`,
+      [ids],
+    ),
+    q<{ employee_id: number; bank_id: number | null }>(
+      `SELECT employee_id, bank_id FROM ${CRM_SCHEMA}.employee_bank_details WHERE employee_id IN (?) ORDER BY id ASC`,
+      [ids],
+    ),
+    q<{ employee_id: number; d: string }>(
+      `SELECT DISTINCT tp.employee_id, DATE_FORMAT(tpd.project_date, '%Y-%m-%d') AS d
+       FROM ${CRM_SCHEMA}.ts_project_date tpd
+       INNER JOIN ${CRM_SCHEMA}.timesheet_project tp ON tpd.timesheet_id = tp.id
+       WHERE tp.status_id = '3' AND tpd.project_date BETWEEN ? AND ? AND tp.employee_id IN (?)`,
+      [startDate, endDate, ids],
+    ),
+    q<{ emp_id: number; days: string; unpaid: string }>(
+      `SELECT emp_id, IFNULL(SUM(leave_days), 0) AS days,
+        IFNULL(SUM(CASE WHEN req_id = '4' THEN leave_days ELSE 0 END), 0) AS unpaid
+       FROM leave_plans WHERE status_id = '3' AND from_date >= ? AND to_date <= ? AND emp_id IN (?) GROUP BY emp_id`,
+      [startDate, endDate, ids],
+    ),
+    q<{ emp_id: number; days: string; unpaid: string }>(
+      `SELECT emp_id, IFNULL(SUM(total_days), 0) AS days,
+        IFNULL(SUM(CASE WHEN req_type_id = '4' THEN total_days ELSE 0 END), 0) AS unpaid
+       FROM leave_request WHERE status_id = '3' AND from_date >= ? AND to_date <= ? AND emp_id IN (?) GROUP BY emp_id`,
+      [startDate, endDate, ids],
+    ),
+  ])
+
+  const by = <T extends { [k: string]: unknown }>(rows: T[], key: string) => {
+    const m = new Map<number, T[]>()
+    for (const r of rows) {
+      const k = Number(r[key])
+      const list = m.get(k)
+      if (list) list.push(r)
+      else m.set(k, [r])
+    }
+    return m
+  }
+  const allowanceBy = new Map(allowances.map((r) => [Number(r.employee_id), r]))
+  const salaryBy = by(salaryLines, 'emp_id')
+  const bankBy = by(banks, 'employee_id')
+  const timesheetBy = by(timesheetDays, 'employee_id')
+  const planBy = new Map(plans.map((r) => [Number(r.emp_id), r]))
+  const requestBy = new Map(requests.map((r) => [Number(r.emp_id), r]))
+  const n = (v: unknown) => Number(v ?? 0) || 0
+  const rate = args.usdToKesRate
+  const inKes = (currencyId: unknown, amount: unknown) =>
+    Number(currencyId) === USD_CURRENCY_ID ? n(amount) * rate : n(amount)
+
+  for (const e of employees) {
+    const a = allowanceBy.get(e.id)
+    const lines = salaryBy.get(e.id) ?? []
+    const firstCurrency = lines[0]?.currency_id ?? null
+    const totalSalary = lines.reduce((t, l) => t + inKes(l.currency_id, l.amount), 0)
+    const excludingCar = lines.reduce(
+      (t, l) =>
+        l.has_allowance && String(l.allowance ?? '').trim().toLowerCase() !== 'car'
+          ? t + inKes(l.currency_id, l.amount)
+          : t,
+      0,
+    )
+
+    const days = (timesheetBy.get(e.id) ?? []).map((r) => r.d).filter((d) => {
+      const dow = dayjs(d).day()
+      return dow !== 5 && dow !== 6 && !holidays.has(d)
+    })
+    const sheetDays = days.length
+    const lowerBound = e.join && e.join > startDate ? e.join : startDate
+    const workedDays = days.filter((d) => d >= lowerBound).length
+
+    const p = planBy.get(e.id)
+    const r = requestBy.get(e.id)
+    const leaveDays = n(p?.days) + n(r?.days)
+    const unpaidLeaveDays = n(p?.unpaid) + n(r?.unpaid)
+    const paidLeave = leaveDays - unpaidLeaveDays
+
+    out.set(e.id, {
+      primary_bank_id: (bankBy.get(e.id)?.[0]?.bank_id as number | null | undefined) ?? null,
+      total_bonus: n(a?.bonus),
+      total_cross_selling_bonus: n(a?.cross_selling),
+      total_other_allowance: n(a?.other),
+      total_salary: totalSalary,
+      currency_id: (firstCurrency as number | null) ?? null,
+      exchange_rate: Number(firstCurrency) === USD_CURRENCY_ID ? rate : 1,
+      total_salary_details_excluding_car: excludingCar,
+      emp_worked_days: workedDays,
+      total_leave_days: leaveDays,
+      total_working_days: args.workDays,
+      full_month_working_days: args.fullMonthWorkDays,
+      total_unpaid_leave_days: unpaidLeaveDays,
+      absent_days: args.workDays - paidLeave - sheetDays,
+      payable_days: sheetDays - paidLeave,
+      net_salary: 0,
+    })
+  }
+  return out
+}
+
 export const MySqlEmployeePayrollReportRepository: MySqlEmployeePayrollReportRepoPort<Transaction> =
   {
     employeePayrollReport: async (options: any) => {
@@ -375,6 +516,14 @@ export const MySqlEmployeePayrollReportRepository: MySqlEmployeePayrollReportRep
       const rateSql =
         Number.isFinite(usdToKesRate) && usdToKesRate > 0 ? usdToKesRate : 1
 
+      const holidays = await fetchHolidaySet(
+        dayjs(options.start_date).isBefore(fullMonthStart) ? options.start_date : fullMonthStart,
+        dayjs(options.end_date).isAfter(fullMonthEnd) ? options.end_date : fullMonthEnd,
+        transaction,
+      )
+      const workDays = countPayrollWorkingDays(options.start_date, options.end_date, holidays)
+      const fullMonthWorkDays = countPayrollWorkingDays(fullMonthStart, fullMonthEnd, holidays)
+
       const employees = await Employee.findAndCountAll({
         ...options,
         where: {
@@ -403,328 +552,29 @@ export const MySqlEmployeePayrollReportRepository: MySqlEmployeePayrollReportRep
           'pension_number',
           'mhasibu_sacco',
           'nssf',
-          [
-            Sequelize.literal(
-              `(SELECT ebd.bank_id FROM ${CRM_SCHEMA}.employee_bank_details ebd WHERE ebd.employee_id = Employee.id ORDER BY ebd.id ASC LIMIT 1)`,
-            ),
-            'primary_bank_id',
-          ],
           [Sequelize.literal(`'${effectiveMonth}'`), 'effectiveMonth'],
-          [
-            Sequelize.literal(
-              `(SELECT IFNULL(SUM(amount), 0) 
-        FROM emp_other_allowance 
-        WHERE emp_other_allowance.employee_id = Employee.id 
-        AND emp_other_allowance.effective_month = '${effectiveMonth}'
-        AND emp_other_allowance.allowance_type = 'Bonus'
-      )`,
-            ),
-            'total_bonus',
-          ],
-          [
-            Sequelize.literal(
-              `(SELECT IFNULL(SUM(amount), 0) 
-        FROM emp_other_allowance 
-        WHERE emp_other_allowance.employee_id = Employee.id 
-        AND emp_other_allowance.effective_month = '${effectiveMonth}'
-        AND emp_other_allowance.allowance_type = 'Cross Selling Bonus'
-      )`,
-            ),
-            'total_cross_selling_bonus',
-          ],
-          [
-            Sequelize.literal(
-              `(SELECT IFNULL(SUM(amount), 0) 
-        FROM emp_other_allowance 
-        WHERE emp_other_allowance.employee_id = Employee.id 
-        AND emp_other_allowance.effective_month = '${effectiveMonth}'
-        AND (emp_other_allowance.allowance_type IS NULL 
-             OR (emp_other_allowance.allowance_type <> 'Bonus'
-                 AND emp_other_allowance.allowance_type <> 'Cross Selling Bonus'))
-      )`,
-            ),
-            'total_other_allowance',
-          ],
-          [
-            Sequelize.literal(
-              `(SELECT IFNULL(SUM(
-  CASE WHEN esd.currency_id = ${USD_CURRENCY_ID} THEN esd.amount * ${rateSql} ELSE esd.amount END
-), 0) FROM ${CRM_SCHEMA}.employee_salary_details esd WHERE esd.emp_id = Employee.id)`,
-            ),
-            'total_salary',
-          ],
-          [
-            Sequelize.literal(
-              `(SELECT esd.currency_id FROM ${CRM_SCHEMA}.employee_salary_details esd WHERE esd.emp_id = Employee.id ORDER BY esd.id ASC LIMIT 1)`,
-            ),
-            'currency_id',
-          ],
-          [
-            Sequelize.literal(
-              `CASE WHEN (
-  SELECT esd.currency_id FROM ${CRM_SCHEMA}.employee_salary_details esd WHERE esd.emp_id = Employee.id ORDER BY esd.id ASC LIMIT 1
-) = ${USD_CURRENCY_ID} THEN ${rateSql} ELSE 1 END`,
-            ),
-            'exchange_rate',
-          ],
-          [
-            Sequelize.literal(
-              `(SELECT IFNULL(SUM(
-  CASE WHEN esd.currency_id = ${USD_CURRENCY_ID} THEN esd.amount * ${rateSql} ELSE esd.amount END
-), 0) FROM ${CRM_SCHEMA}.employee_salary_details esd
-  INNER JOIN ${CRM_SCHEMA}.m_allowance ma ON ma.id = esd.allowance_id
-  WHERE esd.emp_id = Employee.id
-  AND LOWER(TRIM(COALESCE(ma.allowance, ''))) <> 'car')`,
-            ),
-            'total_salary_details_excluding_car',
-          ],
-          [
-            Sequelize.literal(
-              `(SELECT COUNT(DISTINCT ts_project_date.project_date)
-      FROM ${CRM_SCHEMA}.ts_project_date
-      INNER JOIN ${CRM_SCHEMA}.timesheet_project
-        ON ts_project_date.timesheet_id = timesheet_project.id
-      WHERE timesheet_project.status_id = '3'
-        AND ts_project_date.project_date BETWEEN 
-            GREATEST(Employee.emp_join_date, '${options.start_date}') 
-            AND '${options.end_date}'
-        AND DAYOFWEEK(ts_project_date.project_date) NOT IN (6, 7)
-        AND ts_project_date.project_date NOT IN (
-            SELECT holiday_from FROM ${CRM_SCHEMA}.holidays_setting
-            WHERE holiday_from BETWEEN '${options.start_date}' AND '${options.end_date}'
-        )
-        AND timesheet_project.employee_id = Employee.id
-    )`,
-            ),
-            'emp_worked_days',
-          ],
-          [
-            Sequelize.literal(
-              `(SELECT IFNULL(SUM(leave_plans.leave_days), 0) 
-              FROM leave_plans 
-              WHERE leave_plans.emp_id = Employee.id 
-                AND leave_plans.status_id = '3'
-                AND leave_plans.from_date >= '${options.start_date}' 
-                AND leave_plans.to_date <= '${options.end_date}'
-            ) 
-            + 
-            (SELECT IFNULL(SUM(leave_request.total_days), 0) 
-              FROM leave_request 
-              WHERE leave_request.emp_id = Employee.id 
-                AND leave_request.status_id = '3'
-                AND leave_request.from_date >= '${options.start_date}'
-                AND leave_request.to_date <= '${options.end_date}'
-            )`,
-            ),
-            'total_leave_days',
-          ],
-          [
-            Sequelize.literal(`
-    ${payrollSqlWorkingDaysCount(options.start_date, options.end_date)}
-  `),
-            'total_working_days',
-          ],
-          [
-            Sequelize.literal(`
-    ${payrollSqlWorkingDaysCount(fullMonthStart, fullMonthEnd)}
-  `),
-            'full_month_working_days',
-          ],
-
-          [
-            Sequelize.literal(`(
-            (SELECT IFNULL(SUM(leave_plans.leave_days), 0)
-             FROM leave_plans
-             WHERE emp_id = Employee.id AND status_id = '3' AND req_id = '4'
-               AND from_date >= '${options.start_date}' AND to_date <= '${options.end_date}')
-            +
-            (SELECT IFNULL(SUM(leave_request.total_days), 0)
-             FROM leave_request
-             WHERE emp_id = Employee.id AND status_id = '3' AND req_type_id = '4'
-               AND from_date >= '${options.start_date}' AND to_date <= '${options.end_date}')
-          )`),
-            'total_unpaid_leave_days',
-          ],
-          [
-            Sequelize.literal(`
-        (  ${payrollSqlWorkingDaysCount(options.start_date, options.end_date)}
-          - 
-          (
-            (
-              (SELECT IFNULL(SUM(leave_plans.leave_days), 0) 
-               FROM leave_plans 
-               WHERE leave_plans.emp_id = Employee.id 
-                 AND leave_plans.status_id = '3'
-                 AND leave_plans.from_date >= '${options.start_date}' 
-                 AND leave_plans.to_date <= '${options.end_date}')
-              +
-              (SELECT IFNULL(SUM(leave_request.total_days), 0) 
-               FROM leave_request 
-               WHERE leave_request.emp_id = Employee.id 
-                 AND leave_request.status_id = '3'
-                 AND leave_request.from_date >= '${options.start_date}' 
-                 AND leave_request.to_date <= '${options.end_date}')
-            )
-            -
-            (
-              (SELECT IFNULL(SUM(leave_plans.leave_days), 0)
-               FROM leave_plans
-               WHERE emp_id = Employee.id AND status_id = '3' AND req_id = '4'
-                 AND from_date >= '${options.start_date}' AND to_date <= '${
-              options.end_date
-            }')
-              +
-              (SELECT IFNULL(SUM(leave_request.total_days), 0)
-               FROM leave_request
-               WHERE emp_id = Employee.id AND status_id = '3' AND req_type_id = '4'
-                 AND from_date >= '${options.start_date}' AND to_date <= '${
-              options.end_date
-            }')
-            )
-          )
-          - 
-          (
-            (SELECT COUNT(DISTINCT ts_project_date.project_date)
-              FROM ${CRM_SCHEMA}.ts_project_date
-              INNER JOIN ${CRM_SCHEMA}.timesheet_project
-                ON ts_project_date.timesheet_id = timesheet_project.id
-              WHERE timesheet_project.status_id = '3'
-                AND ts_project_date.project_date BETWEEN '${
-                  options.start_date
-                }' AND '${options.end_date}'
-                AND DAYOFWEEK(ts_project_date.project_date) NOT IN (6, 7)
-                AND ts_project_date.project_date NOT IN (
-                    SELECT holiday_from FROM ${CRM_SCHEMA}.holidays_setting
-                    WHERE holiday_from BETWEEN '${options.start_date}' AND '${
-              options.end_date
-            }'
-                )
-                AND timesheet_project.employee_id = Employee.id
-            )
-          )
-        )
-      `),
-            'absent_days',
-          ],
-
-          [
-            Sequelize.literal(`
-        ( 
-          (SELECT COUNT(DISTINCT ts_project_date.project_date)
-            FROM ${CRM_SCHEMA}.ts_project_date
-            INNER JOIN ${CRM_SCHEMA}.timesheet_project
-              ON ts_project_date.timesheet_id = timesheet_project.id
-            WHERE timesheet_project.status_id = '3'
-              AND ts_project_date.project_date BETWEEN '${options.start_date}' AND '${options.end_date}'
-              AND DAYOFWEEK(ts_project_date.project_date) NOT IN (6, 7)
-              AND ts_project_date.project_date NOT IN (
-                  SELECT holiday_from FROM ${CRM_SCHEMA}.holidays_setting
-                  WHERE holiday_from BETWEEN '${options.start_date}' AND '${options.end_date}'
-              )
-              AND timesheet_project.employee_id = Employee.id
-          )
-          -
-          (
-            (
-              (SELECT IFNULL(SUM(leave_plans.leave_days), 0) 
-               FROM leave_plans 
-               WHERE leave_plans.emp_id = Employee.id 
-                 AND leave_plans.status_id = '3'
-                 AND leave_plans.from_date >= '${options.start_date}' 
-                 AND leave_plans.to_date <= '${options.end_date}')
-              +
-              (SELECT IFNULL(SUM(leave_request.total_days), 0) 
-               FROM leave_request 
-               WHERE leave_request.emp_id = Employee.id 
-                 AND leave_request.status_id = '3'
-                 AND leave_request.from_date >= '${options.start_date}' 
-                 AND leave_request.to_date <= '${options.end_date}')
-            )
-            -
-            (
-              (SELECT IFNULL(SUM(leave_plans.leave_days), 0)
-               FROM leave_plans
-               WHERE emp_id = Employee.id AND status_id = '3' AND req_id = '4'
-                 AND from_date >= '${options.start_date}' AND to_date <= '${options.end_date}')
-              +
-              (SELECT IFNULL(SUM(leave_request.total_days), 0)
-               FROM leave_request
-               WHERE emp_id = Employee.id AND status_id = '3' AND req_type_id = '4'
-                 AND from_date >= '${options.start_date}' AND to_date <= '${options.end_date}')
-            )
-          )
-        )
-      `),
-            'payable_days',
-          ],
-          [Sequelize.literal('0'), 'net_salary'],
-          [
-            Sequelize.literal(`
-    CASE 
-      WHEN Employee.emp_join_date BETWEEN '${options.start_date}' AND '${
-              options.end_date
-            }'
-      THEN (
-        (
-          ${payrollSqlWorkingDaysCount(options.start_date, options.end_date)}
-        )
-        -
-        (
-          ${payrollSqlWorkingDaysCountJoinProrated(
-            options.start_date,
-            options.end_date,
-          )}
-        )
-      )
-      ELSE 0
-    END
-  `),
-            'unattended_days',
-          ],
-          [
-            Sequelize.literal(`
-(
-  -- Base net monthly salary (before proration)
-  (
-    Employee.emp_gross_salary
-  )
-  *
-  (
-    -- unattended days
-    (
-      CASE 
-        WHEN Employee.emp_join_date BETWEEN '${options.start_date}' AND '${
-              options.end_date
-            }'
-        THEN (
-          (
-            ${payrollSqlWorkingDaysCount(options.start_date, options.end_date)}
-          )
-          -
-          (
-            ${payrollSqlWorkingDaysCountJoinProrated(
-              options.start_date,
-              options.end_date,
-            )}
-          )
-        )
-        ELSE 0
-      END
-    )
-    /
-    NULLIF(
-      (
-        ${payrollSqlWorkingDaysCount(options.start_date, options.end_date)}
-      ), 0
-    )
-  )
-)
-`),
-            'unattended_salary',
-          ],
         ],
         distinct: true,
       })
+
+      const aggregates = await fetchPayrollAggregates({
+        employees: employees.rows.map((row) => ({
+          id: Number(row.id),
+          join: row.emp_join_date ? dayjs(row.emp_join_date).format('YYYY-MM-DD') : null,
+        })),
+        effectiveMonth,
+        startDate: options.start_date,
+        endDate: options.end_date,
+        holidays,
+        workDays,
+        fullMonthWorkDays,
+        usdToKesRate: rateSql,
+        transaction,
+      })
+      for (const row of employees.rows) {
+        const agg = aggregates.get(Number(row.id))
+        if (agg) Object.assign(row.dataValues, agg)
+      }
 
       const zeroDeductions = Object.fromEntries(
         DEDUCTION_ALIASES.map((a) => [a, 0]),
@@ -747,6 +597,24 @@ export const MySqlEmployeePayrollReportRepository: MySqlEmployeePayrollReportRep
           )
           continue
         }
+
+        // unattended days: only when the employee joined inside the period (was a per-row SQL subquery)
+        const joinDate = target.emp_join_date ? dayjs(target.emp_join_date as string) : null
+        let unattendedDays = 0
+        if (
+          joinDate &&
+          !joinDate.isBefore(dayjs(options.start_date), 'day') &&
+          !joinDate.isAfter(dayjs(options.end_date), 'day')
+        ) {
+          unattendedDays =
+            workDays -
+            countPayrollWorkingDays(joinDate.format('YYYY-MM-DD'), options.end_date, holidays)
+        }
+        target.unattended_days = unattendedDays
+        target.unattended_salary =
+          workDays > 0 && target.emp_gross_salary != null
+            ? ((Number(target.emp_gross_salary) || 0) * unattendedDays) / workDays
+            : null
 
         applyUsdSalaryConversionToKesOnRow(target, usdToKesRate)
         if (options.prorate_salary_to_period) {

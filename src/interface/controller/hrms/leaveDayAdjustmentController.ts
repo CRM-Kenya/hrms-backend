@@ -1,3 +1,4 @@
+import { ParamsDictionary } from 'express-serve-static-core'
 import { NextFunction, Request, Response } from 'express'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
 import {
@@ -12,10 +13,18 @@ import {
   TAdjustmentBody,
 } from '@/application/useCase/hrms/leaveDayAdjustmentUseCase'
 import { TLeaveAdjustmentType } from '@/application/port/mysql/hrms/mySqlLeaveDayAdjustmentRepoPort'
-import { PostApiV1HrmsLeaveAdditionalDaysBulkActionBody } from '@/domain/types/models/api.schemas'
+import {
+  PostApiV1HrmsLeaveAdditionalDaysBulkActionBody,
+  PostApiV1HrmsLeaveAdditionalDaysBulkUploadBody,
+  PostApiV1HrmsLeaveAdditionalDaysBulkUploadParams,
+} from '@/domain/types/models/api.schemas'
 import { isDryRun, leaveAdjustmentDeps, queryNumber, runLeaveUseCase } from './leaveDeps'
 
-const userOf = (req: Request) => Number(req.user?.employee_id)
+// a request whose body and query are typed by the handler (helpers read any of them)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type TAnyReq = Request<ParamsDictionary, any, any, any>
+
+const userOf = (req: TAnyReq) => Number(req.user?.employee_id)
 
 /** Controllers of the Reserved, Additional and Blocked Leave Days screens (same shape, typed by the route) */
 export const leaveAdjustmentControllers = (type: TLeaveAdjustmentType) => ({
@@ -57,7 +66,7 @@ export const leaveAdjustmentControllers = (type: TLeaveAdjustmentType) => ({
     ),
 })
 
-export const additionalDaysBulkUploadController = (req: Request, res: Response, next: NextFunction) =>
+export const additionalDaysBulkUploadController = (req: Request<ParamsDictionary, unknown, PostApiV1HrmsLeaveAdditionalDaysBulkUploadBody, PostApiV1HrmsLeaveAdditionalDaysBulkUploadParams>, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (transaction) =>
     additionalDaysBulkUploadUseCase(req.file, { dryRun: isDryRun(req.query.dry_run), userId: userOf(req) }, leaveAdjustmentDeps, transaction),
   )

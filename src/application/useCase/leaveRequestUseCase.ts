@@ -17,18 +17,13 @@ import {
   TWhereClause,
 } from '@/domain/types/globalTypes'
 import { searchSortAndPaginate } from '../utils/common/searchSortAndPaginate'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
+import type { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
 import { mySqlLeaveRequestRepoPort } from '../port/mysql/mySqlLeaveRequestRepoPort'
-import { LeaveRequest } from '@/infrastructure/orm/sqlize/models/LeaveRequest'
-import { MLeaveRequestType } from '@/infrastructure/orm/sqlize/models/MLeaveRequestType'
-import { MLeaveStatus } from '@/infrastructure/orm/sqlize/models/MLeaveStatus'
-import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
-import { Department } from '@/infrastructure/orm/sqlize/models/Department'
+import type { LeaveRequest } from '@/infrastructure/orm/sqlize/models/LeaveRequest'
+import { mySqlLeaveRequestDataRepository as leaveRequestData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlLeaveRequestDataRepository'
 import { generateWhereClause } from 'test/utils/common'
 import { logger } from '@/infrastructure/helpers/logger'
-import { AssignLeaveRequestAttachment } from '@/infrastructure/orm/sqlize/models/AssignLeaveRequestAttachment'
 import { uploadFiles } from '../utils/common/uploadsFiles'
-import { AirTicketDetails } from '@/infrastructure/orm/sqlize/models/AirTicketDetails'
 import { FRONT_ENDPOINT, leaveRequestCreate } from '../utils/common/moduleConst'
 import { notificationCreateUseCase } from './notificationsUseCase'
 import { MySqlNotificationsRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlNotificationsRepository'
@@ -36,9 +31,6 @@ import { MySqlRulesRepository } from '@/infrastructure/orm/repositories/mySqlSeq
 import { MySqlEmployeeRepoPort } from '../port/mysql/mySqlEmployeeReferenceRepoPort'
 import { mySqlNotificationTemplatesRepoPort } from '../port/mysql/mySqlNotificationTemplatesRepoPort'
 import { mySqlLeaveBalanceRepoPort } from '../port/mysql/mySqlLeaveBalanceRepoPort'
-import { LeaveReqApprover } from '@/infrastructure/orm/sqlize/models/LeaveReqApprover'
-import { TSOffDutyDate } from '@/infrastructure/orm/sqlize/models/TSOffDutyDate'
-import { TimesheetOffDuty } from '@/infrastructure/orm/sqlize/models/TimesheetOffDuty'
 import { getDatesBetween, hoursToTimeString } from '../utils/common/date'
 import dayjs from 'dayjs'
 import {
@@ -60,8 +52,8 @@ import { mySqlLeavePolicyRepoPort } from '../port/mysql/hrms/mySqlLeavePolicyRep
 import { mySqlApprovalRequestRepoPort } from '../port/mysql/hrms/mySqlApprovalRequestRepoPort'
 import { mySqlHrNotificationRepoPort } from '../port/mysql/hrms/mySqlHrNotificationRepoPort'
 import { mySqlLeaveSettingRepoPort } from '../port/mysql/hrms/mySqlLeaveSettingRepoPort'
-import { HrPolicy } from '@/infrastructure/orm/sqlize/models/HrPolicy'
-import { HrLeavePolicyDetail } from '@/infrastructure/orm/sqlize/models/HrLeavePolicyDetail'
+import type { HrPolicy } from '@/infrastructure/orm/sqlize/models/HrPolicy'
+import type { HrLeavePolicyDetail } from '@/infrastructure/orm/sqlize/models/HrLeavePolicyDetail'
 import { ApprovalRequest } from '@/infrastructure/orm/sqlize/models/ApprovalRequest'
 import {
   calculateLeavePeriod,
@@ -172,7 +164,7 @@ export const leaveReqCreateUseCase = async (
       entityId: leaveRequestID,
       entityCode: input.code,
       entityType: 'leaveRequest',
-      model: AssignLeaveRequestAttachment,
+      model: leaveRequestData.assignLeaveRequestAttachment,
     })
   }
 
@@ -192,7 +184,7 @@ export const leaveReqCreateUseCase = async (
   let notifyExtra: any = {}
 
   if (directHR) {
-    const hrs = await Employee.findAll({
+    const hrs = await leaveRequestData.employee.findAll({
       where: { emp_department_id: 9, is_active: 1 },
       attributes: ['id'],
       transaction,
@@ -274,7 +266,7 @@ export const leaveReqEditUseCase = async (
   >,
 ) => {
   // B107: policy based requests are approved through the approval workflow, not through this endpoint
-  const current = await LeaveRequest.findOne({ where: { id }, attributes: ['id', 'policy_id'], transaction })
+  const current = await leaveRequestData.leaveRequest.findOne({ where: { id }, attributes: ['id', 'policy_id'], transaction })
   if (current?.policy_id) {
     throw badRequestError('Policy based leave requests are approved with /api/v1/hrms/leave/requests/{id}/approve or decline')
   }
@@ -285,7 +277,7 @@ export const leaveReqEditUseCase = async (
     ? await requestRepo.editAirTicket(id, input.air_ticket_details, transaction)
     : []
 
-  const leaveRequest = await LeaveRequest.findOne({ where: { id } })
+  const leaveRequest = await leaveRequestData.leaveRequest.findOne({ where: { id } })
   const code = leaveRequest?.code || ''
 
   // 🔹 files
@@ -296,19 +288,19 @@ export const leaveReqEditUseCase = async (
       entityId: id,
       entityCode: code,
       entityType: 'leaveRequest',
-      model: AssignLeaveRequestAttachment,
+      model: leaveRequestData.assignLeaveRequestAttachment,
     })
   }
 
   await Promise.all([editReq, editAir])
 
   // 🔹 refresh
-  const updated = await LeaveRequest.findOne({ where: { id }, transaction })
+  const updated = await leaveRequestData.leaveRequest.findOne({ where: { id }, transaction })
 
   // =============================
   // balance deduction (UNCHANGED)
   // =============================
-  const updatedLeaveRequest = await LeaveRequest.findOne({
+  const updatedLeaveRequest = await leaveRequestData.leaveRequest.findOne({
     where: { id },
     transaction,
   })
@@ -353,7 +345,7 @@ export const leaveReqEditUseCase = async (
   const empId = input.emp_id ?? leaveRequest?.emp_id
   if (!empId) throw new Error('Employee ID not found')
 
-  const empRow = await Employee.findByPk(empId)
+  const empRow = await leaveRequestData.employee.findByPk(empId)
   if (!empRow) throw new Error('Employee not found')
 
   const isDirectorSup = [31, 3].includes(
@@ -370,7 +362,7 @@ export const leaveReqEditUseCase = async (
   ) {
     await requestRepo.updateQueryApprover(id, transaction)
 
-    const hrEmployees = await Employee.findAll({
+    const hrEmployees = await leaveRequestData.employee.findAll({
       where: { emp_department_id: 9, is_active: 1 },
       attributes: ['id'],
     })
@@ -544,7 +536,7 @@ export const leaveReqEditUseCase = async (
     const offDutyId = LEAVE_TO_OFFDUTY_MAP[updatedLeaveRequest.req_type_id] ?? 3
 
     // 🔹 prevent duplicate auto-create for same leave
-    const existingAuto = await TimesheetOffDuty.findOne({
+    const existingAuto = await leaveRequestData.timesheetOffDuty.findOne({
       where: {
         employee_id: empId,
         off_duty_id: offDutyId,
@@ -594,7 +586,7 @@ export const leaveReqEditUseCase = async (
     })
 
     // 🔹 create parent off-duty row
-    const offDutyParent = await TimesheetOffDuty.create(
+    const offDutyParent = await leaveRequestData.timesheetOffDuty.create(
       {
         off_duty_id: offDutyId,
         employee_id: empId,
@@ -607,7 +599,7 @@ export const leaveReqEditUseCase = async (
     )
 
     // 🔹 bulk insert date rows
-    await TSOffDutyDate.bulkCreate(
+    await leaveRequestData.tSOffDutyDate.bulkCreate(
       offDutyDateRows.map((r) => ({
         timesheet_id: offDutyParent.id,
         off_duty_date: r.off_duty_date,
@@ -691,7 +683,7 @@ export const leaveReqListUseCase = async (
     multipleSort = JSON.parse(sortDirection)
   }
 
-  const updatedList: string[] = Object.keys(LeaveRequest.getAttributes())
+  const updatedList: string[] = Object.keys(leaveRequestData.leaveRequest.getAttributes())
 
   const models: TModelsArray[] = []
 
@@ -741,7 +733,7 @@ export const leaveReqListUseCase = async (
 
   if (approver_id) {
     include.push({
-      model: LeaveReqApprover,
+      model: leaveRequestData.leaveReqApprover,
       as: 'leaveReqApprover',
       attributes: ['id', 'approver_id', 'leave_req_id', 'is_active'],
       required: true, // INNER JOIN → only approver records
@@ -758,7 +750,7 @@ export const leaveReqListUseCase = async (
 
   include.push(
     {
-      model: Employee,
+      model: leaveRequestData.employee,
       as: 'employee',
       attributes: [
         'id',
@@ -771,13 +763,13 @@ export const leaveReqListUseCase = async (
       where: employeeWhere,
       include: [
         {
-          model: Designation,
+          model: leaveRequestData.designation,
           as: 'empDesignation',
           attributes: ['id', 'name'],
           ...(designationWhereClause && { where: designationWhereClause }),
         },
         {
-          model: Department,
+          model: leaveRequestData.department,
           as: 'empDepartment',
           attributes: ['id', 'name'],
           ...(departmentWhereClause && { where: departmentWhereClause }),
@@ -785,28 +777,28 @@ export const leaveReqListUseCase = async (
       ],
     },
     {
-      model: Employee,
+      model: leaveRequestData.employee,
       as: 'approvedByHr',
       attributes: ['id', 'employee_name'],
     },
     {
-      model: Employee,
+      model: leaveRequestData.employee,
       as: 'approvedBySupervisor',
       attributes: ['id', 'employee_name'],
     },
     {
-      model: Employee,
+      model: leaveRequestData.employee,
       as: 'approvedByManager',
       attributes: ['id', 'employee_name'],
     },
     {
-      model: MLeaveRequestType,
+      model: leaveRequestData.mLeaveRequestType,
       as: 'requestType',
       attributes: ['id', 'name'],
       ...(requestTypeWhereClause && { where: requestTypeWhereClause }),
     },
     {
-      model: MLeaveStatus,
+      model: leaveRequestData.mLeaveStatus,
       as: 'statusBySupervisor',
       attributes: ['id', 'name'],
       ...(statusBySupervisorWhereClause && {
@@ -814,25 +806,25 @@ export const leaveReqListUseCase = async (
       }),
     },
     {
-      model: MLeaveStatus,
+      model: leaveRequestData.mLeaveStatus,
       as: 'statusByManager',
       attributes: ['id', 'name'],
       ...(statusByManagerWhereClause && { where: statusByManagerWhereClause }),
     },
     {
-      model: MLeaveStatus,
+      model: leaveRequestData.mLeaveStatus,
       as: 'status',
       attributes: ['id', 'name'],
       ...(statusWhereClause && { where: statusWhereClause }),
     },
     {
-      model: MLeaveStatus,
+      model: leaveRequestData.mLeaveStatus,
       as: 'statusByHr',
       attributes: ['id', 'name'],
       ...(statusByHrWhereClause && { where: statusByHrWhereClause }),
     },
     {
-      model: AirTicketDetails,
+      model: leaveRequestData.airTicketDetails,
       attributes: ['ticket_by', 'ticket_for'],
       as: 'airTicketDetails',
     },
@@ -895,13 +887,13 @@ export const getSingleRequestUseCase = async (
   queryRepo: Pick<mySqlLeaveRequestRepoPort<Transaction>, 'getSingle'>,
   transaction: Transaction,
 ) => {
-  const models: TModelsArray[] = [MLeaveRequestType]
+  const models: TModelsArray[] = [leaveRequestData.mLeaveRequestType]
   let include: TModuleIncludedWithNested<TModelsArray> = []
   for (const item of models) {
     include.push({ model: item, attributes: ['id', 'name'] })
   }
   include.push({
-    model: Employee,
+    model: leaveRequestData.employee,
     as: 'employee',
     attributes: [
       'id',
@@ -913,7 +905,7 @@ export const getSingleRequestUseCase = async (
     ],
     include: [
       {
-        model: Department,
+        model: leaveRequestData.department,
         attributes: ['id', 'name'],
       },
     ],
@@ -921,42 +913,42 @@ export const getSingleRequestUseCase = async (
 
   include.push(
     {
-      model: Employee,
+      model: leaveRequestData.employee,
       as: 'approvedByHr',
       attributes: ['id', 'employee_name'],
     },
     {
-      model: Employee,
+      model: leaveRequestData.employee,
       as: 'approvedBySupervisor',
       attributes: ['id', 'employee_name'],
     },
     {
-      model: Employee,
+      model: leaveRequestData.employee,
       as: 'approvedByManager',
       attributes: ['id', 'employee_name'],
     },
     {
-      model: MLeaveStatus,
+      model: leaveRequestData.mLeaveStatus,
       as: 'statusBySupervisor',
       attributes: ['id', 'name'],
     },
     {
-      model: MLeaveStatus,
+      model: leaveRequestData.mLeaveStatus,
       as: 'statusByManager',
       attributes: ['id', 'name'],
     },
     {
-      model: MLeaveStatus,
+      model: leaveRequestData.mLeaveStatus,
       as: 'statusByHr',
       attributes: ['id', 'name'],
     },
     {
-      model: MLeaveStatus,
+      model: leaveRequestData.mLeaveStatus,
       as: 'status',
       attributes: ['id', 'name'],
     },
     {
-      model: LeaveReqApprover,
+      model: leaveRequestData.leaveReqApprover,
       as: 'leaveReqApprover',
       required: false,
       where: { is_active: 0 },
@@ -983,7 +975,7 @@ export const getLeaveRequestCountsUseCase = async (
 }
 
 const getNextCode = async (): Promise<string> => {
-  const latestCode = await LeaveRequest.findOne({
+  const latestCode = await leaveRequestData.leaveRequest.findOne({
     order: [['code', 'DESC']],
   })
   const nextCodeNumber = latestCode ? parseInt(latestCode.code) + 1 : 1
@@ -1446,7 +1438,7 @@ export const applyForLeaveUseCase = async (
   )
 
   if (files.length) {
-    await uploadFiles({ files, entityId: request.id, entityCode: code, entityType: 'leaveRequest', model: AssignLeaveRequestAttachment })
+    await uploadFiles({ files, entityId: request.id, entityCode: code, entityType: 'leaveRequest', model: leaveRequestData.assignLeaveRequestAttachment })
   }
   const balance = await refreshPolicyBalance(
     { employee: ctx.employee, policy: ctx.policy, year: yearOf(period.start_date), statuses: ctx.statuses, hoursPerDay: ctx.settings.hoursPerDay, userId: createdBy },
@@ -1715,7 +1707,7 @@ export const editMyLeaveRequestUseCase = async (
     transaction,
   )
   if (files.length) {
-    await uploadFiles({ files, entityId: id, entityCode: request.code, entityType: 'leaveRequest', model: AssignLeaveRequestAttachment })
+    await uploadFiles({ files, entityId: id, entityCode: request.code, entityType: 'leaveRequest', model: leaveRequestData.assignLeaveRequestAttachment })
   }
 
   // old policy / year releases the days, new policy / year holds them as pending
@@ -1741,24 +1733,24 @@ export const editMyLeaveRequestUseCase = async (
 
 const requestListInclude = (employeeWhere?: WhereOptions) => [
   {
-    model: Employee,
+    model: leaveRequestData.employee,
     as: 'employee',
     attributes: ['id', 'code', 'employee_name', 'profile_image', 'emp_department_id', 'emp_designation_id', 'emp_direct_supervisor_name_id'],
     ...(employeeWhere ? { where: employeeWhere } : {}),
     include: [
-      { model: Designation, as: 'empDesignation', attributes: ['id', 'name'] },
-      { model: Department, as: 'empDepartment', attributes: ['id', 'name'] },
+      { model: leaveRequestData.designation, as: 'empDesignation', attributes: ['id', 'name'] },
+      { model: leaveRequestData.department, as: 'empDepartment', attributes: ['id', 'name'] },
     ],
   },
   {
-    model: HrPolicy,
+    model: leaveRequestData.hrPolicy,
     as: 'policy',
     attributes: ['id', 'code', 'title'],
-    include: [{ model: HrLeavePolicyDetail, as: 'leave_detail', attributes: ['id', 'has_allowance', 'relief_officer_approval', 'disable_relief_officer'] }],
+    include: [{ model: leaveRequestData.hrLeavePolicyDetail, as: 'leave_detail', attributes: ['id', 'has_allowance', 'relief_officer_approval', 'disable_relief_officer'] }],
   },
-  { model: MLeaveRequestType, as: 'requestType', attributes: ['id', 'name'] },
-  { model: MLeaveStatus, as: 'status', attributes: ['id', 'name'] },
-  { model: Employee, as: 'relief_officer', attributes: ['id', 'code', 'employee_name', 'emp_direct_supervisor_name_id'] },
+  { model: leaveRequestData.mLeaveRequestType, as: 'requestType', attributes: ['id', 'name'] },
+  { model: leaveRequestData.mLeaveStatus, as: 'status', attributes: ['id', 'name'] },
+  { model: leaveRequestData.employee, as: 'relief_officer', attributes: ['id', 'code', 'employee_name', 'emp_direct_supervisor_name_id'] },
 ]
 
 /** Status text of a request: relief officer step, current approval step or the status name */
@@ -1818,7 +1810,7 @@ const listLeaveRequests = async (query: TLeaveRequestListQuery, deps: TLeaveDeps
       ],
     })
   }
-  const attributes = Object.keys(LeaveRequest.getAttributes())
+  const attributes = Object.keys(leaveRequestData.leaveRequest.getAttributes())
   const result = await searchSortAndPaginate(
     parsedSearch,
     query.page,

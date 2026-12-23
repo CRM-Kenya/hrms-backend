@@ -14,6 +14,7 @@ import {
 import { MySqlSurveyQuestionCategoryRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlSurveyQuestionCategoryRepository'
 import { MySqlSurveyQuestionRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlSurveyQuestionRepository'
 import {
+  GetApiV1HrmsSurveyCategoriesParams,
   PostApiV1HrmsSurveyCategoriesBody,
   PutApiV1HrmsSurveyCategoriesIdBody,
 } from '@/domain/types/models/api.schemas'
@@ -53,13 +54,13 @@ export const surveyQuestionCategoryEditController = async (
   }
 }
 
-export const surveyQuestionCategoryListController = async (req: Request, res: Response, next: NextFunction) => {
+export const surveyQuestionCategoryListController = async (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsSurveyCategoriesParams>, res: Response, next: NextFunction) => {
   const { page = 1, pageSize = 10, searchQuery, sortDirection, is_active = '' } = req.query
   try {
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(async (transaction) => {
       return await surveyQuestionCategoryListUseCase(
-        parseInt(page as string),
-        parseInt(pageSize as string),
+        Number(page),
+        Number(pageSize),
         searchQuery as string,
         sortDirection as string,
         is_active as string,

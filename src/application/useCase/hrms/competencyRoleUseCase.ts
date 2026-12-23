@@ -1,10 +1,5 @@
 import { Op, Transaction } from 'sequelize'
-import { CpCategory } from '@/infrastructure/orm/sqlize/models/CpCategory'
-import { CpCompetency } from '@/infrastructure/orm/sqlize/models/CpCompetency'
-import { CpRoleCompetency } from '@/infrastructure/orm/sqlize/models/CpRoleCompetency'
-import { CpRoleUpload } from '@/infrastructure/orm/sqlize/models/CpRoleUpload'
-import { Department } from '@/infrastructure/orm/sqlize/models/Department'
-import { MJobRoles } from '@/infrastructure/orm/sqlize/models/MJobRoles'
+import { mySqlCompetencyRoleDataRepository as competencyRoleData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlCompetencyRoleDataRepository'
 import { peopleByIds } from './disciplinaryShared'
 import { badRequestError, notFoundError } from './employeeCommon'
 import { csvResult, logBulk, TCsvError } from './competencyShared'
@@ -14,7 +9,7 @@ import { csvResult, logBulk, TCsvError } from './competencyShared'
 const SEVERITIES = ['low', 'medium', 'high'] as const
 
 const ensureRole = async (departmentId: number, jobRoleId: number) => {
-  const [department, jobRole] = await Promise.all([Department.findByPk(departmentId, { attributes: ['id', 'name'] }), MJobRoles.findByPk(jobRoleId, { attributes: ['id', 'name', 'department_id'] })])
+  const [department, jobRole] = await Promise.all([competencyRoleData.department.findByPk(departmentId, { attributes: ['id', 'name'] }), competencyRoleData.mJobRoles.findByPk(jobRoleId, { attributes: ['id', 'name', 'department_id'] })])
   if (!department) throw notFoundError('Department', departmentId)
   if (!jobRole) throw notFoundError('Job role', jobRoleId)
   if (jobRole.department_id && jobRole.department_id !== departmentId) throw badRequestError('This job role belongs to another department')
@@ -23,9 +18,9 @@ const ensureRole = async (departmentId: number, jobRoleId: number) => {
 
 /** Competencies set up for one role, with the level expected */
 export const roleCompetencyListUseCase = async (departmentId: number, jobRoleId: number) => {
-  const setups = await CpRoleCompetency.findAll({ where: { department_id: departmentId, job_role_id: jobRoleId } })
-  const competencies = setups.length ? await CpCompetency.findAll({ where: { id: { [Op.in]: setups.map((s) => s.competency_id) } } }) : []
-  const categories = competencies.length ? await CpCategory.findAll({ where: { id: { [Op.in]: competencies.map((c) => c.category_id) } } }) : []
+  const setups = await competencyRoleData.cpRoleCompetency.findAll({ where: { department_id: departmentId, job_role_id: jobRoleId } })
+  const competencies = setups.length ? await competencyRoleData.cpCompetency.findAll({ where: { id: { [Op.in]: setups.map((s) => s.competency_id) } } }) : []
+  const categories = competencies.length ? await competencyRoleData.cpCategory.findAll({ where: { id: { [Op.in]: competencies.map((c) => c.category_id) } } }) : []
   const category = new Map(categories.map((c) => [c.id, c.title]))
   const byId = new Map(competencies.map((c) => [c.id, c]))
   return setups
@@ -47,7 +42,7 @@ export const roleBulkUploadUseCase = async (
   transaction: Transaction,
 ) => {
   await ensureRole(input.department_id, input.job_role_id)
-  const active = await CpCompetency.findAll({ where: { is_active: 1 }, transaction })
+  const active = await competencyRoleData.cpCompetency.findAll({ where: { is_active: 1 }, transaction })
   const byName = new Map(active.map((c) => [c.name.toLowerCase(), c]))
   const errors: TCsvError[] = []
   const valid = new Map<number, { competency_id: number; proficiency_level: number; severity: (typeof SEVERITIES)[number]; days_to_acquire: number }>()
@@ -69,24 +64,24 @@ export const roleBulkUploadUseCase = async (
     }
   })
   if (!input.dry_run && valid.size) {
-    await CpRoleCompetency.bulkCreate(
+    await competencyRoleData.cpRoleCompetency.bulkCreate(
       [...valid.values()].map((v) => ({ ...v, department_id: input.department_id, job_role_id: input.job_role_id, created_by: actorId, updated_by: actorId })),
       { transaction, updateOnDuplicate: ['proficiency_level', 'severity', 'days_to_acquire', 'updated_by'] },
     )
-    await CpRoleUpload.create({ department_id: input.department_id, job_role_id: input.job_role_id, file_name: input.file_name.slice(0, 250), row_count: valid.size, created_by: actorId }, { transaction })
+    await competencyRoleData.cpRoleUpload.create({ department_id: input.department_id, job_role_id: input.job_role_id, file_name: input.file_name.slice(0, 250), row_count: valid.size, created_by: actorId }, { transaction })
     await logBulk('Uploaded job role competencies', valid.size, actorId, transaction)
   }
   return csvResult(input.rows.length, errors)
 }
 
 export const roleUploadListUseCase = async (paging: { page: number; pageSize: number }) => {
-  const { rows, count } = await CpRoleUpload.findAndCountAll({ order: [['id', 'DESC']], limit: paging.pageSize, offset: (paging.page - 1) * paging.pageSize })
+  const { rows, count } = await competencyRoleData.cpRoleUpload.findAndCountAll({ order: [['id', 'DESC']], limit: paging.pageSize, offset: (paging.page - 1) * paging.pageSize })
   const departmentIds = [...new Set(rows.map((r) => r.department_id))]
   const roleIds = [...new Set(rows.map((r) => r.job_role_id))]
   const [people, departments, roles] = await Promise.all([
     peopleByIds(rows.map((r) => r.created_by)),
-    departmentIds.length ? Department.findAll({ where: { id: { [Op.in]: departmentIds } }, attributes: ['id', 'name'] }) : [],
-    roleIds.length ? MJobRoles.findAll({ where: { id: { [Op.in]: roleIds } }, attributes: ['id', 'name'] }) : [],
+    departmentIds.length ? competencyRoleData.department.findAll({ where: { id: { [Op.in]: departmentIds } }, attributes: ['id', 'name'] }) : [],
+    roleIds.length ? competencyRoleData.mJobRoles.findAll({ where: { id: { [Op.in]: roleIds } }, attributes: ['id', 'name'] }) : [],
   ])
   const department = new Map(departments.map((d) => [d.id, d.name]))
   const role = new Map(roles.map((r) => [r.id, r.name]))

@@ -9,16 +9,19 @@ import {
 } from '@/application/services/bulkUpload/bulkUploadService'
 import { TBulkUploadColumn, TBulkUploadFile, TBulkUploadRow } from '@/application/services/bulkUpload/bulkUploadTypes'
 import { mySqlApprovalRequestRepoPort } from '@/application/port/mysql/hrms/mySqlApprovalRequestRepoPort'
+import { mySqlHrNotificationRepoPort } from '@/application/port/mysql/hrms/mySqlHrNotificationRepoPort'
 import { approveStep, cancelApproval, declineStep, describeApprovalStatus, getApprovalDetails, startApproval, stepLabel } from '@/application/useCase/hrms/approvalEngine'
 import { HttpError } from '@/infrastructure/configs/commonDomains/httpError'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
 import { TPromotionCreate, TPromotionRepo } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlPromotionRepository'
 import { ApprovalRequest } from '@/infrastructure/orm/sqlize/models/ApprovalRequest'
 import { EmployeePromotion } from '@/infrastructure/orm/sqlize/models/EmployeePromotion'
+import { issuePromotionLetter } from './promotionLetterUseCase'
 
 export type TPromotionDeps = {
   repo: TPromotionRepo
   approvalRepo: mySqlApprovalRequestRepoPort<Transaction>
+  notificationRepo: Pick<mySqlHrNotificationRepoPort<Transaction>, 'findTemplateByEventKey' | 'findSettings' | 'findEmployeeEmails'>
 }
 
 export const PROMOTION_ENTITY = 'employee_promotion'
@@ -97,6 +100,7 @@ const serialize = (p: EmployeePromotion, approval?: ApprovalRequest | null) => (
   new_designation: p.new_designation?.name ?? p.current_designation?.name ?? null,
   new_annual_gross: num(p.new_annual_gross),
   letter_template: p.letter_template?.name ?? null,
+  letter_id: p.letter_id ?? null,
   created_at: (p as unknown as { created_at?: Date }).created_at ?? null,
 })
 
@@ -146,6 +150,8 @@ const applyIfDue = async (promotion: EmployeePromotion, actorId: number, deps: T
   if (promotion.status !== 'approved' || promotion.effective_date > today()) return promotion.status
   await deps.repo.applyToEmployee(promotion, actorId, transaction)
   await deps.repo.update(promotion.id, { status: 'effected', updated_by: actorId }, transaction)
+  // the employee is told, with the letter of the chosen template when there is one
+  await issuePromotionLetter(promotion.id, actorId, deps, transaction)
   return 'effected' as const
 }
 

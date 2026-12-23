@@ -1,10 +1,5 @@
 import { col, fn, Op, Transaction, where } from 'sequelize'
-import { CpAssessmentItem } from '@/infrastructure/orm/sqlize/models/CpAssessmentItem'
-import { CpBulkAction } from '@/infrastructure/orm/sqlize/models/CpBulkAction'
-import { CpCategory } from '@/infrastructure/orm/sqlize/models/CpCategory'
-import { CpCompetency } from '@/infrastructure/orm/sqlize/models/CpCompetency'
-import { CpRoleCompetency } from '@/infrastructure/orm/sqlize/models/CpRoleCompetency'
-import { CpSetting } from '@/infrastructure/orm/sqlize/models/CpSetting'
+import { mySqlCompetencySetupDataRepository as competencySetupData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlCompetencySetupDataRepository'
 import { peopleByIds } from './disciplinaryShared'
 import { badRequestError, conflictError, notFoundError } from './employeeCommon'
 import { csvResult, getSettings, logBulk, TCsvError } from './competencyShared'
@@ -17,8 +12,8 @@ const sameText = (column: string, value: string) => where(fn('LOWER', col(column
 
 export const categoryListUseCase = async () => {
   const [rows, counts] = await Promise.all([
-    CpCategory.findAll({ order: [['title', 'ASC']] }),
-    CpCompetency.findAll({ attributes: ['category_id', [fn('COUNT', col('id')), 'total']], group: ['category_id'], raw: true }),
+    competencySetupData.cpCategory.findAll({ order: [['title', 'ASC']] }),
+    competencySetupData.cpCompetency.findAll({ attributes: ['category_id', [fn('COUNT', col('id')), 'total']], group: ['category_id'], raw: true }),
   ])
   const total = new Map((counts as unknown as { category_id: number; total: number }[]).map((c) => [c.category_id, Number(c.total)]))
   return rows.map((r) => ({
@@ -32,28 +27,28 @@ export const categoryListUseCase = async () => {
 }
 
 const ensureCategoryFree = async (title: string, ignoreId: number | null) => {
-  const taken = await CpCategory.findOne({ where: { [Op.and]: [sameText('title', title), ...(ignoreId ? [{ id: { [Op.ne]: ignoreId } }] : [])] } })
+  const taken = await competencySetupData.cpCategory.findOne({ where: { [Op.and]: [sameText('title', title), ...(ignoreId ? [{ id: { [Op.ne]: ignoreId } }] : [])] } })
   if (taken) throw conflictError('A category with this name already exists')
 }
 
 export const categorySaveUseCase = async (id: number | null, input: { title: string; description: string }, actorId: number, transaction: Transaction) => {
   await ensureCategoryFree(input.title, id)
-  if (!id) return CpCategory.create({ ...input, title: input.title.trim(), created_by: actorId }, { transaction })
-  const row = await CpCategory.findByPk(id, { transaction })
+  if (!id) return competencySetupData.cpCategory.create({ ...input, title: input.title.trim(), created_by: actorId }, { transaction })
+  const row = await competencySetupData.cpCategory.findByPk(id, { transaction })
   if (!row) throw notFoundError('Category', id)
   return row.update({ ...input, title: input.title.trim(), updated_by: actorId }, { transaction })
 }
 
 export const categoryStatusUseCase = async (input: { ids: number[]; is_active: 0 | 1 }, actorId: number, transaction: Transaction) => {
-  const [changed] = await CpCategory.update({ is_active: input.is_active, updated_by: actorId }, { where: { id: { [Op.in]: input.ids } }, transaction })
+  const [changed] = await competencySetupData.cpCategory.update({ is_active: input.is_active, updated_by: actorId }, { where: { id: { [Op.in]: input.ids } }, transaction })
   if (input.ids.length > 1) await logBulk(`${input.is_active ? 'Activated' : 'Deactivated'} categories`, input.ids.length, actorId, transaction)
   return { changed }
 }
 
 export const categoryDeleteUseCase = async (id: number, transaction: Transaction) => {
-  const row = await CpCategory.findByPk(id, { transaction })
+  const row = await competencySetupData.cpCategory.findByPk(id, { transaction })
   if (!row) throw notFoundError('Category', id)
-  if (await CpCompetency.count({ where: { category_id: id }, transaction })) throw conflictError('This category has competencies. Deactivate it instead of deleting it.')
+  if (await competencySetupData.cpCompetency.count({ where: { category_id: id }, transaction })) throw conflictError('This category has competencies. Deactivate it instead of deleting it.')
   await row.destroy({ transaction })
   return { id }
 }
@@ -61,7 +56,7 @@ export const categoryDeleteUseCase = async (id: number, transaction: Transaction
 /* -------------------------------- competencies ------------------------------- */
 
 export const competencyListUseCase = async () => {
-  const rows = await CpCompetency.findAll({ order: [['name', 'ASC']] })
+  const rows = await competencySetupData.cpCompetency.findAll({ order: [['name', 'ASC']] })
   return rows.map((r) => ({
     id: r.id,
     name: r.name,
@@ -74,7 +69,7 @@ export const competencyListUseCase = async () => {
 }
 
 const ensureCompetencyFree = async (name: string, ignoreId: number | null) => {
-  const taken = await CpCompetency.findOne({ where: { [Op.and]: [sameText('name', name), ...(ignoreId ? [{ id: { [Op.ne]: ignoreId } }] : [])] } })
+  const taken = await competencySetupData.cpCompetency.findOne({ where: { [Op.and]: [sameText('name', name), ...(ignoreId ? [{ id: { [Op.ne]: ignoreId } }] : [])] } })
   if (taken) throw conflictError('This competency already exists')
 }
 
@@ -82,28 +77,28 @@ type TCompetencyInput = { name: string; category_id: number; description?: strin
 
 export const competencySaveUseCase = async (id: number | null, input: TCompetencyInput, actorId: number, transaction: Transaction) => {
   await ensureCompetencyFree(input.name, id)
-  const category = await CpCategory.findByPk(input.category_id, { transaction })
+  const category = await competencySetupData.cpCategory.findByPk(input.category_id, { transaction })
   if (!category) throw notFoundError('Category', input.category_id)
   const values = { name: input.name.trim(), category_id: input.category_id, description: input.description?.trim() || null, weight: input.weight ?? null }
-  if (!id) return CpCompetency.create({ ...values, created_by: actorId }, { transaction })
-  const row = await CpCompetency.findByPk(id, { transaction })
+  if (!id) return competencySetupData.cpCompetency.create({ ...values, created_by: actorId }, { transaction })
+  const row = await competencySetupData.cpCompetency.findByPk(id, { transaction })
   if (!row) throw notFoundError('Competency', id)
   return row.update({ ...values, updated_by: actorId }, { transaction })
 }
 
 export const competencyStatusUseCase = async (input: { ids: number[]; is_active: 0 | 1 }, actorId: number, transaction: Transaction) => {
-  const [changed] = await CpCompetency.update({ is_active: input.is_active, updated_by: actorId }, { where: { id: { [Op.in]: input.ids } }, transaction })
+  const [changed] = await competencySetupData.cpCompetency.update({ is_active: input.is_active, updated_by: actorId }, { where: { id: { [Op.in]: input.ids } }, transaction })
   if (input.ids.length > 1) await logBulk(`${input.is_active ? 'Activated' : 'Deactivated'} competencies`, input.ids.length, actorId, transaction)
   return { changed }
 }
 
 export const competencyDeleteUseCase = async (id: number, transaction: Transaction) => {
-  const row = await CpCompetency.findByPk(id, { transaction })
+  const row = await competencySetupData.cpCompetency.findByPk(id, { transaction })
   if (!row) throw notFoundError('Competency', id)
   // a competency that was assessed or set up for a role is history: it can only be deactivated
   const [inRoles, inAssessments] = await Promise.all([
-    CpRoleCompetency.count({ where: { competency_id: id }, transaction }),
-    CpAssessmentItem.count({ where: { competency_id: id }, transaction }),
+    competencySetupData.cpRoleCompetency.count({ where: { competency_id: id }, transaction }),
+    competencySetupData.cpAssessmentItem.count({ where: { competency_id: id }, transaction }),
   ])
   if (inRoles || inAssessments) throw conflictError('This competency is in use. Deactivate it instead of deleting it.')
   await row.destroy({ transaction })
@@ -114,7 +109,7 @@ type TLibraryRow = { competency?: string; category?: string; description?: strin
 
 /** Checks a library file (rows already read from the CSV); a real upload adds the valid rows */
 export const competencyBulkUploadUseCase = async (rows: TLibraryRow[], dryRun: boolean, actorId: number, transaction: Transaction) => {
-  const [categories, existing] = await Promise.all([CpCategory.findAll({ where: { is_active: 1 }, transaction }), CpCompetency.findAll({ attributes: ['name'], transaction })])
+  const [categories, existing] = await Promise.all([competencySetupData.cpCategory.findAll({ where: { is_active: 1 }, transaction }), competencySetupData.cpCompetency.findAll({ attributes: ['name'], transaction })])
   const taken = new Set(existing.map((c) => c.name.toLowerCase()))
   const errors: TCsvError[] = []
   const valid: { name: string; category_id: number; description: string | null }[] = []
@@ -131,7 +126,7 @@ export const competencyBulkUploadUseCase = async (rows: TLibraryRow[], dryRun: b
     if (name) taken.add(name.toLowerCase())
   })
   if (!dryRun && valid.length) {
-    await CpCompetency.bulkCreate(valid.map((v) => ({ ...v, created_by: actorId })), { transaction })
+    await competencySetupData.cpCompetency.bulkCreate(valid.map((v) => ({ ...v, created_by: actorId })), { transaction })
     await logBulk('Uploaded competencies', valid.length, actorId, transaction)
   }
   return csvResult(rows.length, errors)
@@ -144,19 +139,19 @@ export const settingsGetUseCase = () => getSettings()
 export const settingsSaveUseCase = async (input: { weighted: boolean; manager_share: number; decimals: number }, actorId: number, transaction: Transaction) => {
   if (input.manager_share < 0 || input.manager_share > 100) throw badRequestError('Manager share must be between 0 and 100')
   const values = { weighted: input.weighted ? 1 : 0, manager_share: input.manager_share, decimals: input.decimals }
-  const row = await CpSetting.findByPk(1, { transaction })
+  const row = await competencySetupData.cpSetting.findByPk(1, { transaction })
   if (row) await row.update({ ...values, updated_by: actorId }, { transaction })
-  else await CpSetting.create({ id: 1, ...values, created_by: actorId }, { transaction })
+  else await competencySetupData.cpSetting.create({ id: 1, ...values, created_by: actorId }, { transaction })
   return getSettings(transaction)
 }
 
 /* ------------------------------- bulk activity ------------------------------ */
 
 export const bulkActionListUseCase = async (paging: { page: number; pageSize: number }) => {
-  const { rows, count } = await CpBulkAction.findAndCountAll({ order: [['id', 'DESC']], limit: paging.pageSize, offset: (paging.page - 1) * paging.pageSize })
+  const { rows, count } = await competencySetupData.cpBulkAction.findAndCountAll({ order: [['id', 'DESC']], limit: paging.pageSize, offset: (paging.page - 1) * paging.pageSize })
   const [people, totals] = await Promise.all([
     peopleByIds(rows.map((r) => r.created_by)),
-    CpBulkAction.findOne({ attributes: [[fn('COALESCE', fn('SUM', col('records')), 0), 'records']], raw: true }),
+    competencySetupData.cpBulkAction.findOne({ attributes: [[fn('COALESCE', fn('SUM', col('records')), 0), 'records']], raw: true }),
   ])
   return {
     count,

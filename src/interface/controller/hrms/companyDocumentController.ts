@@ -1,3 +1,11 @@
+import { ParamsDictionary } from 'express-serve-static-core'
+import { ParsedQs } from 'qs'
+import {
+  PostApiV1HrmsCompanyDocumentsFoldersBody,
+  PostApiV1HrmsCompanyDocumentsFoldersIdDocumentsBody,
+  PutApiV1HrmsCompanyDocumentsDocumentsIdBody,
+  PutApiV1HrmsCompanyDocumentsFoldersIdBody,
+} from '@/domain/types/models/api.schemas'
 import { NextFunction, Request, Response } from 'express'
 import {
   COMPANY_DOCUMENT_FOLDER,
@@ -15,8 +23,12 @@ import { badRequestError } from '@/application/useCase/hrms/employeeCommon'
 import { uploadFilesToS3 } from '@/application/utils/common/uploadsFiles'
 import { runLeaveUseCase } from './leaveDeps'
 
-const actorOf = (req: Request) => Number(req.user?.employee_id)
-const idOf = (req: Request) => Number(req.params.id)
+// a request whose body and query are typed by the handler (helpers read any of them)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type TAnyReq = Request<ParamsDictionary, any, any, any>
+
+const actorOf = (req: TAnyReq) => Number(req.user?.employee_id)
+const idOf = (req: TAnyReq) => Number(req.params.id)
 
 const MAX_MB = 25
 const FILE_TYPES = [
@@ -34,17 +46,17 @@ const FILE_TYPES = [
 export const companyFoldersController = (req: Request, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (t) => companyFoldersUseCase(actorOf(req), t))
 
-export const companyFolderCreateController = (req: Request, res: Response, next: NextFunction) =>
+export const companyFolderCreateController = (req: Request<ParamsDictionary, unknown, PostApiV1HrmsCompanyDocumentsFoldersBody, ParsedQs>, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (t) => companyFolderSaveUseCase(null, req.body, actorOf(req), t))
 
-export const companyFolderEditController = (req: Request, res: Response, next: NextFunction) =>
+export const companyFolderEditController = (req: Request<ParamsDictionary, unknown, PutApiV1HrmsCompanyDocumentsFoldersIdBody, ParsedQs>, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (t) => companyFolderSaveUseCase(idOf(req), req.body, actorOf(req), t))
 
 export const companyFolderDeleteController = (req: Request, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (t) => companyFolderDeleteUseCase(idOf(req), actorOf(req), t))
 
 /** Stores the file in S3 first, then records it in the folder */
-export const companyDocumentUploadController = async (req: Request, res: Response, next: NextFunction) => {
+export const companyDocumentUploadController = async (req: Request<ParamsDictionary, unknown, PostApiV1HrmsCompanyDocumentsFoldersIdDocumentsBody, ParsedQs>, res: Response, next: NextFunction) => {
   const file = req.file
   const folderId = idOf(req)
   if (!file || !FILE_TYPES.includes(file.mimetype) || file.size > MAX_MB * 1024 * 1024) {
@@ -68,7 +80,7 @@ export const companyDocumentUploadController = async (req: Request, res: Respons
   }
 }
 
-export const companyDocumentRenameController = (req: Request, res: Response, next: NextFunction) =>
+export const companyDocumentRenameController = (req: Request<ParamsDictionary, unknown, PutApiV1HrmsCompanyDocumentsDocumentsIdBody, ParsedQs>, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (t) => companyDocumentRenameUseCase(idOf(req), String(req.body.title ?? ""), actorOf(req), t))
 
 export const companyDocumentDeleteController = (req: Request, res: Response, next: NextFunction) =>

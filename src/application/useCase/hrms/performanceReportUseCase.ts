@@ -1,6 +1,5 @@
-import { PfAppraisal } from '@/infrastructure/orm/sqlize/models/PfAppraisal'
-import { PfCycle } from '@/infrastructure/orm/sqlize/models/PfCycle'
-import { PfMyObjective } from '@/infrastructure/orm/sqlize/models/PfMyObjective'
+import { mySqlPerformanceReportDataRepository as performanceReportData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlPerformanceReportDataRepository'
+import type { PfMyObjective } from '@/infrastructure/orm/sqlize/models/PfMyObjective'
 import { peopleByIds } from './disciplinaryShared'
 import { notFoundError } from './employeeCommon'
 import { isRestricted, matchEmployees, normaliseParticipants } from './performanceParticipants'
@@ -31,13 +30,13 @@ const weightedAverage = (objectives: PfMyObjective[], key: 'self_rating' | 'mana
 }
 
 export const appraisalReportUseCase = async (cycleId: number) => {
-  const cycle = await PfCycle.findByPk(cycleId)
+  const cycle = await performanceReportData.pfCycle.findByPk(cycleId)
   if (!cycle) throw notFoundError('Appraisal cycle', cycleId)
   const cycleData = (cycle.data ?? {}) as TBody
   const max = Number(cycleData.max_score_limit ?? 100)
   const [appraisals, objectives] = await Promise.all([
-    PfAppraisal.findAll({ where: { cycle_id: cycleId }, limit: 5000 }),
-    PfMyObjective.findAll({ where: { cycle_id: cycleId, status: 'active' }, limit: 20000 }),
+    performanceReportData.pfAppraisal.findAll({ where: { cycle_id: cycleId }, limit: 5000 }),
+    performanceReportData.pfMyObjective.findAll({ where: { cycle_id: cycleId, status: 'active' }, limit: 20000 }),
   ])
   // a cycle for chosen people lists all of them (also those who have not started); a cycle for everyone lists who has acted
   const participants = normaliseParticipants(cycleData.participants)

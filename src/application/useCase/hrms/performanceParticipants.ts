@@ -1,7 +1,5 @@
 import { Op, Transaction } from 'sequelize'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
-import { EmployeeGroupMember } from '@/infrastructure/orm/sqlize/models/EmployeeGroupMember'
-import { PfCycle } from '@/infrastructure/orm/sqlize/models/PfCycle'
+import { mySqlPerformanceParticipantsDataRepository as performanceParticipantsData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlPerformanceParticipantsDataRepository'
 import { peopleByIds } from './disciplinaryShared'
 import { badRequestError } from './employeeCommon'
 import { employeeOrganizationId, reachesOrganization } from './performanceOrganization'
@@ -51,7 +49,7 @@ export const validateParticipants = (raw: unknown) => {
 
 const groupMemberIds = async (groupIds: number[], transaction?: Transaction) =>
   groupIds.length
-    ? (await EmployeeGroupMember.findAll({ where: { group_id: { [Op.in]: groupIds }, is_active: 1 }, attributes: ['employee_id'], transaction })).map((m) => m.employee_id)
+    ? (await performanceParticipantsData.employeeGroupMember.findAll({ where: { group_id: { [Op.in]: groupIds }, is_active: 1 }, attributes: ['employee_id'], transaction })).map((m) => m.employee_id)
     : []
 
 /** the active employees a participants setting covers */
@@ -72,7 +70,7 @@ export const matchEmployees = async (raw: unknown, transaction?: Transaction, or
   if (or.length) and.push({ [Op.or]: or })
   if (p.excluded_employee_ids.length) and.push({ id: { [Op.notIn]: p.excluded_employee_ids } })
   if (p.joined_before) and.push({ [Op.or]: [{ emp_join_date: null }, { emp_join_date: { [Op.lte]: p.joined_before } }] })
-  return Employee.findAll({ where: { [Op.and]: and } as never, attributes: ['id', 'emp_join_date'], transaction })
+  return performanceParticipantsData.employee.findAll({ where: { [Op.and]: and } as never, attributes: ['id', 'emp_join_date'], transaction })
 }
 
 /** is this employee in the cycle? */
@@ -80,7 +78,7 @@ export const isParticipant = async (raw: unknown, employeeId: number, transactio
   const p = normaliseParticipants(raw)
   if (!isRestricted(p)) return true
   if (p.excluded_employee_ids.includes(employeeId)) return false
-  const emp = await Employee.findByPk(employeeId, { attributes: ['id', 'emp_department_id', 'emp_designation_id', 'emp_join_date'], transaction })
+  const emp = await performanceParticipantsData.employee.findByPk(employeeId, { attributes: ['id', 'emp_department_id', 'emp_designation_id', 'emp_join_date'], transaction })
   if (!emp) return false
   if (p.joined_before && emp.emp_join_date && new Date(emp.emp_join_date).toISOString().slice(0, 10) > p.joined_before) return false
   if (p.mode === 'all') return true
@@ -100,7 +98,7 @@ export const participantsPreviewUseCase = async (raw: unknown, transaction: Tran
 
 /** the cycles an employee is part of (cycles that are not set up or are archived are left to the pages) */
 export const myCycleIdsUseCase = async (employeeId: number, transaction?: Transaction) => {
-  const cycles = await PfCycle.findAll({ attributes: ['id', 'data', 'organization_id'], transaction })
+  const cycles = await performanceParticipantsData.pfCycle.findAll({ attributes: ['id', 'data', 'organization_id'], transaction })
   const organization = await employeeOrganizationId(employeeId, transaction)
   const out: number[] = []
   for (const c of cycles) if (reachesOrganization(c.organization_id, organization) && (await isParticipant((c.data as Record<string, unknown> | null)?.participants, employeeId, transaction))) out.push(c.id)

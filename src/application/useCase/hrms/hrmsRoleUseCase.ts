@@ -10,7 +10,7 @@ import { HttpError } from '@/infrastructure/configs/commonDomains/httpError'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
 import { mySqlHrmsRoleRepoPort } from '@/application/port/mysql/hrms/mySqlHrmsRoleRepoPort'
 import { mySqlAssignAdminHrmsAccessRepoPort } from '@/application/port/mysql/hrms/mySqlAssignAdminHrmsAccessRepoPort'
-import { MHrmsRoles } from '@/infrastructure/orm/sqlize/models/MHrmsRoles'
+import { mySqlHrmsRoleDataRepository as hrmsRoleData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlHrmsRoleDataRepository'
 
 const ensureUniqueRoleName = async (
   name: string,
@@ -106,7 +106,7 @@ export const hrmsRoleListUseCase = async (
     whereClause[Op.and].push({ is_active: Number(is_active) })
   }
 
-  const updatedList: string[] = Object.keys(MHrmsRoles.getAttributes()).filter(
+  const updatedList: string[] = Object.keys(hrmsRoleData.mHrmsRoles.getAttributes()).filter(
     (column: string) => !removedColumnsFromList.includes(column),
   )
   const include: TModuleIncluded<TModelsArray> = []

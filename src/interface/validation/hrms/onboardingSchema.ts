@@ -13,7 +13,7 @@ const paging = {
   search: joi.string().max(120).optional().allow(''),
 }
 const organization = { organization_id: optionalId }
-const letterType = joi.string().valid('offer_letter', 'confirmation_letter')
+const letterType = joi.string().valid('offer_letter', 'confirmation_letter', 'training_certificate', 'promotion_letter', 'salary_review_letter')
 const offerStatus = joi.string().valid('not_sent', 'pending', 'accepted', 'rejected', 'expired')
 
 /* applicants */
@@ -61,6 +61,19 @@ const onboardingTemplate = {
   days_to_full_account: joi.number().integer().min(0).max(3650).optional().allow(null),
   activity_duration_days: joi.number().integer().min(0).max(3650).optional().allow(null),
   is_active: flag.optional(),
+  activities: joi
+    .array()
+    .items(
+      joi.object({
+        id: joi.any().strip(),
+        sequence_no: joi.any().strip(),
+        activity_name: joi.string().trim().max(255).required(),
+        description: optionalText(5000),
+        duration_days: joi.number().integer().min(0).max(3650).optional().allow(null),
+      }),
+    )
+    .max(100)
+    .optional(),
 }
 export const onboardingTemplateCreateSchema = joi.object({ ...onboardingTemplate, ...organization, id: joi.any().strip() }).unknown(true)
 export const onboardingTemplateEditSchema = joi.object({ id: id.required(), ...onboardingTemplate, organization_id: joi.any().strip() }).unknown(true)

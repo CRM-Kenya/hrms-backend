@@ -1,9 +1,8 @@
 import { Transaction } from 'sequelize'
 import { wrapInTransaction } from '@/infrastructure/orm/sqlize'
 import { currentOrgScope } from '@/infrastructure/orm/sqlize/orgScope'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
+import { mySqlPerformanceOrganizationDataRepository as performanceOrganizationData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlPerformanceOrganizationDataRepository'
 import { adminOrganizationIds, isHrAdmin } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/hrAdminAccess'
-import { Organization } from '@/infrastructure/orm/sqlize/models/Organization'
 
 /*
  * Organizations of Performance records. A cycle or a company / department objective belongs to one organization
@@ -11,7 +10,7 @@ import { Organization } from '@/infrastructure/orm/sqlize/models/Organization'
  * HR sees the records of the organizations assigned to them, an employee those of their own organization.
  */
 export const employeeOrganizationId = async (employeeId: number, transaction?: Transaction): Promise<number | null> => {
-  const employee = await Employee.findByPk(employeeId, { attributes: ['id', 'emp_doc_sponsor_id'], transaction })
+  const employee = await performanceOrganizationData.employee.findByPk(employeeId, { attributes: ['id', 'emp_doc_sponsor_id'], transaction })
   return employee?.emp_doc_sponsor_id ? Number(employee.emp_doc_sponsor_id) : null
 }
 
@@ -34,6 +33,6 @@ export const visibleOrganizationIds = async (actorId: number): Promise<number[]>
 export const myOrganizationsUseCase = async (actorId: number) => {
   const ids = await visibleOrganizationIds(actorId)
   if (!ids.length) return []
-  const rows = await Organization.findAll({ where: { id: ids }, attributes: ['id', 'name'], order: [['name', 'ASC']] })
+  const rows = await performanceOrganizationData.organization.findAll({ where: { id: ids }, attributes: ['id', 'name'], order: [['name', 'ASC']] })
   return rows.map((o) => ({ id: o.id, name: o.name }))
 }

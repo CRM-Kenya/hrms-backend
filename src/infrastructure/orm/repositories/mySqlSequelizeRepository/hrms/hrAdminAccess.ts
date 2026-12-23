@@ -13,11 +13,13 @@ export const HR_MODULE_ID = 90
 /** Admin Panel module of the permission registry (frontend MODULES.ADMIN_PANEL) */
 export const ADMIN_PANEL_MODULE_ID = 91
 
-/** View access on a permission-registry module, for the employee (or all modules) or the employee's job role / designation */
-export const hasModuleView = async (employeeId: number, moduleId: number, transaction: Transaction): Promise<boolean> => {
+export type TModuleAction = 'canView' | 'canCreate' | 'canUpdate' | 'canDelete' | 'canApprove' | 'canExport'
+
+/** One action (view, create, update ...) on a permission-registry module, for the employee (or all modules) or the employee's job role / designation */
+export const hasModuleAction = async (employeeId: number, moduleId: number, action: TModuleAction, transaction: Transaction): Promise<boolean> => {
   if (!employeeId) return false
   const byEmployee = await EmployeeModuleAccess.count({
-    where: { empId: employeeId, isActive: 1, canView: true, [Op.or]: [{ moduleId }, { moduleId: null }] },
+    where: { empId: employeeId, isActive: 1, [action]: true, [Op.or]: [{ moduleId }, { moduleId: null }] },
     transaction,
   })
   if (byEmployee) return true
@@ -27,7 +29,7 @@ export const hasModuleView = async (employeeId: number, moduleId: number, transa
   const byRole = await DesignationModuleAccess.count({
     where: {
       moduleId,
-      canView: true,
+      [action]: true,
       [Op.or]: [
         ...(employee.job_role_id ? [{ jobRoleId: employee.job_role_id }] : []),
         ...(employee.emp_designation_id ? [{ designationId: employee.emp_designation_id }] : []),
@@ -37,6 +39,10 @@ export const hasModuleView = async (employeeId: number, moduleId: number, transa
   })
   return byRole > 0
 }
+
+/** View access on a permission-registry module, for the employee (or all modules) or the employee's job role / designation */
+export const hasModuleView = (employeeId: number, moduleId: number, transaction: Transaction): Promise<boolean> =>
+  hasModuleAction(employeeId, moduleId, 'canView', transaction)
 
 /**
  * HRMS admin = assigned in System Control > HRMS admins, or view access on the HR module

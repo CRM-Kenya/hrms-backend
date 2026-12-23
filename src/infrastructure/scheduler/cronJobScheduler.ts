@@ -14,6 +14,8 @@ import { runExpiryRemindersUseCase } from '@/application/useCase/hrms/expiryRemi
 import { MySqlExpiryReminderMailRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlExpiryReminderMailRepository'
 import { sendReminderMail } from '@/application/utils/common/expiryReminderMailer'
 import { getKenyaTime } from '@/application/utils/common/date'
+import { celebrationNotificationsUseCase } from '@/application/useCase/hrms/celebrationNotificationUseCase'
+import { MySqlCelebrationRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlCelebrationRepository'
 
 /**
  * HRMS cron job scheduler (times use `Africa/Nairobi` — Kenya, EAT).
@@ -50,6 +52,7 @@ export class CronJobScheduler {
     // this.scheduleDueExits()
     // this.scheduleExitActivityReminders()
     // this.scheduleExpiryReminders()
+    // this.scheduleCelebrationNotifications()
     logger.info('HRMS cron jobs: leave notifications, leave accrual / rollover and approval reminders are on')
   }
 
@@ -64,6 +67,29 @@ export class CronJobScheduler {
     })
     this.scheduledJobs.clear()
     logger.info('All cron jobs stopped')
+  }
+
+  /** B311 birthday and work-anniversary notifications: every day at 07:00, Kenya time. */
+  private scheduleCelebrationNotifications(): void {
+    const jobName = 'hrms-celebration-notifications'
+    this.scheduledJobs.get(jobName)?.stop()
+    this.scheduledJobs.delete(jobName)
+    const job = cron.schedule(
+      '0 7 * * *',
+      async () => {
+        try {
+          const result = await MySQLCommonRepository.wrapInWorkUnitCtx((transaction) =>
+            celebrationNotificationsUseCase({ celebrationRepo: MySqlCelebrationRepository, notificationRepo: MySqlHrNotificationRepository, approvalRepo: MySqlApprovalRequestRepository }, transaction, new Date(getKenyaTime())),
+          )
+          logger.info(`HRMS celebration job: ${result.birthdays} birthday(s), ${result.anniversaries} anniversary(ies)`)
+        } catch (error) {
+          logger.error('Error in HRMS celebration notifications cron job:', error)
+        }
+      },
+      { timezone: 'Africa/Nairobi' },
+    )
+    this.scheduledJobs.set(jobName, job)
+    logger.info('Scheduled HRMS birthday and anniversary notifications: daily 07:00 (Africa/Nairobi)')
   }
 
   /** B107 leave balances (accrual, proration, rollover): every day at 01:00, Kenya time. */

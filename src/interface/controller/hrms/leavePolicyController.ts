@@ -18,13 +18,20 @@ import {
 import { MySqlLeavePolicyRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlLeavePolicyRepository'
 import { queryNumber } from './leaveDeps'
 import {
+  GetApiV1HrmsLeavePaygradesParams,
+  GetApiV1HrmsLeavePoliciesParams,
   PostApiV1HrmsLeavePoliciesBody,
+  PostApiV1HrmsLeavePoliciesBulkUploadBody,
+  PostApiV1HrmsLeavePoliciesBulkUploadParams,
   PutApiV1HrmsLeavePoliciesIdBody,
   PutApiV1HrmsLeavePoliciesIdStatusBody,
-  GetApiV1HrmsLeavePoliciesParams,
 } from '@/domain/types/models/api.schemas'
 
-const isDryRun = (req: Request) => ['1', 'true'].includes(String(req.query.dry_run ?? '').toLowerCase())
+// a request whose body and query are typed by the handler (helpers read any of them)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type TAnyReq = Request<ParamsDictionary, any, any, any>
+
+const isDryRun = (req: TAnyReq) => ['1', 'true'].includes(String(req.query.dry_run ?? '').toLowerCase())
 
 export const leavePolicyCreateController = async (
   req: Request<ParamsDictionary, null, PostApiV1HrmsLeavePoliciesBody>,
@@ -91,14 +98,14 @@ export const leavePolicyDeleteController = async (req: Request, res: Response, n
   }
 }
 
-export const leavePolicyListController = async (req: Request, res: Response, next: NextFunction) => {
+export const leavePolicyListController = async (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsLeavePoliciesParams>, res: Response, next: NextFunction) => {
   const { page = 1, pageSize = 10, searchQuery, sortDirection, search, is_active } = req.query
   try {
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(async (transaction) => {
       return await leavePolicyListUseCase(
         {
-          page: parseInt(page as string),
-          pageSize: parseInt(pageSize as string),
+          page: Number(page),
+          pageSize: Number(pageSize),
           searchQuery: searchQuery as string,
           sortDirection: sortDirection as string,
           search: search as string,
@@ -137,14 +144,14 @@ export const getLeavePolicyController = async (req: Request, res: Response, next
   }
 }
 
-export const leavePaygradeListController = async (req: Request, res: Response, next: NextFunction) => {
+export const leavePaygradeListController = async (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsLeavePaygradesParams>, res: Response, next: NextFunction) => {
   const { page = 1, pageSize = 10, searchQuery, sortDirection, search } = req.query
   try {
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(async (transaction) => {
       return await leavePaygradeListUseCase(
         {
-          page: parseInt(page as string),
-          pageSize: parseInt(pageSize as string),
+          page: Number(page),
+          pageSize: Number(pageSize),
           searchQuery: searchQuery as string,
           sortDirection: sortDirection as string,
           search: search as string,
@@ -159,7 +166,7 @@ export const leavePaygradeListController = async (req: Request, res: Response, n
   }
 }
 
-export const leavePolicyBulkUploadController = async (req: Request, res: Response, next: NextFunction) => {
+export const leavePolicyBulkUploadController = async (req: Request<ParamsDictionary, unknown, PostApiV1HrmsLeavePoliciesBulkUploadBody, PostApiV1HrmsLeavePoliciesBulkUploadParams>, res: Response, next: NextFunction) => {
   try {
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(async (transaction) => {
       return await leavePolicyBulkUploadUseCase(

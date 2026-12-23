@@ -40,6 +40,10 @@ export class HrLoanRequest extends CommonModel {
   @Column({ type: DataType.TEXT, allowNull: true })
   reason: string | null
 
+  /** employee ids of the guarantors the employee named */
+  @Column({ type: DataType.JSON, allowNull: true })
+  guarantor_ids: number[] | null
+
   @Column({ type: DataType.ENUM('pending', 'approved', 'declined', 'cancelled', 'booked', 'completed'), allowNull: false, defaultValue: 'pending' })
   status: TLoanStatus
 
@@ -52,8 +56,28 @@ export class HrLoanRequest extends CommonModel {
   @Column({ type: DataType.DATE, allowNull: true })
   offer_responded_at: Date | null
 
+  /** the booking waits for its approvers ('pending'), or they declined it and HR can book again */
+  @Column({ type: DataType.ENUM('none', 'pending', 'declined'), allowNull: false, defaultValue: 'none' })
+  booking_status: 'none' | 'pending' | 'declined'
+
+  @Column({ type: DataType.DATE, allowNull: true })
+  booked_at: Date | null
+
+  @Column({ type: DataType.INTEGER, allowNull: true })
+  booked_by: number | null
+
   @Column({ type: DataType.DECIMAL(15, 2), allowNull: false, defaultValue: 0 })
   outstanding_balance: number
+
+  /** early settlement: when HR settled the rest of the loan, the lump sum and who did it */
+  @Column({ type: DataType.DATE, allowNull: true })
+  liquidated_at: Date | null
+
+  @Column({ type: DataType.DECIMAL(15, 2), allowNull: true })
+  liquidation_amount: number | null
+
+  @Column({ type: DataType.INTEGER, allowNull: true })
+  liquidated_by: number | null
 
   @BelongsTo(() => HrLoanPolicy, { foreignKey: 'policy_id', constraints: false })
   policy: HrLoanPolicy

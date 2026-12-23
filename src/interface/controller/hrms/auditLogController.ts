@@ -1,3 +1,8 @@
+import { ParamsDictionary } from 'express-serve-static-core'
+import {
+  GetApiV1HrmsAuditLogsExportParams,
+  GetApiV1HrmsAuditLogsParams,
+} from '@/domain/types/models/api.schemas'
 import { NextFunction, Request, Response } from 'express'
 import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlCommonRepository'
 import { successResponse } from '@/infrastructure/helpers/response'
@@ -14,7 +19,11 @@ const num = (value: unknown) =>
   value === undefined || value === null || value === '' ? undefined : Number(value)
 const text = (value: unknown) => (value ? String(value) : undefined)
 
-export const auditQueryOf = (req: Request): TAuditLogQuery => {
+// a request whose query is typed by the handler
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type TAnyReq = Request<ParamsDictionary, any, any, any>
+
+export const auditQueryOf = (req: TAnyReq): TAuditLogQuery => {
   const q = req.query
   return {
     page: num(q.page),
@@ -29,7 +38,7 @@ export const auditQueryOf = (req: Request): TAuditLogQuery => {
   }
 }
 
-export const auditLogListController = async (req: Request, res: Response, next: NextFunction) => {
+export const auditLogListController = async (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsAuditLogsParams>, res: Response, next: NextFunction) => {
   try {
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx((transaction) =>
       auditLogListUseCase(auditQueryOf(req), MySqlAuditLogRepository, transaction),
@@ -51,7 +60,7 @@ export const auditLogActionsController = async (_req: Request, res: Response, ne
   }
 }
 
-export const auditLogExportController = async (req: Request, res: Response, next: NextFunction) => {
+export const auditLogExportController = async (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsAuditLogsExportParams>, res: Response, next: NextFunction) => {
   try {
     const { fileName, buffer } = await MySQLCommonRepository.wrapInWorkUnitCtx((transaction) =>
       auditLogExportUseCase(auditQueryOf(req), MySqlAuditLogRepository, transaction),

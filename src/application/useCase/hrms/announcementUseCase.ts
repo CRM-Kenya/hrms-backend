@@ -18,8 +18,7 @@ import {
 } from '@/domain/types/models/api.schemas'
 import { mySqlAnnouncementRepoPort } from '@/application/port/mysql/hrms/mySqlAnnouncementRepoPort'
 import { mySqlAnnouncementParticipantRepoPort } from '@/application/port/mysql/hrms/mySqlAnnouncementParticipantRepoPort'
-import { Announcement } from '@/infrastructure/orm/sqlize/models/Announcement'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
+import { mySqlAnnouncementDataRepository as announcementData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlAnnouncementDataRepository'
 import { sendHrNotification } from '@/application/useCase/hrms/hrNotificationUseCase'
 import { MySqlHrNotificationRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlHrNotificationRepository'
 import { HttpError } from '@/infrastructure/configs/commonDomains/httpError'
@@ -249,11 +248,11 @@ export const announcementListUseCase = async (
   }
 
   // Content can be large, it is returned by the single announcement API only
-  const updatedList: string[] = Object.keys(Announcement.getAttributes()).filter((column) => column !== 'content')
+  const updatedList: string[] = Object.keys(announcementData.announcement.getAttributes()).filter((column) => column !== 'content')
 
   const include: TModuleIncluded<TModelsArray> = []
   include.push({
-    model: Employee,
+    model: announcementData.employee,
     as: 'employee',
     attributes: ['id', 'employee_name'],
   })
@@ -318,7 +317,7 @@ export const getSingleAnnouncementUseCase = async (
   transaction: Transaction,
 ) => {
   const include: TModuleIncluded<TModelsArray> = [
-    { model: Employee, as: 'employee', attributes: ['id', 'employee_name'] },
+    { model: announcementData.employee, as: 'employee', attributes: ['id', 'employee_name'] },
   ]
   const announcement = await ensureAnnouncementExists(id, announcementRepo, transaction, include)
   const participants = await listParticipantsWithNames(id, participantRepo, transaction)

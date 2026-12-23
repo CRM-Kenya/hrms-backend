@@ -1,8 +1,6 @@
 import { Transaction } from 'sequelize'
-import { ApprovalRoutingRule } from '@/infrastructure/orm/sqlize/models/ApprovalRoutingRule'
-import { ApprovalWorkflow } from '@/infrastructure/orm/sqlize/models/ApprovalWorkflow'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
-import { HrPolicy } from '@/infrastructure/orm/sqlize/models/HrPolicy'
+import type { ApprovalRoutingRule } from '@/infrastructure/orm/sqlize/models/ApprovalRoutingRule'
+import { mySqlApprovalRoutingDataRepository as approvalRoutingData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlApprovalRoutingDataRepository'
 import { badRequestError, notFoundError } from './employeeCommon'
 
 /** Request facts a rule can look at */
@@ -63,9 +61,9 @@ export const resolveApprovalWorkflow = async (
 ): Promise<{ workflowId: number | null; ruleId: number | null; ruleName: string | null; source: 'rule' | 'policy' | 'default' | 'none' }> => {
   let rules: ApprovalRoutingRule[] = []
   try {
-    rules = await ApprovalRoutingRule.findAll({
+    rules = await approvalRoutingData.approvalRoutingRule.findAll({
       where: { module_code: moduleCode, is_active: 1 },
-      include: [{ model: ApprovalWorkflow, attributes: ['id', 'is_active'], required: true, where: { is_active: 1 } }],
+      include: [{ model: approvalRoutingData.approvalWorkflow, attributes: ['id', 'is_active'], required: true, where: { is_active: 1 } }],
       order: [['priority', 'ASC'], ['id', 'ASC']],
       transaction,
     })
@@ -76,19 +74,19 @@ export const resolveApprovalWorkflow = async (
   if (hit) return { workflowId: hit.workflow_id, ruleId: hit.id, ruleName: hit.name, source: 'rule' }
   if (fallbackWorkflowId) return { workflowId: fallbackWorkflowId, ruleId: null, ruleName: null, source: 'policy' }
   // no policy workflow and no rule: the request goes to People & Culture
-  const standard = await ApprovalWorkflow.findOne({ where: { name: DEFAULT_WORKFLOW_NAME, is_active: 1 }, attributes: ['id'], transaction })
+  const standard = await approvalRoutingData.approvalWorkflow.findOne({ where: { name: DEFAULT_WORKFLOW_NAME, is_active: 1 }, attributes: ['id'], transaction })
   return { workflowId: standard?.id ?? null, ruleId: null, ruleName: null, source: standard ? 'default' : 'none' }
 }
 
 const validate = async (body: TRuleBody, transaction: Transaction) => {
   if (!ROUTING_MODULES.some((m) => m.code === body.module_code)) throw badRequestError('This module does not support routing rules')
-  const workflow = await ApprovalWorkflow.findByPk(body.workflow_id, { attributes: ['id', 'is_active'], transaction })
+  const workflow = await approvalRoutingData.approvalWorkflow.findByPk(body.workflow_id, { attributes: ['id', 'is_active'], transaction })
   if (!workflow) throw badRequestError('Approval workflow not found')
   if (!workflow.is_active) throw badRequestError('Select an active approval workflow')
   const min = num(body.min_days)
   const max = num(body.max_days)
   if (min != null && max != null && max < min) throw badRequestError('Maximum days must not be below the minimum days')
-  if (body.policy_id && !(await HrPolicy.count({ where: { id: body.policy_id, policy_type: 'leave' }, transaction }))) throw badRequestError('Leave policy not found')
+  if (body.policy_id && !(await approvalRoutingData.hrPolicy.count({ where: { id: body.policy_id, policy_type: 'leave' }, transaction }))) throw badRequestError('Leave policy not found')
   const filled = [body.policy_id, min, max, body.department_id, body.designation_id, body.job_role_id].some((v) => v != null)
   if (!filled) throw badRequestError('Add at least one condition, or set the workflow on the leave policy instead')
 }
@@ -110,9 +108,9 @@ const toData = (body: TRuleBody, userId: number | undefined) => ({
 
 export const routingRuleListUseCase = async (moduleCode: string, transaction: Transaction) => {
   try {
-    const rows = await ApprovalRoutingRule.findAll({
+    const rows = await approvalRoutingData.approvalRoutingRule.findAll({
       where: { module_code: moduleCode },
-      include: [{ model: ApprovalWorkflow, attributes: ['id', 'name'] }],
+      include: [{ model: approvalRoutingData.approvalWorkflow, attributes: ['id', 'name'] }],
       order: [['priority', 'ASC'], ['id', 'ASC']],
       transaction,
     })
@@ -125,12 +123,12 @@ export const routingRuleListUseCase = async (moduleCode: string, transaction: Tr
 
 export const routingRuleCreateUseCase = async (body: TRuleBody, userId: number | undefined, transaction: Transaction) => {
   await validate(body, transaction)
-  const rule = await ApprovalRoutingRule.create({ ...toData(body, userId), created_by: userId } as never, { transaction })
+  const rule = await approvalRoutingData.approvalRoutingRule.create({ ...toData(body, userId), created_by: userId } as never, { transaction })
   return { id: rule.id }
 }
 
 export const routingRuleEditUseCase = async (id: number, body: TRuleBody, userId: number | undefined, transaction: Transaction) => {
-  const rule = await ApprovalRoutingRule.findByPk(id, { transaction })
+  const rule = await approvalRoutingData.approvalRoutingRule.findByPk(id, { transaction })
   if (!rule) throw notFoundError('Routing rule', id)
   await validate(body, transaction)
   await rule.update(toData(body, userId) as never, { transaction })
@@ -138,7 +136,7 @@ export const routingRuleEditUseCase = async (id: number, body: TRuleBody, userId
 }
 
 export const routingRuleDeleteUseCase = async (id: number, transaction: Transaction) => {
-  const removed = await ApprovalRoutingRule.destroy({ where: { id }, transaction })
+  const removed = await approvalRoutingData.approvalRoutingRule.destroy({ where: { id }, transaction })
   if (!removed) throw notFoundError('Routing rule', id)
   return { success: true }
 }
@@ -148,11 +146,11 @@ export const routingRuleTestUseCase = async (
   input: { module_code: string; employee_id: number; policy_id?: number | null; days?: number | null },
   transaction: Transaction,
 ) => {
-  const employee = await Employee.findByPk(input.employee_id, { attributes: ['id', 'employee_name', 'emp_department_id', 'emp_designation_id', 'job_role_id'], raw: true, transaction })
+  const employee = await approvalRoutingData.employee.findByPk(input.employee_id, { attributes: ['id', 'employee_name', 'emp_department_id', 'emp_designation_id', 'job_role_id'], raw: true, transaction })
   if (!employee) throw notFoundError('Employee', input.employee_id)
-  const policy = input.policy_id ? await HrPolicy.findByPk(input.policy_id, { attributes: ['id', 'title', 'approval_workflow_id'], transaction }) : null
+  const policy = input.policy_id ? await approvalRoutingData.hrPolicy.findByPk(input.policy_id, { attributes: ['id', 'title', 'approval_workflow_id'], transaction }) : null
   const resolved = await resolveApprovalWorkflow(input.module_code, { employee, policyId: input.policy_id ?? null, days: input.days ?? null }, policy?.approval_workflow_id ?? null, transaction)
-  const workflow = resolved.workflowId ? await ApprovalWorkflow.findByPk(resolved.workflowId, { attributes: ['id', 'name'], transaction }) : null
+  const workflow = resolved.workflowId ? await approvalRoutingData.approvalWorkflow.findByPk(resolved.workflowId, { attributes: ['id', 'name'], transaction }) : null
   return {
     employee_name: employee.employee_name,
     workflow_id: workflow?.id ?? null,

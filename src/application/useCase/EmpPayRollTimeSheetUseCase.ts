@@ -4,7 +4,7 @@ import {
   PostApiV1EmpPayrollTimesheetBody,
 } from '@/domain/types/models/api.schemas'
 import { MySqlEmpPayRollTimeSheetRepoPort } from '@/application/port/mysql/mySqlEmpPayRollTimeSheetRepoPort'
-import { EmpPayrollTimeSheet } from '@/infrastructure/orm/sqlize/models/EmpPayrollTimeSheet'
+import { mySqlEmpPayRollTimeSheetDataRepository as empPayRollTimeSheetData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlEmpPayRollTimeSheetDataRepository'
 import {
   SearchParams,
   TModelsArray,
@@ -14,17 +14,7 @@ import {
 } from '@/domain/types/globalTypes'
 import { removedColumnsFromList } from '@/infrastructure/configs/constants/commonConstant'
 import { searchSortAndPaginate } from '@/application/utils/common/searchSortAndPaginate'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
 import { generateWhereClause } from 'test/utils/common'
-import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
-import { Department } from '@/infrastructure/orm/sqlize/models/Department'
-import { Employee_Salary_Details } from '@/infrastructure/orm/sqlize/models/Employee_Salary_Details'
-import { Organization } from '@/infrastructure/orm/sqlize/models/Organization'
-import { Allowance } from '@/infrastructure/orm/sqlize/models/Allowance'
-import { MCity } from '@/infrastructure/orm/sqlize/models/MCity'
-import { MCountries } from '@/infrastructure/orm/sqlize/models/MCountries'
-import { MState } from '@/infrastructure/orm/sqlize/models/MState'
-import { Organization_Bank_Details } from '@/infrastructure/orm/sqlize/models/Organization_Bank_Details'
 import dayjs from 'dayjs'
 
 export const payRollTimeSheetCreateUseCase = async (
@@ -54,7 +44,7 @@ export const payRollTimeSheetCreateUseCase = async (
   }
 
   // Step 1: Find which employees already have payroll entries for the given month
-  const existingEntries = await EmpPayrollTimeSheet.findAll({
+  const existingEntries = await empPayRollTimeSheetData.empPayrollTimeSheet.findAll({
     where: {
       is_active: 1,
       effective_month: effectiveMonth,
@@ -67,7 +57,7 @@ export const payRollTimeSheetCreateUseCase = async (
 
   if (employeeIdsToDelete.length > 0) {
     // Step 2: Delete only those entries for employees whose payroll already exists
-    await EmpPayrollTimeSheet.destroy({
+    await empPayRollTimeSheetData.empPayrollTimeSheet.destroy({
       where: {
         is_active: 1,
         effective_month: effectiveMonth,
@@ -135,7 +125,7 @@ export const payRollTimeSheetListUseCase = async (
   }
 
   const updatedList: string[] = Object.keys(
-    EmpPayrollTimeSheet.getAttributes(),
+    empPayRollTimeSheetData.empPayrollTimeSheet.getAttributes(),
   ).filter((column: string) => !removedColumnsFromList.includes(column))
   const models: TModelsArray[] = []
   let include: TModuleIncluded<TModelsArray> = []
@@ -147,7 +137,7 @@ export const payRollTimeSheetListUseCase = async (
     parsedSearch?.empName,
   )
   include.push({
-    model: Employee,
+    model: empPayRollTimeSheetData.employee,
     attributes: ['id', 'employee_name', 'code'],
     as: 'employee',
     ...(employeeNameWhereClause && {
@@ -186,7 +176,7 @@ export const getSinglePayRollTimeSheetUseCase = async (
     include.push({ model: item, attributes: ['id', 'name'] })
   }
   include.push({
-    model: Employee,
+    model: empPayRollTimeSheetData.employee,
     attributes: [
       'id',
       'employee_name',
@@ -200,45 +190,45 @@ export const getSinglePayRollTimeSheetUseCase = async (
     as: 'employee',
     include: [
       {
-        model: Designation,
+        model: empPayRollTimeSheetData.designation,
         as: 'empDesignation',
         attributes: ['id', 'name'],
       },
       {
-        model: Department,
+        model: empPayRollTimeSheetData.department,
         as: 'empDepartment',
         attributes: ['id', 'name'],
       },
       {
-        model: Organization,
+        model: empPayRollTimeSheetData.organization,
         as: 'empOrganization',
         attributes: { exclude: ['created_at'] },
         include: [
           {
-            model: Organization_Bank_Details,
+            model: empPayRollTimeSheetData.organization_Bank_Details,
             attributes: { exclude: ['organization_id'] },
           },
           {
-            model: MCity,
+            model: empPayRollTimeSheetData.mCity,
             attributes: ['id', 'name'],
           },
           {
-            model: MState,
+            model: empPayRollTimeSheetData.mState,
             attributes: ['id', 'name'],
           },
           {
-            model: MCountries,
+            model: empPayRollTimeSheetData.mCountries,
             attributes: ['id', 'name'],
           },
         ],
       },
       {
-        model: Employee_Salary_Details,
+        model: empPayRollTimeSheetData.employee_Salary_Details,
         as: 'salaryDetails',
         attributes: ['id', 'amount', 'allowance_id'],
         include: [
           {
-            model: Allowance,
+            model: empPayRollTimeSheetData.allowance,
             as: 'allowance',
             attributes: ['id', 'allowance', 'base_price'],
           },
@@ -313,7 +303,7 @@ export const employeePayrollTimeSheetUseCase = async (
     multipleSort = JSON.parse(sortDirection)
   }
 
-  const updatedList: string[] = Object.keys(Employee.getAttributes()).filter(
+  const updatedList: string[] = Object.keys(empPayRollTimeSheetData.employee.getAttributes()).filter(
     (column: string) => !removedColumnsFromList.includes(column),
   )
 
@@ -346,7 +336,7 @@ export const employeePayrollTimeSheetUseCase = async (
   }
 
   include.push({
-    model: EmpPayrollTimeSheet,
+    model: empPayRollTimeSheetData.empPayrollTimeSheet,
     as: 'empTimeSheet',
     attributes: ['id', 'is_full_approved', 'is_active'],
     where: { effective_month: `${effectiveMonth}` },
