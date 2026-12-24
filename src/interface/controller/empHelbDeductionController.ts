@@ -4,8 +4,9 @@ import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSe
 import { successResponse } from '@/infrastructure/helpers/response'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
 import {
-  PutApiV1EmpHelbDeductionsIdBody,
+  GetApiV1EmpHelbDeductionsParams,
   PostApiV1EmpHelbDeductionsBody,
+  PutApiV1EmpHelbDeductionsIdBody,
 } from '@/domain/types/models/api.schemas'
 import {
   empHelbDeductionCreateUseCase,
@@ -63,7 +64,7 @@ export const empHelbDeductionEditController = async (
 }
 
 export const empHelbDeductionListController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1EmpHelbDeductionsParams>,
   res: Response<EmpHelbDeductions[]>,
   next: NextFunction,
 ) => {
@@ -80,8 +81,8 @@ export const empHelbDeductionListController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) =>
         empHelbDeductionListUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           MySqlEmpHelbDeductionRepository,

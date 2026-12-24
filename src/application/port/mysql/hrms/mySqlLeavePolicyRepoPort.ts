@@ -14,6 +14,7 @@ export type TLeavePolicyHeader = Partial<
   Pick<
     HrPolicy,
     | 'code'
+    | 'organization_id'
     | 'title'
     | 'description'
     | 'employee_category'

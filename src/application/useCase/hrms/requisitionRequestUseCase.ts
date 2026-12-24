@@ -928,6 +928,7 @@ const audienceOf = (employee: Employee) => ({
   designation_id: employee.emp_designation_id ?? null,
   department_id: employee.emp_department_id ?? null,
   employment_status: employee.employment_status ?? null,
+  organization_id: employee.emp_doc_sponsor_id ? Number(employee.emp_doc_sponsor_id) : null,
 })
 
 /** policies the employee can raise; expense policies show the balance when the policy allows it */

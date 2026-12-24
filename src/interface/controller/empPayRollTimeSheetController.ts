@@ -4,8 +4,10 @@ import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSe
 import { successResponse } from '@/infrastructure/helpers/response'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
 import {
-  PutApiV1EmpPayrollIdBody,
+  GetApiV1EmpPayrollTimesheetEmployeeTimesheetParams,
+  GetApiV1EmpPayrollTimesheetParams,
   PostApiV1EmpPayrollBody,
+  PutApiV1EmpPayrollIdBody,
 } from '@/domain/types/models/api.schemas'
 import {
   payRollTimeSheetCreateUseCase,
@@ -70,7 +72,7 @@ export const payRollTimeSheetEditController = async (
 }
 
 export const payRollTimeSheetListController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1EmpPayrollTimesheetParams>,
   res: Response<EmpPayrollTimeSheet[]>,
   next: NextFunction,
 ) => {
@@ -87,8 +89,8 @@ export const payRollTimeSheetListController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) => {
         return await payRollTimeSheetListUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           MySqlEmpPayRollTimeSheetRepository,
@@ -128,7 +130,7 @@ export const getSinglePayRollTimeSheetController = async (
 }
 
 export const employeePayrollTimeSheetController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1EmpPayrollTimesheetEmployeeTimesheetParams>,
   res: Response<Employee[]>,
   next: NextFunction,
 ) => {
@@ -146,8 +148,8 @@ export const employeePayrollTimeSheetController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) => {
         return await employeePayrollTimeSheetUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           MySqlEmpPayRollTimeSheetRepository,

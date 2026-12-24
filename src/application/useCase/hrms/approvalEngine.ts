@@ -90,6 +90,8 @@ const resolveStepApprovers = async (
       { department_id: step.department_id, designation_id: step.designation_id, job_role_id: step.job_role_id },
       transaction,
     )
+    // a role step is approved by the requester's own organization
+    if (requester.organization_id) ids = await repo.filterEmployeeIdsByOrganization(ids, requester.organization_id, transaction)
   } else if (step.reporting_line_type === 'line_manager') {
     ids = [requester.emp_direct_supervisor_name_id ?? 0]
   } else if (step.reporting_line_type === 'hod') {
@@ -146,7 +148,7 @@ const autoReroute = async (
   }
 
   if (step.is_optional) return { approvers: [], reroutedFromId: null }
-  return { approvers: await usable(await repo.findHrAdminIds(transaction)), reroutedFromId: null }
+  return { approvers: await usable(await repo.findHrAdminIds(transaction, requester.organization_id ?? undefined)), reroutedFromId: null }
 }
 
 /** Approvers of a workflow step, re-routed when the workflow asks for it */

@@ -11,6 +11,8 @@ export type TApprovalEmployee = {
   job_role_id: number | null
   /** Partner responsible for the employee (employees.partner_employee_id) */
   partner_employee_id?: number | null
+  /** organization of the employee (employees.emp_doc_sponsor_id): admins only approve for their assigned organizations */
+  organization_id?: number | null
 }
 
 export type TApprovalRoleFilter = {
@@ -93,5 +95,8 @@ export type mySqlApprovalRequestRepoPort<T> = {
   /** Employees of the list on approved leave on the date, with the relief officer of that leave */
   findEmployeesOnLeave: (ids: number[], date: string, transaction: T) => Promise<{ employee_id: number; relief_officer_id: number | null }[]>
   /** Active HRMS admins (fallback approvers when auto re-route finds nobody) */
-  findHrAdminIds: (transaction: T) => Promise<number[]>
+  /** active HRMS admins; with an organization, only the admins System Control assigned to it */
+  findHrAdminIds: (transaction: T, organizationId?: number) => Promise<number[]>
+  /** the employees (of the ids) who belong to the organization */
+  filterEmployeeIdsByOrganization: (ids: number[], organizationId: number, transaction: T) => Promise<number[]>
 }

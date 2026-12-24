@@ -2,14 +2,10 @@ import dayjs from 'dayjs'
 import { Op, QueryTypes, Transaction } from 'sequelize'
 import { sequelize } from '@/infrastructure/orm/sqlize'
 import { CRM_SCHEMA } from '@/infrastructure/orm/sqlize/crmSchema'
-import { AssignAdminHrmsAccess } from '@/infrastructure/orm/sqlize/models/AssignAdminHrmsAccess'
-import { Department } from '@/infrastructure/orm/sqlize/models/Department'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
+import { mySqlAdminListExportDataRepository as adminListExportData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlAdminListExportDataRepository'
+import type { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
 import EmployeeModuleAccess from '@/infrastructure/orm/sqlize/models/Employee_Module_Access'
 import DesignationModuleAccess from '@/infrastructure/orm/sqlize/models/Designation_Module_Access'
-import { MHrmsRoles } from '@/infrastructure/orm/sqlize/models/MHrmsRoles'
-import { Module } from '@/infrastructure/orm/sqlize/models/Module'
-import { Organization } from '@/infrastructure/orm/sqlize/models/Organization'
 import { badRequestError } from './employeeCommon'
 
 export const ADMIN_LIST_CSV_HEADERS = [
@@ -63,17 +59,17 @@ export type TAdminListRow = Record<(typeof ADMIN_LIST_CSV_HEADERS)[number], stri
 
 /** One row per HRMS admin across every company; `search` narrows it by name, staff ID or e-mail like the Admins screen */
 export const buildAdminListRows = async (search: string | undefined, transaction: Transaction): Promise<TAdminListRow[]> => {
-  const assignments = await AssignAdminHrmsAccess.findAll({
+  const assignments = await adminListExportData.assignAdminHrmsAccess.findAll({
     attributes: ['id', 'employee_id', 'organization_id', 'roles_id', 'created_at'],
     include: [
       {
-        model: Employee,
+        model: adminListExportData.employee,
         as: 'employee',
         attributes: ['id', 'code', 'employee_name', 'emp_comm_business_email', 'is_active', 'job_role_id', 'emp_designation_id'],
-        include: [{ model: Department, as: 'empDepartment', attributes: ['id', 'name'], required: false }],
+        include: [{ model: adminListExportData.department, as: 'empDepartment', attributes: ['id', 'name'], required: false }],
       },
-      { model: MHrmsRoles, as: 'role', attributes: ['id', 'name'] },
-      { model: Organization, as: 'organization', attributes: ['id', 'name'] },
+      { model: adminListExportData.mHrmsRoles, as: 'role', attributes: ['id', 'name'] },
+      { model: adminListExportData.organization, as: 'organization', attributes: ['id', 'name'] },
     ],
     transaction,
   })
@@ -110,7 +106,7 @@ export const buildAdminListRows = async (search: string | undefined, transaction
     transaction,
   })
   const moduleIds = [...new Set([...own, ...templates].map((g) => g.moduleId).filter((id): id is number => Boolean(id)))]
-  const modules = moduleIds.length ? await Module.findAll({ where: { id: { [Op.in]: moduleIds } }, attributes: ['id', 'name'], transaction }) : []
+  const modules = moduleIds.length ? await adminListExportData.module.findAll({ where: { id: { [Op.in]: moduleIds } }, attributes: ['id', 'name'], transaction }) : []
   const moduleNames = new Map(modules.map((m) => [m.id, m.name]))
 
   return list.map(({ employee, roles, companies, created }) => {
@@ -156,7 +152,7 @@ export const adminListMailHtml = (generatedAt: Date) => `<!DOCTYPE html>
 
 /** Rows and CSV of the admin list and the e-mail address of the employee who asked for it */
 export const adminListExportUseCase = async (requesterId: number, search: string | undefined, transaction: Transaction) => {
-  const requester = await Employee.findByPk(requesterId, { attributes: ['id', 'emp_comm_business_email'], transaction })
+  const requester = await adminListExportData.employee.findByPk(requesterId, { attributes: ['id', 'emp_comm_business_email'], transaction })
   const email = requester?.emp_comm_business_email?.trim()
   if (!email) throw badRequestError('Your profile has no business e-mail to send the report to', `Employee ${requesterId} has no business e-mail`)
   const rows = await buildAdminListRows(search, transaction)

@@ -11,15 +11,12 @@ import { HttpError } from '@/infrastructure/configs/commonDomains/httpError'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
 import { mySqlAssignAdminHrmsAccessRepoPort } from '@/application/port/mysql/hrms/mySqlAssignAdminHrmsAccessRepoPort'
 import { mySqlHrmsRoleRepoPort } from '@/application/port/mysql/hrms/mySqlHrmsRoleRepoPort'
-import { AssignAdminHrmsAccess } from '@/infrastructure/orm/sqlize/models/AssignAdminHrmsAccess'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
-import { MHrmsRoles } from '@/infrastructure/orm/sqlize/models/MHrmsRoles'
-import { Organization } from '@/infrastructure/orm/sqlize/models/Organization'
+import { mySqlAssignAdminHrmsAccessDataRepository as assignAdminHrmsAccessData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlAssignAdminHrmsAccessDataRepository'
 import { badRequestError, notFoundError } from './employeeCommon'
 
 const adminAccessInclude = (): TModuleIncluded<TModelsArray> => [
-  { model: Employee, as: 'employee', attributes: ['id', 'code', 'employee_name'] },
-  { model: MHrmsRoles, as: 'role', attributes: ['id', 'name', 'description', 'is_active'] },
+  { model: assignAdminHrmsAccessData.employee, as: 'employee', attributes: ['id', 'code', 'employee_name'] },
+  { model: assignAdminHrmsAccessData.mHrmsRoles, as: 'role', attributes: ['id', 'name', 'description', 'is_active'] },
 ]
 
 const ensureActiveRole = async (
@@ -139,7 +136,7 @@ export const assignAdminHrmsAccessListUseCase = async (
     whereClause[Op.and].push({ roles_id: Number(roles_id) })
   }
 
-  const updatedList: string[] = Object.keys(AssignAdminHrmsAccess.getAttributes()).filter(
+  const updatedList: string[] = Object.keys(assignAdminHrmsAccessData.assignAdminHrmsAccess.getAttributes()).filter(
     (column: string) => !removedColumnsFromList.includes(column),
   )
 
@@ -173,7 +170,7 @@ export const assignAdminHrmsAccessByEmployeeUseCase = async (
   transaction: Transaction,
 ) => {
   const include: TModuleIncluded<TModelsArray> = [
-    { model: MHrmsRoles, as: 'role', attributes: ['id', 'name', 'description', 'is_active'] },
+    { model: assignAdminHrmsAccessData.mHrmsRoles, as: 'role', attributes: ['id', 'name', 'description', 'is_active'] },
   ]
   return adminAccessRepo.listByEmployee(employeeId, include, transaction)
 }
@@ -235,7 +232,7 @@ export const hrmsAdminDetailUseCase = async (
   adminAccessRepo: Pick<TAdminRepo, 'listByEmployee'>,
   transaction: Transaction,
 ) => {
-  const employee = await Employee.findByPk(employeeId, {
+  const employee = await assignAdminHrmsAccessData.employee.findByPk(employeeId, {
     attributes: ['id', 'code', 'employee_name', 'emp_comm_business_email'],
     transaction,
   })
@@ -260,7 +257,7 @@ export const hrmsAdminSaveUseCase = async (
   hrmsRoleRepo: Pick<mySqlHrmsRoleRepoPort<Transaction>, 'listActive'>,
   transaction: Transaction,
 ) => {
-  const employee = await Employee.findByPk(employeeId, { attributes: ['id', 'is_active'], transaction })
+  const employee = await assignAdminHrmsAccessData.employee.findByPk(employeeId, { attributes: ['id', 'is_active'], transaction })
   if (!employee) throw notFoundError('Employee', employeeId)
 
   const pairs = new Map<string, { organization_id: number; roles_id: number }>()
@@ -277,7 +274,7 @@ export const hrmsAdminSaveUseCase = async (
 
   const companyIds = [...new Set(rows.map((row) => row.organization_id))]
   if (companyIds.length) {
-    const found = await Organization.count({ where: { id: { [Op.in]: companyIds } }, transaction })
+    const found = await assignAdminHrmsAccessData.organization.count({ where: { id: { [Op.in]: companyIds } }, transaction })
     if (found !== companyIds.length) throw badRequestError('Company not found', 'One of the companies does not exist')
   }
 
@@ -317,7 +314,7 @@ export const hrmsAdminCopyUseCase = async (
     .map((row) => ({ organization_id: row.organization_id as number, roles_id: row.roles_id }))
   if (!copied.length) throw badRequestError('This admin has no active HRMS role to copy', `Employee ${sourceEmployeeId} has no roles`)
 
-  const targets = await Employee.findAll({ attributes: ['id'], where: { id: { [Op.in]: targetIds }, is_active: 1 }, transaction })
+  const targets = await assignAdminHrmsAccessData.employee.findAll({ attributes: ['id'], where: { id: { [Op.in]: targetIds }, is_active: 1 }, transaction })
   const missing = targetIds.filter((id) => !targets.some((target) => target.id === id))
   if (missing.length) throw badRequestError('Some employees were not found or are inactive', `Targets not found: ${missing.join(', ')}`)
 

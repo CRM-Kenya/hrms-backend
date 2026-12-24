@@ -1,3 +1,4 @@
+import { chooseOrganization } from '@/infrastructure/orm/sqlize/orgScope'
 import { Op, Transaction } from 'sequelize'
 import { searchSortAndPaginate } from '@/application/utils/common/searchSortAndPaginate'
 import { SearchParams, TModelsArray, TModuleIncludedWithNested, TSort, TWhereClause } from '@/domain/types/globalTypes'
@@ -16,9 +17,8 @@ import {
   TLeavePolicyDetail,
   TLeavePolicyHeader,
 } from '@/application/port/mysql/hrms/mySqlLeavePolicyRepoPort'
-import { HrPolicy } from '@/infrastructure/orm/sqlize/models/HrPolicy'
-import { HrLeavePolicyDetail } from '@/infrastructure/orm/sqlize/models/HrLeavePolicyDetail'
-import { ApprovalWorkflow } from '@/infrastructure/orm/sqlize/models/ApprovalWorkflow'
+import type { HrPolicy } from '@/infrastructure/orm/sqlize/models/HrPolicy'
+import { mySqlLeavePolicyDataRepository as leavePolicyData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlLeavePolicyDataRepository'
 import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
 import {
   BulkUploadRowError,
@@ -234,7 +234,7 @@ export const leavePolicyCreateUseCase = async (input: PostApiV1HrmsLeavePolicies
   await validateReferences(data, repo, transaction)
   const leaveTypeId = await resolveLeaveType(data, repo, transaction)
   const policy = await repo.create(
-    { ...data.header, code: await repo.nextCode(transaction), created_by: input.created_by },
+    { ...data.header, organization_id: chooseOrganization(input.organization_id), code: await repo.nextCode(transaction), created_by: input.created_by },
     transaction,
   )
   await savePolicySteps(policy.id, data, leaveTypeId, input.created_by, repo, transaction)
@@ -307,14 +307,14 @@ export const leavePolicyListUseCase = async (
   if (query.is_active !== undefined) whereClause[Op.and].push({ is_active: query.is_active })
   if (query.search) whereClause[Op.and].push({ title: { [Op.like]: `%${query.search}%` } })
 
-  const attributes = Object.keys(HrPolicy.getAttributes()).filter((column) => !removedColumnsFromList.includes(column))
+  const attributes = Object.keys(leavePolicyData.hrPolicy.getAttributes()).filter((column) => !removedColumnsFromList.includes(column))
   const include: TModuleIncludedWithNested<TModelsArray> = [
     {
-      model: HrLeavePolicyDetail,
+      model: leavePolicyData.hrLeavePolicyDetail,
       as: 'leave_detail',
       attributes: ['id', 'leave_type_id', 'has_allowance', 'accrual_frequency', 'eligible_gender'],
     },
-    { model: ApprovalWorkflow, as: 'approval_workflow', attributes: ['id', 'name'] },
+    { model: leavePolicyData.approvalWorkflow, as: 'approval_workflow', attributes: ['id', 'name'] },
   ]
   const result = await searchSortAndPaginate(
     parsedSearch,

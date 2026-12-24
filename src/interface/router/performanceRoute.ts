@@ -9,7 +9,11 @@ import * as ev from '@/application/useCase/hrms/performanceEvaluationUseCase'
 import * as ap from '@/application/useCase/hrms/performanceAppraisalUseCase'
 import * as pt from '@/application/useCase/hrms/performanceParticipants'
 import * as sh from '@/application/useCase/hrms/performanceSharedObjectives'
+import * as org from '@/application/useCase/hrms/performanceOrganization'
 import * as rp from '@/application/useCase/hrms/performanceReportUseCase'
+import * as cal from '@/application/useCase/hrms/performanceCalibrationUseCase'
+import { MySqlPerformanceCalibrationRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlPerformanceCalibrationRepository'
+import { MySqlHrNotificationRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlHrNotificationRepository'
 import { runLeaveUseCase } from '../controller/hrms/leaveDeps'
 import * as s from '../validation/hrms/performanceSchema'
 
@@ -28,13 +32,16 @@ const read = (work: (req: Request) => Promise<unknown>) => async (req: Request, 
 const write = (work: (req: Request, transaction: Transaction) => Promise<unknown>) => (req: Request, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (t) => work(req, t))
 
+const calibrationDeps = { calibrationRepo: MySqlPerformanceCalibrationRepository, notificationRepo: MySqlHrNotificationRepository }
+
 const routes = Router()
 const byId = validation(s.idSchema)
 const filterOf = (req: Request) => ({ cycle_id: numberOf(req.query.cycle_id), employee_id: numberOf(req.query.employee_id) })
 
 // readable by every signed-in employee (the cycles and the setup lists show on Self Service too)
-routes.get('/cycles', read(() => p.recordListUseCase('cycles')))
-routes.post('/participants/preview', hr, validation(s.participantsSchema), write((req, t) => pt.participantsPreviewUseCase(req.body, t)))
+routes.get('/cycles', read((req) => p.recordListUseCase('cycles', {}, actorOf(req))))
+routes.get('/my/organizations', read((req) => org.myOrganizationsUseCase(actorOf(req))))
+routes.post('/participants/preview', hr, validation(s.participantsSchema), write((req, t) => pt.participantsPreviewUseCase(req.body, t, Number(req.body.organization_id) || null)))
 routes.get('/settings', read(() => p.settingsListUseCase()))
 
 // Self Service (the signed-in employee only)
@@ -59,6 +66,11 @@ routes.post('/my/appraisals', validation(s.appraisalSubmitSchema), write((req, t
 routes.get('/reports/appraisals', hr, validation(s.reportSchema), read((req) => rp.appraisalReportUseCase(Number(req.query.cycle_id))))
 routes.get('/appraisals', hr, read((req) => ap.appraisalTrackingUseCase({ cycle_id: numberOf(req.query.cycle_id), status: req.query.status ? String(req.query.status) : undefined })))
 routes.post('/appraisals/:id/advance', hr, validation(s.rejectSchema), write((req, t) => ap.appraisalForceAdvanceUseCase(idOf(req), req.body.comment, actorOf(req), t)))
+// B302 calibration and moderation (HR), attestation and closing
+routes.get('/calibration', hr, validation(s.reportSchema), read((req) => cal.calibrationListUseCase(calibrationDeps, Number(req.query.cycle_id))))
+routes.post('/appraisals/:id/calibrate', hr, validation(s.calibrateSchema), write((req, t) => cal.appraisalCalibrateUseCase(calibrationDeps, idOf(req), { outcome: req.body.outcome, final_score: req.body.final_score, comment: req.body.comment }, actorOf(req), t)))
+routes.post('/appraisals/:id/close', hr, validation(s.rejectSchema), write((req, t) => cal.appraisalCloseUseCase(calibrationDeps, idOf(req), req.body.comment, actorOf(req), t)))
+routes.post('/my/appraisals/:id/attest', validation(s.attestSchema), write((req, t) => cal.appraisalAttestUseCase(calibrationDeps, idOf(req), { response: req.body.response, comment: req.body.comment }, actorOf(req), t)))
 routes.post('/appraisals/:id/reopen', hr, validation(s.rejectSchema), write((req, t) => ap.appraisalReopenUseCase(idOf(req), req.body.comment, actorOf(req), t)))
 
 routes.get('/my/team/appraisals', read((req) => ap.teamAppraisalListUseCase(actorOf(req))))

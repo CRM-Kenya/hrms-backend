@@ -11,7 +11,7 @@ import {
 } from '@/application/port/mysql/hrms/mySqlEmployeeRecordRepoPort'
 import { mySqlEmployeeProfileRepoPort } from '@/application/port/mysql/hrms/mySqlEmployeeProfileRepoPort'
 import { mySqlEmployeeDocumentRepoPort } from '@/application/port/mysql/hrms/mySqlEmployeeDocumentRepoPort'
-import { AssignEmployeeAttachment } from '@/infrastructure/orm/sqlize/models/AssignEmployeeAttachment'
+import { mySqlEmployeeCvDataRepository as employeeCvData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlEmployeeCvDataRepository'
 import {
   badRequestError,
   ensureAttachmentOfEmployee,
@@ -25,7 +25,7 @@ type ProfileRepo = Pick<mySqlEmployeeProfileRepoPort<Transaction>, 'getEmployee'
 type DocumentRepo = Pick<mySqlEmployeeDocumentRepoPort<Transaction>, 'getSingle'>
 
 export const proofInclude = [
-  { model: AssignEmployeeAttachment, as: 'attachment', attributes: ['id', 'path', 'file_name', 'verification_status'] },
+  { model: employeeCvData.assignEmployeeAttachment, as: 'attachment', attributes: ['id', 'path', 'file_name', 'verification_status'] },
 ]
 
 /* -------------------------------------------------------------------------- */

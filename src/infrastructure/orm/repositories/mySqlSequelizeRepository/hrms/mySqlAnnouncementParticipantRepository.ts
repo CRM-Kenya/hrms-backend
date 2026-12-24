@@ -52,6 +52,27 @@ export const MySqlAnnouncementParticipantRepository: mySqlAnnouncementParticipan
     )
   },
 
+  findAudienceEmployeeIds: async (audienceType: string, participants: { filter_type: string; reference_id: number }[], transaction: Transaction) => {
+    const active = { is_active: 1 }
+    if (audienceType !== 'category') {
+      return (await Employee.findAll({ where: active, attributes: ['id'], raw: true, transaction })).map((e) => e.id)
+    }
+    const idsOf = (type: string) => participants.filter((p) => p.filter_type === type).map((p) => p.reference_id)
+    const found = new Set<number>(idsOf('employee'))
+    const add = (rows: { id: number }[]) => rows.forEach((r) => found.add(r.id))
+    if (idsOf('department').length) add(await Employee.findAll({ where: { ...active, emp_department_id: idsOf('department') }, attributes: ['id'], raw: true, transaction }))
+    if (idsOf('location').length) add(await Employee.findAll({ where: { ...active, office_id: idsOf('location') }, attributes: ['id'], raw: true, transaction }))
+    if (idsOf('region').length) {
+      const offices = await MOffices.findAll({ where: { state_id: idsOf('region') }, attributes: ['id'], raw: true, transaction })
+      if (offices.length) add(await Employee.findAll({ where: { ...active, office_id: offices.map((o) => o.id) }, attributes: ['id'], raw: true, transaction }))
+    }
+    if (idsOf('group').length) {
+      const members = await EmployeeGroupMember.findAll({ where: { group_id: idsOf('group'), is_active: 1 }, attributes: ['employee_id'], raw: true, transaction })
+      if (members.length) add(await Employee.findAll({ where: { ...active, id: members.map((m) => m.employee_id) }, attributes: ['id'], raw: true, transaction }))
+    }
+    return [...found]
+  },
+
   findAnnouncementIdsForEmployee: async (employeeId: number, transaction: Transaction) => {
     const employee = await Employee.findByPk(employeeId, {
       attributes: ['id', 'emp_department_id', 'office_id'],

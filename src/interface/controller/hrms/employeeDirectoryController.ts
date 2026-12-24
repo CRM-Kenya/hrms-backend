@@ -1,3 +1,12 @@
+import { ParamsDictionary } from 'express-serve-static-core'
+import {
+  GetApiV1HrmsEmployeesExportParams,
+  GetApiV1HrmsEmployeesParams,
+  PostApiV1HrmsEmployeesBulkAddBody,
+  PostApiV1HrmsEmployeesBulkAddParams,
+  PostApiV1HrmsEmployeesBulkUploadBody,
+  PostApiV1HrmsEmployeesBulkUploadParams,
+} from '@/domain/types/models/api.schemas'
 import { NextFunction, Request, Response } from 'express'
 import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlCommonRepository'
 import { successResponse } from '@/infrastructure/helpers/response'
@@ -26,7 +35,11 @@ const num = (value: unknown) =>
     : Number(value)
 
 /** Query-string filters of the directory list and export */
-export const directoryQueryOf = (req: Request): TEmployeeDirectoryQuery => {
+// a request whose query is typed by the handler
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type TAnyReq = Request<ParamsDictionary, any, any, any>
+
+export const directoryQueryOf = (req: TAnyReq): TEmployeeDirectoryQuery => {
   const q = req.query
   const active =
     q.is_active === undefined || q.is_active === ''
@@ -51,7 +64,7 @@ export const directoryQueryOf = (req: Request): TEmployeeDirectoryQuery => {
 }
 
 export const employeeDirectoryListController = async (
-  req: Request,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsEmployeesParams>,
   res: Response,
   next: NextFunction,
 ) => {
@@ -71,7 +84,7 @@ export const employeeDirectoryListController = async (
 }
 
 export const employeeDirectoryExportController = async (
-  req: Request,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsEmployeesExportParams>,
   res: Response,
   next: NextFunction,
 ) => {
@@ -96,7 +109,7 @@ export const employeeDirectoryExportController = async (
 }
 
 export const employeeBulkUploadController = async (
-  req: Request,
+  req: Request<ParamsDictionary, unknown, PostApiV1HrmsEmployeesBulkUploadBody, PostApiV1HrmsEmployeesBulkUploadParams>,
   res: Response,
   next: NextFunction,
 ) => {
@@ -136,7 +149,7 @@ export const employeeBulkTemplateController = async (
 }
 
 export const employeeCreateBulkUploadController = async (
-  req: Request,
+  req: Request<ParamsDictionary, unknown, PostApiV1HrmsEmployeesBulkAddBody, PostApiV1HrmsEmployeesBulkAddParams>,
   res: Response,
   next: NextFunction,
 ) => {

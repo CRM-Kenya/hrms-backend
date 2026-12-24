@@ -1,3 +1,5 @@
+import { ParamsDictionary } from 'express-serve-static-core'
+import { ParsedQs } from 'qs'
 import { NextFunction, Request, Response } from 'express'
 import { Transaction } from 'sequelize'
 import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlCommonRepository'
@@ -37,17 +39,33 @@ import {
 import { TRequisitionPolicyType } from '@/application/port/mysql/hrms/mySqlRequisitionPolicyRepoPort'
 import { TRequisitionListFilters } from '@/application/port/mysql/hrms/mySqlRequisitionRequestRepoPort'
 import {
+  GetApiV1HrmsRequisitionDashboardParams,
+  GetApiV1HrmsRequisitionMyPoliciesParams,
+  GetApiV1HrmsRequisitionMyRequestsParams,
+  GetApiV1HrmsRequisitionPoliciesParams,
+  GetApiV1HrmsRequisitionRequestsParams,
+  GetApiV1HrmsRequisitionTransactionsParams,
   PostApiV1HrmsRequisitionMyRequestsBody,
+  PostApiV1HrmsRequisitionPoliciesBody,
+  PostApiV1HrmsRequisitionRequestsIdCommentsBody,
+  PostApiV1HrmsRequisitionRequestsIdDecisionBody,
   PostApiV1HrmsRequisitionRequestsIdPaymentBody,
+  PostApiV1HrmsRequisitionRequestsIdRecallDecisionBody,
+  PutApiV1HrmsRequisitionMyRequestsIdRecallBody,
+  PutApiV1HrmsRequisitionPoliciesIdBody,
 } from '@/domain/types/models/api.schemas'
+
+// a request whose body and query are typed by the handler (helpers read any of them)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type TAnyReq = Request<ParamsDictionary, any, any, any>
 
 const policyRepo = MySqlRequisitionPolicyRepository
 const requestRepo = MySqlRequisitionRequestRepository
 
 /** runs a use case in a transaction and sends its result */
 const handle =
-  (work: (req: Request, transaction: Transaction) => Promise<unknown>) =>
-  async (req: Request, res: Response, next: NextFunction) => {
+  <B = unknown, Q = ParsedQs>(work: (req: Request<ParamsDictionary, unknown, B, Q>, transaction: Transaction) => Promise<unknown>) =>
+  async (req: Request<ParamsDictionary, unknown, B, Q>, res: Response, next: NextFunction) => {
     try {
       const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
         (transaction: Transaction) => work(req, transaction),
@@ -59,7 +77,7 @@ const handle =
   }
 
 /** logged-in employee (every requisition action is taken by an employee) */
-const actorOf = (req: Request): number => {
+const actorOf = (req: TAnyReq): number => {
   const id = Number(req?.user?.employee_id)
   if (!id)
     throw new HttpError({
@@ -70,7 +88,7 @@ const actorOf = (req: Request): number => {
   return id
 }
 
-const idOf = (req: Request) => Number(req.params.id)
+const idOf = (req: TAnyReq) => Number(req.params.id)
 const text = (value: unknown) =>
   value === undefined || value === null || value === ''
     ? undefined
@@ -79,7 +97,7 @@ const num = (value: unknown) =>
   value === undefined || value === null || value === ''
     ? undefined
     : Number(value)
-const paging = (req: Request) => ({
+const paging = (req: TAnyReq) => ({
   page: Math.max(1, num(req.query.page) ?? 1),
   pageSize: Math.min(5000, Math.max(1, num(req.query.pageSize) ?? 10)),
   search: text(req.query.search),
@@ -98,7 +116,7 @@ export const requisitionLookupsController = handle((_req, transaction) =>
   requisitionLookupsUseCase(policyRepo, transaction),
 )
 
-export const requisitionPolicyListController = handle((req, transaction) =>
+export const requisitionPolicyListController = handle<unknown, Partial<GetApiV1HrmsRequisitionPoliciesParams>>((req, transaction) =>
   requisitionPolicyListUseCase(
     {
       policy_type: req.query.policy_type as TRequisitionPolicyType,
@@ -114,7 +132,7 @@ export const getRequisitionPolicyController = handle((req, transaction) =>
   getRequisitionPolicyUseCase(idOf(req), policyRepo, transaction),
 )
 
-export const requisitionPolicyCreateController = handle((req, transaction) =>
+export const requisitionPolicyCreateController = handle<PostApiV1HrmsRequisitionPoliciesBody, ParsedQs>((req, transaction) =>
   requisitionPolicyCreateUseCase(
     req.body as TRequisitionPolicyBody,
     req?.user?.employee_id,
@@ -123,7 +141,7 @@ export const requisitionPolicyCreateController = handle((req, transaction) =>
   ),
 )
 
-export const requisitionPolicyEditController = handle((req, transaction) =>
+export const requisitionPolicyEditController = handle<PutApiV1HrmsRequisitionPoliciesIdBody, ParsedQs>((req, transaction) =>
   requisitionPolicyEditUseCase(
     idOf(req),
     req.body as TRequisitionPolicyBody,
@@ -144,7 +162,7 @@ export const requisitionPolicyDeleteController = handle((req, transaction) =>
 
 /* ----------------------------- requests (admin) ----------------------------- */
 
-const listFilters = (req: Request): TRequisitionListFilters => ({
+const listFilters = (req: TAnyReq): TRequisitionListFilters => ({
   request_type: text(
     req.query.request_type,
   ) as TRequisitionListFilters['request_type'],
@@ -158,7 +176,7 @@ const listFilters = (req: Request): TRequisitionListFilters => ({
   ...paging(req),
 })
 
-export const requisitionDashboardController = handle((req, transaction) =>
+export const requisitionDashboardController = handle<unknown, GetApiV1HrmsRequisitionDashboardParams>((req, transaction) =>
   requisitionDashboardUseCase(
     { from: text(req.query.from), to: text(req.query.to) },
     requestRepo,
@@ -166,7 +184,7 @@ export const requisitionDashboardController = handle((req, transaction) =>
   ),
 )
 
-export const requisitionRequestListController = handle((req, transaction) =>
+export const requisitionRequestListController = handle<unknown, GetApiV1HrmsRequisitionRequestsParams>((req, transaction) =>
   requisitionRequestListUseCase(listFilters(req), requestRepo, transaction),
 )
 
@@ -179,7 +197,7 @@ export const getRequisitionRequestController = handle((req, transaction) =>
   ),
 )
 
-export const requisitionDecisionController = handle((req, transaction) =>
+export const requisitionDecisionController = handle<PostApiV1HrmsRequisitionRequestsIdDecisionBody, ParsedQs>((req, transaction) =>
   requisitionDecisionUseCase(
     idOf(req),
     { decision: req.body.decision, comment: req.body.comment },
@@ -189,7 +207,7 @@ export const requisitionDecisionController = handle((req, transaction) =>
   ),
 )
 
-export const requisitionRecallDecisionController = handle((req, transaction) =>
+export const requisitionRecallDecisionController = handle<PostApiV1HrmsRequisitionRequestsIdRecallDecisionBody, ParsedQs>((req, transaction) =>
   requisitionRecallDecisionUseCase(
     idOf(req),
     { decision: req.body.decision, comment: req.body.comment },
@@ -208,7 +226,7 @@ export const requisitionCommentListController = handle((req, transaction) =>
   ),
 )
 
-export const requisitionCommentAddController = handle((req, transaction) =>
+export const requisitionCommentAddController = handle<PostApiV1HrmsRequisitionRequestsIdCommentsBody, ParsedQs>((req, transaction) =>
   requisitionCommentAddUseCase(
     idOf(req),
     String(req.body.comment),
@@ -218,7 +236,7 @@ export const requisitionCommentAddController = handle((req, transaction) =>
   ),
 )
 
-export const requisitionPaymentController = handle((req, transaction) =>
+export const requisitionPaymentController = handle<PostApiV1HrmsRequisitionRequestsIdPaymentBody, ParsedQs>((req, transaction) =>
   requisitionPaymentUseCase(
     idOf(req),
     req.body as PostApiV1HrmsRequisitionRequestsIdPaymentBody,
@@ -228,7 +246,7 @@ export const requisitionPaymentController = handle((req, transaction) =>
   ),
 )
 
-export const requisitionTransactionListController = handle((req, transaction) =>
+export const requisitionTransactionListController = handle<unknown, GetApiV1HrmsRequisitionTransactionsParams>((req, transaction) =>
   requisitionTransactionListUseCase(
     {
       ...paging(req),
@@ -243,7 +261,7 @@ export const requisitionTransactionListController = handle((req, transaction) =>
 
 /* ------------------------------- employee side ------------------------------ */
 
-export const myRequisitionPoliciesController = handle((req, transaction) =>
+export const myRequisitionPoliciesController = handle<unknown, GetApiV1HrmsRequisitionMyPoliciesParams>((req, transaction) =>
   myRequisitionPoliciesUseCase(
     req.query.policy_type as TRequisitionPolicyType,
     actorOf(req),
@@ -253,7 +271,7 @@ export const myRequisitionPoliciesController = handle((req, transaction) =>
   ),
 )
 
-export const myRequisitionListController = handle((req, transaction) => {
+export const myRequisitionListController = handle<unknown, GetApiV1HrmsRequisitionMyRequestsParams>((req, transaction) => {
   const { request_type, status, page, pageSize, search } = listFilters(req)
   return myRequisitionListUseCase(
     { request_type, status, page, pageSize, search },
@@ -263,7 +281,7 @@ export const myRequisitionListController = handle((req, transaction) => {
   )
 })
 
-export const myRequisitionCreateController = handle((req, transaction) =>
+export const myRequisitionCreateController = handle<PostApiV1HrmsRequisitionMyRequestsBody, ParsedQs>((req, transaction) =>
   myRequisitionCreateUseCase(
     req.body as PostApiV1HrmsRequisitionMyRequestsBody,
     (req.files as Express.Multer.File[] | undefined) ?? [],
@@ -275,7 +293,7 @@ export const myRequisitionCreateController = handle((req, transaction) =>
   ),
 )
 
-export const myRequisitionRecallController = handle((req, transaction) =>
+export const myRequisitionRecallController = handle<PutApiV1HrmsRequisitionMyRequestsIdRecallBody, ParsedQs>((req, transaction) =>
   myRequisitionRecallUseCase(
     idOf(req),
     String(req.body.reason),

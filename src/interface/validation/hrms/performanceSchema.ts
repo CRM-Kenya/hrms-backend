@@ -21,6 +21,8 @@ export const participantsSchema = joi.object({
   employee_ids: idList.optional(),
   excluded_employee_ids: idList.optional(),
   joined_before: joi.string().allow(null, '').max(10).optional(),
+  /** preview only: the organization of the cycle */
+  organization_id: id.allow(null).optional(),
 })
 
 export const cycleSchema = record({
@@ -84,3 +86,12 @@ export const decisionSchema = joi.object({ id: id.required(), action: joi.string
 export const rejectSchema = joi.object({ id: id.required(), comment: joi.string().trim().min(1).max(2000).required() })
 
 export const reportSchema = joi.object({ cycle_id: id.required() })
+
+/** B302: the moderation committee outcome of a completed appraisal, and the employee attestation */
+export const calibrateSchema = joi.object({
+  id: id.required(),
+  outcome: joi.string().valid('confirmed', 'adjusted').required(),
+  final_score: joi.number().min(0).max(100000).when('outcome', { is: 'adjusted', then: joi.required(), otherwise: joi.forbidden() }),
+  comment: joi.string().trim().min(1).max(2000).required(),
+})
+export const attestSchema = joi.object({ id: id.required(), response: joi.string().valid('agree', 'disagree').required(), comment: joi.string().trim().allow('').max(2000).optional() })

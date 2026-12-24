@@ -1,3 +1,5 @@
+import { ParamsDictionary } from 'express-serve-static-core'
+import { ParsedQs } from 'qs'
 import { bulkPayRollMailUseCase } from '@/application/useCase/bulkPayRollMailUseCase'
 import { payrollConformationMailUseCase, payRollMailUseCase } from '@/application/useCase/payRollMailUseCase'
 import {
@@ -13,7 +15,7 @@ import { MySqlSendEmailRepository } from '@/infrastructure/orm/repositories/mySq
 import { Request, Response, NextFunction } from 'express'
 
 export const payrollMailController = async (
-  req: Request,
+  req: Request<ParamsDictionary, unknown, PostApiV1SendEmailPayslipBody, ParsedQs>,
   res: Response<void>,
   next: NextFunction,
 ) => {
@@ -47,7 +49,7 @@ export const payrollMailController = async (
 }
 
 export const bulkPayRollMailController = async (
-  req: Request,
+  req: Request<ParamsDictionary, unknown, PostApiV1SendEmailPayslipBulkBody, ParsedQs>,
   res: Response<void>,
   next: NextFunction,
 ) => {
@@ -72,7 +74,7 @@ export const bulkPayRollMailController = async (
 }
 
 export const PayRollConformationMailController = async (
-  req: Request,
+  req: Request<ParamsDictionary, unknown, PostApiV1SendEmailPayrollConformationBody, ParsedQs>,
   res: Response<void>,
   next: NextFunction,
 ) => {

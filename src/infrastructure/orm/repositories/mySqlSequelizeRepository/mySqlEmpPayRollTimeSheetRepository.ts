@@ -1,5 +1,6 @@
 import { CRM_SCHEMA } from '@/infrastructure/orm/sqlize/crmSchema'
-import { Op, Sequelize, Transaction } from 'sequelize'
+import { QueryTypes, Sequelize, Transaction } from 'sequelize'
+import { sequelize } from '../../sqlize'
 import {
   PutApiV1EmpPayrollTimesheetIdBody,
   PostApiV1EmpPayrollTimesheetBody,
@@ -7,6 +8,7 @@ import {
 import { EmpPayrollTimeSheet } from '@/infrastructure/orm/sqlize/models/EmpPayrollTimeSheet'
 import dayjs from 'dayjs'
 import { Employee } from '../../sqlize/models/Employee'
+import { countPayrollWorkingDays, fetchHolidaySet } from './payrollWorkingDays'
 import { MySqlEmpPayRollTimeSheetRepoPort } from '@/application/port/mysql/mySqlEmpPayRollTimeSheetRepoPort'
 
 export const MySqlEmpPayRollTimeSheetRepository: MySqlEmpPayRollTimeSheetRepoPort<Transaction> =
@@ -55,7 +57,8 @@ export const MySqlEmpPayRollTimeSheetRepository: MySqlEmpPayRollTimeSheetRepoPor
 
     employeePayrollTimeSheetReport: async (options: any) => {
       const effectiveMonth = dayjs(options.end_date).format('MMM-YYYY')
-      //const year = dayjs(options.start_date).format('YYYY')
+      const startDate: string = options.start_date
+      const endDate: string = options.end_date
       const employees = await Employee.findAndCountAll({
         ...options,
         attributes: [
@@ -63,149 +66,74 @@ export const MySqlEmpPayRollTimeSheetRepository: MySqlEmpPayRollTimeSheetRepoPor
           'employee_name',
           'emp_comm_business_email',
           'code',
+          'emp_join_date',
           [Sequelize.literal(`'${effectiveMonth}'`), 'effectiveMonth'],
-
-          [
-            // Total hours recorded by employee
-            Sequelize.literal(`
-    (SELECT ROUND(IFNULL(SUM(
-      FLOOR(tsd.hours / 10000) +
-      FLOOR((tsd.hours % 10000) / 100) / 60
-    ), 0), 1)
-      FROM ${CRM_SCHEMA}.ts_project_date AS tsd
-      INNER JOIN ${CRM_SCHEMA}.timesheet_project AS tp 
-        ON tsd.timesheet_id = tp.id
-      WHERE tp.employee_id = Employee.id
-        AND tsd.project_date BETWEEN '${options.start_date}' AND '${options.end_date}'
-    )
-  `),
-            'total_hrs',
-          ],
-
-          // Total working hours = working days (excluding weekends and holidays) × 8
-          [
-            Sequelize.literal(`
-(
-  SELECT COUNT(*)
-  FROM (
-    SELECT DATE_ADD(GREATEST(Employee.emp_join_date, '${options.start_date}'), INTERVAL t.n DAY) AS work_date
-    FROM (
-      SELECT a.N + b.N * 10 AS n
-      FROM 
-        (SELECT 0 AS N UNION SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 
-         UNION SELECT 5 UNION SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9) a,
-        (SELECT 0 AS N UNION SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 
-         UNION SELECT 5 UNION SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9) b
-    ) t
-    WHERE DATE_ADD(GREATEST(Employee.emp_join_date, '${options.start_date}'), INTERVAL t.n DAY)
-          BETWEEN GREATEST(Employee.emp_join_date, '${options.start_date}') AND '${options.end_date}'
-  ) all_days
-  WHERE DAYOFWEEK(work_date) NOT IN (6, 7)
-    AND work_date NOT IN (
-      SELECT holiday_from FROM ${CRM_SCHEMA}.holidays_setting
-      WHERE holiday_from BETWEEN GREATEST(Employee.emp_join_date, '${options.start_date}') AND '${options.end_date}'
-    )
-    AND work_date NOT IN (
-      SELECT DATE_ADD(lp.from_date, INTERVAL n DAY)
-      FROM leave_plans lp
-      JOIN (
-        SELECT 0 AS n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
-        UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9
-        UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12 UNION ALL SELECT 13 UNION ALL SELECT 14
-        UNION ALL SELECT 15 UNION ALL SELECT 16 UNION ALL SELECT 17 UNION ALL SELECT 18 UNION ALL SELECT 19
-        UNION ALL SELECT 20 UNION ALL SELECT 21 UNION ALL SELECT 22 UNION ALL SELECT 23 UNION ALL SELECT 24
-        UNION ALL SELECT 25 UNION ALL SELECT 26 UNION ALL SELECT 27 UNION ALL SELECT 28 UNION ALL SELECT 29
-      ) nums ON DATE_ADD(lp.from_date, INTERVAL nums.n DAY) BETWEEN lp.from_date AND lp.to_date
-      WHERE lp.emp_id = Employee.id
-        AND lp.status_id = '3'
-        AND lp.from_date <= '${options.end_date}' 
-        AND lp.to_date >= GREATEST(Employee.emp_join_date, '${options.start_date}')
-    )
-) * 8
-`),
-            'total_working_hrs',
-          ],
-
-          // Total approved hours
-          [
-            Sequelize.literal(`
-    (SELECT ROUND(IFNULL(SUM(
-      FLOOR(tsd.hours / 10000) +
-      FLOOR((tsd.hours % 10000) / 100) / 60
-    ), 0), 1)
- FROM ${CRM_SCHEMA}.ts_project_date AS tsd
-      INNER JOIN ${CRM_SCHEMA}.timesheet_project AS tp 
-        ON tsd.timesheet_id = tp.id
-      WHERE tp.employee_id = Employee.id
-        AND tp.status_id = '3'
-        AND tsd.project_date BETWEEN '${options.start_date}' AND '${options.end_date}'
-            )
-  `),
-            'total_approved_hrs',
-          ],
-
-          // Total eligible hours = working hours - approved hours
-          [
-            Sequelize.literal(`
-(
-  (
-    SELECT COUNT(*)
-    FROM (
-      SELECT DATE_ADD(GREATEST(Employee.emp_join_date, '${options.start_date}'), INTERVAL t.n DAY) AS work_date
-      FROM (
-        SELECT a.N + b.N * 10 AS n
-        FROM 
-          (SELECT 0 AS N UNION SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 
-           UNION SELECT 5 UNION SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9) a,
-          (SELECT 0 AS N UNION SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION SELECT 4 
-           UNION SELECT 5 UNION SELECT 6 UNION SELECT 7 UNION SELECT 8 UNION SELECT 9) b
-      ) t
-      WHERE DATE_ADD(GREATEST(Employee.emp_join_date, '${options.start_date}'), INTERVAL t.n DAY)
-            BETWEEN GREATEST(Employee.emp_join_date, '${options.start_date}') AND '${options.end_date}'
-    ) all_days
-    WHERE DAYOFWEEK(work_date) NOT IN (6, 7)
-      AND work_date NOT IN (
-        SELECT holiday_from FROM ${CRM_SCHEMA}.holidays_setting
-        WHERE holiday_from BETWEEN GREATEST(Employee.emp_join_date, '${options.start_date}') AND '${options.end_date}'
-      )
-      AND work_date NOT IN (
-        SELECT DATE_ADD(lp.from_date, INTERVAL n DAY)
-        FROM leave_plans lp
-        JOIN (
-          SELECT 0 AS n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4
-          UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9
-          UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12 UNION ALL SELECT 13 UNION ALL SELECT 14
-          UNION ALL SELECT 15 UNION ALL SELECT 16 UNION ALL SELECT 17 UNION ALL SELECT 18 UNION ALL SELECT 19
-          UNION ALL SELECT 20 UNION ALL SELECT 21 UNION ALL SELECT 22 UNION ALL SELECT 23 UNION ALL SELECT 24
-          UNION ALL SELECT 25 UNION ALL SELECT 26 UNION ALL SELECT 27 UNION ALL SELECT 28 UNION ALL SELECT 29
-        ) nums ON DATE_ADD(lp.from_date, INTERVAL nums.n DAY) BETWEEN lp.from_date AND lp.to_date
-        WHERE lp.emp_id = Employee.id
-          AND lp.status_id = '3'
-          AND lp.from_date <= '${options.end_date}' 
-          AND lp.to_date >= GREATEST(Employee.emp_join_date, '${options.start_date}')
-      )
-  ) * 8
-)
--
-(
-  SELECT ROUND(IFNULL(SUM(
-    FLOOR(tsd.hours / 10000) +
-    FLOOR((tsd.hours % 10000) / 100) / 60
-  ), 0), 1)
-  FROM ${CRM_SCHEMA}.ts_project_date AS tsd
-  INNER JOIN ${CRM_SCHEMA}.timesheet_project AS tp 
-    ON tsd.timesheet_id = tp.id
-  WHERE tp.employee_id = Employee.id
-    AND tp.status_id = '3'
-    AND tsd.project_date BETWEEN GREATEST(Employee.emp_join_date, '${options.start_date}') AND '${options.end_date}'
-)
-`),
-            'total_eligible_hrs',
-          ],
         ],
-
         distinct: true,
       })
+
+      // hours and leave of all the employees of this page in a few grouped queries,
+      // instead of one set of correlated sub-selects (with a day-number table each) per employee row
+      const ids = employees.rows.map((row) => Number(row.id))
+      if (!ids.length) return employees
+      const q = <T>(sql: string, replacements: unknown[]) =>
+        sequelize.query(sql, { replacements, transaction: options.transaction, type: QueryTypes.SELECT }) as Promise<T[]>
+      const hoursOf = `FLOOR(tsd.hours / 10000) + FLOOR((tsd.hours % 10000) / 100) / 60`
+      const [hours, plans, holidays] = await Promise.all([
+        q<{ employee_id: number; total: string; approved: string; approved_since_join: string }>(
+          `SELECT tp.employee_id,
+             ROUND(IFNULL(SUM(${hoursOf}), 0), 1) AS total,
+             ROUND(IFNULL(SUM(CASE WHEN tp.status_id = '3' THEN ${hoursOf} ELSE 0 END), 0), 1) AS approved,
+             ROUND(IFNULL(SUM(CASE WHEN tp.status_id = '3' AND tsd.project_date >= GREATEST(e.emp_join_date, ?) THEN ${hoursOf} ELSE 0 END), 0), 1) AS approved_since_join
+           FROM ${CRM_SCHEMA}.ts_project_date AS tsd
+           INNER JOIN ${CRM_SCHEMA}.timesheet_project AS tp ON tsd.timesheet_id = tp.id
+           INNER JOIN ${CRM_SCHEMA}.employees AS e ON e.id = tp.employee_id
+           WHERE tp.employee_id IN (?) AND tsd.project_date BETWEEN ? AND ?
+           GROUP BY tp.employee_id`,
+          [startDate, ids, startDate, endDate],
+        ),
+        q<{ emp_id: number; from_date: string; to_date: string }>(
+          `SELECT emp_id, DATE_FORMAT(from_date, '%Y-%m-%d') AS from_date, DATE_FORMAT(to_date, '%Y-%m-%d') AS to_date
+           FROM leave_plans WHERE status_id = '3' AND from_date <= ? AND to_date >= ? AND emp_id IN (?)`,
+          [endDate, startDate, ids],
+        ),
+        fetchHolidaySet(startDate, endDate, options.transaction),
+      ])
+      const hoursBy = new Map(hours.map((r) => [Number(r.employee_id), r]))
+      const planBy = new Map<number, { from: string; to: string }[]>()
+      for (const plan of plans) {
+        const list = planBy.get(Number(plan.emp_id)) ?? []
+        list.push({ from: plan.from_date, to: plan.to_date })
+        planBy.set(Number(plan.emp_id), list)
+      }
+
+      for (const row of employees.rows) {
+        const id = Number(row.id)
+        const join = row.emp_join_date ? dayjs(row.emp_join_date).format('YYYY-MM-DD') : null
+        // working days run from the later of the join date and the period start (no join date: none)
+        const from = join ? (join > startDate ? join : startDate) : null
+        let workingDays = 0
+        if (from) {
+          const off = new Set<string>()
+          for (const plan of planBy.get(id) ?? []) {
+            if (plan.to < from) continue
+            // a plan covers at most 30 days, like the old day-number table
+            for (let n = 0, d = dayjs(plan.from); n < 30 && !d.isAfter(dayjs(plan.to), 'day'); n++, d = d.add(1, 'day')) {
+              off.add(d.format('YYYY-MM-DD'))
+            }
+          }
+          workingDays = countPayrollWorkingDays(from, endDate, new Set([...holidays, ...off]))
+        }
+        const h = hoursBy.get(id)
+        const workingHrs = workingDays * 8
+        Object.assign(row.dataValues, {
+          total_hrs: Number(h?.total ?? 0),
+          total_working_hrs: workingHrs,
+          total_approved_hrs: Number(h?.approved ?? 0),
+          total_eligible_hrs: Math.round((workingHrs - Number(h?.approved_since_join ?? 0)) * 10) / 10,
+        })
+        delete (row.dataValues as Record<string, unknown>).emp_join_date
+      }
       return employees
     },
     getRunSinglePayRollTimeSheet: async (

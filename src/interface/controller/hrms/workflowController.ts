@@ -13,6 +13,7 @@ import {
 } from '@/application/useCase/hrms/workflowUseCase'
 import { MySqlWorkflowRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlWorkflowRepository'
 import {
+  GetApiV1HrmsWorkflowsParams,
   PostApiV1HrmsWorkflowsBody,
   PutApiV1HrmsWorkflowsIdBody,
 } from '@/domain/types/models/api.schemas'
@@ -61,13 +62,13 @@ export const workflowEditController = async (
   }
 }
 
-export const workflowListController = async (req: Request, res: Response, next: NextFunction) => {
+export const workflowListController = async (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsWorkflowsParams>, res: Response, next: NextFunction) => {
   const { page = 1, pageSize = 10, searchQuery, sortDirection, is_active = '' } = req.query
   try {
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(async (transaction) => {
       return await workflowListUseCase(
-        parseInt(page as string),
-        parseInt(pageSize as string),
+        Number(page),
+        Number(pageSize),
         searchQuery as string,
         sortDirection as string,
         is_active as string,

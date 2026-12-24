@@ -1,9 +1,6 @@
 import { literal, Op, Transaction } from 'sequelize'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
-import { PfAppraisal } from '@/infrastructure/orm/sqlize/models/PfAppraisal'
-import { PfCycle } from '@/infrastructure/orm/sqlize/models/PfCycle'
-import { PfEvaluation } from '@/infrastructure/orm/sqlize/models/PfEvaluation'
-import { PfReview } from '@/infrastructure/orm/sqlize/models/PfReview'
+import { mySqlPerformanceEvaluationDataRepository as performanceEvaluationData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlPerformanceEvaluationDataRepository'
+import type { PfEvaluation } from '@/infrastructure/orm/sqlize/models/PfEvaluation'
 import { peopleByIds } from './disciplinaryShared'
 import { badRequestError, conflictError, notFoundError } from './employeeCommon'
 
@@ -20,7 +17,7 @@ export const KINDS = ['peer', 'upward'] as const
 
 const evaluationViews = async (rows: PfEvaluation[]) => {
   const people = await peopleByIds(rows.flatMap((r) => [r.employee_id, num(r.data?.evaluator_id)]))
-  const cycles = await PfCycle.findAll({ where: { id: { [Op.in]: [...new Set(rows.map((r) => r.cycle_id).filter(Boolean))] as number[] } }, attributes: ['id', 'data'] })
+  const cycles = await performanceEvaluationData.pfCycle.findAll({ where: { id: { [Op.in]: [...new Set(rows.map((r) => r.cycle_id).filter(Boolean))] as number[] } }, attributes: ['id', 'data'] })
   const cycle = new Map(cycles.map((c) => [c.id, String((c.data as TBody)?.title ?? '')]))
   return rows.map((r) => {
     const subject = people.get(r.employee_id ?? 0)
@@ -43,12 +40,12 @@ const evaluationViews = async (rows: PfEvaluation[]) => {
 
 const createEvaluation = async (input: { cycle_id: number; kind: string; employee_id: number; evaluator_id: number }, actorId: number, transaction: Transaction) => {
   if (input.employee_id === input.evaluator_id) throw badRequestError('Choose someone else', 'Nobody can evaluate themselves.')
-  if (!(await PfCycle.findByPk(input.cycle_id, { attributes: ['id'], transaction }))) throw notFoundError('Appraisal cycle', input.cycle_id)
-  const found = await Employee.count({ where: { id: { [Op.in]: [input.employee_id, input.evaluator_id] } }, transaction })
+  if (!(await performanceEvaluationData.pfCycle.findByPk(input.cycle_id, { attributes: ['id'], transaction }))) throw notFoundError('Appraisal cycle', input.cycle_id)
+  const found = await performanceEvaluationData.employee.count({ where: { id: { [Op.in]: [input.employee_id, input.evaluator_id] } }, transaction })
   if (found !== 2) throw notFoundError('Employee', input.evaluator_id)
-  const open = await PfEvaluation.findAll({ where: { cycle_id: input.cycle_id, employee_id: input.employee_id }, transaction })
+  const open = await performanceEvaluationData.pfEvaluation.findAll({ where: { cycle_id: input.cycle_id, employee_id: input.employee_id }, transaction })
   if (open.some((e) => e.data?.kind === input.kind && num(e.data?.evaluator_id) === input.evaluator_id)) throw conflictError('Already requested', 'This colleague was already asked for this evaluation.')
-  const row = await PfEvaluation.create({ cycle_id: input.cycle_id, employee_id: input.employee_id, status: 'pending', data: { kind: input.kind, evaluator_id: input.evaluator_id, requested_by: actorId }, created_by: actorId } as never, { transaction })
+  const row = await performanceEvaluationData.pfEvaluation.create({ cycle_id: input.cycle_id, employee_id: input.employee_id, status: 'pending', data: { kind: input.kind, evaluator_id: input.evaluator_id, requested_by: actorId }, created_by: actorId } as never, { transaction })
   return (await evaluationViews([row]))[0]
 }
 
@@ -59,17 +56,17 @@ export const evaluationCreateUseCase = createEvaluation
 export const myNominationUseCase = (input: { cycle_id: number; evaluator_id: number }, employeeId: number, transaction: Transaction) =>
   createEvaluation({ cycle_id: input.cycle_id, kind: 'peer', employee_id: employeeId, evaluator_id: input.evaluator_id }, employeeId, transaction)
 
-export const evaluationListUseCase = async (cycleId?: number) => evaluationViews(await PfEvaluation.findAll({ where: cycleId ? { cycle_id: cycleId } : {}, order: [['id', 'DESC']], limit: 2000 }))
+export const evaluationListUseCase = async (cycleId?: number) => evaluationViews(await performanceEvaluationData.pfEvaluation.findAll({ where: cycleId ? { cycle_id: cycleId } : {}, order: [['id', 'DESC']], limit: 2000 }))
 
 export const evaluationDeleteUseCase = async (id: number, transaction: Transaction) => {
-  const row = await PfEvaluation.findByPk(id, { transaction })
+  const row = await performanceEvaluationData.pfEvaluation.findByPk(id, { transaction })
   if (!row) throw notFoundError('Evaluation', id)
   await row.destroy({ transaction })
   return { id }
 }
 
 export const evaluationCompleteUseCase = async (id: number, input: { rating: number; comment?: string }, evaluatorId: number, transaction: Transaction) => {
-  const row = await PfEvaluation.findByPk(id, { transaction })
+  const row = await performanceEvaluationData.pfEvaluation.findByPk(id, { transaction })
   if (!row || num(row.data?.evaluator_id) !== evaluatorId) throw notFoundError('Evaluation', id)
   if (row.status !== 'pending') throw conflictError('This evaluation is already completed')
   row.status = 'completed'
@@ -82,14 +79,14 @@ export const evaluationCompleteUseCase = async (id: number, input: { rating: num
 /** Everything the signed-in employee was asked to do or has asked for */
 export const myEvaluationsUseCase = async (employeeId: number) => {
   const [asked, nominated, rerouted, reviews] = await Promise.all([
-    PfEvaluation.findAll({ where: literal(`JSON_EXTRACT(data, '$.evaluator_id') = ${Number(employeeId)}`), order: [['id', 'DESC']], limit: 500 }),
-    PfEvaluation.findAll({ where: { employee_id: employeeId }, order: [['id', 'DESC']], limit: 200 }),
-    PfAppraisal.findAll({ where: { [Op.and]: [literal(`JSON_EXTRACT(data, '$.reviewer_id') = ${Number(employeeId)}`), { status: 'submitted' }] }, limit: 200 }),
-    PfReview.findAll({ where: { [Op.and]: [literal(`JSON_EXTRACT(data, '$.reviewer_id') = ${Number(employeeId)}`), { status: { [Op.ne]: 'Completed' } }] }, limit: 200 }),
+    performanceEvaluationData.pfEvaluation.findAll({ where: literal(`JSON_EXTRACT(data, '$.evaluator_id') = ${Number(employeeId)}`), order: [['id', 'DESC']], limit: 500 }),
+    performanceEvaluationData.pfEvaluation.findAll({ where: { employee_id: employeeId }, order: [['id', 'DESC']], limit: 200 }),
+    performanceEvaluationData.pfAppraisal.findAll({ where: { [Op.and]: [literal(`JSON_EXTRACT(data, '$.reviewer_id') = ${Number(employeeId)}`), { status: 'submitted' }] }, limit: 200 }),
+    performanceEvaluationData.pfReview.findAll({ where: { [Op.and]: [literal(`JSON_EXTRACT(data, '$.reviewer_id') = ${Number(employeeId)}`), { status: { [Op.ne]: 'Completed' } }] }, limit: 200 }),
   ])
   const [askedViews, nominatedViews] = await Promise.all([evaluationViews(asked), evaluationViews(nominated)])
   const people = await peopleByIds([...rerouted.map((a) => a.employee_id), ...reviews.map((r) => r.employee_id)])
-  const cycles = await PfCycle.findAll({ where: { id: { [Op.in]: [...new Set([...rerouted, ...reviews].map((x) => x.cycle_id).filter(Boolean))] as number[] } }, attributes: ['id', 'data'] })
+  const cycles = await performanceEvaluationData.pfCycle.findAll({ where: { id: { [Op.in]: [...new Set([...rerouted, ...reviews].map((x) => x.cycle_id).filter(Boolean))] as number[] } }, attributes: ['id', 'data'] })
   const cycle = new Map(cycles.map((c) => [c.id, String((c.data as TBody)?.title ?? '')]))
   const who = (id: number | null) => {
     const p = people.get(id ?? 0)
@@ -107,10 +104,10 @@ export const myEvaluationsUseCase = async (employeeId: number) => {
 /* ------------------------------ handed-over reviews ----------------------------- */
 
 export const reviewTaskCompleteUseCase = async (id: number, score: number, reviewerId: number, transaction: Transaction) => {
-  const review = await PfReview.findByPk(id, { transaction })
+  const review = await performanceEvaluationData.pfReview.findByPk(id, { transaction })
   if (!review || num(review.data?.reviewer_id) !== reviewerId) throw notFoundError('Review', id)
   if (review.status === 'Completed') throw conflictError('This review is already completed')
-  const cycle = review.cycle_id ? await PfCycle.findByPk(review.cycle_id, { attributes: ['data'], transaction }) : null
+  const cycle = review.cycle_id ? await performanceEvaluationData.pfCycle.findByPk(review.cycle_id, { attributes: ['data'], transaction }) : null
   const max = Number((cycle?.data as TBody | undefined)?.max_score_limit ?? 100)
   if (score > max) throw badRequestError('Score too high', `The score cannot be above ${max}.`)
   review.status = 'Completed'
@@ -127,7 +124,7 @@ const perfBand = (percent: number) => (percent < 50 ? 0 : percent < 80 ? 1 : 2)
 const potentialRow = (rating: number) => (rating >= 4 ? 0 : rating === 3 ? 1 : 2)
 
 export const nineBoxUseCase = async (cycleId: number) => {
-  const [cycle, appraisals] = await Promise.all([PfCycle.findByPk(cycleId), PfAppraisal.findAll({ where: { cycle_id: cycleId, status: 'completed' } })])
+  const [cycle, appraisals] = await Promise.all([performanceEvaluationData.pfCycle.findByPk(cycleId), performanceEvaluationData.pfAppraisal.findAll({ where: { cycle_id: cycleId, status: 'completed' } })])
   if (!cycle) throw notFoundError('Appraisal cycle', cycleId)
   const max = Number((cycle.data as TBody)?.max_score_limit ?? 100)
   const people = await peopleByIds(appraisals.map((a) => a.employee_id))

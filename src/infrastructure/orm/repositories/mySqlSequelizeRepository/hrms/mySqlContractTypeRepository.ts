@@ -14,9 +14,9 @@ export const MySqlContractTypeRepository: mySqlContractTypeRepoPort<Transaction>
 
   getSingle: async (id, transaction) => HrContractType.findByPk(id, { transaction }),
 
-  findByTitle: async (title, transaction, excludeId) =>
+  findByTitle: async (title, transaction, excludeId, organizationId) =>
     HrContractType.findOne({
-      where: excludeId ? { title, id: { [Op.ne]: excludeId } } : { title },
+      where: { title, organization_id: organizationId ?? null, ...(excludeId ? { id: { [Op.ne]: excludeId } } : {}) },
       transaction,
     }),
 

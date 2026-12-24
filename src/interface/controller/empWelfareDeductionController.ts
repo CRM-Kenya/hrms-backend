@@ -4,8 +4,9 @@ import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSe
 import { successResponse } from '@/infrastructure/helpers/response'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
 import {
-  PutApiV1EmpWelfareDeductionsIdBody,
+  GetApiV1EmpWelfareDeductionsParams,
   PostApiV1EmpWelfareDeductionsBody,
+  PutApiV1EmpWelfareDeductionsIdBody,
 } from '@/domain/types/models/api.schemas'
 import {
   empWelfareDeductionCreateUseCase,
@@ -63,7 +64,7 @@ export const empWelfareDeductionEditController = async (
 }
 
 export const empWelfareDeductionListController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1EmpWelfareDeductionsParams>,
   res: Response<EmpWelfareDeductions[]>,
   next: NextFunction,
 ) => {
@@ -80,8 +81,8 @@ export const empWelfareDeductionListController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) =>
         empWelfareDeductionListUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           MySqlEmpWelfareDeductionRepository,

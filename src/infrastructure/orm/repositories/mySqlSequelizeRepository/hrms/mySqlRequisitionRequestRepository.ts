@@ -1,3 +1,4 @@
+import { orgSql } from '@/infrastructure/orm/sqlize/orgScope'
 import { CRM_SCHEMA } from '@/infrastructure/orm/sqlize/crmSchema'
 import { Op, QueryTypes, Transaction, WhereOptions } from 'sequelize'
 import {
@@ -559,7 +560,7 @@ export const MySqlRequisitionRequestRepository: mySqlRequisitionRequestRepoPort<
       const num = (value: unknown) => Number(value) || 0
       const text = (value: unknown) =>
         value === null || value === undefined ? null : String(value)
-      const requestRange = sqlRange(range, 'r.applied_at')
+      const requestRange = sqlRange(range, 'r.applied_at') + orgSql(sequelize, 'r.employee_id')
       // one after another: queries of one transaction share a single connection
       const counts = await run(
         `select r.request_type, r.status, count(*) as total from requisition_requests r where 1 = 1${requestRange} group by r.request_type, r.status`,
@@ -569,7 +570,7 @@ export const MySqlRequisitionRequestRepository: mySqlRequisitionRequestRepoPort<
        from requisition_transactions t where t.status = 'paid'${sqlRange(
          range,
          't.paid_at',
-       )}`,
+       )}${orgSql(sequelize, '(select rq.employee_id from requisition_requests rq where rq.id = t.requisition_request_id)')}`,
       )
       const perPolicy = await run(
         `select p.id as policy_id, p.title, p.policy_type, count(*) as total
@@ -581,7 +582,7 @@ export const MySqlRequisitionRequestRepository: mySqlRequisitionRequestRepoPort<
        from requisition_transactions t where t.status = 'paid' and t.paid_at is not null${sqlRange(
          range,
          't.paid_at',
-       )}
+       )}${orgSql(sequelize, '(select rq.employee_id from requisition_requests rq where rq.id = t.requisition_request_id)')}
        group by month order by month`,
       )
       const departments = await run(

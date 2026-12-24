@@ -146,6 +146,12 @@ paths:
       description: Retrieve a list of Leave Plans
       parameters:
         - in: query
+          name: end_date
+          schema: { type: string }
+        - in: query
+          name: start_date
+          schema: { type: string }
+        - in: query
           name: page
           schema:
             type: integer
@@ -472,6 +478,12 @@ paths:
         - bearerAuth: []
       summary: Get Paginated Leave Requests
       parameters:
+        - in: query
+          name: end_date
+          schema: { type: string }
+        - in: query
+          name: start_date
+          schema: { type: string }
         - in: query
           name: page
           schema:
@@ -1683,6 +1695,15 @@ paths:
       description: Retrieve a list of EmpOtherDeductions
       parameters:
         - in: query
+          name: end_date
+          schema: { type: string }
+        - in: query
+          name: is_active
+          schema: { type: string }
+        - in: query
+          name: start_date
+          schema: { type: string }
+        - in: query
           name: page
           schema:
             type: integer
@@ -1846,6 +1867,15 @@ paths:
       description: Retrieve a list of Emp CSR Deductions
       parameters:
         - in: query
+          name: end_date
+          schema: { type: string }
+        - in: query
+          name: is_active
+          schema: { type: string }
+        - in: query
+          name: start_date
+          schema: { type: string }
+        - in: query
           name: page
           schema:
             type: integer
@@ -1924,6 +1954,15 @@ paths:
       summary: List of Emp Welfare Deductions
       description: Retrieve a list of Emp Welfare Deductions
       parameters:
+        - in: query
+          name: end_date
+          schema: { type: string }
+        - in: query
+          name: is_active
+          schema: { type: string }
+        - in: query
+          name: start_date
+          schema: { type: string }
         - in: query
           name: page
           schema:
@@ -2142,6 +2181,15 @@ paths:
       description: Retrieve a list of Emp HELB Deductions
       parameters:
         - in: query
+          name: end_date
+          schema: { type: string }
+        - in: query
+          name: is_active
+          schema: { type: string }
+        - in: query
+          name: start_date
+          schema: { type: string }
+        - in: query
           name: page
           schema:
             type: integer
@@ -2290,6 +2338,15 @@ paths:
       description: Retrieve a list of Emp HFCL Deductions
       parameters:
         - in: query
+          name: end_date
+          schema: { type: string }
+        - in: query
+          name: is_active
+          schema: { type: string }
+        - in: query
+          name: start_date
+          schema: { type: string }
+        - in: query
           name: page
           schema:
             type: integer
@@ -2437,6 +2494,15 @@ paths:
       summary: List of Emp Mhasibu Sacco Deductions
       description: Retrieve a list of Emp Mhasibu Sacco Deductions
       parameters:
+        - in: query
+          name: end_date
+          schema: { type: string }
+        - in: query
+          name: is_active
+          schema: { type: string }
+        - in: query
+          name: start_date
+          schema: { type: string }
         - in: query
           name: page
           schema:
@@ -2590,6 +2656,15 @@ paths:
       summary: List of EmployeeAdvance
       description: Retrieve a list of EmployeeAdvance
       parameters:
+        - in: query
+          name: end_date
+          schema: { type: string }
+        - in: query
+          name: is_active
+          schema: { type: string }
+        - in: query
+          name: start_date
+          schema: { type: string }
         - in: query
           name: page
           schema:
@@ -2791,6 +2866,15 @@ paths:
       summary: List of EmployeeLoans
       description: Retrieve a list of EmployeeLoans
       parameters:
+        - in: query
+          name: end_date
+          schema: { type: string }
+        - in: query
+          name: is_active
+          schema: { type: string }
+        - in: query
+          name: start_date
+          schema: { type: string }
         - in: query
           name: page
           schema:
@@ -3051,6 +3135,15 @@ paths:
         - EmployeePayRolls
       description: Retrieve a list of EmployeePayRolls
       parameters:
+        - in: query
+          name: end_date
+          schema: { type: string }
+        - in: query
+          name: is_active
+          schema: { type: string }
+        - in: query
+          name: start_date
+          schema: { type: string }
         - in: query
           name: page
           schema:
@@ -3495,6 +3588,15 @@ paths:
       description: Retrieve a list of EmployeeOtherAllowance
       parameters:
         - in: query
+          name: end_date
+          schema: { type: string }
+        - in: query
+          name: is_active
+          schema: { type: string }
+        - in: query
+          name: start_date
+          schema: { type: string }
+        - in: query
           name: page
           schema:
             type: integer
@@ -3813,6 +3915,15 @@ paths:
       description: Retrieve a list of EmployeePayRollTimesheet
       parameters:
         - in: query
+          name: end_date
+          schema: { type: string }
+        - in: query
+          name: is_active
+          schema: { type: string }
+        - in: query
+          name: start_date
+          schema: { type: string }
+        - in: query
           name: page
           schema:
             type: integer
@@ -3935,6 +4046,18 @@ paths:
       summary: List of EmployeePayRollTimesheet
       description: Retrieve a list of EmployeePayRollTimesheet
       parameters:
+        - in: query
+          name: end_date
+          schema: { type: string }
+        - in: query
+          name: is_active
+          schema: { type: string }
+        - in: query
+          name: is_trainee
+          schema: { type: string }
+        - in: query
+          name: start_date
+          schema: { type: string }
         - in: query
           name: page
           schema:
@@ -4158,6 +4281,15 @@ paths:
       security:
         - bearerAuth: []
       parameters:
+        - in: query
+          name: end_date
+          schema: { type: string }
+        - in: query
+          name: is_active
+          schema: { type: string }
+        - in: query
+          name: start_date
+          schema: { type: string }
         - in: query
           name: page
           schema:
@@ -4715,6 +4847,8 @@ paths:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts"
   /api/v1/hrms/employee-contracts/requests:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts~1requests"
+  /api/v1/hrms/employee-contracts/requests/settings:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts~1requests~1settings"
   /api/v1/hrms/employee-contracts/requests/{id}:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1employee-contracts~1requests~1{id}"
   /api/v1/hrms/employee-contracts/requests/{id}/decision:
@@ -4727,8 +4861,302 @@ paths:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1company-documents~1folders~1{id}"
   /api/v1/hrms/company-documents/folders/{id}/documents:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1company-documents~1folders~1{id}~1documents"
+  /api/v1/hrms/company-documents/review-due:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1company-documents~1review-due"
+  /api/v1/hrms/company-documents/documents/{id}/acknowledge:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1company-documents~1documents~1{id}~1acknowledge"
+  /api/v1/hrms/company-documents/documents/{id}/acknowledgements:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1company-documents~1documents~1{id}~1acknowledgements"
   /api/v1/hrms/company-documents/documents/{id}:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1company-documents~1documents~1{id}"
+  /api/v1/hrms/onboarding/applicants/stats:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1applicants~1stats"
+  /api/v1/hrms/onboarding/applicants/bulk-upload/template:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1applicants~1bulk-upload~1template"
+  /api/v1/hrms/onboarding/applicants/bulk-upload:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1applicants~1bulk-upload"
+  /api/v1/hrms/onboarding/applicants:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1applicants"
+  /api/v1/hrms/onboarding/applicants/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1applicants~1{id}"
+  /api/v1/hrms/onboarding/applicants/{id}/offer-status:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1applicants~1{id}~1offer-status"
+  /api/v1/hrms/onboarding/applicants/{id}/buddy:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1applicants~1{id}~1buddy"
+  /api/v1/hrms/onboarding/applicants/{id}/offer-letter:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1applicants~1{id}~1offer-letter"
+  /api/v1/hrms/onboarding/applicants/{id}/convert:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1applicants~1{id}~1convert"
+  /api/v1/hrms/onboarding/templates/active:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1templates~1active"
+  /api/v1/hrms/onboarding/templates:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1templates"
+  /api/v1/hrms/onboarding/templates/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1templates~1{id}"
+  /api/v1/hrms/onboarding/batches:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1batches"
+  /api/v1/hrms/onboarding/batches/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1batches~1{id}"
+  /api/v1/hrms/onboarding/batches/{id}/applicants:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1onboarding~1batches~1{id}~1applicants"
+  /api/v1/hrms/letter-templates/placeholders:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1letter-templates~1placeholders"
+  /api/v1/hrms/letter-templates:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1letter-templates"
+  /api/v1/hrms/letter-templates/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1letter-templates~1{id}"
+  /api/v1/hrms/letter-requests:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1letter-requests"
+  /api/v1/hrms/letter-requests/{id}/decision:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1letter-requests~1{id}~1decision"
+  /api/v1/hrms/letter-requests/{id}/cancel:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1letter-requests~1{id}~1cancel"
+  /api/v1/hrms/letter-requests/{id}/send:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1letter-requests~1{id}~1send"
+  /api/v1/hrms/letter-requests/{id}/preview:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1letter-requests~1{id}~1preview"
+  /api/v1/hrms/confirmation/policies/active:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1confirmation~1policies~1active"
+  /api/v1/hrms/confirmation/policies:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1confirmation~1policies"
+  /api/v1/hrms/confirmation/policies/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1confirmation~1policies~1{id}"
+  /api/v1/hrms/confirmation/employees:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1confirmation~1employees"
+  /api/v1/hrms/confirmation/requests:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1confirmation~1requests"
+  /api/v1/hrms/confirmation/requests/{id}/decision:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1confirmation~1requests~1{id}~1decision"
+  /api/v1/hrms/confirmation/bulk-upload/template:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1confirmation~1bulk-upload~1template"
+  /api/v1/hrms/confirmation/bulk-upload:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1confirmation~1bulk-upload"
+  /api/v1/hrms/confirmation/letters/bulk-send:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1confirmation~1letters~1bulk-send"
+  /api/v1/hrms/exit/ongoing/run-reminders:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1exit~1ongoing~1run-reminders"
+  /api/v1/hrms/loans/lookups:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1loans~1lookups"
+  /api/v1/hrms/loans/dashboard:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1loans~1dashboard"
+  /api/v1/hrms/training/summary:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1training~1summary"
+  /api/v1/hrms/training/programs:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1training~1programs"
+  /api/v1/hrms/training/programs/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1training~1programs~1{id}"
+  /api/v1/hrms/training/programs/{id}/status:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1training~1programs~1{id}~1status"
+  /api/v1/hrms/training/programs/{id}/participants:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1training~1programs~1{id}~1participants"
+  /api/v1/hrms/training/programs/{id}/certificates:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1training~1programs~1{id}~1certificates"
+  /api/v1/hrms/my-training/certificates:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-training~1certificates"
+  /api/v1/hrms/my-training/certificates/{id}/preview:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-training~1certificates~1{id}~1preview"
+  /api/v1/hrms/training/programs/{id}/feedback:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1training~1programs~1{id}~1feedback"
+  /api/v1/hrms/my-training/feedback:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-training~1feedback"
+  /api/v1/hrms/training/programs/{id}/materials:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1training~1programs~1{id}~1materials"
+  /api/v1/hrms/training/materials/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1training~1materials~1{id}"
+  /api/v1/hrms/my-training/materials:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-training~1materials"
+  /api/v1/hrms/training/participants/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1training~1participants~1{id}"
+  /api/v1/hrms/training/employees:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1training~1employees"
+  /api/v1/hrms/training/settings:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1training~1settings"
+  /api/v1/hrms/training/requests:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1training~1requests"
+  /api/v1/hrms/training/requests/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1training~1requests~1{id}"
+  /api/v1/hrms/training/requests/{id}/decision:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1training~1requests~1{id}~1decision"
+  /api/v1/hrms/my-training/programs:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-training~1programs"
+  /api/v1/hrms/my-training/requests:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-training~1requests"
+  /api/v1/hrms/my-training/requests/{id}/cancel:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-training~1requests~1{id}~1cancel"
+  /api/v1/hrms/training/cpd:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1training~1cpd"
+  /api/v1/hrms/training/cpd/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1training~1cpd~1{id}"
+  /api/v1/hrms/training/needs:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1training~1needs"
+  /api/v1/hrms/training/needs/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1training~1needs~1{id}"
+  /api/v1/hrms/my-workspace/roles:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-workspace~1roles"
+  /api/v1/hrms/my-workspace/team:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-workspace~1team"
+  /api/v1/hrms/my-whistleblowing/access:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-whistleblowing~1access"
+  /api/v1/hrms/my-whistleblowing/reports:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-whistleblowing~1reports"
+  /api/v1/hrms/my-whistleblowing/track:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-whistleblowing~1track"
+  /api/v1/hrms/whistleblowing/summary:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1whistleblowing~1summary"
+  /api/v1/hrms/whistleblowing/reports:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1whistleblowing~1reports"
+  /api/v1/hrms/whistleblowing/reports/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1whistleblowing~1reports~1{id}"
+  /api/v1/hrms/whistleblowing/reports/{id}/actions:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1whistleblowing~1reports~1{id}~1actions"
+  /api/v1/hrms/whistleblowing/actions/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1whistleblowing~1actions~1{id}"
+  /api/v1/hrms/whistleblowing/handlers:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1whistleblowing~1handlers"
+  /api/v1/hrms/whistleblowing/handlers/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1whistleblowing~1handlers~1{id}"
+  /api/v1/hrms/my-training/cpd:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-training~1cpd"
+  /api/v1/hrms/my-training/needs:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-training~1needs"
+  /api/v1/hrms/loans/policies:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1loans~1policies"
+  /api/v1/hrms/loans/policies/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1loans~1policies~1{id}"
+  /api/v1/hrms/loans/templates:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1loans~1templates"
+  /api/v1/hrms/loans/templates/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1loans~1templates~1{id}"
+  /api/v1/hrms/loans/templates/{id}/preview:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1loans~1templates~1{id}~1preview"
+  /api/v1/hrms/loans/requests:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1loans~1requests"
+  /api/v1/hrms/loans/requests/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1loans~1requests~1{id}"
+  /api/v1/hrms/loans/offers:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1loans~1offers"
+  /api/v1/hrms/loans/offers/send:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1loans~1offers~1send"
+  /api/v1/hrms/loans/reports/summary:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1loans~1reports~1summary"
+  /api/v1/hrms/loans/reports/outstanding:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1loans~1reports~1outstanding"
+  /api/v1/hrms/loans/reports/overdue:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1loans~1reports~1overdue"
+  /api/v1/hrms/loans/reports/collections:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1loans~1reports~1collections"
+  /api/v1/hrms/loans/requests/{id}/cancel-booking:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1loans~1requests~1{id}~1cancel-booking"
+  /api/v1/hrms/loans/requests/{id}/book:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1loans~1requests~1{id}~1book"
+  /api/v1/hrms/loans/requests/{id}/liquidation:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1loans~1requests~1{id}~1liquidation"
+  /api/v1/hrms/loans/requests/{id}/liquidate:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1loans~1requests~1{id}~1liquidate"
+  /api/v1/hrms/loans/statement:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1loans~1statement"
+  /api/v1/hrms/loans/requests/{id}/schedule:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1loans~1requests~1{id}~1schedule"
+  /api/v1/hrms/loans/repayments:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1loans~1repayments"
+  /api/v1/hrms/loans/repayments/{id}/paid:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1loans~1repayments~1{id}~1paid"
+  /api/v1/hrms/loans/repayments/deduct-month:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1loans~1repayments~1deduct-month"
+  /api/v1/hrms/my-loans/requests/{id}/schedule:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-loans~1requests~1{id}~1schedule"
+  /api/v1/hrms/my-loans/requests/{id}/liquidation:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-loans~1requests~1{id}~1liquidation"
+  /api/v1/hrms/my-loans/statement:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-loans~1statement"
+  /api/v1/hrms/my-loans/policies:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-loans~1policies"
+  /api/v1/hrms/my-loans/calculate:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-loans~1calculate"
+  /api/v1/hrms/my-loans/guarantors:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-loans~1guarantors"
+  /api/v1/hrms/my-loans/requests:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-loans~1requests"
+  /api/v1/hrms/my-loans/requests/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-loans~1requests~1{id}"
+  /api/v1/hrms/my-loans/requests/{id}/cancel:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-loans~1requests~1{id}~1cancel"
+  /api/v1/hrms/my-loans/requests/{id}/offer:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-loans~1requests~1{id}~1offer"
+  /api/v1/hrms/my-loans/requests/{id}/offer-response:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1my-loans~1requests~1{id}~1offer-response"
+  /api/v1/hrms/loans/requests/{id}/decision:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1loans~1requests~1{id}~1decision"
+  /api/v1/hrms/inventory/asset-types:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1inventory~1asset-types"
+  /api/v1/hrms/inventory/asset-types/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1inventory~1asset-types~1{id}"
+  /api/v1/hrms/inventory/suppliers:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1inventory~1suppliers"
+  /api/v1/hrms/inventory/suppliers/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1inventory~1suppliers~1{id}"
+  /api/v1/hrms/inventory/sub-asset-types:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1inventory~1sub-asset-types"
+  /api/v1/hrms/inventory/sub-asset-types/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1inventory~1sub-asset-types~1{id}"
+  /api/v1/hrms/inventory/assign-asset-type-supplier:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1inventory~1assign-asset-type-supplier"
+  /api/v1/hrms/inventory/assign-asset-type-supplier/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1inventory~1assign-asset-type-supplier~1{id}"
+  /api/v1/hrms/inventory/schedule-master:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1inventory~1schedule-master"
+  /api/v1/hrms/inventory/schedule-master/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1inventory~1schedule-master~1{id}"
+  /api/v1/hrms/inventory/assign-schedule-inventory:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1inventory~1assign-schedule-inventory"
+  /api/v1/hrms/inventory/assign-schedule-inventory/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1inventory~1assign-schedule-inventory~1{id}"
+  /api/v1/hrms/inventory/schedule-inventory-replacements:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1inventory~1schedule-inventory-replacements"
+  /api/v1/hrms/inventory/schedule-inventory-replacements/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1inventory~1schedule-inventory-replacements~1{id}"
+  /api/v1/hrms/inventory/schedule-summary:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1inventory~1schedule-summary"
+  /api/v1/hrms/inventory/schedule-summary/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1inventory~1schedule-summary~1{id}"
+  /api/v1/hrms/inventory/suppliers/by-asset-type/{asset_type_id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1inventory~1suppliers~1by-asset-type~1{asset_type_id}"
+  /api/v1/hrms/inventory/sub-asset-types/by-asset-type/{asset_type_id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1inventory~1sub-asset-types~1by-asset-type~1{asset_type_id}"
+  /api/v1/hrms/inventory/assign-schedule-inventory/employees-by-schedule/{schedule_master_id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1inventory~1assign-schedule-inventory~1employees-by-schedule~1{schedule_master_id}"
+  /api/v1/hrms/letters/types:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1letters~1types"
+  /api/v1/hrms/letters:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1letters"
+  /api/v1/hrms/letters/generate:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1letters~1generate"
+  /api/v1/hrms/letters/{id}/preview:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1letters~1{id}~1preview"
+  /api/v1/hrms/lookups/types:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1lookups~1types"
+  /api/v1/hrms/lookups/{type}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1lookups~1{type}"
+  /api/v1/hrms/lookups:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1lookups"
+  /api/v1/hrms/lookups/{id}:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1lookups~1{id}"
+  /api/v1/hrms/departments/hod:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1departments~1hod"
+  /api/v1/hrms/departments/{id}/hod:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1departments~1{id}~1hod"
+  /api/v1/hrms/jobs/leave-accrual-rollover:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1jobs~1leave-accrual-rollover"
+  /api/v1/hrms/jobs/leave-notifications:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1jobs~1leave-notifications"
+  /api/v1/hrms/jobs/approval-reminders:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1jobs~1approval-reminders"
+  /api/v1/hrms/jobs/celebrations:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1jobs~1celebrations"
+  /api/v1/leave-plans/status-counts:
+    $ref: "./hrms.yaml#/~1api~1v1~1leave-plans~1status-counts"
+  /api/v1/leave-request/status-counts:
+    $ref: "./hrms.yaml#/~1api~1v1~1leave-request~1status-counts"
   /api/v1/hrms/time/my/today:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1time~1my~1today"
   /api/v1/hrms/time/my/attendance:
@@ -4759,6 +5187,10 @@ paths:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1time~1roster~1clear"
   /api/v1/hrms/time/attendance:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1time~1attendance"
+  /api/v1/hrms/time/reports/summary:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1time~1reports~1summary"
+  /api/v1/hrms/time/reports/trend:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1time~1reports~1trend"
   /api/v1/hrms/assets/my:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1assets~1my"
   /api/v1/hrms/assets/summary:
@@ -5109,6 +5541,8 @@ paths:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1shared-objectives~1{id}~1copy"
   /api/v1/hrms/performance/objectives/{id}/duplicate:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1objectives~1{id}~1duplicate"
+  /api/v1/hrms/performance/my/organizations:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1my~1organizations"
   /api/v1/hrms/performance/reports/appraisals:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1performance~1reports~1appraisals"
   /api/v1/hrms/performance/my/team/appraisals/{id}/reject:
@@ -6095,6 +6529,10 @@ paths:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1promotions"
   /api/v1/hrms/promotions/{id}:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1promotions~1{id}"
+  /api/v1/hrms/promotions/mine/{id}/letter:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1promotions~1mine~1{id}~1letter"
+  /api/v1/hrms/promotions/{id}/letter:
+    $ref: "./hrms.yaml#/~1api~1v1~1hrms~1promotions~1{id}~1letter"
   /api/v1/hrms/promotions/mine:
     $ref: "./hrms.yaml#/~1api~1v1~1hrms~1promotions~1mine"
   /api/v1/hrms/promotions/{id}/decision:

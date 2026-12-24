@@ -8,7 +8,11 @@ import { CommonModel } from '../commonModel'
   underscored: true,
 })
 export class HrContractType extends CommonModel {
-  @Column({ type: DataType.STRING(50), allowNull: false, unique: true })
+  /** the organization the record is for (employees.emp_doc_sponsor_id); empty = every organization */
+  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
+  organization_id: number | null
+
+  @Column({ type: DataType.STRING(50), allowNull: false })
   title: string
 
   @Column({ type: DataType.STRING(255), allowNull: true })

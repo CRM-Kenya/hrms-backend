@@ -1,3 +1,4 @@
+import { chooseOrganization } from '@/infrastructure/orm/sqlize/orgScope'
 import { Op, Transaction } from 'sequelize'
 import { searchSortAndPaginate } from '@/application/utils/common/searchSortAndPaginate'
 import { SearchParams, TModelsArray, TModuleIncluded, TSort, TWhereClause } from '@/domain/types/globalTypes'
@@ -7,7 +8,7 @@ import {
 } from '@/domain/types/models/api.schemas'
 import { removedColumnsFromList } from '@/infrastructure/configs/constants/commonConstant'
 import { mySqlEmployeeDocumentTypeRepoPort } from '@/application/port/mysql/hrms/mySqlEmployeeDocumentTypeRepoPort'
-import { MEmployeeDocumentType } from '@/infrastructure/orm/sqlize/models/MEmployeeDocumentType'
+import { mySqlEmployeeDocumentTypeDataRepository as employeeDocumentTypeData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlEmployeeDocumentTypeDataRepository'
 import { conflictError, notFoundError } from './employeeCommon'
 
 type Repo = mySqlEmployeeDocumentTypeRepoPort<Transaction>
@@ -50,6 +51,7 @@ export const employeeDocumentTypeCreateUseCase = async (
       allow_multiple: input.allow_multiple ?? 0,
       is_mandatory: input.is_mandatory ?? 0,
       is_active: input.is_active ?? 1,
+      organization_id: chooseOrganization(input.organization_id) ?? undefined,
       created_by: input.created_by,
     },
     transaction,
@@ -96,7 +98,7 @@ export const employeeDocumentTypeListUseCase = async (
   if (category) conditions.push({ category })
   const whereClause = { [Op.and]: conditions } as TWhereClause
 
-  const columns: string[] = Object.keys(MEmployeeDocumentType.getAttributes()).filter(
+  const columns: string[] = Object.keys(employeeDocumentTypeData.mEmployeeDocumentType.getAttributes()).filter(
     (column: string) => !removedColumnsFromList.includes(column),
   )
   const include: TModuleIncluded<TModelsArray> = []

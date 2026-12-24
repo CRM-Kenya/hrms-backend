@@ -104,7 +104,7 @@ const uniqueCode = async (name: string, repo: Pick<TypeRepo, 'findByNameOrCode'>
 }
 
 export const documentSettingCreateUseCase = async (
-  input: { name: string; code?: string; category?: string; is_mandatory?: number; is_active?: number; created_by?: number } & TSettingFields,
+  input: { name: string; code?: string; category?: string; is_mandatory?: number; is_active?: number; created_by?: number; organization_id?: number | null } & TSettingFields,
   file: Express.Multer.File | undefined,
   uploadTemplate: TemplateUploader,
   typeRepo: Pick<TypeRepo, 'create' | 'findByNameOrCode'>,
@@ -124,6 +124,7 @@ export const documentSettingCreateUseCase = async (
       category: input.category as never,
       is_mandatory: input.is_mandatory as never,
       is_active: input.is_active as never,
+      organization_id: input.organization_id as never,
       created_by: input.created_by,
     },
     typeRepo,

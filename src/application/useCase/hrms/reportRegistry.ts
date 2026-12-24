@@ -2,9 +2,6 @@ import dayjs from 'dayjs'
 import { Model, ModelCtor } from 'sequelize-typescript'
 import { peopleByIds } from '@/application/useCase/hrms/disciplinaryShared'
 import { appraisalReportUseCase } from '@/application/useCase/hrms/performanceReportUseCase'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
-import { Department } from '@/infrastructure/orm/sqlize/models/Department'
-import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
 import { CpCompetency } from '@/infrastructure/orm/sqlize/models/CpCompetency'
 import { CpCategory } from '@/infrastructure/orm/sqlize/models/CpCategory'
 import { CpAssessment } from '@/infrastructure/orm/sqlize/models/CpAssessment'
@@ -16,15 +13,13 @@ import { ExitRequest } from '@/infrastructure/orm/sqlize/models/ExitRequest'
 import { ExitRequestActivity } from '@/infrastructure/orm/sqlize/models/ExitRequestActivity'
 import { LeaveRequest } from '@/infrastructure/orm/sqlize/models/LeaveRequest'
 import { EmployeeLeaveBalance } from '@/infrastructure/orm/sqlize/models/EmployeeLeaveBalance'
-import { EmpLoans } from '@/infrastructure/orm/sqlize/models/EmpLoans'
-import { PfCycle } from '@/infrastructure/orm/sqlize/models/PfCycle'
+import { HrLoanRequest } from '@/infrastructure/orm/sqlize/models/HrLoanRequest'
+import { HrLoanRepayment } from '@/infrastructure/orm/sqlize/models/HrLoanRepayment'
+import { mySqlReportRegistryDataRepository as reportRegistryData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlReportRegistryDataRepository'
 import { EmployeePromotion } from '@/infrastructure/orm/sqlize/models/EmployeePromotion'
 import { RequisitionRequest } from '@/infrastructure/orm/sqlize/models/RequisitionRequest'
 import { Survey } from '@/infrastructure/orm/sqlize/models/Survey'
 import { SurveyResponse } from '@/infrastructure/orm/sqlize/models/SurveyResponse'
-import { HrAsset } from '@/infrastructure/orm/sqlize/models/HrAsset'
-import { HrAssetAssignment } from '@/infrastructure/orm/sqlize/models/HrAssetAssignment'
-import { HrAssetCategory } from '@/infrastructure/orm/sqlize/models/HrAssetCategory'
 import { HrAttendance } from '@/infrastructure/orm/sqlize/models/HrAttendance'
 import { HrShift } from '@/infrastructure/orm/sqlize/models/HrShift'
 import { HrTimeRequest } from '@/infrastructure/orm/sqlize/models/HrTimeRequest'
@@ -102,8 +97,8 @@ const fromModel = (key: string, label: string, module: string, description: stri
     const people = await peopleByIds(personIds)
     const needs = (kind: 'department' | 'designation') => cols.some((c) => c.lookup === kind)
     const [departments, designations] = await Promise.all([
-      needs('department') ? Department.findAll({ attributes: ['id', 'name'], raw: true }) : [],
-      needs('designation') ? Designation.findAll({ attributes: ['id', 'name'], raw: true }) : [],
+      needs('department') ? reportRegistryData.department.findAll({ attributes: ['id', 'name'], raw: true }) : [],
+      needs('designation') ? reportRegistryData.designation.findAll({ attributes: ['id', 'name'], raw: true }) : [],
     ])
     const names = {
       department: new Map(departments.map((d) => [d.id, d.name])),
@@ -143,13 +138,13 @@ const employeesObject = (): TObject => {
     prop('national_id', 'National ID', 'text', { pii: true }), prop('kra_pin', 'KRA PIN', 'text', { pii: true }),
   ]
   const load = async () => {
-    const rows = await Employee.findAll({
+    const rows = await reportRegistryData.employee.findAll({
       raw: true, limit: ROW_LIMIT, order: [['id', 'DESC']],
       attributes: ['id', 'code', 'employee_name', 'emp_department_id', 'emp_designation_id', 'emp_per_gender', 'is_active', 'employment_status', 'emp_join_date', 'emp_contract_type', 'contract_end_date', 'confirmation_date', 'emp_direct_supervisor_name_id', 'emp_per_dob', 'emp_comm_business_email', 'emp_comm_tel_number', 'emp_gross_salary', 'national_id', 'kra_pin'],
     })
     const [departments, designations, people] = await Promise.all([
-      Department.findAll({ attributes: ['id', 'name'], raw: true }),
-      Designation.findAll({ attributes: ['id', 'name'], raw: true }),
+      reportRegistryData.department.findAll({ attributes: ['id', 'name'], raw: true }),
+      reportRegistryData.designation.findAll({ attributes: ['id', 'name'], raw: true }),
       peopleByIds(rows.map((r) => r.emp_direct_supervisor_name_id)),
     ])
     const dept = new Map(departments.map((d) => [d.id, d.name]))
@@ -182,7 +177,7 @@ const appraisalsObject = (): TObject => {
     prop('submitted_at', 'Submitted', 'date'), prop('completed_at', 'Completed', 'date'), prop('days_waiting', 'Days waiting', 'number'),
   ]
   const load = async () => {
-    const cycles = await PfCycle.findAll({ limit: 200 })
+    const cycles = await reportRegistryData.pfCycle.findAll({ limit: 200 })
     const rows: TRow[] = []
     for (const c of cycles) {
       const report = await appraisalReportUseCase(c.id)
@@ -199,7 +194,7 @@ const assetsObjects = (): TObject[] => [
     key: 'assets', label: 'Assets', module: 'asset', description: 'The asset register with its status and condition',
     props: [prop('asset_tag', 'Asset tag'), prop('name', 'Name'), prop('category', 'Category'), prop('serial_number', 'Serial number'), prop('purchase_date', 'Purchase date', 'date'), prop('purchase_cost', 'Purchase cost', 'number'), prop('condition', 'Condition'), prop('status', 'Status')],
     load: async () => {
-      const [assets, categories] = await Promise.all([HrAsset.findAll({ raw: true, limit: ROW_LIMIT, order: [['id', 'DESC']] }), HrAssetCategory.findAll({ attributes: ['id', 'name'], raw: true })])
+      const [assets, categories] = await Promise.all([reportRegistryData.hrAsset.findAll({ raw: true, limit: ROW_LIMIT, order: [['id', 'DESC']] }), reportRegistryData.hrAssetCategory.findAll({ attributes: ['id', 'name'], raw: true })])
       const cat = new Map(categories.map((c) => [c.id, c.name]))
       return assets.map((a) => ({ asset_tag: a.asset_tag, name: a.name, category: cat.get(a.category_id) ?? null, serial_number: a.serial_number ?? null, purchase_date: day(a.purchase_date), purchase_cost: a.purchase_cost === null || a.purchase_cost === undefined ? null : Number(a.purchase_cost), condition: cap(a.condition), status: cap(a.status) }))
     },
@@ -208,7 +203,7 @@ const assetsObjects = (): TObject[] => [
     key: 'asset_assignments', label: 'Asset assignments', module: 'asset', description: 'Which asset was issued to whom, and whether it came back late',
     props: [prop('asset_tag', 'Asset tag'), prop('asset', 'Asset'), prop('employee', 'Employee'), prop('issued_on', 'Issued on', 'date'), prop('expected_return_on', 'Expected return', 'date'), prop('returned_on', 'Returned on', 'date'), prop('status', 'Status'), prop('late', 'Late return')],
     load: async () => {
-      const [rows, assets] = await Promise.all([HrAssetAssignment.findAll({ raw: true, limit: ROW_LIMIT, order: [['id', 'DESC']] }), HrAsset.findAll({ attributes: ['id', 'asset_tag', 'name'], raw: true })])
+      const [rows, assets] = await Promise.all([reportRegistryData.hrAssetAssignment.findAll({ raw: true, limit: ROW_LIMIT, order: [['id', 'DESC']] }), reportRegistryData.hrAsset.findAll({ attributes: ['id', 'asset_tag', 'name'], raw: true })])
       const people = await peopleByIds(rows.map((r) => r.employee_id))
       const byId = new Map(assets.map((a) => [a.id, a]))
       const today = dayjs().format('YYYY-MM-DD')
@@ -227,8 +222,8 @@ let cache: TObject[] | null = null
 export const getObjects = (): TObject[] => {
   if (!cache) {
     cache = [
-      fromModel('departments', 'Departments', 'company', 'Departments and their heads', Department as unknown as ModelCtor<Model>),
-      fromModel('designations', 'Designations', 'company', 'Designations on the register', Designation as unknown as ModelCtor<Model>),
+      fromModel('departments', 'Departments', 'company', 'Departments and their heads', reportRegistryData.department as unknown as ModelCtor<Model>),
+      fromModel('designations', 'Designations', 'company', 'Designations on the register', reportRegistryData.designation as unknown as ModelCtor<Model>),
       fromModel('cp_competencies', 'Competencies', 'competency', 'The competency library', CpCompetency as unknown as ModelCtor<Model>),
       fromModel('cp_categories', 'Competency categories', 'competency', 'Competency categories', CpCategory as unknown as ModelCtor<Model>),
       fromModel('cp_assessments', 'Competency assessments', 'competency', 'Competency assessments', CpAssessment as unknown as ModelCtor<Model>),
@@ -241,7 +236,8 @@ export const getObjects = (): TObject[] => {
       fromModel('exit_tasks', 'Exit clearance tasks', 'exit', 'Clearance tasks of each exit', ExitRequestActivity as unknown as ModelCtor<Model>),
       fromModel('leave_requests', 'Leave requests', 'leave', 'Leave requests', LeaveRequest as unknown as ModelCtor<Model>),
       fromModel('leave_balances', 'Leave balances', 'leave', 'Leave balance per employee and policy', EmployeeLeaveBalance as unknown as ModelCtor<Model>),
-      fromModel('loans', 'Loans', 'loan', 'Employee loans', EmpLoans as unknown as ModelCtor<Model>),
+      fromModel('loans', 'Loans', 'loan', 'Loan requests with amount, interest, status and booking', HrLoanRequest as unknown as ModelCtor<Model>),
+      fromModel('loan_repayments', 'Loan repayments', 'loan', 'Every monthly installment of a booked loan, due or paid', HrLoanRepayment as unknown as ModelCtor<Model>),
       appraisalsObject(),
       fromModel('promotions', 'Promotions', 'promotion', 'Promotion records', EmployeePromotion as unknown as ModelCtor<Model>),
       fromModel('requisitions', 'Requisitions', 'requisition', 'Requisition requests', RequisitionRequest as unknown as ModelCtor<Model>),

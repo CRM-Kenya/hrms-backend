@@ -1,49 +1,50 @@
-import { Op, Transaction } from 'sequelize'
+import { Transaction } from 'sequelize'
 import dayjs from 'dayjs'
-import { ExitActivity } from '@/infrastructure/orm/sqlize/models/ExitActivity'
-import { ExitActivityExitMode } from '@/infrastructure/orm/sqlize/models/ExitActivityExitMode'
+import { MySqlExitActivityGeneratorRepository as generatorRepo } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlExitActivityGeneratorRepository'
 import { ExitRequest } from '@/infrastructure/orm/sqlize/models/ExitRequest'
-import { ExitRequestActivity } from '@/infrastructure/orm/sqlize/models/ExitRequestActivity'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
-import { loadTargetsOfMany } from './exitTargets'
+import { loadTargetsOfMany, TRecipients } from './exitTargets'
+import { resolveExitRecipients } from './exitRecipients'
 
 export const ACTIVITY_OWNER = 'exit_activities'
 
 /**
- * Creates the clearance tasks of an approved exit: one row per active activity of the exit mode and per assignee.
- * Assignees that can be resolved from the data (line manager, the exiting employee, named employees) get a row;
+ * Creates the clearance tasks of an approved exit: one task per active activity of the exit mode.
+ * The assignee is resolved from the data (line manager, head of department, the exiting employee, named employees, admin role, employee group);
  * an activity with nobody resolved is still created, unassigned, so HR can see it. Safe to call twice.
  */
 export const generateExitActivities = async (request: ExitRequest, actorId: number, transaction: Transaction) => {
-  if (await ExitRequestActivity.count({ where: { exit_request_id: request.id }, transaction })) return 0
-  const links = await ExitActivityExitMode.findAll({ where: { exit_mode_id: request.exit_mode_id }, transaction })
-  if (!links.length) return 0
-  const activities = await ExitActivity.findAll({
-    where: { id: { [Op.in]: links.map((l) => l.exit_activity_id) }, is_active: 1 },
-    order: [['id', 'ASC']],
-    transaction,
-  })
+  if (await generatorRepo.countTasksOfRequest(request.id, transaction)) return 0
+  const activityIds = await generatorRepo.findActivityIdsOfMode(request.exit_mode_id, transaction)
+  if (!activityIds.length) return 0
+  const activities = await generatorRepo.findActiveActivities(activityIds, transaction)
   if (!activities.length) return 0
-  const employee = await Employee.findByPk(request.employee_id, { attributes: ['id', 'emp_direct_supervisor_name_id'], transaction })
   const targets = await loadTargetsOfMany(ACTIVITY_OWNER, activities.map((a) => a.id), ['assignee'], transaction)
 
-  const rows = activities.flatMap((activity) => {
+  const rows: { exit_request_id: number; exit_activity_id: number; assignee_id: number | null; due_date: string; status: 'not_started'; created_by: number }[] = []
+  for (const activity of activities) {
     const assignee = targets.get(activity.id)?.assignee
-    const ids = new Set<number>()
-    if (assignee?.self) ids.add(request.employee_id)
-    if (assignee?.line_manager && employee?.emp_direct_supervisor_name_id) ids.add(Number(employee.emp_direct_supervisor_name_id))
-    ;(assignee?.employee_ids ?? []).forEach((id) => ids.add(id))
+    // the table keeps one task per activity and request (unique key), so the first person picked takes it:
+    // line manager, head of department, the employee, named employees, then the admin role / group members
+    const priority: Partial<TRecipients>[] = [
+      { line_manager: assignee?.line_manager },
+      { hod: assignee?.hod },
+      { self: assignee?.self },
+      { employee_ids: assignee?.employee_ids },
+      { admin_role_ids: assignee?.admin_role_ids },
+      { employee_group_ids: assignee?.employee_group_ids },
+    ]
+    let assignee_id: number | null = null
+    for (const step of priority) {
+      const [first] = await resolveExitRecipients(step, request.employee_id, transaction)
+      if (first) {
+        assignee_id = first
+        break
+      }
+    }
     const offset = activity.completion_timing === 'days_before_last_working_day' ? Number(activity.completion_offset_days ?? 0) : 0
     const due_date = dayjs(request.last_working_day).subtract(offset, 'day').format('YYYY-MM-DD')
-    return (ids.size ? [...ids] : [null]).map((assignee_id) => ({
-      exit_request_id: request.id,
-      exit_activity_id: activity.id,
-      assignee_id,
-      due_date,
-      status: 'not_started' as const,
-      created_by: actorId,
-    }))
-  })
-  await ExitRequestActivity.bulkCreate(rows, { transaction })
+    rows.push({ exit_request_id: request.id, exit_activity_id: activity.id, assignee_id, due_date, status: 'not_started', created_by: actorId })
+  }
+  await generatorRepo.createTasks(rows, transaction)
   return rows.length
 }

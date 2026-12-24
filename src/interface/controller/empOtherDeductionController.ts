@@ -4,8 +4,10 @@ import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSe
 import { successResponse } from '@/infrastructure/helpers/response'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
 import {
-  PutApiV1EmpOtherDeductionsIdBody,
+  GetApiV1EmpOtherDeductionsLeavesEmpIdParams,
+  GetApiV1EmpOtherDeductionsParams,
   PostApiV1EmpOtherDeductionsBody,
+  PutApiV1EmpOtherDeductionsIdBody,
 } from '@/domain/types/models/api.schemas'
 import { EmpOtherDeductions } from '@/infrastructure/orm/sqlize/models/EmpOtherDeductions'
 import {
@@ -68,7 +70,7 @@ export const deductionEditController = async (
 }
 
 export const deductionListController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1EmpOtherDeductionsParams>,
   res: Response<EmpOtherDeductions[]>,
   next: NextFunction,
 ) => {
@@ -85,8 +87,8 @@ export const deductionListController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) => {
         return await deductionListUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           MySqlEmpOtherDeductionRepository,
@@ -126,7 +128,7 @@ export const getSingleDeductionController = async (
 }
 
 export const getSingleEmployeeLeavesController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1EmpOtherDeductionsLeavesEmpIdParams>,
   res: Response<EmpOtherDeductions>,
   next: NextFunction,
 ) => {

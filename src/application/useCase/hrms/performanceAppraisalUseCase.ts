@@ -1,20 +1,18 @@
 import { literal, Op, Transaction } from 'sequelize'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
-import { PfAppraisal } from '@/infrastructure/orm/sqlize/models/PfAppraisal'
-import { PfCycle } from '@/infrastructure/orm/sqlize/models/PfCycle'
-import { PfMyObjective } from '@/infrastructure/orm/sqlize/models/PfMyObjective'
-import { PfPip } from '@/infrastructure/orm/sqlize/models/PfPip'
-import { PfReview } from '@/infrastructure/orm/sqlize/models/PfReview'
+import type { PfAppraisal } from '@/infrastructure/orm/sqlize/models/PfAppraisal'
+import type { PfCycle } from '@/infrastructure/orm/sqlize/models/PfCycle'
+import { mySqlPerformanceAppraisalDataRepository as performanceAppraisalData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlPerformanceAppraisalDataRepository'
 import { peopleByIds } from './disciplinaryShared'
 import { badRequestError, conflictError, notFoundError } from './employeeCommon'
 import { asView, omit } from './performanceUseCase'
 import { loadRules, on, TRules } from './performanceRules'
 import { canAct, stageApprovers, workflowStages } from './performanceWorkflow'
-import { PfSetting } from '@/infrastructure/orm/sqlize/models/PfSetting'
 import { forbiddenError } from './leaveCommon'
 import { isParticipant } from './performanceParticipants'
+import { employeeOrganizationId, reachesOrganization } from './performanceOrganization'
 import { wrapInTransaction } from '@/infrastructure/orm/sqlize'
 import { isHrAdmin } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/hrAdminAccess'
+import { calibrationView, reassessmentData } from './performanceCalibrationUseCase'
 
 /*
  * Performance appraisal: the employee rates their active objectives (Self Service), sends the appraisal to
@@ -28,7 +26,7 @@ const num = (v: unknown) => (v === null || v === undefined || v === '' ? null : 
 
 /** Line manager = the employee's direct supervisor (the supervisor field of the employee record) */
 const isSupervisorOf = async (managerId: number, employeeId: number, transaction?: Transaction) => {
-  const employee = await Employee.findByPk(employeeId, { attributes: ['id', 'emp_direct_supervisor_name_id'], transaction })
+  const employee = await performanceAppraisalData.employee.findByPk(employeeId, { attributes: ['id', 'emp_direct_supervisor_name_id'], transaction })
   return Boolean(employee && employee.emp_direct_supervisor_name_id === managerId)
 }
 
@@ -39,12 +37,12 @@ const canReview = async (managerId: number, appraisal: { employee_id: number | n
 /* ------------------------------ plans and reviews ------------------------------ */
 
 export const myPipListUseCase = async (employeeId: number) => {
-  const rows = await PfPip.findAll({ where: { employee_id: employeeId }, order: [['id', 'DESC']], limit: 200 })
+  const rows = await performanceAppraisalData.pfPip.findAll({ where: { employee_id: employeeId }, order: [['id', 'DESC']], limit: 200 })
   return rows.map((r) => asView(r))
 }
 
 export const myReviewListUseCase = async (employeeId: number) => {
-  const rows = await PfReview.findAll({ where: { employee_id: employeeId }, order: [['id', 'DESC']], limit: 200 })
+  const rows = await performanceAppraisalData.pfReview.findAll({ where: { employee_id: employeeId }, order: [['id', 'DESC']], limit: 200 })
   return rows.map((r) => asView(r))
 }
 
@@ -60,24 +58,27 @@ const appraisalView = (a: PfAppraisal) => ({
   completed_at: (a.data?.completed_at as string | undefined) ?? null,
   final_score: a.status === 'completed' ? num(a.data?.final_score) : null,
   manager_comment: a.status === 'completed' ? ((a.data?.manager_comment as string | undefined) ?? '') : '',
+  ...calibrationView(a),
 })
 
-export const myAppraisalListUseCase = async (employeeId: number) => (await PfAppraisal.findAll({ where: { employee_id: employeeId }, limit: 200 })).map(appraisalView)
+export const myAppraisalListUseCase = async (employeeId: number) => (await performanceAppraisalData.pfAppraisal.findAll({ where: { employee_id: employeeId }, limit: 200 })).map(appraisalView)
 
 const activeObjectives = (cycleId: number, employeeId: number, transaction?: Transaction) =>
-  PfMyObjective.findAll({ where: { cycle_id: cycleId, employee_id: employeeId, status: 'active' }, order: [['id', 'ASC']], transaction })
+  performanceAppraisalData.pfMyObjective.findAll({ where: { cycle_id: cycleId, employee_id: employeeId, status: 'active' }, order: [['id', 'ASC']], transaction })
 
 export const appraisalSubmitUseCase = async (cycleId: number, employeeId: number, transaction: Transaction) => {
   const [existing, objectives, rules, cycle] = await Promise.all([
-    PfAppraisal.findOne({ where: { cycle_id: cycleId, employee_id: employeeId }, transaction }),
+    performanceAppraisalData.pfAppraisal.findOne({ where: { cycle_id: cycleId, employee_id: employeeId }, transaction }),
     activeObjectives(cycleId, employeeId, transaction),
     loadRules(transaction),
-    PfCycle.findByPk(cycleId, { transaction }),
+    performanceAppraisalData.pfCycle.findByPk(cycleId, { transaction }),
   ])
   if (!cycle) throw notFoundError('Appraisal cycle', cycleId)
   if ((cycle.data as TBody)?.is_archived) throw forbiddenError('Appraisal cycle is closed', 'This appraisal cycle is archived.')
   if (!(await isParticipant((cycle.data as TBody)?.participants, employeeId, transaction)))
     throw forbiddenError('Not in this cycle', 'You are not one of the participants of this appraisal cycle.')
+  if (!reachesOrganization(cycle.organization_id, await employeeOrganizationId(employeeId, transaction)))
+    throw forbiddenError('Not in this cycle', 'This appraisal cycle belongs to another organization.')
   if (existing && existing.status !== 'returned') throw conflictError('Appraisal already sent', 'You have already sent your appraisal for this cycle.')
   if (!objectives.length) throw badRequestError('No approved objectives', 'You need approved objectives in this cycle to take an appraisal.')
   if (on(rules, 'ga_score_all_obj')) {
@@ -96,7 +97,7 @@ export const appraisalSubmitUseCase = async (cycleId: number, employeeId: number
     await existing.save({ transaction })
     return appraisalView(existing)
   }
-  const row = await PfAppraisal.create({ cycle_id: cycleId, employee_id: employeeId, status: 'submitted', data: { submitted_at: sentAt }, created_by: employeeId } as never, { transaction })
+  const row = await performanceAppraisalData.pfAppraisal.create({ cycle_id: cycleId, employee_id: employeeId, status: 'submitted', data: { submitted_at: sentAt }, created_by: employeeId } as never, { transaction })
   return appraisalView(row)
 }
 
@@ -109,8 +110,8 @@ const detailViews = async (appraisals: PfAppraisal[]) => {
   const trailIds = appraisals.flatMap((a) => ((a.data?.trail as { by?: number }[] | undefined) ?? []).map((t) => t.by))
   const [people, cycles, objectives] = await Promise.all([
     peopleByIds([...appraisals.map((a) => a.employee_id), ...trailIds]),
-    cycleIds.length ? PfCycle.findAll({ where: { id: { [Op.in]: cycleIds } } }) : [],
-    appraisals.length ? PfMyObjective.findAll({ where: { status: 'active', employee_id: { [Op.in]: employeeIds }, cycle_id: { [Op.in]: cycleIds } }, order: [['id', 'ASC']] }) : [],
+    cycleIds.length ? performanceAppraisalData.pfCycle.findAll({ where: { id: { [Op.in]: cycleIds } } }) : [],
+    appraisals.length ? performanceAppraisalData.pfMyObjective.findAll({ where: { status: 'active', employee_id: { [Op.in]: employeeIds }, cycle_id: { [Op.in]: cycleIds } }, order: [['id', 'ASC']] }) : [],
   ])
   const cycle = new Map(cycles.map((c) => [c.id, c.data as TBody]))
   return appraisals.map((a) => {
@@ -143,19 +144,19 @@ const detailViews = async (appraisals: PfAppraisal[]) => {
 }
 
 export const teamAppraisalListUseCase = async (managerId: number) => {
-  const reports = await Employee.findAll({ where: { emp_direct_supervisor_name_id: managerId }, attributes: ['id'] })
+  const reports = await performanceAppraisalData.employee.findAll({ where: { emp_direct_supervisor_name_id: managerId }, attributes: ['id'] })
   const ids = reports.map((r) => r.id)
   const handed = literal(`JSON_EXTRACT(data, '$.reviewer_id') = ${Number(managerId)}`)
-  const appraisals = await PfAppraisal.findAll({ where: { [Op.or]: [...(ids.length ? [{ employee_id: { [Op.in]: ids } }] : []), handed] }, order: [['id', 'DESC']], limit: 500 })
+  const appraisals = await performanceAppraisalData.pfAppraisal.findAll({ where: { [Op.or]: [...(ids.length ? [{ employee_id: { [Op.in]: ids } }] : []), handed] }, order: [['id', 'DESC']], limit: 500 })
   if (!ids.length && !appraisals.length) return { team_count: 0, appraisals: [] }
   const details = await detailViews(appraisals)
   return { team_count: ids.length, appraisals: details.map((d) => ({ ...d, handed_over: Number(appraisals.find((a) => String(a.id) === d.id)?.data?.reviewer_id) === managerId && !ids.includes(Number(d.employee?.id ?? 0)) })) }
 }
 
 export const teamObjectiveRateUseCase = async (objectiveId: number, input: { rating: number; comment?: string }, managerId: number, transaction: Transaction) => {
-  const objective = await PfMyObjective.findByPk(objectiveId, { transaction })
+  const objective = await performanceAppraisalData.pfMyObjective.findByPk(objectiveId, { transaction })
   if (!objective || objective.status !== 'active' || !objective.employee_id || !objective.cycle_id) throw notFoundError('Objective', objectiveId)
-  const appraisal = await PfAppraisal.findOne({ where: { cycle_id: objective.cycle_id, employee_id: objective.employee_id }, transaction })
+  const appraisal = await performanceAppraisalData.pfAppraisal.findOne({ where: { cycle_id: objective.cycle_id, employee_id: objective.employee_id }, transaction })
   if (!appraisal || !(await canReview(managerId, appraisal, transaction))) throw notFoundError('Objective', objectiveId)
   if (appraisal.status !== 'submitted') throw conflictError('Appraisal is not open for rating', 'The employee has not sent the appraisal yet, or it is already completed.')
   const rules = await loadRules(transaction)
@@ -176,15 +177,15 @@ const finalizeAppraisal = async (appraisal: PfAppraisal, cycle: PfCycle | null, 
   appraisal.updated_by = actorId
   await appraisal.save({ transaction })
   const reviewerId = Number(appraisal.data?.lm_id ?? actorId)
-  const [reviewer, periods] = [await Employee.findByPk(reviewerId, { attributes: ['employee_name'], transaction }), ((cycle?.data as TBody | undefined)?.periods as { name?: string }[] | undefined) ?? []]
-  const review = await PfReview.findOne({ where: { cycle_id: appraisal.cycle_id, employee_id: appraisal.employee_id, status: { [Op.ne]: 'Completed' } }, transaction })
+  const [reviewer, periods] = [await performanceAppraisalData.employee.findByPk(reviewerId, { attributes: ['employee_name'], transaction }), ((cycle?.data as TBody | undefined)?.periods as { name?: string }[] | undefined) ?? []]
+  const review = await performanceAppraisalData.pfReview.findOne({ where: { cycle_id: appraisal.cycle_id, employee_id: appraisal.employee_id, status: { [Op.ne]: 'Completed' } }, transaction })
   const reviewData = { period: periods[0]?.name ?? String((cycle?.data as TBody | undefined)?.title ?? ''), reviewer: reviewer?.employee_name ?? '', score: num(appraisal.data?.final_score) }
   if (review) {
     review.status = 'Completed'
     review.data = { ...(review.data ?? {}), ...reviewData }
     await review.save({ transaction })
   } else {
-    await PfReview.create({ cycle_id: appraisal.cycle_id, employee_id: appraisal.employee_id, status: 'Completed', data: reviewData, created_by: actorId } as never, { transaction })
+    await performanceAppraisalData.pfReview.create({ cycle_id: appraisal.cycle_id, employee_id: appraisal.employee_id, status: 'Completed', data: reviewData, created_by: actorId } as never, { transaction })
   }
 }
 
@@ -206,11 +207,11 @@ const advance = async (appraisal: PfAppraisal, cycle: PfCycle | null, rules: TRu
 }
 
 export const appraisalCompleteUseCase = async (appraisalId: number, input: { comment?: string; potential?: number }, managerId: number, transaction: Transaction) => {
-  const appraisal = await PfAppraisal.findByPk(appraisalId, { transaction })
+  const appraisal = await performanceAppraisalData.pfAppraisal.findByPk(appraisalId, { transaction })
   if (!appraisal || !appraisal.employee_id || !appraisal.cycle_id) throw notFoundError('Appraisal', appraisalId)
   if (!(await canReview(managerId, appraisal, transaction))) throw notFoundError('Appraisal', appraisalId)
   if (appraisal.status !== 'submitted') throw conflictError('This appraisal is not waiting for the line manager')
-  const [objectives, cycle, rules] = await Promise.all([activeObjectives(appraisal.cycle_id, appraisal.employee_id, transaction), PfCycle.findByPk(appraisal.cycle_id, { transaction }), loadRules(transaction)])
+  const [objectives, cycle, rules] = await Promise.all([activeObjectives(appraisal.cycle_id, appraisal.employee_id, transaction), performanceAppraisalData.pfCycle.findByPk(appraisal.cycle_id, { transaction }), loadRules(transaction)])
   const missing = objectives.filter((o) => !num(o.data?.manager_rating)).length
   if (!objectives.length || missing) throw badRequestError('Rate every objective', `${missing} objective${missing === 1 ? ' has' : 's have'} no line manager rating yet.`)
   const weight = objectives.reduce((s, o) => s + Number(o.data?.weight ?? 0), 0)
@@ -232,7 +233,7 @@ export const appraisalCompleteUseCase = async (appraisalId: number, input: { com
 
 /** the line manager sends a self-appraisal back to the employee (when Settings allow it) */
 export const appraisalRejectUseCase = async (appraisalId: number, comment: string, managerId: number, transaction: Transaction) => {
-  const appraisal = await PfAppraisal.findByPk(appraisalId, { transaction })
+  const appraisal = await performanceAppraisalData.pfAppraisal.findByPk(appraisalId, { transaction })
   if (!appraisal || !(await canReview(managerId, appraisal, transaction))) throw notFoundError('Appraisal', appraisalId)
   if (appraisal.status !== 'submitted') throw conflictError('Only a sent appraisal can be sent back')
   const rules = await loadRules(transaction)
@@ -248,10 +249,10 @@ export const appraisalRejectUseCase = async (appraisalId: number, comment: strin
 
 /** appraisals waiting for the signed-in employee at a later stage of the workflow */
 export const myApprovalListUseCase = async (actorId: number, transaction?: Transaction) => {
-  const [waiting, admin] = [await PfAppraisal.findAll({ where: { status: 'review' }, order: [['id', 'ASC']], limit: 500 }), await wrapInTransaction((t) => isHrAdmin(actorId, t))]
+  const [waiting, admin] = [await performanceAppraisalData.pfAppraisal.findAll({ where: { status: 'review' }, order: [['id', 'ASC']], limit: 500 }), await wrapInTransaction((t) => isHrAdmin(actorId, t))]
   const rules = await loadRules()
   const stages = await workflowStages(rules)
-  const cycles = await PfCycle.findAll({ where: { id: { [Op.in]: [...new Set(waiting.map((a) => a.cycle_id).filter(Boolean))] as number[] } } })
+  const cycles = await performanceAppraisalData.pfCycle.findAll({ where: { id: { [Op.in]: [...new Set(waiting.map((a) => a.cycle_id).filter(Boolean))] as number[] } } })
   const mine: PfAppraisal[] = []
   for (const a of waiting) {
     if (a.employee_id === actorId) continue
@@ -263,9 +264,9 @@ export const myApprovalListUseCase = async (actorId: number, transaction?: Trans
 }
 
 export const approvalDecisionUseCase = async (appraisalId: number, input: { action: 'approve' | 'return'; comment?: string; recommendation_id?: string }, actorId: number, transaction: Transaction) => {
-  const appraisal = await PfAppraisal.findByPk(appraisalId, { transaction })
+  const appraisal = await performanceAppraisalData.pfAppraisal.findByPk(appraisalId, { transaction })
   if (!appraisal || appraisal.status !== 'review' || !appraisal.employee_id || !appraisal.cycle_id || appraisal.employee_id === actorId) throw notFoundError('Appraisal', appraisalId)
-  const [cycle, rules] = await Promise.all([PfCycle.findByPk(appraisal.cycle_id, { transaction }), loadRules(transaction)])
+  const [cycle, rules] = await Promise.all([performanceAppraisalData.pfCycle.findByPk(appraisal.cycle_id, { transaction }), loadRules(transaction)])
   const stages = await workflowStages(rules, transaction)
   const index = Number(appraisal.data?.stage_index ?? -1)
   const stage = stages[index]
@@ -286,7 +287,7 @@ export const approvalDecisionUseCase = async (appraisalId: number, input: { acti
   let recommendation: string | undefined
   if (stage.actions.includes('Recommendation')) {
     if (!input.recommendation_id) throw badRequestError('Choose a recommendation', 'This step needs a recommendation.')
-    const saved = (await PfSetting.findOne({ where: { skey: 'recommendations' }, transaction }))?.svalue as { id: string; title: string; active: boolean }[] | undefined
+    const saved = (await performanceAppraisalData.pfSetting.findOne({ where: { skey: 'recommendations' }, transaction }))?.svalue as { id: string; title: string; active: boolean }[] | undefined
     const found = saved?.find((r) => r.id === input.recommendation_id)
     if (saved && (!found || !found.active)) throw badRequestError('Choose an active recommendation')
     recommendation = found?.title ?? input.recommendation_id
@@ -308,7 +309,7 @@ export const approvalDecisionUseCase = async (appraisalId: number, input: { acti
 
 /** the line manager's potential rating (1 to 5) can be set or changed on a completed appraisal */
 export const appraisalPotentialUseCase = async (appraisalId: number, potential: number, managerId: number, transaction: Transaction) => {
-  const appraisal = await PfAppraisal.findByPk(appraisalId, { transaction })
+  const appraisal = await performanceAppraisalData.pfAppraisal.findByPk(appraisalId, { transaction })
   if (!appraisal || !(await canReview(managerId, appraisal, transaction))) throw notFoundError('Appraisal', appraisalId)
   appraisal.data = { ...(appraisal.data ?? {}), potential_rating: potential }
   appraisal.updated_by = managerId
@@ -318,11 +319,11 @@ export const appraisalPotentialUseCase = async (appraisalId: number, potential: 
 
 /** hand a sent appraisal over to another reviewer (the supervisor keeps access) */
 export const appraisalRerouteUseCase = async (appraisalId: number, reviewerId: number, managerId: number, transaction: Transaction) => {
-  const appraisal = await PfAppraisal.findByPk(appraisalId, { transaction })
+  const appraisal = await performanceAppraisalData.pfAppraisal.findByPk(appraisalId, { transaction })
   if (!appraisal || !appraisal.employee_id || !(await canReview(managerId, appraisal, transaction))) throw notFoundError('Appraisal', appraisalId)
   if (appraisal.status !== 'submitted') throw conflictError('Only a sent appraisal can be handed over')
   if (reviewerId === appraisal.employee_id) throw badRequestError('Choose someone else', 'The employee cannot review their own appraisal.')
-  if (!(await Employee.findByPk(reviewerId, { attributes: ['id'], transaction }))) throw notFoundError('Employee', reviewerId)
+  if (!(await performanceAppraisalData.employee.findByPk(reviewerId, { attributes: ['id'], transaction }))) throw notFoundError('Employee', reviewerId)
   appraisal.data = { ...(appraisal.data ?? {}), reviewer_id: reviewerId }
   appraisal.updated_by = managerId
   await appraisal.save({ transaction })
@@ -341,15 +342,15 @@ export const appraisalTrackingUseCase = async (filter: { cycle_id?: number; stat
   const where: Record<string, unknown> = {}
   if (filter.cycle_id) where.cycle_id = filter.cycle_id
   if (filter.status) where.status = filter.status
-  const appraisals = await PfAppraisal.findAll({ where, order: [['id', 'DESC']], limit: 500 })
+  const appraisals = await performanceAppraisalData.pfAppraisal.findAll({ where, order: [['id', 'DESC']], limit: 500 })
   if (!appraisals.length) return []
   const [details, rules, cycles] = await Promise.all([
     detailViews(appraisals),
     loadRules(),
-    PfCycle.findAll({ where: { id: { [Op.in]: [...new Set(appraisals.map((a) => a.cycle_id).filter(Boolean))] as number[] } } }),
+    performanceAppraisalData.pfCycle.findAll({ where: { id: { [Op.in]: [...new Set(appraisals.map((a) => a.cycle_id).filter(Boolean))] as number[] } } }),
   ])
   const stages = await workflowStages(rules)
-  const supervisors = await Employee.findAll({ where: { id: { [Op.in]: appraisals.map((a) => a.employee_id).filter(Boolean) as number[] } }, attributes: ['id', 'emp_direct_supervisor_name_id'], raw: true })
+  const supervisors = await performanceAppraisalData.employee.findAll({ where: { id: { [Op.in]: appraisals.map((a) => a.employee_id).filter(Boolean) as number[] } }, attributes: ['id', 'emp_direct_supervisor_name_id'], raw: true })
   const waitingIds = new Map<number, number[]>()
   const adminStage = new Set<number>()
   for (const a of appraisals) {
@@ -382,10 +383,10 @@ export const appraisalTrackingUseCase = async (filter: { cycle_id?: number; stat
 
 /** HR moves an appraisal that is stuck at a later stage on to the next stage (the reason goes to the trail) */
 export const appraisalForceAdvanceUseCase = async (appraisalId: number, comment: string, actorId: number, transaction: Transaction) => {
-  const appraisal = await PfAppraisal.findByPk(appraisalId, { transaction })
+  const appraisal = await performanceAppraisalData.pfAppraisal.findByPk(appraisalId, { transaction })
   if (!appraisal || !appraisal.employee_id || !appraisal.cycle_id) throw notFoundError('Appraisal', appraisalId)
   if (appraisal.status !== 'review') throw conflictError('Only an appraisal at a workflow stage can be moved on', 'The line manager has to complete the ratings first.')
-  const [cycle, rules] = await Promise.all([PfCycle.findByPk(appraisal.cycle_id, { transaction }), loadRules(transaction)])
+  const [cycle, rules] = await Promise.all([performanceAppraisalData.pfCycle.findByPk(appraisal.cycle_id, { transaction }), loadRules(transaction)])
   const index = Number(appraisal.data?.stage_index ?? -1)
   appraisal.data = { ...(appraisal.data ?? {}), ...addTrail(appraisal, { stage: String(appraisal.data?.stage ?? ''), action: 'moved on by HR', by: actorId, comment: comment.trim() }) }
   await advance(appraisal, cycle, rules, index + 1, actorId, transaction)
@@ -395,18 +396,19 @@ export const appraisalForceAdvanceUseCase = async (appraisalId: number, comment:
 
 /** HR sends an appraisal back to the employee (also a completed one: its review goes back to In progress) */
 export const appraisalReopenUseCase = async (appraisalId: number, comment: string, actorId: number, transaction: Transaction) => {
-  const appraisal = await PfAppraisal.findByPk(appraisalId, { transaction })
+  const appraisal = await performanceAppraisalData.pfAppraisal.findByPk(appraisalId, { transaction })
   if (!appraisal || !appraisal.employee_id) throw notFoundError('Appraisal', appraisalId)
   if (!['submitted', 'review', 'completed'].includes(appraisal.status ?? '')) throw conflictError('This appraisal is already with the employee')
   if (appraisal.status === 'completed') {
-    const review = await PfReview.findOne({ where: { cycle_id: appraisal.cycle_id, employee_id: appraisal.employee_id, status: 'Completed' }, transaction })
+    const review = await performanceAppraisalData.pfReview.findOne({ where: { cycle_id: appraisal.cycle_id, employee_id: appraisal.employee_id, status: 'Completed' }, transaction })
     if (review) {
       review.status = 'In progress'
       review.data = { ...(review.data ?? {}), score: null }
       await review.save({ transaction })
     }
   }
-  const rest = omit((appraisal.data ?? {}) as Record<string, unknown>, ['completed_at'])
+  // a completed appraisal keeps its result (score, calibration, attestation) as an earlier round before it goes back to the employee
+  const rest = appraisal.status === 'completed' ? reassessmentData((appraisal.data ?? {}) as Record<string, unknown>, actorId, comment.trim()) : omit((appraisal.data ?? {}) as Record<string, unknown>, ['completed_at'])
   appraisal.status = 'returned'
   appraisal.data = { ...rest, stage: null, ...addTrail(appraisal, { stage: 'HR', action: 'reopened and sent back to the employee', by: actorId, comment: comment.trim() }) }
   appraisal.updated_by = actorId

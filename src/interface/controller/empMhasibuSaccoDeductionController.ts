@@ -4,8 +4,9 @@ import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSe
 import { successResponse } from '@/infrastructure/helpers/response'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
 import {
-  PutApiV1EmpMhasibuSaccoDeductionsIdBody,
+  GetApiV1EmpMhasibuSaccoDeductionsParams,
   PostApiV1EmpMhasibuSaccoDeductionsBody,
+  PutApiV1EmpMhasibuSaccoDeductionsIdBody,
 } from '@/domain/types/models/api.schemas'
 import {
   empMhasibuSaccoDeductionCreateUseCase,
@@ -63,7 +64,7 @@ export const empMhasibuSaccoDeductionEditController = async (
 }
 
 export const empMhasibuSaccoDeductionListController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1EmpMhasibuSaccoDeductionsParams>,
   res: Response<EmpMhasibuSaccoDeductions[]>,
   next: NextFunction,
 ) => {
@@ -80,8 +81,8 @@ export const empMhasibuSaccoDeductionListController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) =>
         empMhasibuSaccoDeductionListUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           MySqlEmpMhasibuSaccoDeductionRepository,

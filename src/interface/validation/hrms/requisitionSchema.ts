@@ -60,6 +60,8 @@ const policyFields = {
     .string()
     .valid(...POLICY_TYPES)
     .required(),
+  /** the organization of a new record (the admin's only one when left out) */
+  organization_id: joi.number().integer().positive().optional().allow(null),
   title: joi.string().trim().max(120).required(),
   description: joi.string().trim().max(500).allow('', null).optional(),
   employee_category: joi

@@ -4,10 +4,11 @@ import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSe
 import { successResponse } from '@/infrastructure/helpers/response'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
 import {
-    GetApiV1HrmsAnnouncementsScope,
-    PostApiV1HrmsAnnouncementsBody,
-    PutApiV1HrmsAnnouncementsIdBody,
-  } from '@/domain/types/models/api.schemas'
+  GetApiV1HrmsAnnouncementsParams,
+  GetApiV1HrmsAnnouncementsScope,
+  PostApiV1HrmsAnnouncementsBody,
+  PutApiV1HrmsAnnouncementsIdBody,
+} from '@/domain/types/models/api.schemas'
 
 import {
     announcementCreateUseCase,
@@ -71,7 +72,7 @@ export const announcementEditController = async (
 }
 
 export const announcementListController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsAnnouncementsParams>,
   res: Response,
   next: NextFunction,
 ) => {
@@ -82,8 +83,8 @@ export const announcementListController = async (
       async (transaction) => {
         return await announcementListUseCase(
           Number(req?.user?.employee_id),
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as string,
           sortDirection as string,
           mySqlAnnouncementRepository,

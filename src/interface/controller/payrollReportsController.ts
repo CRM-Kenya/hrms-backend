@@ -1,3 +1,19 @@
+import {
+  GetApiV1PayrollReportsBankPayParams,
+  GetApiV1PayrollReportsCrossSellingBonusParams,
+  GetApiV1PayrollReportsCsrDeductionsParams,
+  GetApiV1PayrollReportsDepartmentCostParams,
+  GetApiV1PayrollReportsDesignationCostParams,
+  GetApiV1PayrollReportsHelbDeductionsParams,
+  GetApiV1PayrollReportsHfclDeductionsParams,
+  GetApiV1PayrollReportsMhasibuSaccoDeductionsParams,
+  GetApiV1PayrollReportsNitaParams,
+  GetApiV1PayrollReportsNssfParams,
+  GetApiV1PayrollReportsPayeParams,
+  GetApiV1PayrollReportsPensionParams,
+  GetApiV1PayrollReportsShifParams,
+  GetApiV1PayrollReportsWelfareDeductionsParams,
+} from '@/domain/types/models/api.schemas'
 import { NextFunction, Request, Response } from 'express'
 import { ParamsDictionary } from 'express-serve-static-core'
 import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlCommonRepository'
@@ -35,7 +51,7 @@ import { EmpMhasibuSaccoDeductions } from '@/infrastructure/orm/sqlize/models/Em
 const queryDefaults = { page: 1, pageSize: 50 }
 
 export const payrollCsrDeductionsReportController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1PayrollReportsCsrDeductionsParams>,
   res: Response<{ count: number; rows: EmpCsrDeductions[] }>,
   next: NextFunction,
 ) => {
@@ -51,8 +67,8 @@ export const payrollCsrDeductionsReportController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) =>
         payrollCsrDeductionsReportUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           start_date as string,
@@ -68,7 +84,7 @@ export const payrollCsrDeductionsReportController = async (
 }
 
 export const payrollHelbDeductionsReportController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1PayrollReportsHelbDeductionsParams>,
   res: Response<{ count: number; rows: EmpHelbDeductions[] }>,
   next: NextFunction,
 ) => {
@@ -84,8 +100,8 @@ export const payrollHelbDeductionsReportController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) =>
         payrollHelbDeductionsReportUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           start_date as string,
@@ -101,7 +117,7 @@ export const payrollHelbDeductionsReportController = async (
 }
 
 export const payrollHfclDeductionsReportController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1PayrollReportsHfclDeductionsParams>,
   res: Response<{ count: number; rows: EmpHfclDeductions[] }>,
   next: NextFunction,
 ) => {
@@ -117,8 +133,8 @@ export const payrollHfclDeductionsReportController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) =>
         payrollHfclDeductionsReportUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           start_date as string,
@@ -134,7 +150,7 @@ export const payrollHfclDeductionsReportController = async (
 }
 
 export const payrollWelfareDeductionsReportController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1PayrollReportsWelfareDeductionsParams>,
   res: Response<{ count: number; rows: EmpWelfareDeductions[] }>,
   next: NextFunction,
 ) => {
@@ -150,8 +166,8 @@ export const payrollWelfareDeductionsReportController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) =>
         payrollWelfareDeductionsReportUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           start_date as string,
@@ -167,7 +183,7 @@ export const payrollWelfareDeductionsReportController = async (
 }
 
 export const payrollMhasibuSaccoDeductionsReportController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1PayrollReportsMhasibuSaccoDeductionsParams>,
   res: Response<{ count: number; rows: EmpMhasibuSaccoDeductions[] }>,
   next: NextFunction,
 ) => {
@@ -183,8 +199,8 @@ export const payrollMhasibuSaccoDeductionsReportController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) =>
         payrollMhasibuSaccoDeductionsReportUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           start_date as string,
@@ -200,7 +216,7 @@ export const payrollMhasibuSaccoDeductionsReportController = async (
 }
 
 export const payrollNssfReportController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1PayrollReportsNssfParams>,
   res: Response<{ count: number; rows: EmpPayRoll[] }>,
   next: NextFunction,
 ) => {
@@ -216,8 +232,8 @@ export const payrollNssfReportController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) =>
         payrollNssfReportUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           start_date as string,
@@ -233,7 +249,7 @@ export const payrollNssfReportController = async (
 }
 
 export const payrollShifReportController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1PayrollReportsShifParams>,
   res: Response<{ count: number; rows: EmpPayRoll[] }>,
   next: NextFunction,
 ) => {
@@ -249,8 +265,8 @@ export const payrollShifReportController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) =>
         payrollShifReportUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           start_date as string,
@@ -266,7 +282,7 @@ export const payrollShifReportController = async (
 }
 
 export const payrollPensionReportController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1PayrollReportsPensionParams>,
   res: Response<{ count: number; rows: EmpPayRoll[] }>,
   next: NextFunction,
 ) => {
@@ -282,8 +298,8 @@ export const payrollPensionReportController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) =>
         payrollPensionReportUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           start_date as string,
@@ -299,7 +315,7 @@ export const payrollPensionReportController = async (
 }
 
 export const payrollBankPayReportController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1PayrollReportsBankPayParams>,
   res: Response<{ count: number; rows: EmpPayRoll[] }>,
   next: NextFunction,
 ) => {
@@ -315,8 +331,8 @@ export const payrollBankPayReportController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) =>
         payrollBankPayReportUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           start_date as string,
@@ -332,7 +348,7 @@ export const payrollBankPayReportController = async (
 }
 
 export const payrollNitaReportController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1PayrollReportsNitaParams>,
   res: Response<{ count: number; rows: PayrollNitaReportRow[] }>,
   next: NextFunction,
 ) => {
@@ -348,8 +364,8 @@ export const payrollNitaReportController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) =>
         payrollNitaReportUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           start_date as string,
@@ -365,7 +381,7 @@ export const payrollNitaReportController = async (
 }
 
 export const payrollDesignationCostReportController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1PayrollReportsDesignationCostParams>,
   res: Response<{ count: number; rows: PayrollDesignationCostReportRow[] }>,
   next: NextFunction,
 ) => {
@@ -381,8 +397,8 @@ export const payrollDesignationCostReportController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) =>
         payrollDesignationCostReportUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           start_date as string,
@@ -398,7 +414,7 @@ export const payrollDesignationCostReportController = async (
 }
 
 export const payrollDepartmentCostReportController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1PayrollReportsDepartmentCostParams>,
   res: Response<{ count: number; rows: PayrollDepartmentCostReportRow[] }>,
   next: NextFunction,
 ) => {
@@ -414,8 +430,8 @@ export const payrollDepartmentCostReportController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) =>
         payrollDepartmentCostReportUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           start_date as string,
@@ -431,7 +447,7 @@ export const payrollDepartmentCostReportController = async (
 }
 
 export const payrollCrossSellingBonusReportController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1PayrollReportsCrossSellingBonusParams>,
   res: Response<{ count: number; rows: PayrollCrossSellingBonusReportRow[] }>,
   next: NextFunction,
 ) => {
@@ -447,8 +463,8 @@ export const payrollCrossSellingBonusReportController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) =>
         payrollCrossSellingBonusReportUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           start_date as string,
@@ -464,7 +480,7 @@ export const payrollCrossSellingBonusReportController = async (
 }
 
 export const payrollPayeReportController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1PayrollReportsPayeParams>,
   res: Response<{ count: number; rows: PayrollPayeReportRow[] }>,
   next: NextFunction,
 ) => {
@@ -480,8 +496,8 @@ export const payrollPayeReportController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) =>
         payrollPayeReportUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           start_date as string,

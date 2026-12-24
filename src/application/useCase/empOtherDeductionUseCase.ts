@@ -12,8 +12,7 @@ import {
 } from '@/domain/types/globalTypes'
 import { removedColumnsFromList } from '@/infrastructure/configs/constants/commonConstant'
 import { searchSortAndPaginate } from '@/application/utils/common/searchSortAndPaginate'
-import { EmpOtherDeductions } from '@/infrastructure/orm/sqlize/models/EmpOtherDeductions'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
+import { mySqlEmpOtherDeductionDataRepository as empOtherDeductionData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlEmpOtherDeductionDataRepository'
 import { generateWhereClause } from 'test/utils/common'
 
 export const deductionCreateUseCase = async (
@@ -85,7 +84,7 @@ export const deductionListUseCase = async (
   }
 
   const updatedList: string[] = Object.keys(
-    EmpOtherDeductions.getAttributes(),
+    empOtherDeductionData.empOtherDeductions.getAttributes(),
   ).filter((column: string) => !removedColumnsFromList.includes(column))
   const models: TModelsArray[] = []
   let include: TModuleIncluded<TModelsArray> = []
@@ -101,7 +100,7 @@ export const deductionListUseCase = async (
     parsedSearch?.empCode,
   )
   include.push({
-    model: Employee,
+    model: empOtherDeductionData.employee,
     attributes: ['id', 'employee_name', 'code'],
     as: 'employee',
     ...(employeeNameWhereClause && {
@@ -139,7 +138,7 @@ export const getSingleDeductionsUseCase = async (
 ) => {
   let include: TModuleIncluded<TModelsArray> = []
   include.push({
-    model: Employee,
+    model: empOtherDeductionData.employee,
     attributes: ['id', 'employee_name', 'code'],
     as: 'employee',
   })

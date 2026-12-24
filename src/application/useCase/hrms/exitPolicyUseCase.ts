@@ -1,15 +1,16 @@
-import { Op, Transaction } from 'sequelize'
-import { HrPolicy } from '@/infrastructure/orm/sqlize/models/HrPolicy'
-import { HrExitPolicyDetail } from '@/infrastructure/orm/sqlize/models/HrExitPolicyDetail'
-import { HrExitPolicyInitiator } from '@/infrastructure/orm/sqlize/models/HrExitPolicyInitiator'
-import { HrPolicyDesignation } from '@/infrastructure/orm/sqlize/models/HrPolicyDesignation'
-import { MSeparationMaster } from '@/infrastructure/orm/sqlize/models/MSeparationMaster'
+import { chooseOrganization } from '@/infrastructure/orm/sqlize/orgScope'
+import { Transaction } from 'sequelize'
+import type { HrPolicy } from '@/infrastructure/orm/sqlize/models/HrPolicy'
+import { MySqlExitPolicyRepository as policyRepo } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlExitPolicyRepository'
+import type { HrExitPolicyInitiator } from '@/infrastructure/orm/sqlize/models/HrExitPolicyInitiator'
 import { loadTargets, removeTargets, saveTargets, TRecipients } from './exitTargets'
 import { badRequestError, notFoundError } from './employeeCommon'
 
 const OWNER = 'hr_exit_policy_initiators'
 
 export type TExitPolicyInput = {
+  /** the organization of a new policy (the admin's only one when left out) */
+  organization_id?: number | null
   title: string
   description?: string | null
   employee_category: HrPolicy['employee_category']
@@ -33,23 +34,7 @@ export const exitPolicyListUseCase = async (
   query: { page: number; pageSize: number; search?: string; exit_mode_id?: number },
   transaction: Transaction,
 ) => {
-  const { rows, count } = await HrPolicy.findAndCountAll({
-    where: { policy_type: 'exit', is_active: 1, ...(query.search ? { title: { [Op.like]: `%${query.search}%` } } : {}) },
-    include: [
-      {
-        model: HrExitPolicyDetail,
-        as: 'hr_exit_policy_details',
-        required: Boolean(query.exit_mode_id),
-        ...(query.exit_mode_id ? { where: { exit_mode_id: query.exit_mode_id } } : {}),
-        include: [{ model: MSeparationMaster, as: 'exit_mode', attributes: ['id', 'name'] }],
-      },
-    ],
-    order: [['id', 'ASC']],
-    offset: (query.page - 1) * query.pageSize,
-    limit: query.pageSize,
-    distinct: true,
-    transaction,
-  })
+  const { rows, count } = await policyRepo.listPolicies({ search: query.search, exitModeId: query.exit_mode_id }, { page: query.page, pageSize: query.pageSize }, transaction)
   return {
     count,
     rows: rows.map((p) => ({
@@ -62,15 +47,7 @@ export const exitPolicyListUseCase = async (
 }
 
 const findPolicy = async (id: number, transaction: Transaction) => {
-  const policy = await HrPolicy.findOne({
-    where: { id, policy_type: 'exit', is_active: 1 },
-    include: [
-      { model: HrExitPolicyDetail, as: 'hr_exit_policy_details' },
-      { model: HrExitPolicyInitiator, as: 'hr_exit_policy_initiators' },
-      { model: HrPolicyDesignation, as: 'hr_policy_designations' },
-    ],
-    transaction,
-  })
+  const policy = await policyRepo.findPolicy(id, transaction)
   if (!policy) throw notFoundError('Exit policy', id)
   return policy
 }
@@ -109,18 +86,7 @@ export const exitPolicyGetUseCase = async (id: number, transaction: Transaction)
 
 /** Two policies of one exit mode must not cover the same pay group, or the policy of a request is ambiguous */
 const assertNoOverlap = async (id: number | null, input: TExitPolicyInput, transaction: Transaction) => {
-  const others = await HrExitPolicyDetail.findAll({
-    where: { exit_mode_id: input.exit_mode_id },
-    include: [
-      {
-        model: HrPolicy,
-        as: 'policy',
-        where: { policy_type: 'exit', is_active: 1, ...(id ? { id: { [Op.ne]: id } } : {}) },
-        include: [{ model: HrPolicyDesignation, as: 'hr_policy_designations' }],
-      },
-    ],
-    transaction,
-  })
+  const others = await policyRepo.findDetailsOfMode(input.exit_mode_id, id, transaction)
   const mine = new Set((input.paygrades ?? []).map((p) => p.designation_id))
   const clash = others.find(({ policy }) =>
     input.apply_all_paygrades || policy.apply_all_paygrades
@@ -136,8 +102,7 @@ export const exitPolicySaveUseCase = async (id: number | null, input: TExitPolic
   if (input.send_certificate_of_service && !input.certificate_template_id) throw badRequestError('Select the certificate template')
   const missing = input.initiators.find((i) => !i.bypass_approval && !i.approval_workflow_id)
   if (missing) throw badRequestError('Select an approval workflow or by-pass approval for every initiator')
-  const mode = await MSeparationMaster.findByPk(input.exit_mode_id, { transaction })
-  if (!mode) throw notFoundError('Exit mode', input.exit_mode_id)
+  if (!(await policyRepo.exitModeExists(input.exit_mode_id, transaction))) throw notFoundError('Exit mode', input.exit_mode_id)
   await assertNoOverlap(id, input, transaction)
 
   const header = {
@@ -148,9 +113,9 @@ export const exitPolicySaveUseCase = async (id: number | null, input: TExitPolic
     is_prorated: input.prorate_annual_allowance ? 1 : 0,
   }
   let policy_id = id
-  if (policy_id) await HrPolicy.update({ ...header, updated_by: actorId }, { where: { id: policy_id }, transaction })
+  if (policy_id) await policyRepo.updatePolicy(policy_id, { ...header, updated_by: actorId }, transaction)
   else {
-    const created = await HrPolicy.create({ ...header, policy_type: 'exit', is_active: 1, created_by: actorId }, { transaction })
+    const created = await policyRepo.createPolicy({ ...header, organization_id: chooseOrganization(input.organization_id), policy_type: 'exit', is_active: 1, created_by: actorId }, transaction)
     policy_id = created.id
   }
 
@@ -161,15 +126,15 @@ export const exitPolicySaveUseCase = async (id: number | null, input: TExitPolic
     send_certificate_of_service: input.send_certificate_of_service ? 1 : 0,
     certificate_template_id: input.send_certificate_of_service ? input.certificate_template_id ?? null : null,
   }
-  const existing = await HrExitPolicyDetail.findOne({ where: { policy_id }, transaction })
-  if (existing) await existing.update({ ...detail, updated_by: actorId }, { transaction })
-  else await HrExitPolicyDetail.create({ ...detail, policy_id, created_by: actorId }, { transaction })
+  const existing = await policyRepo.findDetail(policy_id, transaction)
+  if (existing) await policyRepo.updateDetail(existing, { ...detail, updated_by: actorId }, transaction)
+  else await policyRepo.createDetail({ ...detail, policy_id, created_by: actorId }, transaction)
 
-  const old = await HrExitPolicyInitiator.findAll({ where: { policy_id }, transaction })
+  const old = await policyRepo.findInitiators(policy_id, transaction)
   if (old.length) await removeTargets(OWNER, old.map((i) => i.id), transaction)
-  await HrExitPolicyInitiator.destroy({ where: { policy_id }, transaction })
+  await policyRepo.deleteInitiators(policy_id, transaction)
   for (const item of input.initiators) {
-    const initiator = await HrExitPolicyInitiator.create(
+    const initiator = await policyRepo.createInitiator(
       {
         policy_id,
         initiator_type: item.initiator_type,
@@ -177,14 +142,14 @@ export const exitPolicySaveUseCase = async (id: number | null, input: TExitPolic
         bypass_approval: item.bypass_approval ? 1 : 0,
         created_by: actorId,
       },
-      { transaction },
+      transaction,
     )
     if (item.initiator_type === 'administrator') await saveTargets(OWNER, initiator.id, { recipient: item.admins }, actorId, transaction)
   }
 
-  await HrPolicyDesignation.destroy({ where: { policy_id }, transaction })
+  await policyRepo.deletePayGroups(policy_id, transaction)
   if (!input.apply_all_paygrades) {
-    await HrPolicyDesignation.bulkCreate(
+    await policyRepo.createPayGroups(
       (input.paygrades ?? []).map((p) => ({
         policy_id,
         designation_id: p.designation_id,
@@ -192,7 +157,7 @@ export const exitPolicySaveUseCase = async (id: number | null, input: TExitPolic
         pay_in_lieu_of_notice: p.pay_in_lieu_of_notice ? 1 : 0,
         created_by: actorId,
       })),
-      { transaction },
+      transaction,
     )
   }
   return { id: policy_id }
@@ -200,6 +165,6 @@ export const exitPolicySaveUseCase = async (id: number | null, input: TExitPolic
 
 export const exitPolicyDeleteUseCase = async (id: number, actorId: number, transaction: Transaction) => {
   const policy = await findPolicy(id, transaction)
-  await policy.update({ is_active: 0, updated_by: actorId }, { transaction })
+  await policyRepo.deactivatePolicy(policy, actorId, transaction)
   return { id }
 }

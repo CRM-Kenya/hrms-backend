@@ -1,3 +1,19 @@
+import { ParamsDictionary } from 'express-serve-static-core'
+import { ParsedQs } from 'qs'
+import {
+  GetApiV1HrmsContractTypesParams,
+  GetApiV1HrmsEmployeeDocumentTypesActiveParams,
+  GetApiV1HrmsEmployeeDocumentTypesParams,
+  GetApiV1HrmsExpiryRemindersParams,
+  PostApiV1HrmsContractTypesBody,
+  PostApiV1HrmsEmployeeDocumentTypesBody,
+  PostApiV1HrmsExpiryRemindersBody,
+  PostApiV1HrmsExpiryRemindersIdTestBody,
+  PostApiV1HrmsExpiryRemindersRunBody,
+  PutApiV1HrmsContractTypesIdBody,
+  PutApiV1HrmsEmployeeDocumentTypesIdBody,
+  PutApiV1HrmsExpiryRemindersIdBody,
+} from '@/domain/types/models/api.schemas'
 import { NextFunction, Request, Response } from 'express'
 import { Transaction } from 'sequelize'
 import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlCommonRepository'
@@ -37,6 +53,10 @@ import { MySqlDocumentTypeSettingRepository } from '@/infrastructure/orm/reposit
 import { MySqlContractTypeRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlContractTypeRepository'
 import { MySqlExpiryReminderRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlExpiryReminderRepository'
 
+// a request whose body and query are typed by the handler (helpers read any of them)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type TAnyReq = Request<ParamsDictionary, any, any, any>
+
 const run = async (res: Response, next: NextFunction, work: (transaction: Transaction) => Promise<unknown>) => {
   try {
     successResponse(res, StatusCodes.OK, await MySQLCommonRepository.wrapInWorkUnitCtx(work))
@@ -45,8 +65,8 @@ const run = async (res: Response, next: NextFunction, work: (transaction: Transa
   }
 }
 
-const userOf = (req: Request) => req?.user?.employee_id
-const idOf = (req: Request) => Number(req.params.id)
+const userOf = (req: TAnyReq) => req?.user?.employee_id
+const idOf = (req: TAnyReq) => Number(req.params.id)
 
 /* ------------------------------- DOCUMENTS -------------------------------- */
 
@@ -56,12 +76,12 @@ const templateUploader: TemplateUploader = async (file) => {
   return key
 }
 
-export const documentSettingListController = (req: Request, res: Response, next: NextFunction) => {
+export const documentSettingListController = (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsEmployeeDocumentTypesParams>, res: Response, next: NextFunction) => {
   const { page = 1, pageSize = 20, searchQuery = '', sortDirection = '', is_active = '', category = '' } = req.query
   return run(res, next, (t) =>
     documentSettingListUseCase(
-      parseInt(page as string),
-      parseInt(pageSize as string),
+      Number(page),
+      Number(pageSize),
       searchQuery as string,
       sortDirection as string,
       is_active as string,
@@ -73,7 +93,7 @@ export const documentSettingListController = (req: Request, res: Response, next:
   )
 }
 
-export const documentSettingActiveListController = (req: Request, res: Response, next: NextFunction) =>
+export const documentSettingActiveListController = (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsEmployeeDocumentTypesActiveParams>, res: Response, next: NextFunction) =>
   run(res, next, (t) =>
     documentSettingActiveListUseCase(
       req.query.category as string | undefined,
@@ -88,7 +108,7 @@ export const documentSettingGetController = (req: Request, res: Response, next: 
     documentSettingGetUseCase(idOf(req), MySqlEmployeeDocumentTypeRepository, MySqlDocumentTypeSettingRepository, t),
   )
 
-export const documentSettingCreateController = (req: Request, res: Response, next: NextFunction) =>
+export const documentSettingCreateController = (req: Request<ParamsDictionary, unknown, PostApiV1HrmsEmployeeDocumentTypesBody, ParsedQs>, res: Response, next: NextFunction) =>
   run(res, next, (t) =>
     documentSettingCreateUseCase(
       { ...req.body, created_by: userOf(req) },
@@ -100,7 +120,7 @@ export const documentSettingCreateController = (req: Request, res: Response, nex
     ),
   )
 
-export const documentSettingEditController = (req: Request, res: Response, next: NextFunction) =>
+export const documentSettingEditController = (req: Request<ParamsDictionary, unknown, PutApiV1HrmsEmployeeDocumentTypesIdBody, ParsedQs>, res: Response, next: NextFunction) =>
   run(res, next, (t) =>
     documentSettingEditUseCase(
       idOf(req),
@@ -126,7 +146,7 @@ export const documentSettingDeleteController = (req: Request, res: Response, nex
 
 /* ----------------------------- CONTRACT TYPES ----------------------------- */
 
-export const contractTypeListController = (req: Request, res: Response, next: NextFunction) =>
+export const contractTypeListController = (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsContractTypesParams>, res: Response, next: NextFunction) =>
   run(res, next, (t) =>
     contractTypeListUseCase(
       { search: req.query.search as string | undefined, is_active: req.query.is_active === undefined ? undefined : Number(req.query.is_active) },
@@ -138,10 +158,10 @@ export const contractTypeListController = (req: Request, res: Response, next: Ne
 export const contractTypeGetController = (req: Request, res: Response, next: NextFunction) =>
   run(res, next, (t) => contractTypeGetUseCase(idOf(req), MySqlContractTypeRepository, t))
 
-export const contractTypeCreateController = (req: Request, res: Response, next: NextFunction) =>
+export const contractTypeCreateController = (req: Request<ParamsDictionary, unknown, PostApiV1HrmsContractTypesBody, ParsedQs>, res: Response, next: NextFunction) =>
   run(res, next, (t) => contractTypeCreateUseCase(req.body, userOf(req), MySqlContractTypeRepository, t))
 
-export const contractTypeEditController = (req: Request, res: Response, next: NextFunction) =>
+export const contractTypeEditController = (req: Request<ParamsDictionary, unknown, PutApiV1HrmsContractTypesIdBody, ParsedQs>, res: Response, next: NextFunction) =>
   run(res, next, (t) => contractTypeEditUseCase(idOf(req), req.body, userOf(req), MySqlContractTypeRepository, t))
 
 export const contractTypeDeleteController = (req: Request, res: Response, next: NextFunction) =>
@@ -149,7 +169,7 @@ export const contractTypeDeleteController = (req: Request, res: Response, next: 
 
 /* ---------------------------- EXPIRY REMINDERS ---------------------------- */
 
-export const expiryReminderListController = (req: Request, res: Response, next: NextFunction) =>
+export const expiryReminderListController = (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsExpiryRemindersParams>, res: Response, next: NextFunction) =>
   run(res, next, (t) =>
     expiryReminderListUseCase(
       {
@@ -165,12 +185,12 @@ export const expiryReminderListController = (req: Request, res: Response, next: 
 export const expiryReminderGetController = (req: Request, res: Response, next: NextFunction) =>
   run(res, next, (t) => expiryReminderGetUseCase(idOf(req), MySqlExpiryReminderRepository, t))
 
-export const expiryReminderCreateController = (req: Request, res: Response, next: NextFunction) =>
+export const expiryReminderCreateController = (req: Request<ParamsDictionary, unknown, PostApiV1HrmsExpiryRemindersBody, ParsedQs>, res: Response, next: NextFunction) =>
   run(res, next, (t) =>
     expiryReminderCreateUseCase(req.body, userOf(req), MySqlExpiryReminderRepository, MySqlContractTypeRepository, t),
   )
 
-export const expiryReminderEditController = (req: Request, res: Response, next: NextFunction) =>
+export const expiryReminderEditController = (req: Request<ParamsDictionary, unknown, PutApiV1HrmsExpiryRemindersIdBody, ParsedQs>, res: Response, next: NextFunction) =>
   run(res, next, (t) =>
     expiryReminderEditUseCase(idOf(req), req.body, userOf(req), MySqlExpiryReminderRepository, MySqlContractTypeRepository, t),
   )
@@ -179,7 +199,7 @@ export const expiryReminderDeleteController = (req: Request, res: Response, next
   run(res, next, (t) => expiryReminderDeleteUseCase(idOf(req), MySqlExpiryReminderRepository, t))
 
 /** Sends a sample mail of a reminder to the address typed in the test form */
-export const expiryReminderTestController = (req: Request, res: Response, next: NextFunction) =>
+export const expiryReminderTestController = (req: Request<ParamsDictionary, unknown, PostApiV1HrmsExpiryRemindersIdTestBody, ParsedQs>, res: Response, next: NextFunction) =>
   run(res, next, (t) =>
     testExpiryReminderUseCase(
       idOf(req),
@@ -195,7 +215,7 @@ export const expiryReminderTestController = (req: Request, res: Response, next: 
   )
 
 /** Checks (dry_run=1, the default) or runs the due reminders now. The scheduler runs the same code every 15 minutes. */
-export const expiryReminderRunController = (req: Request, res: Response, next: NextFunction) =>
+export const expiryReminderRunController = (req: Request<ParamsDictionary, unknown, PostApiV1HrmsExpiryRemindersRunBody, ParsedQs>, res: Response, next: NextFunction) =>
   run(res, next, (t) =>
     runExpiryRemindersUseCase(
       {

@@ -20,6 +20,8 @@ import {
 } from '../validation/hrms/workflowSchema'
 import {
   requireHrAdmin as hr,
+  scopeIfHrAdmin,
+  scopeByViewer,
   requireHrAdminOrSelf as hrOrSelf,
   requireHrForProfileHrFields,
   requireHrForExtraHrFields,
@@ -146,12 +148,18 @@ import {
   contractRequestDecisionController,
   contractRequestGetController,
   contractRequestListController,
+  contractRequestSettingsGetController,
+  contractRequestSettingsSaveController,
 } from '../controller/hrms/contractRequestController'
-import { contractRequestCreateSchema, contractRequestDecisionSchema } from '../validation/hrms/contractRequestSchema'
+import { contractRequestCreateSchema, contractRequestDecisionSchema, contractRequestSettingsSchema } from '../validation/hrms/contractRequestSchema'
 import {
   companyDocumentDeleteController,
   companyDocumentRenameController,
   companyDocumentUploadController,
+  companyDocumentAcknowledgeController,
+  companyDocumentAcknowledgementsController,
+  companyDocumentsReviewDueController,
+  companyDocumentRemindersRunController,
   companyFolderCreateController,
   companyFolderDeleteController,
   companyFolderEditController,
@@ -171,6 +179,8 @@ import {
   promotionDecisionController,
   promotionEmployeeController,
   promotionGetController,
+  promotionLetterController,
+  promotionMyLetterController,
   promotionListController,
   promotionMastersController,
   promotionMineController,
@@ -386,6 +396,15 @@ import {
 
 import { hrmsLeaveRoute } from './hrmsLeaveRoute'
 import { hrmsExitRoute } from './hrmsExitRoute'
+import { onboardingRoute } from './onboardingRoute'
+import { inventoryRoute } from './inventoryRoute'
+import { loanRoute } from './loanRoute'
+import { myTrainingRoute, trainingRoute } from './trainingRoute'
+import { myLoanRoute } from './myLoanRoute'
+import { workspaceRoute } from './workspaceRoute'
+import { myWhistleblowingRoute, whistleblowingRoute } from './whistleblowingRoute'
+import * as ll from '../controller/hrms/lettersLookupController'
+import { departmentHodList, departmentHodSet, runApprovalReminders, runCelebrationNotifications, runLeaveAccrualRollover, runLeaveNotifications } from '../controller/hrms/hrmsJobsController'
 
 const routes = Router()
 
@@ -465,9 +484,9 @@ routes.post('/workflows/routing-rules', requireSystemControl, validation(routing
 routes.post('/workflows/routing-rules/test', requireSystemControl, validation(routingRuleTestSchema), routingRuleTestController)
 routes.put('/workflows/routing-rules/:id', requireSystemControl, validation(routingRuleSchema), routingRuleEditController)
 routes.delete('/workflows/routing-rules/:id', requireSystemControl, routingRuleDeleteController)
-routes.get('/workflows', workflowListController)
-routes.get('/workflows/active', workflowActiveListController)
-routes.get('/workflows/:id', getWorkflowController)
+routes.get('/workflows', scopeIfHrAdmin, workflowListController)
+routes.get('/workflows/active', scopeIfHrAdmin, workflowActiveListController)
+routes.get('/workflows/:id', scopeIfHrAdmin, getWorkflowController)
 routes.put(
   '/workflows/:id',
   requireSystemControl,
@@ -629,6 +648,7 @@ routes.post('/hris/redeployment/bulk-upload', hr, bulkUploadFile(), redeployment
 
 // Promotions & Salary Reviews (admin side; /mine is the employee's own list; the approval engine checks who may decide)
 routes.get('/promotions/mine', promotionMineController)
+routes.get('/promotions/mine/:id/letter', promotionMyLetterController)
 routes.get('/promotions/overview', hr, promotionOverviewController)
 routes.get('/promotions/masters', hr, promotionMastersController)
 routes.get('/promotions/settings', hr, promotionSettingsGetController)
@@ -639,6 +659,7 @@ routes.get('/promotions/employee/:employee_id', hr, promotionEmployeeController)
 routes.get('/promotions', hr, promotionListController)
 routes.post('/promotions', hr, validation(promotionCreateSchema), promotionCreateController)
 routes.get('/promotions/:id', hr, promotionGetController)
+routes.get('/promotions/:id/letter', hr, promotionLetterController)
 routes.post('/promotions/:id/decision', validation(promotionDecisionSchema), promotionDecisionController)
 routes.post('/promotions/:id/cancel', hr, promotionCancelController)
 
@@ -655,6 +676,10 @@ routes.post('/company-documents/folders', hr, validation(companyFolderSchema), c
 routes.put('/company-documents/folders/:id', hr, validation(companyFolderSchema), companyFolderEditController)
 routes.delete('/company-documents/folders/:id', hr, companyFolderDeleteController)
 routes.post('/company-documents/folders/:id/documents', hr, upload.single('file'), companyDocumentUploadController)
+routes.get('/company-documents/review-due', hr, companyDocumentsReviewDueController)
+routes.post('/company-documents/run-reminders', hr, companyDocumentRemindersRunController)
+routes.post('/company-documents/documents/:id/acknowledge', companyDocumentAcknowledgeController)
+routes.get('/company-documents/documents/:id/acknowledgements', hr, companyDocumentAcknowledgementsController)
 routes.put('/company-documents/documents/:id', hr, validation(companyDocumentRenameSchema), companyDocumentRenameController)
 routes.delete('/company-documents/documents/:id', hr, companyDocumentDeleteController)
 
@@ -679,6 +704,8 @@ routes.put('/time/roster', hr, validation(rosterSchema), tm.rosterAssign)
 routes.post('/time/roster/clear', hr, validation(rosterSchema), tm.rosterClear)
 routes.get('/time/attendance', hr, tm.attendanceList)
 routes.put('/time/attendance', hr, validation(attendanceSchema), tm.attendanceSave)
+routes.get('/time/reports/summary', hr, tm.attendanceSummaryReport)
+routes.get('/time/reports/trend', hr, tm.attendanceTrendReport)
 
 // Reports and Analytics: HR standard reports
 
@@ -699,6 +726,8 @@ routes.put('/assets/:id', hr, validation(assetSchema), assets.assetEdit)
 routes.delete('/assets/:id', hr, assets.assetDelete)
 
 // HRIS: contract update and extension requests
+routes.get('/employee-contracts/requests/settings', hr, contractRequestSettingsGetController)
+routes.put('/employee-contracts/requests/settings', hr, validation(contractRequestSettingsSchema), contractRequestSettingsSaveController)
 routes.get('/employee-contracts/requests', hr, contractRequestListController)
 routes.post('/employee-contracts/requests', hr, validation(contractRequestCreateSchema), contractRequestCreateController)
 routes.get('/employee-contracts/requests/:id', hr, contractRequestGetController)
@@ -732,7 +761,7 @@ routes.put(
 
 // Employee module (B102): document types master. Also HRIS > Employee Settings > Documents: the type plus its settings
 // (description, copies required, accepted formats, expiry and an optional template file sent as multipart "template").
-routes.get('/employee-document-types', documentSettingListController)
+routes.get('/employee-document-types', scopeByViewer, documentSettingListController)
 routes.post(
   '/employee-document-types',
   hr,
@@ -740,8 +769,8 @@ routes.post(
   validation(documentSettingCreateSchema),
   documentSettingCreateController,
 )
-routes.get('/employee-document-types/active', documentSettingActiveListController)
-routes.get('/employee-document-types/:id', documentSettingGetController)
+routes.get('/employee-document-types/active', scopeByViewer, documentSettingActiveListController)
+routes.get('/employee-document-types/:id', scopeByViewer, documentSettingGetController)
 routes.put(
   '/employee-document-types/:id',
   hr,
@@ -1071,26 +1100,31 @@ routes.get(
 )
 routes.get(
   '/requisition/policies',
+  hr,
   validation(requisitionPolicyListSchema),
   requisitionPolicyListController,
 )
 routes.post(
   '/requisition/policies',
+  hr,
   validation(requisitionPolicyCreateSchema),
   requisitionPolicyCreateController,
 )
 routes.get(
   '/requisition/policies/:id',
+  hr,
   validation(requisitionIdSchema),
   getRequisitionPolicyController,
 )
 routes.put(
   '/requisition/policies/:id',
+  hr,
   validation(requisitionPolicyEditSchema),
   requisitionPolicyEditController,
 )
 routes.delete(
   '/requisition/policies/:id',
+  hr,
   validation(requisitionIdSchema),
   requisitionPolicyDeleteController,
 )
@@ -1175,5 +1209,38 @@ routes.use('/leave', hrmsLeaveRoute)
 
 // Exit Management
 routes.use('/exit', hrmsExitRoute)
+
+// Onboarding and Confirmation (B205)
+routes.use('/', onboardingRoute)
+routes.use('/inventory', hr, inventoryRoute)
+// the Loans router checks the permission of each screen and then the HR admin guard itself
+routes.use('/loans', loanRoute)
+// Training Management (B301): HRMS admins only, limited to the admin's organizations
+routes.use('/training', trainingRoute)
+// the employee's own training requests (Self Service): no HR guard, every call is limited to the signed-in employee
+routes.use('/my-training', myTrainingRoute)
+// the employee's own loans (Self Service): no HR guard, every call is limited to the signed-in employee
+routes.use('/my-loans', myLoanRoute)
+routes.use('/my-workspace', workspaceRoute)
+routes.use('/my-whistleblowing', myWhistleblowingRoute)
+routes.use('/whistleblowing', whistleblowingRoute)
+// B103 generated letters register / generation service and lookup values (HR only)
+routes.get('/letters/types', hr, ll.registerTypes)
+routes.get('/letters', hr, ll.registerList)
+routes.post('/letters/generate', hr, ll.registerGenerate)
+routes.get('/letters/:id/preview', hr, ll.registerPreview)
+routes.get('/lookups/types', hr, ll.lookupTypes)
+routes.get('/lookups/:type', hr, ll.lookupList)
+routes.post('/lookups', hr, ll.lookupCreate)
+routes.put('/lookups/:id', hr, ll.lookupUpdate)
+routes.delete('/lookups/:id', hr, ll.lookupDelete)
+// B103 Head of Department (HR only)
+routes.get('/departments/hod', hr, departmentHodList)
+routes.put('/departments/:id/hod', hr, departmentHodSet)
+// scheduled jobs, run by hand by HR (same code as the cron jobs)
+routes.post('/jobs/leave-accrual-rollover', hr, runLeaveAccrualRollover)
+routes.post('/jobs/leave-notifications', hr, runLeaveNotifications)
+routes.post('/jobs/approval-reminders', hr, runApprovalReminders)
+routes.post('/jobs/celebrations', hr, runCelebrationNotifications)
 
 export const hrmsRoute = routes

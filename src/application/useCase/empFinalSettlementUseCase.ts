@@ -13,19 +13,14 @@ import {
   TModuleIncludedWithExcluded,
   TSort,
 } from '@/domain/types/globalTypes'
-import { EmpFinalSettlement } from '@/infrastructure/orm/sqlize/models/EmpFinalSettlement'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
+import { mySqlEmpFinalSettlementDataRepository as empFinalSettlementData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlEmpFinalSettlementDataRepository'
 import { searchSortAndPaginate } from '../utils/common/searchSortAndPaginate'
 import { generateWhereClause } from 'test/utils/common'
-import { Employee_Login } from '@/infrastructure/orm/sqlize/models/Employee_Login'
-import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
-import { Department } from '@/infrastructure/orm/sqlize/models/Department'
 import { FRONT_ENDPOINT } from '../utils/common/moduleConst'
 import { MySqlEmployeeRepoPort } from '../port/mysql/mySqlEmployeeReferenceRepoPort'
 import { notificationCreateUseCase } from './notificationsUseCase'
 import { MySqlNotificationsRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlNotificationsRepository'
 import { MySqlRulesRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlRulesRepository'
-import { NotificationTemplates } from '@/infrastructure/orm/sqlize/models/NotificationTemplates'
 import { employeePayrollReportUseCase } from './employeePayrollReportUseCase'
 import { MySqlEmployeePayrollReportRepoPort } from '../port/mysql/mySqlEmployeePayrollReportRepoPort'
 import dayjs from 'dayjs'
@@ -38,7 +33,6 @@ import {
   EMP_PAYROLL_NITA_DEFAULT,
   DEFAULT_NSSF_RATE,
 } from '../utils/common/kenyaPayrollDeductions'
-import { StaffWelfareFund } from '@/infrastructure/orm/sqlize/models/StaffWelfareFund'
 
 dayjs.extend(customParseFormat)
 
@@ -87,7 +81,7 @@ const getLatestStaffWelfareFund = async (
   transaction: Transaction,
 ) => {
   const settlementMonth = parseEffectiveMonth(settlementEffectiveMonth)
-  const rows = await StaffWelfareFund.findAll({
+  const rows = await empFinalSettlementData.staffWelfareFund.findAll({
     attributes: ['id', 'welfare_fund', 'effective_month'],
     order: [['id', 'DESC']],
     transaction,
@@ -378,7 +372,7 @@ export const finalSettlementCreateUseCase = async (
   )
 
   if (input.separation_master_id) {
-    await Employee.update(
+    await empFinalSettlementData.employee.update(
       { separation_master_id: input.separation_master_id },
       { where: { id: input.employee_id }, transaction },
     )
@@ -405,7 +399,7 @@ export const finalSettlementCreateUseCase = async (
     final_settlement_id,
     transaction,
   )
-  const template = await NotificationTemplates.findOne({
+  const template = await empFinalSettlementData.notificationTemplates.findOne({
     where: { id: 41 },
   })
 
@@ -485,7 +479,7 @@ export const finalSettlementListUseCase = async (
     multipleSort = Object.entries(parsedSort) // [["id", "ASC"]]
   }
 
-  const updatedList: string[] = Object.keys(EmpFinalSettlement.getAttributes())
+  const updatedList: string[] = Object.keys(empFinalSettlementData.empFinalSettlement.getAttributes())
 
   const models: TModelsArray[] = []
 
@@ -520,37 +514,37 @@ export const finalSettlementListUseCase = async (
   }
   include.push(
     {
-      model: Employee,
+      model: empFinalSettlementData.employee,
       as: 'createdBy',
       attributes: ['id', 'employee_name'],
       ...(createdByWhereClause && { where: createdByWhereClause }),
     },
     {
-      model: Employee,
+      model: empFinalSettlementData.employee,
       as: 'employee',
       attributes: ['id', 'employee_name', 'code'],
       ...(employeeWhereClause && { where: employeeWhereClause }),
     },
     {
-      model: Employee,
+      model: empFinalSettlementData.employee,
       as: 'reviewedBy',
       attributes: ['id', 'employee_name'],
       ...(reviewedByWhereClause && { where: reviewedByWhereClause }),
     },
     {
-      model: Employee,
+      model: empFinalSettlementData.employee,
       as: 'approvedBy',
       attributes: ['id', 'employee_name'],
       ...(approvedByWhereClause && { where: approvedByWhereClause }),
     },
     {
-      model: Employee,
+      model: empFinalSettlementData.employee,
       as: 'updatedBy',
       attributes: ['id', 'employee_name'],
       ...(updatedByWhereClause && { where: updatedByWhereClause }),
     },
     {
-      model: Employee,
+      model: empFinalSettlementData.employee,
       as: 'rejectedBy',
       attributes: ['id', 'employee_name'],
       ...(rejectedByWhereClause && { where: rejectedByWhereClause }),
@@ -584,49 +578,49 @@ export const getSingleFinalSettlementUseCase = async (
   let include: any = []
   include.push(
     {
-      model: Employee,
+      model: empFinalSettlementData.employee,
       as: 'createdBy',
       attributes: ['id', 'employee_name'],
     },
     {
-      model: Employee,
+      model: empFinalSettlementData.employee,
       as: 'employee',
       attributes: ['id', 'employee_name', 'code'],
       include: [
         {
-          model: Designation,
+          model: empFinalSettlementData.designation,
           as: 'empDesignation',
           attributes: ['id', 'name', 'leave_eligible'],
         },
         {
-          model: Department,
+          model: empFinalSettlementData.department,
           as: 'empDepartment',
           attributes: ['id', 'name'],
         },
         {
-          model: Employee,
+          model: empFinalSettlementData.employee,
           attributes: ['id', 'employee_name'],
           as: 'empSupervisorName',
         },
       ],
     },
     {
-      model: Employee,
+      model: empFinalSettlementData.employee,
       as: 'reviewedBy',
       attributes: ['id', 'employee_name'],
     },
     {
-      model: Employee,
+      model: empFinalSettlementData.employee,
       as: 'approvedBy',
       attributes: ['id', 'employee_name'],
     },
     {
-      model: Employee,
+      model: empFinalSettlementData.employee,
       as: 'rejectedBy',
       attributes: ['id', 'employee_name'],
     },
     {
-      model: Employee,
+      model: empFinalSettlementData.employee,
       as: 'updatedBy',
       attributes: ['id', 'employee_name'],
     },
@@ -654,7 +648,7 @@ export const finalSettlementUpdateUseCase = async (
   const { allowances, recruitmentExpenses } = input
 
   if (input.reviewed_by) {
-    const template = await NotificationTemplates.findOne({
+    const template = await empFinalSettlementData.notificationTemplates.findOne({
       where: { id: 42 },
     })
 
@@ -691,7 +685,7 @@ export const finalSettlementUpdateUseCase = async (
       MySqlRulesRepository,
     )
   } else if (input.approved_by) {
-    const template = await NotificationTemplates.findOne({
+    const template = await empFinalSettlementData.notificationTemplates.findOne({
       where: { id: 43 },
     })
 
@@ -734,7 +728,7 @@ export const finalSettlementUpdateUseCase = async (
   }
 
   if (input.final_approved_by && input.is_final_approver == 1) {
-    await Employee.update(
+    await empFinalSettlementData.employee.update(
       {
         is_active: 0,
         final_settlement_date: input.last_working_day,
@@ -744,7 +738,7 @@ export const finalSettlementUpdateUseCase = async (
         transaction,
       },
     ),
-      await Employee_Login.update(
+      await empFinalSettlementData.employee_Login.update(
         { is_active: 0 },
         { where: { employee_id: input.employee_id } },
       )

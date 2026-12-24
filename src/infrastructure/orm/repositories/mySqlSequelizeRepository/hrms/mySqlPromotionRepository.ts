@@ -4,6 +4,8 @@ import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
 import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
 import { EmployeePromotion } from '@/infrastructure/orm/sqlize/models/EmployeePromotion'
 import { EmployeesHistory } from '@/infrastructure/orm/sqlize/models/EmployeesHistory'
+import { HrGeneratedLetter } from '@/infrastructure/orm/sqlize/models/HrGeneratedLetter'
+import { HrLetterTemplate } from '@/infrastructure/orm/sqlize/models/HrLetterTemplate'
 import { Template } from '@/infrastructure/orm/sqlize/models/Template'
 import { MySqlRedeploymentRepository } from './mySqlRedeploymentRepository'
 
@@ -37,6 +39,20 @@ const include = [
   { model: Template, as: 'letter_template', attributes: ['id', 'name'] },
 ]
 
+const PROMOTION_LETTERS: ('promotion_letter' | 'salary_review_letter')[] = ['promotion_letter', 'salary_review_letter']
+
+/** the letter templates HR made for promotions and salary reviews (a template is a row of templates, with its kind in hr_letter_templates) */
+const letterTemplates = async (transaction: Transaction) =>
+  (
+    await HrLetterTemplate.findAll({
+      where: { letter_type: { [Op.in]: PROMOTION_LETTERS }, is_active: 1 },
+      include: [{ model: Template, as: 'template', required: true, where: { is_active: 1 }, attributes: ['id', 'name'] }],
+      transaction,
+    })
+  )
+    .map((r) => ({ id: r.template_id, name: r.template.name, letter_type: r.letter_type }))
+    .sort((a, b) => a.name.localeCompare(b.name))
+
 export const MySqlPromotionRepository = {
   // settings, module lookup, workflow check, employee / pay group lookups are shared with redeployment
   findModuleIdByCode: MySqlRedeploymentRepository.findModuleIdByCode,
@@ -61,10 +77,26 @@ export const MySqlPromotionRepository = {
     }),
 
   listDesignations: (transaction: Transaction) => Designation.findAll({ where: { is_active: 1 }, attributes: ['id', 'name'], order: [['name', 'ASC']], transaction }),
-  listTemplates: (transaction: Transaction) => Template.findAll({ attributes: ['id', 'name'], order: [['name', 'ASC']], transaction }),
+  listTemplates: letterTemplates,
+
+  /** the employee a promotion letter is about, with the organization the letter is made for */
+  employeeForLetter: (id: number, transaction: Transaction) =>
+    Employee.findByPk(id, {
+      attributes: ['id', 'code', 'employee_name', 'emp_doc_sponsor_id', 'emp_designation_id', 'emp_department_id', 'emp_comm_business_email', 'emp_comm_personal_email'],
+      include: [
+        { model: Designation, as: 'empDesignation', attributes: ['id', 'name'] },
+        { model: Department, as: 'empDepartment', attributes: ['id', 'name'] },
+      ],
+      transaction,
+    }),
+
+  /** the generated letter of a promotion: its status and who it is for */
+  findLetter: (id: number, transaction: Transaction) => HrGeneratedLetter.findByPk(id, { attributes: ['id', 'code', 'status', 'employee_id'], transaction }),
   findTemplates: async (names: string[], transaction: Transaction) =>
     new Map(
-      (await Template.findAll({ where: { name: { [Op.in]: names } }, attributes: ['id', 'name'], transaction })).map((t) => [t.name.replace(/\s+/g, ' ').trim().toLowerCase(), t]),
+      (await letterTemplates(transaction))
+        .map((t) => [t.name.replace(/\s+/g, ' ').trim().toLowerCase(), t] as const)
+        .filter(([key]) => names.some((n) => n.replace(/\s+/g, ' ').trim().toLowerCase() === key)),
     ),
 
   /** Promotions that still wait for approval or for their effective date */

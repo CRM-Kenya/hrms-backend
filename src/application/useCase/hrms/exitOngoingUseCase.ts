@@ -1,11 +1,8 @@
-import { Op, Transaction, WhereOptions } from 'sequelize'
+import { Transaction } from 'sequelize'
 import dayjs from 'dayjs'
 import { peopleByIds } from '@/application/useCase/hrms/disciplinaryShared'
 import { badRequestError, conflictError, notFoundError } from '@/application/useCase/hrms/employeeCommon'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
-import { ExitRequest } from '@/infrastructure/orm/sqlize/models/ExitRequest'
-import { ExitRequestActivity } from '@/infrastructure/orm/sqlize/models/ExitRequestActivity'
-import { ExitActivity } from '@/infrastructure/orm/sqlize/models/ExitActivity'
+import { MySqlExitTaskRepository as taskRepo } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlExitTaskRepository'
 
 /** Requests that no longer need their clearance tasks */
 const CLOSED_REQUESTS = ['cancelled', 'declined', 'reinstated']
@@ -19,40 +16,23 @@ type TQuery = { status?: string; overdue?: boolean; assignee_id?: number; q?: st
 export const exitOngoingListUseCase = async (query: TQuery, transaction: Transaction) => {
   if (query.status && query.status !== 'open' && query.status !== 'all' && !STATUSES.includes(query.status)) throw badRequestError('Unknown status')
   const today = dayjs().format(DAY)
-  const and: WhereOptions[] = []
-  if (!query.status || query.status === 'open') and.push({ status: { [Op.in]: OPEN } })
-  else if (query.status !== 'all') and.push({ status: query.status })
-  if (query.overdue) and.push({ status: { [Op.in]: OPEN } }, { due_date: { [Op.lt]: today } })
-  if (query.assignee_id) and.push({ assignee_id: query.assignee_id })
+  const statusIn: string[][] = []
+  if (!query.status || query.status === 'open') statusIn.push(OPEN)
+  else if (query.status !== 'all') statusIn.push([query.status])
+  if (query.overdue) statusIn.push(OPEN)
 
-  const name = query.q?.trim()
-  const result = await ExitRequestActivity.findAndCountAll({
-    where: { [Op.and]: and },
-    include: [
-      {
-        model: ExitRequest,
-        as: 'exit_request',
-        required: true,
-        where: { status: { [Op.notIn]: CLOSED_REQUESTS } },
-        include: [{ model: Employee, as: 'employee', attributes: ['id', 'code', 'employee_name'], required: Boolean(name), ...(name ? { where: { [Op.or]: [{ employee_name: { [Op.like]: `%${name}%` } }, { code: { [Op.like]: `%${name}%` } }] } } : {}) }],
-      },
-      { model: ExitActivity, as: 'exit_activity', required: true },
-    ],
-    order: [['due_date', 'ASC'], ['id', 'ASC']],
-    offset: (query.page - 1) * query.pageSize,
-    limit: query.pageSize,
-    distinct: true,
+  const result = await taskRepo.listTasks(
+    { statusIn, dueBefore: query.overdue ? today : undefined, assigneeId: query.assignee_id, search: query.q?.trim() || undefined },
+    CLOSED_REQUESTS,
+    { page: query.page, pageSize: query.pageSize },
     transaction,
-  })
+  )
 
   const assignees = await peopleByIds(result.rows.map((r) => r.assignee_id), transaction)
-  const base: WhereOptions = { '$exit_request.status$': { [Op.notIn]: CLOSED_REQUESTS } }
-  const countOf = (extra: WhereOptions) =>
-    ExitRequestActivity.count({ where: { [Op.and]: [base, extra] }, include: [{ model: ExitRequest, as: 'exit_request', attributes: [], required: true }], transaction })
   const [notStarted, inProgress, overdue] = await Promise.all([
-    countOf({ status: 'not_started' }),
-    countOf({ status: 'in_progress' }),
-    countOf({ status: { [Op.in]: OPEN }, due_date: { [Op.lt]: today } }),
+    taskRepo.countTasks({ statusIn: ['not_started'] }, CLOSED_REQUESTS, transaction),
+    taskRepo.countTasks({ statusIn: ['in_progress'] }, CLOSED_REQUESTS, transaction),
+    taskRepo.countTasks({ statusIn: OPEN, dueBefore: today }, CLOSED_REQUESTS, transaction),
   ])
 
   return {
@@ -87,14 +67,13 @@ export const exitOngoingUpdateUseCase = async (
   actorId: number,
   transaction: Transaction,
 ) => {
-  const row = await ExitRequestActivity.findOne({ where: { id }, include: [{ model: ExitRequest, as: 'exit_request' }], transaction })
+  const row = await taskRepo.findTask(id, transaction)
   if (!row || CLOSED_REQUESTS.includes(row.exit_request.status)) throw notFoundError('Exit task', id)
   if (!OPEN.includes(row.status)) throw conflictError('This task is already closed')
   if (!input.assignee_id && !input.status) throw badRequestError('Choose a new assignee or waive the task')
   const patch: Record<string, unknown> = { updated_by: actorId }
   if (input.assignee_id) {
-    const person = await Employee.findOne({ where: { id: input.assignee_id }, attributes: ['id'], transaction })
-    if (!person) throw badRequestError('The new assignee was not found')
+    if (!(await taskRepo.employeeExists(input.assignee_id, transaction))) throw badRequestError('The new assignee was not found')
     patch.assignee_id = input.assignee_id
   }
   if (input.status === 'waived') {
@@ -102,6 +81,6 @@ export const exitOngoingUpdateUseCase = async (
     if (!comment) throw badRequestError('Give a reason for waiving the task')
     Object.assign(patch, { status: 'waived', assignee_comment: `Waived by HR: ${comment}`, completed_by: actorId, completed_at: new Date() })
   }
-  await row.update(patch, { transaction })
+  await taskRepo.updateTask(row, patch, transaction)
   return { success: true }
 }

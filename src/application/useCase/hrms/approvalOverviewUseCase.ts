@@ -1,9 +1,5 @@
 import { Op, Transaction, WhereOptions } from 'sequelize'
-import { ApprovalRequest } from '@/infrastructure/orm/sqlize/models/ApprovalRequest'
-import { ApprovalRequestStep } from '@/infrastructure/orm/sqlize/models/ApprovalRequestStep'
-import { ApprovalWorkflow } from '@/infrastructure/orm/sqlize/models/ApprovalWorkflow'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
-import { Module } from '@/infrastructure/orm/sqlize/models/Module'
+import { mySqlApprovalOverviewDataRepository as approvalOverviewData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlApprovalOverviewDataRepository'
 
 const STATUSES = ['pending', 'approved', 'declined', 'cancelled', 'bypassed'] as const
 
@@ -22,12 +18,12 @@ export const approvalOverviewUseCase = async (q: TApprovalOverviewQuery, transac
   const requesterWhere = search ? { [Op.or]: [{ employee_name: { [Op.like]: `%${search}%` } }, { code: { [Op.like]: `%${search}%` } }] } : undefined
 
   const [{ rows, count }, counts, modules] = await Promise.all([
-    ApprovalRequest.findAndCountAll({
+    approvalOverviewData.approvalRequest.findAndCountAll({
       where,
       include: [
-        { model: ApprovalWorkflow, attributes: ['id', 'name'] },
-        { model: Module, attributes: ['id', 'name'] },
-        { model: Employee, as: 'requester', attributes: ['id', 'code', 'employee_name'], where: requesterWhere, required: Boolean(requesterWhere) },
+        { model: approvalOverviewData.approvalWorkflow, attributes: ['id', 'name'] },
+        { model: approvalOverviewData.module, attributes: ['id', 'name'] },
+        { model: approvalOverviewData.employee, as: 'requester', attributes: ['id', 'code', 'employee_name'], where: requesterWhere, required: Boolean(requesterWhere) },
       ],
       order: [['submitted_at', 'DESC'], ['id', 'DESC']],
       limit: q.pageSize,
@@ -35,14 +31,14 @@ export const approvalOverviewUseCase = async (q: TApprovalOverviewQuery, transac
       distinct: true,
       transaction,
     }),
-    ApprovalRequest.findAll({ where: { is_current: 1 }, attributes: ['status'], raw: true, transaction }),
-    ApprovalRequest.findAll({ where: { is_current: 1 }, attributes: ['module_id'], group: ['module_id'], include: [{ model: Module, attributes: ['id', 'name'] }], transaction }),
+    approvalOverviewData.approvalRequest.findAll({ where: { is_current: 1 }, attributes: ['status'], raw: true, transaction }),
+    approvalOverviewData.approvalRequest.findAll({ where: { is_current: 1 }, attributes: ['module_id'], group: ['module_id'], include: [{ model: approvalOverviewData.module, attributes: ['id', 'name'] }], transaction }),
   ])
 
   const ids = rows.map((r) => r.id)
-  const steps = ids.length ? await ApprovalRequestStep.findAll({ where: { approval_request_id: { [Op.in]: ids } }, order: [['step_order', 'ASC']], transaction }) : []
+  const steps = ids.length ? await approvalOverviewData.approvalRequestStep.findAll({ where: { approval_request_id: { [Op.in]: ids } }, order: [['step_order', 'ASC']], transaction }) : []
   const approverIds = [...new Set(steps.map((s) => s.approver_id).filter((v): v is number => Boolean(v)))]
-  const people = approverIds.length ? await Employee.findAll({ where: { id: { [Op.in]: approverIds } }, attributes: ['id', 'employee_name'], raw: true, transaction }) : []
+  const people = approverIds.length ? await approvalOverviewData.employee.findAll({ where: { id: { [Op.in]: approverIds } }, attributes: ['id', 'employee_name'], raw: true, transaction }) : []
   const nameOf = new Map(people.map((p) => [Number(p.id), p.employee_name]))
 
   const byStatus = Object.fromEntries(STATUSES.map((s) => [s, 0])) as Record<string, number>

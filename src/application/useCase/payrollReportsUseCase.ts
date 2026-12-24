@@ -7,20 +7,15 @@ import {
   TWhereClause,
 } from '@/domain/types/globalTypes'
 import { MySqlPayrollReportsRepoPort } from '@/application/port/mysql/mySqlPayrollReportsRepoPort'
-import { Department } from '@/infrastructure/orm/sqlize/models/Department'
-import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
-import { EmpCsrDeductions } from '@/infrastructure/orm/sqlize/models/EmpCsrDeductions'
-import { EmpHelbDeductions } from '@/infrastructure/orm/sqlize/models/EmpHelbDeductions'
-import { EmpHfclDeductions } from '@/infrastructure/orm/sqlize/models/EmpHfclDeductions'
-import { EmpWelfareDeductions } from '@/infrastructure/orm/sqlize/models/EmpWelfareDeductions'
-import { EmpMhasibuSaccoDeductions } from '@/infrastructure/orm/sqlize/models/EmpMhasibuSaccoDeductions'
+import type { EmpCsrDeductions } from '@/infrastructure/orm/sqlize/models/EmpCsrDeductions'
+import type { EmpHelbDeductions } from '@/infrastructure/orm/sqlize/models/EmpHelbDeductions'
+import type { EmpHfclDeductions } from '@/infrastructure/orm/sqlize/models/EmpHfclDeductions'
+import type { EmpWelfareDeductions } from '@/infrastructure/orm/sqlize/models/EmpWelfareDeductions'
+import type { EmpMhasibuSaccoDeductions } from '@/infrastructure/orm/sqlize/models/EmpMhasibuSaccoDeductions'
 import { EmpPayRoll } from '@/infrastructure/orm/sqlize/models/EmpPayRoll'
-import { EmployeeBankDetails } from '@/infrastructure/orm/sqlize/models/EmployeeBankDetails'
-import { MBanks } from '@/infrastructure/orm/sqlize/models/MBanks'
+import { mySqlPayrollReportsDataRepository as payrollReportsData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlPayrollReportsDataRepository'
 import { generateWhereClause } from 'test/utils/common'
 import { searchSortAndPaginate } from '@/application/utils/common/searchSortAndPaginate'
-import { Organization } from '@/infrastructure/orm/sqlize/models/Organization'
 
 /** Combine name search with `emp_doc_sponsor_id` from JSON `searchQuery`. */
 function buildEmployeeWhereForPayrollReports(
@@ -51,7 +46,7 @@ function buildPayrollEmployeeOrgInclude(parsedSearch: SearchParams) {
     parsedSearch?.empOrganization,
   )
   return {
-    model: Organization,
+    model: payrollReportsData.organization,
     as: 'empOrganization',
     required: !!organizationWhereClause,
     attributes: ['id', 'name'],
@@ -199,7 +194,7 @@ export const payrollCsrDeductionsReportUseCase = async (
   if (searchQueryByColumn)
     parsedSearch = JSON.parse(searchQueryByColumn as string)
   if (sortDirection) multipleSort = JSON.parse(sortDirection as string)
-  const updatedList: string[] = Object.keys(EmpCsrDeductions.getAttributes())
+  const updatedList: string[] = Object.keys(payrollReportsData.empCsrDeductions.getAttributes())
   const models: TModelsArray[] = []
   let include: TModuleIncludedWithNested<TModelsArray> = []
   const employeeWhereClause = buildEmployeeWhereForPayrollReports(
@@ -209,7 +204,7 @@ export const payrollCsrDeductionsReportUseCase = async (
   for (const item of models)
     include.push({ model: item, attributes: ['id', 'name'] })
   include.push({
-    model: Employee,
+    model: payrollReportsData.employee,
     as: 'employee',
     required: DEDUCTION_REPORT_EMPLOYEE_REQUIRED,
     attributes: [
@@ -256,7 +251,7 @@ export const payrollHelbDeductionsReportUseCase = async (
   if (searchQueryByColumn)
     parsedSearch = JSON.parse(searchQueryByColumn as string)
   if (sortDirection) multipleSort = JSON.parse(sortDirection as string)
-  const updatedList: string[] = Object.keys(EmpHelbDeductions.getAttributes())
+  const updatedList: string[] = Object.keys(payrollReportsData.empHelbDeductions.getAttributes())
   const models: TModelsArray[] = []
   let include: TModuleIncludedWithNested<TModelsArray> = []
   const employeeWhereClause = buildEmployeeWhereForPayrollReports(
@@ -266,7 +261,7 @@ export const payrollHelbDeductionsReportUseCase = async (
   for (const item of models)
     include.push({ model: item, attributes: ['id', 'name'] })
   include.push({
-    model: Employee,
+    model: payrollReportsData.employee,
     as: 'employee',
     required: DEDUCTION_REPORT_EMPLOYEE_REQUIRED,
     attributes: [
@@ -313,7 +308,7 @@ export const payrollHfclDeductionsReportUseCase = async (
   if (searchQueryByColumn)
     parsedSearch = JSON.parse(searchQueryByColumn as string)
   if (sortDirection) multipleSort = JSON.parse(sortDirection as string)
-  const updatedList: string[] = Object.keys(EmpHfclDeductions.getAttributes())
+  const updatedList: string[] = Object.keys(payrollReportsData.empHfclDeductions.getAttributes())
   const models: TModelsArray[] = []
   let include: TModuleIncludedWithNested<TModelsArray> = []
   const employeeWhereClause = buildEmployeeWhereForPayrollReports(
@@ -323,7 +318,7 @@ export const payrollHfclDeductionsReportUseCase = async (
   for (const item of models)
     include.push({ model: item, attributes: ['id', 'name'] })
   include.push({
-    model: Employee,
+    model: payrollReportsData.employee,
     as: 'employee',
     required: DEDUCTION_REPORT_EMPLOYEE_REQUIRED,
     attributes: [
@@ -371,7 +366,7 @@ export const payrollWelfareDeductionsReportUseCase = async (
     parsedSearch = JSON.parse(searchQueryByColumn as string)
   if (sortDirection) multipleSort = JSON.parse(sortDirection as string)
   const updatedList: string[] = Object.keys(
-    EmpWelfareDeductions.getAttributes(),
+    payrollReportsData.empWelfareDeductions.getAttributes(),
   )
   const models: TModelsArray[] = []
   let include: TModuleIncludedWithNested<TModelsArray> = []
@@ -382,7 +377,7 @@ export const payrollWelfareDeductionsReportUseCase = async (
   for (const item of models)
     include.push({ model: item, attributes: ['id', 'name'] })
   include.push({
-    model: Employee,
+    model: payrollReportsData.employee,
     as: 'employee',
     required: DEDUCTION_REPORT_EMPLOYEE_REQUIRED,
     attributes: [
@@ -430,7 +425,7 @@ export const payrollMhasibuSaccoDeductionsReportUseCase = async (
     parsedSearch = JSON.parse(searchQueryByColumn as string)
   if (sortDirection) multipleSort = JSON.parse(sortDirection as string)
   const updatedList: string[] = Object.keys(
-    EmpMhasibuSaccoDeductions.getAttributes(),
+    payrollReportsData.empMhasibuSaccoDeductions.getAttributes(),
   )
   const models: TModelsArray[] = []
   let include: TModuleIncludedWithNested<TModelsArray> = []
@@ -441,7 +436,7 @@ export const payrollMhasibuSaccoDeductionsReportUseCase = async (
   for (const item of models)
     include.push({ model: item, attributes: ['id', 'name'] })
   include.push({
-    model: Employee,
+    model: payrollReportsData.employee,
     as: 'employee',
     required: DEDUCTION_REPORT_EMPLOYEE_REQUIRED,
     attributes: [
@@ -513,7 +508,7 @@ export const payrollNssfReportUseCase = (
   for (const item of models)
     include.push({ model: item, attributes: ['id', 'name'] })
   include.push({
-    model: Employee,
+    model: payrollReportsData.employee,
     attributes: [
       'id',
       'code',
@@ -583,7 +578,7 @@ export const payrollShifReportUseCase = (
   for (const item of models)
     include.push({ model: item, attributes: ['id', 'name'] })
   include.push({
-    model: Employee,
+    model: payrollReportsData.employee,
     attributes: [
       'id',
       'code',
@@ -653,7 +648,7 @@ export const payrollPensionReportUseCase = (
   for (const item of models)
     include.push({ model: item, attributes: ['id', 'name'] })
   include.push({
-    model: Employee,
+    model: payrollReportsData.employee,
     attributes: [
       'id',
       'code',
@@ -716,7 +711,7 @@ export const payrollBankPayReportUseCase = (
   for (const item of models)
     include.push({ model: item, attributes: ['id', 'name'] })
   include.push({
-    model: Employee,
+    model: payrollReportsData.employee,
     attributes: [
       'id',
       'code',
@@ -731,7 +726,7 @@ export const payrollBankPayReportUseCase = (
     include: [
       buildPayrollEmployeeOrgInclude(parsedSearch),
       {
-        model: EmployeeBankDetails,
+        model: payrollReportsData.employeeBankDetails,
         as: 'bankDetails',
         required: false,
         attributes: [
@@ -743,7 +738,7 @@ export const payrollBankPayReportUseCase = (
         ],
         include: [
           {
-            model: MBanks,
+            model: payrollReportsData.mBanks,
             as: 'banks',
             attributes: ['id', 'name', 'code', 'swift_code'],
           },
@@ -837,7 +832,7 @@ export const payrollNitaReportUseCase = async (
   for (const item of models)
     include.push({ model: item, attributes: ['id', 'name'] })
   include.push({
-    model: Employee,
+    model: payrollReportsData.employee,
     attributes: [
       'id',
       'code',
@@ -1029,14 +1024,14 @@ export const payrollDesignationCostReportUseCase = async (
   for (const item of models)
     include.push({ model: item, attributes: ['id', 'name'] })
   include.push({
-    model: Employee,
+    model: payrollReportsData.employee,
     attributes: ['id', 'emp_designation_id', 'emp_doc_sponsor_id'],
     as: 'employee',
     required: employeeRequired,
     ...(employeeWhereClause && { where: employeeWhereClause }),
     include: [
       {
-        model: Designation,
+        model: payrollReportsData.designation,
         as: 'empDesignation',
         attributes: ['id', 'name'],
       },
@@ -1120,14 +1115,14 @@ export const payrollDepartmentCostReportUseCase = async (
   for (const item of models)
     include.push({ model: item, attributes: ['id', 'name'] })
   include.push({
-    model: Employee,
+    model: payrollReportsData.employee,
     attributes: ['id', 'emp_department_id', 'emp_doc_sponsor_id'],
     as: 'employee',
     required: employeeRequired,
     ...(employeeWhereClause && { where: employeeWhereClause }),
     include: [
       {
-        model: Department,
+        model: payrollReportsData.department,
         as: 'empDepartment',
         attributes: ['id', 'name'],
       },
@@ -1242,7 +1237,7 @@ export const payrollCrossSellingBonusReportUseCase = async (
   for (const item of models)
     include.push({ model: item, attributes: ['id', 'name'] })
   include.push({
-    model: Employee,
+    model: payrollReportsData.employee,
     attributes: [
       'id',
       'code',
@@ -1392,7 +1387,7 @@ export const payrollPayeReportUseCase = async (
   for (const item of models)
     include.push({ model: item, attributes: ['id', 'name'] })
   include.push({
-    model: Employee,
+    model: payrollReportsData.employee,
     attributes: [
       'id',
       'code',

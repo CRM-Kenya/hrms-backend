@@ -13,13 +13,9 @@ import {
   TModuleIncludedWithNested,
 } from '@/domain/types/globalTypes'
 import { searchSortAndPaginate } from '../utils/common/searchSortAndPaginate'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
 import { mySqlLeavePlanRepoPort } from '../port/mysql/mySqlLeavePlanRepoPort'
-import { LeavePlan } from '@/infrastructure/orm/sqlize/models/LeavePlan'
-import { MLeaveStatus } from '@/infrastructure/orm/sqlize/models/MLeaveStatus'
-import { MLeaveRequestType } from '@/infrastructure/orm/sqlize/models/MLeaveRequestType'
-import { Department } from '@/infrastructure/orm/sqlize/models/Department'
-import { AssignLeavePlanAttachment } from '@/infrastructure/orm/sqlize/models/AssignLeavePlanAttachment'
+import type { LeavePlan } from '@/infrastructure/orm/sqlize/models/LeavePlan'
+import { mySqlLeavePlansDataRepository as leavePlansData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlLeavePlansDataRepository'
 import { uploadFiles } from '../utils/common/uploadsFiles'
 import { MySqlEmployeeRepoPort } from '../port/mysql/mySqlEmployeeReferenceRepoPort'
 import { mySqlNotificationTemplatesRepoPort } from '../port/mysql/mySqlNotificationTemplatesRepoPort'
@@ -27,7 +23,6 @@ import { FRONT_ENDPOINT, leavePlansCreate } from '../utils/common/moduleConst'
 import { notificationCreateUseCase } from './notificationsUseCase'
 import { MySqlNotificationsRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlNotificationsRepository'
 import { MySqlRulesRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlRulesRepository'
-import { LeavePlanApprover } from '@/infrastructure/orm/sqlize/models/LeavePlanApprover'
 import { generateWhereClause } from 'test/utils/common'
 import dayjs from 'dayjs'
 import {
@@ -51,7 +46,7 @@ import {
   TPaged,
 } from './hrms/leaveCommon'
 import { countChargeableDays, toIsoDate } from '../utils/common/leaveCalculationUtils'
-import { HrPolicy } from '@/infrastructure/orm/sqlize/models/HrPolicy'
+import type { HrPolicy } from '@/infrastructure/orm/sqlize/models/HrPolicy'
 import { TWhereClause } from '@/domain/types/globalTypes'
 
 export const planCreateUseCase = async (
@@ -74,7 +69,7 @@ export const planCreateUseCase = async (
   // ======================
   // Resolve employee first
   // ======================
-  const employee = await Employee.findByPk(input.emp_id!)
+  const employee = await leavePlansData.employee.findByPk(input.emp_id!)
   if (!employee) throw new Error('Employee not found')
 
   const supervisorId = employee.emp_direct_supervisor_name_id
@@ -114,7 +109,7 @@ export const planCreateUseCase = async (
       entityId: leavePlanID,
       entityCode: code,
       entityType: 'leavePlan',
-      model: AssignLeavePlanAttachment,
+      model: leavePlansData.assignLeavePlanAttachment,
     })
   }
 
@@ -142,7 +137,7 @@ export const planCreateUseCase = async (
   // ROUTING — HR DIRECT
   // ===============================
   if (isDirectToHR) {
-    const hrEmployees = await Employee.findAll({
+    const hrEmployees = await leavePlansData.employee.findAll({
       where: { emp_department_id: 9, is_active: 1 },
       attributes: ['id'],
       transaction,
@@ -246,7 +241,7 @@ export const leaveEditUseCase = async (
 ) => {
   const { files } = (image as { files?: Express.Multer.File[] }) || {}
 
-  const leavePlan = await LeavePlan.findOne({
+  const leavePlan = await leavePlansData.leavePlan.findOne({
     where: { id },
     order: [['code', 'DESC']],
   })
@@ -262,7 +257,7 @@ export const leaveEditUseCase = async (
       entityId: id,
       entityCode: code,
       entityType: 'leavePlan',
-      model: AssignLeavePlanAttachment,
+      model: leavePlansData.assignLeavePlanAttachment,
     })
   }
 
@@ -276,7 +271,7 @@ export const leaveEditUseCase = async (
   const empId = input.emp_id ?? leavePlan?.emp_id
   if (!empId) throw new Error('Employee ID not found')
 
-  const employee = await Employee.findByPk(empId)
+  const employee = await leavePlansData.employee.findByPk(empId)
   if (!employee) throw new Error('Employee not found')
 
   const isDirectToManager = [31, 3].includes(
@@ -294,7 +289,7 @@ export const leaveEditUseCase = async (
   ) {
     await leaveRepo.updateQueryApprover(id, transaction)
 
-    const hrEmployees = await Employee.findAll({
+    const hrEmployees = await leavePlansData.employee.findAll({
       where: { emp_department_id: 9, is_active: 1 },
       attributes: ['id'],
     })
@@ -526,7 +521,7 @@ export const leaveListUseCase = async (
     parsedSearch?.statusName,
   )
 
-  const updatedList: string[] = Object.keys(LeavePlan.getAttributes())
+  const updatedList: string[] = Object.keys(leavePlansData.leavePlan.getAttributes())
   const models: TModelsArray[] = []
 
   // Employee filter
@@ -544,7 +539,7 @@ export const leaveListUseCase = async (
 
   if (approver_id) {
     include.push({
-      model: LeavePlanApprover,
+      model: leavePlansData.leavePlanApprover,
       as: 'leavePlanApprover',
       attributes: ['id', 'emp_id', 'query_id', 'is_active'],
       required: true, // INNER JOIN → only approver records
@@ -557,13 +552,13 @@ export const leaveListUseCase = async (
 
   include.push(
     {
-      model: MLeaveStatus,
+      model: leavePlansData.mLeaveStatus,
       attributes: ['id', 'name'],
       as: 'leaveStatus',
       ...(statusWhereClause && { where: statusWhereClause }),
     },
     {
-      model: MLeaveStatus,
+      model: leavePlansData.mLeaveStatus,
       attributes: ['id', 'name'],
       as: 'statusBySupervisor',
       ...(statusBySupervisorWhereClause && {
@@ -571,24 +566,24 @@ export const leaveListUseCase = async (
       }),
     },
     {
-      model: MLeaveStatus,
+      model: leavePlansData.mLeaveStatus,
       attributes: ['id', 'name'],
       as: 'statusByManager',
       ...(statusByManagerWhereClause && { where: statusByManagerWhereClause }),
     },
     {
-      model: MLeaveStatus,
+      model: leavePlansData.mLeaveStatus,
       attributes: ['id', 'name'],
       as: 'statusByHr',
       ...(statusByHrWhereClause && { where: statusByHrWhereClause }),
     },
     {
-      model: MLeaveRequestType,
+      model: leavePlansData.mLeaveRequestType,
       attributes: ['id', 'name'],
       as: 'requestType',
     },
     {
-      model: Employee,
+      model: leavePlansData.employee,
       as: 'requestedBy',
       attributes: [
         'id',
@@ -599,7 +594,7 @@ export const leaveListUseCase = async (
       where: employeeWhere,
       include: [
         {
-          model: Department,
+          model: leavePlansData.department,
           as: 'empDepartment',
           attributes: ['id', 'name'],
           ...(parsedSearch?.departmentName && {
@@ -609,22 +604,22 @@ export const leaveListUseCase = async (
       ],
     },
     {
-      model: Employee,
+      model: leavePlansData.employee,
       as: 'approvedByHr',
       attributes: ['id', 'employee_name'],
     },
     {
-      model: Employee,
+      model: leavePlansData.employee,
       as: 'approvedByManager',
       attributes: ['id', 'employee_name'],
     },
     {
-      model: Employee,
+      model: leavePlansData.employee,
       as: 'approvedBySupervisor',
       attributes: ['id', 'employee_name'],
     },
     {
-      model: Employee,
+      model: leavePlansData.employee,
       as: 'rejectedBy',
       attributes: ['id', 'employee_name'],
     },
@@ -682,70 +677,70 @@ export const getSinglePlanUseCase = async (
   leaveRepo: Pick<mySqlLeavePlanRepoPort<Transaction>, 'getSingle'>,
   transaction: Transaction,
 ) => {
-  const models: TModelsArray[] = [MLeaveRequestType]
+  const models: TModelsArray[] = [leavePlansData.mLeaveRequestType]
   let include: TModuleIncludedWithNested<TModelsArray> = []
   for (const item of models) {
     include.push({ model: item, attributes: ['id', 'name'] })
   }
   include.push(
     {
-      model: Employee,
+      model: leavePlansData.employee,
       as: 'approvedByHr',
       attributes: ['id', 'employee_name'],
     },
     {
-      model: Employee,
+      model: leavePlansData.employee,
       as: 'approvedByManager',
       attributes: ['id', 'employee_name'],
     },
     {
-      model: Employee,
+      model: leavePlansData.employee,
       as: 'approvedBySupervisor',
       attributes: ['id', 'employee_name'],
     },
     {
-      model: MLeaveStatus,
+      model: leavePlansData.mLeaveStatus,
       attributes: ['id', 'name'],
       as: 'statusBySupervisor',
     },
     {
-      model: MLeaveStatus,
+      model: leavePlansData.mLeaveStatus,
       attributes: ['id', 'name'],
       as: 'statusByManager',
     },
     {
-      model: MLeaveStatus,
+      model: leavePlansData.mLeaveStatus,
       attributes: ['id', 'name'],
       as: 'leaveStatus',
     },
     {
-      model: LeavePlanApprover,
+      model: leavePlansData.leavePlanApprover,
       attributes: ['id', 'emp_id', 'query_id', 'is_active'],
       as: 'leavePlanApprover',
     },
   )
   include.push({
-    model: Employee,
+    model: leavePlansData.employee,
     as: 'rejectedBy',
     attributes: ['id', 'employee_name'],
     include: [
       {
-        model: Department,
+        model: leavePlansData.department,
         attributes: ['id', 'name'],
       },
     ],
   })
   include.push({
-    model: Employee,
+    model: leavePlansData.employee,
     as: 'requestedBy',
     attributes: ['id', 'employee_name', 'emp_doc_cpr_expiry_date'],
     include: [
       {
-        model: Department,
+        model: leavePlansData.department,
         attributes: ['id', 'name'],
       },
       {
-        model: Employee,
+        model: leavePlansData.employee,
         attributes: ['id', 'employee_name'],
         as: 'empSupervisorName',
       },
@@ -771,7 +766,7 @@ export const getLeavePlanCountsUseCase = async (
 }
 
 const getNextCode = async (): Promise<string> => {
-  const latestCode = await LeavePlan.findOne({
+  const latestCode = await leavePlansData.leavePlan.findOne({
     order: [['id', 'DESC']],
   })
   const nextCodeNumber = latestCode ? latestCode.id + 1 : 1
@@ -820,6 +815,7 @@ export const myLeavePlanUseCase = async (
   deps: TLeavePlanDeps,
   transaction: Transaction,
 ) => {
+  if (!Number.isInteger(query.policy_id) || query.policy_id < 1) throw badRequestError('Choose the leave policy')
   const { policy } = await loadEligiblePolicy(employeeId, query.policy_id, deps, transaction)
   const summary = await planSummary(employeeId, policy, query.year, deps, transaction)
   const approvals = new Map(
@@ -1029,14 +1025,14 @@ export const leavePlanHistoryUseCase = async (
     query.page,
     query.pageSize,
     multipleSort,
-    Object.keys(LeavePlan.getAttributes()),
+    Object.keys(leavePlansData.leavePlan.getAttributes()),
     { list: deps.planRepo.listPlanHistory },
     transaction,
     [
-      { model: Employee, as: 'requestedBy', attributes: ['id', 'code', 'employee_name', 'profile_image'], include: [{ model: Department, as: 'empDepartment', attributes: ['id', 'name'] }] },
-      { model: HrPolicy, as: 'policy', attributes: ['id', 'title'] },
-      { model: MLeaveRequestType, as: 'requestType', attributes: ['id', 'name'] },
-      { model: MLeaveStatus, as: 'leaveStatus', attributes: ['id', 'name'] },
+      { model: leavePlansData.employee, as: 'requestedBy', attributes: ['id', 'code', 'employee_name', 'profile_image'], include: [{ model: leavePlansData.department, as: 'empDepartment', attributes: ['id', 'name'] }] },
+      { model: leavePlansData.hrPolicy, as: 'policy', attributes: ['id', 'title'] },
+      { model: leavePlansData.mLeaveRequestType, as: 'requestType', attributes: ['id', 'name'] },
+      { model: leavePlansData.mLeaveStatus, as: 'leaveStatus', attributes: ['id', 'name'] },
     ] as TModuleIncludedWithNested<TModelsArray>,
     '',
     '',

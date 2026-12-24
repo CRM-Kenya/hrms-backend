@@ -1,14 +1,23 @@
+import { ParsedQs } from 'qs'
 import { NextFunction, Request, Response } from 'express'
 import { ParamsDictionary } from 'express-serve-static-core'
 import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlCommonRepository'
 import {
-  PostApiV1LeaveRequestBody,
-  PutApiV1LeaveRequestIdBody,
+  GetApiV1HrmsLeaveDashboardParams,
   GetApiV1HrmsLeaveMyApprovalsParams,
+  GetApiV1HrmsLeaveMyTeamLeaveParams,
   GetApiV1HrmsLeaveReliefRequestsParams,
   GetApiV1HrmsLeaveRequestsParams,
   GetApiV1HrmsLeaveResumptionRequestsParams,
+  GetApiV1LeaveRequestAllParams,
+  GetApiV1LeaveRequestParams,
+  PostApiV1HrmsLeaveHistoryBulkUploadBody,
+  PostApiV1HrmsLeaveHistoryBulkUploadParams,
+  PostApiV1HrmsLeaveMyRequestsBody,
+  PostApiV1HrmsLeaveMyRequestsRoutingCheckBody,
+  PostApiV1LeaveRequestBody,
   PutApiV1HrmsLeaveMyRequestsIdBody,
+  PutApiV1LeaveRequestIdBody,
 } from '@/domain/types/models/api.schemas'
 import { successResponse } from '@/infrastructure/helpers/response'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
@@ -139,7 +148,7 @@ export const leaveRequestEditController = async (
 }
 
 export const leaveRequestListController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1LeaveRequestParams>,
   res: Response<LeaveRequest[]>,
   next: NextFunction,
 ) => {
@@ -157,16 +166,16 @@ export const leaveRequestListController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) => {
         return await leaveReqListUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           mySqlLeaveRequestRepository,
           start_date as string,
           end_date as string,
           transaction,
-          emp_id ? parseInt(emp_id as string) : undefined,
-          approver_id ? parseInt(approver_id as string) : undefined,
+          emp_id ? Number(emp_id) : undefined,
+          approver_id ? Number(approver_id) : undefined,
         )
       },
     )
@@ -229,7 +238,7 @@ export const getLeaveRequestCountsController = async (
 }
 
 export const getAllLeaveRequestController = async (
-  req: Request<ParamsDictionary, string[], null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1LeaveRequestAllParams>,
   res: Response,
   next: NextFunction,
 ) => {
@@ -274,7 +283,7 @@ const filesOf = (req: Pick<Request, 'files'>) =>
 
 const employeeIdOf = (req: Pick<Request, 'user'>) => Number(req?.user?.employee_id)
 
-const listQueryOf = (query: Request['query']): TLeaveRequestListQuery => ({
+const listQueryOf = (query: Record<string, unknown>): TLeaveRequestListQuery => ({
   page: parseInt((query.page as string) ?? '1') || 1,
   pageSize: parseInt((query.pageSize as string) ?? '10') || 10,
   searchQuery: query.searchQuery as string,
@@ -289,12 +298,12 @@ const listQueryOf = (query: Request['query']): TLeaveRequestListQuery => ({
   has_allowance: queryNumber(query.has_allowance) as GetApiV1HrmsLeaveRequestsParams['has_allowance'],
 })
 
-export const leaveDashboardController = (req: Request, res: Response, next: NextFunction) =>
+export const leaveDashboardController = (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsLeaveDashboardParams>, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (transaction) =>
     leaveDashboardUseCase(queryNumber(req.query.year) ?? new Date().getFullYear(), leaveDeps, transaction),
   )
 
-export const leaveRequestAdminListController = (req: Request, res: Response, next: NextFunction) =>
+export const leaveRequestAdminListController = (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsLeaveRequestsParams>, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (transaction) => leaveRequestAdminListUseCase(listQueryOf(req.query), leaveDeps, transaction))
 
 export const leaveRequestDetailsController = (req: Request, res: Response, next: NextFunction) =>
@@ -351,12 +360,12 @@ export const myLeaveCalculateController = (
   next: NextFunction,
 ) => runLeaveUseCase(res, next, (transaction) => calculateLeaveRequestUseCase(employeeIdOf(req), req.body, leaveDeps, transaction))
 
-export const myLeaveRoutingCheckController = (req: Request, res: Response, next: NextFunction) =>
+export const myLeaveRoutingCheckController = (req: Request<ParamsDictionary, unknown, PostApiV1HrmsLeaveMyRequestsRoutingCheckBody, ParsedQs>, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (transaction) =>
     leaveRoutingPreviewUseCase(employeeIdOf(req), { policy_id: Number(req.body.policy_id), duration: Number(req.body.duration) }, leaveDeps, transaction),
   )
 
-export const myLeaveApplyController = (req: Request, res: Response, next: NextFunction) =>
+export const myLeaveApplyController = (req: Request<ParamsDictionary, unknown, PostApiV1HrmsLeaveMyRequestsBody, ParsedQs>, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (transaction) => {
     // multipart values are text: use the converted values of the schema
     const { value } = leaveApplySchema.validate(req.body, { allowUnknown: true, stripUnknown: true })
@@ -401,7 +410,7 @@ export const myLeaveResumptionController = (
     submitLeaveResumptionUseCase(Number(req.params.id), { ...req.body, actorId: employeeIdOf(req) }, leaveDeps, transaction),
   )
 
-export const myLeaveApprovalsController = (req: Request, res: Response, next: NextFunction) =>
+export const myLeaveApprovalsController = (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsLeaveMyApprovalsParams>, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (transaction) =>
     myLeaveApprovalsUseCase(
       employeeIdOf(req),
@@ -411,7 +420,7 @@ export const myLeaveApprovalsController = (req: Request, res: Response, next: Ne
     ),
   )
 
-export const reliefRequestListController = (req: Request, res: Response, next: NextFunction) =>
+export const reliefRequestListController = (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsLeaveReliefRequestsParams>, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (transaction) =>
     myReliefRequestsUseCase(
       employeeIdOf(req),
@@ -434,7 +443,7 @@ export const reliefRequestRespondController = (
     respondReliefRequestUseCase(Number(req.params.id), { ...req.body, actorId: employeeIdOf(req) }, leaveDeps, transaction),
   )
 
-export const resumptionRequestListController = (req: Request, res: Response, next: NextFunction) =>
+export const resumptionRequestListController = (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsLeaveResumptionRequestsParams>, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (transaction) =>
     leaveResumptionListUseCase(
       {
@@ -458,7 +467,7 @@ export const resumptionRequestDecideController = (
     decideLeaveResumptionUseCase(Number(req.params.id), { ...req.body, actorId: employeeIdOf(req) }, leaveDeps, transaction),
   )
 
-export const leaveHistoryBulkUploadController = (req: Request, res: Response, next: NextFunction) =>
+export const leaveHistoryBulkUploadController = (req: Request<ParamsDictionary, unknown, PostApiV1HrmsLeaveHistoryBulkUploadBody, PostApiV1HrmsLeaveHistoryBulkUploadParams>, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (transaction) =>
     leaveHistoryBulkUploadUseCase(
       req.file,
@@ -480,7 +489,7 @@ export const leaveHistoryBulkTemplateController = (_req: Request, res: Response,
 }
 
 /** Self Service dashboard: approved leave of the employee's department (names and dates only) */
-export const myTeamLeaveController = (req: Request, res: Response, next: NextFunction) =>
+export const myTeamLeaveController = (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsLeaveMyTeamLeaveParams>, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (transaction) =>
     myTeamLeaveUseCase(
       employeeIdOf(req),

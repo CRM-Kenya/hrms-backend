@@ -17,8 +17,10 @@ export const MySqlHrisDashboardRepository: mySqlHrisDashboardRepoPort<Transactio
       },
       attributes: ['id', 'emp_department_id', 'office_id', 'emp_per_gender', 'emp_contract_type', 'emp_per_dob', 'emp_join_date'],
       raw: true,
+      // a query without a limit is not organization-scoped by default: the dashboard counts only the admin's organizations
+      orgScoped: true,
       transaction,
-    })
+    } as Parameters<typeof Employee.findAll>[0])
     return rows.map((r) => ({
       id: r.id,
       department_id: r.emp_department_id ?? null,

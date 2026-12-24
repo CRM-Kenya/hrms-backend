@@ -9,6 +9,9 @@ import {
 import { TBulkUploadColumn, TBulkUploadFile, TBulkUploadRow } from '@/application/services/bulkUpload/bulkUploadTypes'
 import { Contract_Type } from '@/infrastructure/configs/constants/enums'
 import { TRedeploymentCreate, TRedeploymentRepo } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlRedeploymentRepository'
+import { MySqlHrNotificationRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlHrNotificationRepository'
+import { sendHrNotification } from './hrNotificationUseCase'
+import { mySqlRedeploymentDataRepository as redeploymentData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlRedeploymentDataRepository'
 import { badRequestError } from './employeeCommon'
 
 export const REDEPLOYMENT_MODULE_CODE = 'hrms.hris.redeployment'
@@ -312,7 +315,17 @@ export const redeploymentBulkUploadUseCase = async (
     persistRow: async ({ data }) => {
       const { employee, data: request } = data
       await repo.createRequest(request, request.approval_required ? 'pending_processing' : 'effected', transaction)
-      if (!request.approval_required) await repo.applyToEmployee(employee, request, settings.salary_edit_allowed, transaction)
+      if (!request.approval_required) {
+        await repo.applyToEmployee(employee, request, settings.salary_edit_allowed, transaction)
+        if (request.notify_employee) {
+          const [department, role] = await Promise.all([redeploymentData.department.findByPk(request.department_id, { attributes: ['name'], transaction }), redeploymentData.mJobRoles.findByPk(request.job_role_id, { attributes: ['name'], transaction })])
+          await sendHrNotification(
+            { eventKey: 'redeployment.requested', recipientIds: [request.employee_id], entityId: request.employee_id, modulePath: '/hrms/hris/redeployment', createdBy: request.requested_by, replacements: { '#Department': department?.name, '#JobRole': role?.name, '#StartDate': request.proposed_start_date } },
+            MySqlHrNotificationRepository,
+            transaction,
+          )
+        }
+      }
     },
   })
 }

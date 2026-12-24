@@ -6,7 +6,7 @@ import {
   PostApiV1NotificationsBody,
 } from '@/domain/types/models/api.schemas'
 import { MySqlEmpPayRollRepoPort } from '@/application/port/mysql/mySqlEmpPayRollRepoPort'
-import { EmpPayRoll } from '@/infrastructure/orm/sqlize/models/EmpPayRoll'
+import type { EmpPayRoll } from '@/infrastructure/orm/sqlize/models/EmpPayRoll'
 import {
   SearchParams,
   TModelsArray,
@@ -16,19 +16,8 @@ import {
 } from '@/domain/types/globalTypes'
 import { removedColumnsFromList } from '@/infrastructure/configs/constants/commonConstant'
 import { searchSortAndPaginate } from '@/application/utils/common/searchSortAndPaginate'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
-import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
-import { Department } from '@/infrastructure/orm/sqlize/models/Department'
-import { Organization } from '@/infrastructure/orm/sqlize/models/Organization'
-import { Organization_Bank_Details } from '@/infrastructure/orm/sqlize/models/Organization_Bank_Details'
-import { MCity } from '@/infrastructure/orm/sqlize/models/MCity'
-import { MState } from '@/infrastructure/orm/sqlize/models/MState'
-import { MCountries } from '@/infrastructure/orm/sqlize/models/MCountries'
-import { EmployeeBankDetails } from '@/infrastructure/orm/sqlize/models/EmployeeBankDetails'
-import { MBanks } from '@/infrastructure/orm/sqlize/models/MBanks'
+import { mySqlEmpPayRollDataRepository as empPayRollData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlEmpPayRollDataRepository'
 import { generateWhereClause } from 'test/utils/common'
-import { Employee_Salary_Details } from '@/infrastructure/orm/sqlize/models/Employee_Salary_Details'
-import { Allowance } from '@/infrastructure/orm/sqlize/models/Allowance'
 import dayjs from 'dayjs'
 import customParseFormat from 'dayjs/plugin/customParseFormat'
 import { notFoundError } from './hrms/employeeCommon'
@@ -38,24 +27,22 @@ import { MySqlRulesRepository } from '@/infrastructure/orm/repositories/mySqlSeq
 import { MySqlEmployeeRepoPort } from '../port/mysql/mySqlEmployeeReferenceRepoPort'
 import { FRONT_ENDPOINT } from '../utils/common/moduleConst'
 import { notificationCreateUseCase } from './notificationsUseCase'
-import { EmpLoans } from '@/infrastructure/orm/sqlize/models/EmpLoans'
-import { EmpAdvances } from '@/infrastructure/orm/sqlize/models/EmpAdvances'
-import { EmpOtherAllowance } from '@/infrastructure/orm/sqlize/models/EmpOtherAllowance'
-import { EmpOtherDeductions } from '@/infrastructure/orm/sqlize/models/EmpOtherDeductions'
+import { loanDeductMonthUseCase } from '@/application/useCase/hrms/loanBookingUseCase'
+import type { TLoanSelfDeps } from '@/application/useCase/hrms/loanCommon'
 import { buildPayslipViewModel } from '../utils/common/buildPayslipViewModel'
-import { NotificationTemplates } from '@/infrastructure/orm/sqlize/models/NotificationTemplates'
 
 dayjs.extend(customParseFormat)
 
 export const payRollCreateUseCase = async (
   input: PostApiV1EmpPayrollBody,
-  payRollRepo: Pick<MySqlEmpPayRollRepoPort<Transaction>, 'create'>,
+  payRollRepo: Pick<MySqlEmpPayRollRepoPort<Transaction>, 'createMany'>,
   transaction: Transaction,
   employeeRepo: Pick<MySqlEmployeeRepoPort<Transaction>, 'getEmployeeName'>,
   notificationRepo: Pick<
     mySqlNotificationTemplatesRepoPort<Transaction>,
     'getTemplate'
   >,
+  loanDeps?: TLoanSelfDeps,
 ) => {
   const { deductions, created_by } = input
 
@@ -65,7 +52,7 @@ export const payRollCreateUseCase = async (
       message: 'At least one deduction must be provided',
     }
   }
-  const data = await EmpPayRoll.findOne({
+  const data = await empPayRollData.empPayRoll.findOne({
     where: {
       payroll_run: 0,
       effective_month: deductions[0]?.effective_month,
@@ -73,7 +60,7 @@ export const payRollCreateUseCase = async (
   })
 
   if (data) {
-    await EmpPayRoll.destroy({
+    await empPayRollData.empPayRoll.destroy({
       where: {
         payroll_run: 0,
         effective_month: deductions[0]?.effective_month,
@@ -91,16 +78,16 @@ export const payRollCreateUseCase = async (
 
   const employees =
     employeeIds.length > 0
-      ? await Employee.findAll({
+      ? await empPayRollData.employee.findAll({
         where: { id: { [Op.in]: employeeIds } },
         include: [
           {
-            model: Employee_Salary_Details,
+            model: empPayRollData.employee_Salary_Details,
             as: 'salaryDetails',
             attributes: ['id', 'amount', 'allowance_id'],
             include: [
               {
-                model: Allowance,
+                model: empPayRollData.allowance,
                 as: 'allowance',
                 attributes: ['id', 'allowance'],
               },
@@ -114,51 +101,60 @@ export const payRollCreateUseCase = async (
 
   const empById = new Map(employees.map((e) => [e.id, e]))
 
-  for (const payRoll of deductions) {
-    const employee = payRoll.employee_id
-      ? empById.get(Number(payRoll.employee_id))
-      : undefined
-    const sponsorId = employee?.emp_doc_sponsor_id ?? undefined
-    const designationId = employee?.emp_designation_id ?? undefined
-    const departmentId = employee?.emp_department_id ?? undefined
-    const employeeCode = employee?.code ?? undefined
-
-    await payRollRepo.create(
-      {
+  await payRollRepo.createMany(
+    deductions.map((payRoll) => {
+      const employee = payRoll.employee_id
+        ? empById.get(Number(payRoll.employee_id))
+        : undefined
+      return {
         created_by,
         ...payRoll,
-        emp_code: employeeCode,
-        designation_id: designationId,
-        department_id: departmentId,
-        sponsor_id: sponsorId,
+        emp_code: employee?.code ?? undefined,
+        designation_id: employee?.emp_designation_id ?? undefined,
+        department_id: employee?.emp_department_id ?? undefined,
+        sponsor_id: employee?.emp_doc_sponsor_id ?? undefined,
+      }
+    }),
+    transaction,
+  )
+
+  // B201 loans: the installments of this payroll month are now deducted
+  const payrollMonth = dayjs(deductions[0]?.effective_month, 'MMM-YYYY')
+  if (loanDeps && payrollMonth.isValid()) {
+    await loanDeductMonthUseCase(
+      loanDeps,
+      {
+        month: payrollMonth.format('YYYY-MM'),
+        payroll_ref: `PAYROLL-${payrollMonth.format('YYYYMM')}`,
       },
+      Number(created_by),
       transaction,
     )
   }
 
   await Promise.all([
-    EmpLoans.update(
+    empPayRollData.empLoans.update(
       { is_active: 0 },
       {
         where: { effective_month: deductions[0]?.effective_month },
         transaction,
       },
     ),
-    EmpAdvances.update(
+    empPayRollData.empAdvances.update(
       { is_active: 0 },
       {
         where: { effective_month: deductions[0]?.effective_month },
         transaction,
       },
     ),
-    EmpOtherAllowance.update(
+    empPayRollData.empOtherAllowance.update(
       { is_active: 0 },
       {
         where: { effective_month: deductions[0]?.effective_month },
         transaction,
       },
     ),
-    EmpOtherDeductions.update(
+    empPayRollData.empOtherDeductions.update(
       { is_active: 0 },
       {
         where: { effective_month: deductions[0]?.effective_month },
@@ -177,7 +173,7 @@ export const payRollCreateUseCase = async (
     transaction,
   )
 
-  const teamMemberIds = await Employee.findAll({
+  const teamMemberIds = await empPayRollData.employee.findAll({
     where: { emp_department_id: 8 },
     attributes: ['id'],
   })
@@ -218,7 +214,7 @@ export const payRollEditUseCase = async (
   const payload: PutApiV1EmpPayrollIdBody = { ...input }
 
   if (payload.employee_id) {
-    const employee = await Employee.findByPk(payload.employee_id, {
+    const employee = await empPayRollData.employee.findByPk(payload.employee_id, {
       attributes: [
         'id',
         'code',
@@ -256,7 +252,7 @@ export const payRollListUseCase = async (
   const date_field = 'created_at'
 
   if (user && user.designation === 9 && user.employee_id !== 260) {
-    const partnerEmployee = await Employee.findByPk(user.employee_id, {
+    const partnerEmployee = await empPayRollData.employee.findByPk(user.employee_id, {
       attributes: ['id', 'emp_doc_sponsor_id'],
       transaction,
     })
@@ -284,7 +280,7 @@ export const payRollListUseCase = async (
     multipleSort = JSON.parse(sortDirection)
   }
 
-  const updatedList: string[] = Object.keys(EmpPayRoll.getAttributes()).filter(
+  const updatedList: string[] = Object.keys(empPayRollData.empPayRoll.getAttributes()).filter(
     (column: string) => !removedColumnsFromList.includes(column),
   )
   const models: TModelsArray[] = []
@@ -301,7 +297,7 @@ export const payRollListUseCase = async (
     parsedSearch?.empCode,
   )
   include.push({
-    model: Employee,
+    model: empPayRollData.employee,
     attributes: ['id', 'employee_name', 'code', 'emp_doc_sponsor_id'],
     as: 'employee',
     ...(employeeNameWhereClause && {
@@ -393,12 +389,12 @@ export const bulkPayRollsUpdateUseCase = async (
       }
 
       if (user.employee_id !== 260) {
-        const partnerEmployee = await Employee.findByPk(user.employee_id, {
+        const partnerEmployee = await empPayRollData.employee.findByPk(user.employee_id, {
           attributes: ['id', 'emp_doc_sponsor_id'],
           transaction,
         })
         if (partnerEmployee && partnerEmployee.emp_doc_sponsor_id) {
-          const unauthorizedRecords = await EmpPayRoll.findAll({
+          const unauthorizedRecords = await empPayRollData.empPayRoll.findAll({
             where: {
               id: { [Op.in]: input.ids },
               sponsor_id: { [Op.ne]: partnerEmployee.emp_doc_sponsor_id }
@@ -412,7 +408,7 @@ export const bulkPayRollsUpdateUseCase = async (
       }
 
       if (input.approved === 1) {
-        const unverifiedRecords = await EmpPayRoll.findAll({
+        const unverifiedRecords = await empPayRollData.empPayRoll.findAll({
           where: {
             id: { [Op.in]: input.ids },
             verified: { [Op.ne]: 1 }
@@ -433,7 +429,7 @@ export const bulkPayRollsUpdateUseCase = async (
   await payRollRepo.bulkUpdateStatus(input, transaction)
 
   if (input.verified === 1) {
-    const template = await NotificationTemplates.findOne({
+    const template = await empPayRollData.notificationTemplates.findOne({
       where: { id: 40 },
       transaction,
     })
@@ -442,7 +438,7 @@ export const bulkPayRollsUpdateUseCase = async (
       return { success: false, message: 'Notification template ID 40 not found' }
     }
 
-    const partners = await Employee.findAll({
+    const partners = await empPayRollData.employee.findAll({
       where: { is_active: 1, emp_designation_id: { [Op.in]: [9] } },
       attributes: ['id'],
       raw: true,
@@ -451,7 +447,7 @@ export const bulkPayRollsUpdateUseCase = async (
     const effectiveMonth = dayjs(Date.now()).format('MMM-YYYY')
 
     const verifier = input.updated_by
-      ? await Employee.findByPk(input.updated_by, {
+      ? await empPayRollData.employee.findByPk(input.updated_by, {
           attributes: ['employee_name'],
           transaction,
         })
@@ -584,7 +580,7 @@ export const getUserPayRollsUseCase = async (
   }
 
   include.push({
-    model: Employee,
+    model: empPayRollData.employee,
     attributes: [
       'id',
       'employee_name',
@@ -599,57 +595,57 @@ export const getUserPayRollsUseCase = async (
     as: 'employee',
     include: [
       {
-        model: Designation,
+        model: empPayRollData.designation,
         as: 'empDesignation',
         attributes: ['id', 'name'],
       },
       {
-        model: Department,
+        model: empPayRollData.department,
         as: 'empDepartment',
         attributes: ['id', 'name'],
       },
       {
-        model: Organization,
+        model: empPayRollData.organization,
         as: 'empOrganization',
         attributes: { exclude: ['created_at'] },
         include: [
           {
-            model: Organization_Bank_Details,
+            model: empPayRollData.organization_Bank_Details,
             attributes: { exclude: ['organization_id'] },
           },
           {
-            model: MCity,
+            model: empPayRollData.mCity,
             attributes: ['id', 'name'],
           },
           {
-            model: MState,
+            model: empPayRollData.mState,
             attributes: ['id', 'name'],
           },
           {
-            model: MCountries,
+            model: empPayRollData.mCountries,
             attributes: ['id', 'name', 'std_code'],
           },
         ],
       },
       {
-        model: EmployeeBankDetails,
+        model: empPayRollData.employeeBankDetails,
         as: 'bankDetails',
         attributes: ['id', 'account_no', 'bank_branch', 'bank_branch_code'],
         include: [
           {
-            model: MBanks,
+            model: empPayRollData.mBanks,
             as: 'banks',
             attributes: ['id', 'name', 'code', 'swift_code'],
           },
         ],
       },
       {
-        model: Employee_Salary_Details,
+        model: empPayRollData.employee_Salary_Details,
         as: 'salaryDetails',
         attributes: ['id', 'amount', 'allowance_id'],
         include: [
           {
-            model: Allowance,
+            model: empPayRollData.allowance,
             as: 'allowance',
             attributes: ['id', 'allowance'],
           },

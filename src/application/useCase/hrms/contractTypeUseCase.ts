@@ -1,10 +1,12 @@
 import { Transaction } from 'sequelize'
 import { mySqlContractTypeRepoPort, TContractTypeInput } from '@/application/port/mysql/hrms/mySqlContractTypeRepoPort'
+import { chooseOrganization } from '@/infrastructure/orm/sqlize/orgScope'
 import { badRequestError, conflictError, notFoundError } from './employeeCommon'
 
 type Repo = mySqlContractTypeRepoPort<Transaction>
 
 type TContractTypeBody = {
+  organization_id?: number | null
   title?: string
   description?: string | null
   has_end_date?: number
@@ -33,8 +35,9 @@ const ensureTitleFree = async (
   repo: Pick<Repo, 'findByTitle'>,
   transaction: Transaction,
   excludeId?: number,
+  organizationId?: number | null,
 ) => {
-  if (await repo.findByTitle(title, transaction, excludeId)) {
+  if (await repo.findByTitle(title, transaction, excludeId, organizationId)) {
     throw conflictError('A contract type with this title already exists', `Contract type "${title}" already exists`)
   }
 }
@@ -61,10 +64,12 @@ export const contractTypeCreateUseCase = async (
   const hasEndDate = input.has_end_date ?? 0
   const isExtendable = input.is_extendable ?? 0
   checkContractTypeRules(hasEndDate, isExtendable)
-  await ensureTitleFree(title, repo, transaction)
+  const organizationId = chooseOrganization(input.organization_id)
+  await ensureTitleFree(title, repo, transaction, undefined, organizationId)
   const row = await repo.create(
     {
       title,
+      organization_id: organizationId,
       description: input.description?.trim() || null,
       has_end_date: hasEndDate,
       is_extendable: isExtendable,
@@ -87,7 +92,7 @@ export const contractTypeEditUseCase = async (
   const data: TContractTypeInput = {}
   if (input.title !== undefined) {
     data.title = input.title.trim()
-    await ensureTitleFree(data.title, repo, transaction, id)
+    await ensureTitleFree(data.title, repo, transaction, id, current.organization_id)
   }
   if (input.description !== undefined) data.description = input.description?.trim() || null
   if (input.has_end_date !== undefined) data.has_end_date = input.has_end_date

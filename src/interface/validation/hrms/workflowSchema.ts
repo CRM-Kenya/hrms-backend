@@ -21,6 +21,8 @@ const workflowStep = joi.object({
 })
 
 const workflowFields = {
+  /** the organization of a new record (the admin's only one when left out) */
+  organization_id: joi.number().integer().positive().optional().allow(null),
   name: joi.string().trim().max(150).required(),
   steps: joi.array().items(workflowStep).min(1).max(10).required(),
   comment_required: joi.number().valid(0, 1).optional(),

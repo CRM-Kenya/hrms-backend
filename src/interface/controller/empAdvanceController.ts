@@ -3,7 +3,11 @@ import { ParamsDictionary } from 'express-serve-static-core'
 import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlCommonRepository'
 import { successResponse } from '@/infrastructure/helpers/response'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
-import {PutApiV1EmpAdvanceIdBody , PostApiV1EmpAdvanceBody } from "@/domain/types/models/api.schemas";
+import {
+  GetApiV1EmpAdvanceParams,
+  PostApiV1EmpAdvanceBody,
+  PutApiV1EmpAdvanceIdBody,
+} from '@/domain/types/models/api.schemas'
 import { EmpAdvances } from '@/infrastructure/orm/sqlize/models/EmpAdvances'
 import {
   advanceCreateUseCase,
@@ -63,7 +67,7 @@ export const advanceEditController = async (
 }
 
 export const advanceListController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1EmpAdvanceParams>,
   res: Response<EmpAdvances[]>,
   next: NextFunction,
 ) => {
@@ -80,8 +84,8 @@ export const advanceListController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) => {
         return await advanceListUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           MySqlEmpAdvanceRepository,

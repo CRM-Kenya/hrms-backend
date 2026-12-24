@@ -1,10 +1,9 @@
 import { Op, Transaction } from 'sequelize'
-import { PfCycle } from '@/infrastructure/orm/sqlize/models/PfCycle'
-import { PfMyObjective } from '@/infrastructure/orm/sqlize/models/PfMyObjective'
-import { PfSetting } from '@/infrastructure/orm/sqlize/models/PfSetting'
+import { mySqlPerformanceRulesDataRepository as performanceRulesData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlPerformanceRulesDataRepository'
 import { forbiddenError } from './leaveCommon'
 import { notFoundError } from './employeeCommon'
 import { isParticipant } from './performanceParticipants'
+import { employeeOrganizationId, reachesOrganization } from './performanceOrganization'
 
 /*
  * Performance settings that the API enforces. The screens save every switch under the "settings" key;
@@ -27,7 +26,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
 export type TRules = Record<string, unknown>
 
 export const loadRules = async (transaction?: Transaction): Promise<TRules> => {
-  const row = await PfSetting.findOne({ where: { skey: 'settings' }, transaction })
+  const row = await performanceRulesData.pfSetting.findOne({ where: { skey: 'settings' }, transaction })
   return { ...SETTING_DEFAULTS, ...((row?.svalue as TRules | undefined) ?? {}) }
 }
 export const on = (rules: TRules, key: string) => Boolean(rules[key])
@@ -36,13 +35,15 @@ export const today = () => new Date().toISOString().slice(0, 10)
 
 /** objectives can be written in a cycle that is set up, not archived and not over */
 export const loadOpenCycle = async (cycleId: number, transaction?: Transaction, employeeId?: number) => {
-  const cycle = await PfCycle.findByPk(cycleId, { transaction })
+  const cycle = await performanceRulesData.pfCycle.findByPk(cycleId, { transaction })
   if (!cycle) throw notFoundError('Appraisal cycle', cycleId)
   const d = (cycle.data ?? {}) as Record<string, unknown>
   if (!d.is_setup_complete || d.is_archived || (d.end_date && String(d.end_date) < today()))
     throw forbiddenError('Appraisal cycle is closed', 'This appraisal cycle is not open for objectives (it is a draft, archived or already over).')
   if (employeeId && !(await isParticipant(d.participants, employeeId, transaction)))
     throw forbiddenError('Not in this cycle', 'You are not one of the participants of this appraisal cycle.')
+  if (employeeId && !reachesOrganization(cycle.organization_id, await employeeOrganizationId(employeeId, transaction)))
+    throw forbiddenError('Not in this cycle', 'This appraisal cycle belongs to another organization.')
   return { cycle, data: d }
 }
 
@@ -56,7 +57,7 @@ export const ensureBeforeDeadline = (data: Record<string, unknown>) => {
 export const ensureWeightFits = async (cycleData: Record<string, unknown>, rules: TRules, employeeId: number, cycleId: number, addWeight: number, ignoreId: number | null, transaction: Transaction) => {
   const okrOnly = Boolean(cycleData.use_okr) && !cycleData.use_balanced_scorecard
   if (on(rules, okrOnly ? 'okr_weight_exceed' : 'kpi_weight_exceed')) return
-  const rows = await PfMyObjective.findAll({ where: { employee_id: employeeId, cycle_id: cycleId, ...(ignoreId ? { id: { [Op.ne]: ignoreId } } : {}) }, attributes: ['data'], transaction })
+  const rows = await performanceRulesData.pfMyObjective.findAll({ where: { employee_id: employeeId, cycle_id: cycleId, ...(ignoreId ? { id: { [Op.ne]: ignoreId } } : {}) }, attributes: ['data'], transaction })
   const total = rows.reduce((s, r) => s + Number(r.data?.weight ?? 0), 0) + addWeight
   if (total > 100) throw forbiddenError('Weights above 100%', `The weights of your objectives in this cycle would add up to ${total}%. They can't go above 100%.`)
 }

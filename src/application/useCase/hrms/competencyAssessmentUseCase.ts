@@ -1,13 +1,8 @@
 import { col, fn, Op, Transaction } from 'sequelize'
-import { CpAssessment } from '@/infrastructure/orm/sqlize/models/CpAssessment'
-import { CpAssessmentItem } from '@/infrastructure/orm/sqlize/models/CpAssessmentItem'
-import { CpCategory } from '@/infrastructure/orm/sqlize/models/CpCategory'
-import { CpCompetency } from '@/infrastructure/orm/sqlize/models/CpCompetency'
-import { CpReviewRequest } from '@/infrastructure/orm/sqlize/models/CpReviewRequest'
-import { CpReviewRequestItem } from '@/infrastructure/orm/sqlize/models/CpReviewRequestItem'
-import { CpRoleCompetency } from '@/infrastructure/orm/sqlize/models/CpRoleCompetency'
-import { CpSavedAnalysis } from '@/infrastructure/orm/sqlize/models/CpSavedAnalysis'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
+import type { CpAssessment } from '@/infrastructure/orm/sqlize/models/CpAssessment'
+import type { CpAssessmentItem } from '@/infrastructure/orm/sqlize/models/CpAssessmentItem'
+import { mySqlCompetencyAssessmentDataRepository as competencyAssessmentData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlCompetencyAssessmentDataRepository'
+import type { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
 import { peopleByIds } from './disciplinaryShared'
 import { badRequestError, conflictError, notFoundError } from './employeeCommon'
 import { employeeRoleOf, getSettings, itemFinal, logBulk, overallScore, roleCompetenciesOf, TSettings } from './competencyShared'
@@ -26,12 +21,12 @@ const createAssessment = async (
   actorId: number,
   transaction: Transaction,
 ) => {
-  const weights = new Map((await CpCompetency.findAll({ where: { id: { [Op.in]: input.competencies.map((c) => c.competency_id) } }, attributes: ['id', 'weight'], transaction })).map((c) => [c.id, c.weight]))
-  const assessment = await CpAssessment.create(
+  const weights = new Map((await competencyAssessmentData.cpCompetency.findAll({ where: { id: { [Op.in]: input.competencies.map((c) => c.competency_id) } }, attributes: ['id', 'weight'], transaction })).map((c) => [c.id, c.weight]))
+  const assessment = await competencyAssessmentData.cpAssessment.create(
     { employee_id: input.employee_id, due_date: input.due_date, note: input.note?.trim() || null, review_request_id: input.review_request_id ?? null, status: 'pending', created_by: actorId },
     { transaction },
   )
-  await CpAssessmentItem.bulkCreate(
+  await competencyAssessmentData.cpAssessmentItem.bulkCreate(
     input.competencies.map((c) => ({
       assessment_id: assessment.id,
       competency_id: c.competency_id,
@@ -52,12 +47,12 @@ export const assessmentStartUseCase = async (input: { employee_ids: number[]; du
   if (input.due_date < today()) throw badRequestError('Choose a date that is today or later')
   const [settings, employees, open] = await Promise.all([
     getSettings(transaction),
-    Employee.findAll({ where: { id: { [Op.in]: input.employee_ids }, is_active: 1 }, attributes: ['id', 'employee_name', 'emp_department_id', 'job_role_id'], transaction }),
-    CpAssessment.findAll({ where: { employee_id: { [Op.in]: input.employee_ids }, status: 'pending' }, attributes: ['employee_id'], transaction }),
+    competencyAssessmentData.employee.findAll({ where: { id: { [Op.in]: input.employee_ids }, is_active: 1 }, attributes: ['id', 'employee_name', 'emp_department_id', 'job_role_id'], transaction }),
+    competencyAssessmentData.cpAssessment.findAll({ where: { employee_id: { [Op.in]: input.employee_ids }, status: 'pending' }, attributes: ['employee_id'], transaction }),
   ])
   const openIds = new Set(open.map((o) => o.employee_id))
   const chosen = input.competency_ids?.length
-    ? (await CpCompetency.findAll({ where: { id: { [Op.in]: input.competency_ids }, is_active: 1 }, attributes: ['id'], transaction })).map((c) => ({ competency_id: c.id }))
+    ? (await competencyAssessmentData.cpCompetency.findAll({ where: { id: { [Op.in]: input.competency_ids }, is_active: 1 }, attributes: ['id'], transaction })).map((c) => ({ competency_id: c.id }))
     : null
   if (input.competency_ids?.length && chosen && chosen.length !== new Set(input.competency_ids).size) throw badRequestError('Some of the chosen competencies are not active')
   const skipped: { employee_id: number; name: string; reason: string }[] = []
@@ -105,12 +100,12 @@ const num = (value: unknown) => (value === null || value === undefined ? null : 
 
 /** Assessments with their items, competency names and the people involved */
 export const assessmentViews = async (assessments: CpAssessment[]) => {
-  const items = assessments.length ? await CpAssessmentItem.findAll({ where: { assessment_id: { [Op.in]: assessments.map((a) => a.id) } }, order: [['id', 'ASC']] }) : []
+  const items = assessments.length ? await competencyAssessmentData.cpAssessmentItem.findAll({ where: { assessment_id: { [Op.in]: assessments.map((a) => a.id) } }, order: [['id', 'ASC']] }) : []
   const competencyIds = [...new Set(items.map((i) => i.competency_id))]
-  const competencies = competencyIds.length ? await CpCompetency.findAll({ where: { id: { [Op.in]: competencyIds } }, attributes: ['id', 'name', 'category_id'] }) : []
+  const competencies = competencyIds.length ? await competencyAssessmentData.cpCompetency.findAll({ where: { id: { [Op.in]: competencyIds } }, attributes: ['id', 'name', 'category_id'] }) : []
   const categoryIds = [...new Set(competencies.map((c) => c.category_id))]
   const [categories, people] = await Promise.all([
-    categoryIds.length ? CpCategory.findAll({ where: { id: { [Op.in]: categoryIds } }, attributes: ['id', 'title'] }) : [],
+    categoryIds.length ? competencyAssessmentData.cpCategory.findAll({ where: { id: { [Op.in]: categoryIds } }, attributes: ['id', 'title'] }) : [],
     peopleByIds([...assessments.flatMap((a) => [a.created_by, a.completed_by]), ...items.map((i) => i.rated_by)]),
   ])
   const category = new Map(categories.map((c) => [c.id, c.title]))
@@ -150,8 +145,8 @@ export const assessmentViews = async (assessments: CpAssessment[]) => {
 export const assessmentSummaryUseCase = async (employeeIds: number[]) => {
   if (!employeeIds.length) return {}
   const [open, last] = await Promise.all([
-    CpAssessment.findAll({ where: { employee_id: { [Op.in]: employeeIds }, status: 'pending' }, attributes: ['employee_id', [fn('COUNT', col('id')), 'total']], group: ['employee_id'], raw: true }),
-    CpAssessment.findAll({ where: { employee_id: { [Op.in]: employeeIds }, status: 'completed' }, attributes: ['employee_id', [fn('MAX', col('completed_at')), 'last_at']], group: ['employee_id'], raw: true }),
+    competencyAssessmentData.cpAssessment.findAll({ where: { employee_id: { [Op.in]: employeeIds }, status: 'pending' }, attributes: ['employee_id', [fn('COUNT', col('id')), 'total']], group: ['employee_id'], raw: true }),
+    competencyAssessmentData.cpAssessment.findAll({ where: { employee_id: { [Op.in]: employeeIds }, status: 'completed' }, attributes: ['employee_id', [fn('MAX', col('completed_at')), 'last_at']], group: ['employee_id'], raw: true }),
   ])
   const summary: Record<number, { open: number; last_assessed_at: string | null }> = {}
   for (const id of employeeIds) summary[id] = { open: 0, last_assessed_at: null }
@@ -165,10 +160,10 @@ export const employeeAssessmentsUseCase = async (employeeId: number) => {
   if (!employee) throw notFoundError('Employee', employeeId)
   const [role, assessments] = await Promise.all([
     roleCompetenciesOf(employee.emp_department_id, employee.job_role_id),
-    CpAssessment.findAll({ where: { employee_id: employeeId }, order: [['id', 'DESC']], limit: 50 }),
+    competencyAssessmentData.cpAssessment.findAll({ where: { employee_id: employeeId }, order: [['id', 'DESC']], limit: 50 }),
   ])
   const categoryIds = [...new Set(role.map((r) => r.competency.category_id))]
-  const categories = categoryIds.length ? await CpCategory.findAll({ where: { id: { [Op.in]: categoryIds } }, attributes: ['id', 'title'] }) : []
+  const categories = categoryIds.length ? await competencyAssessmentData.cpCategory.findAll({ where: { id: { [Op.in]: categoryIds } }, attributes: ['id', 'title'] }) : []
   const category = new Map(categories.map((c) => [c.id, c.title]))
   return {
     employee: { id: employee.id, employee_name: employee.employee_name },
@@ -184,7 +179,7 @@ export const employeeAssessmentsUseCase = async (employeeId: number) => {
 }
 
 export const assessmentGetUseCase = async (id: number) => {
-  const row = await CpAssessment.findByPk(id)
+  const row = await competencyAssessmentData.cpAssessment.findByPk(id)
   if (!row) throw notFoundError('Assessment', id)
   return (await assessmentViews([row]))[0]
 }
@@ -195,7 +190,7 @@ type TRating = { competency_id: number; rating: number; comment?: string | null 
 
 /** Line manager = the employee's direct supervisor (the supervisor field of the employee record) */
 const isSupervisorOf = async (managerId: number, employeeId: number, transaction?: Transaction) => {
-  const employee = await Employee.findByPk(employeeId, { attributes: ['id', 'emp_direct_supervisor_name_id'], transaction })
+  const employee = await competencyAssessmentData.employee.findByPk(employeeId, { attributes: ['id', 'emp_direct_supervisor_name_id'], transaction })
   return Boolean(employee && employee.emp_direct_supervisor_name_id === managerId)
 }
 
@@ -206,13 +201,13 @@ type TRater = 'hr' | 'supervisor' | 'employee'
  * for any employee; `employee`: the employee rates themself.
  */
 export const assessmentRateUseCase = async (id: number, items: TRating[], by: TRater, actorId: number, transaction: Transaction) => {
-  const assessment = await CpAssessment.findByPk(id, { transaction })
+  const assessment = await competencyAssessmentData.cpAssessment.findByPk(id, { transaction })
   if (!assessment) throw notFoundError('Assessment', id)
   if (assessment.status !== 'pending') throw conflictError('This assessment is no longer open')
   if (by === 'employee' && assessment.employee_id !== actorId) throw notFoundError('Assessment', id)
   if (by !== 'employee' && assessment.employee_id === actorId) throw badRequestError("You can't rate your own assessment as the line manager")
   if (by === 'supervisor' && !(await isSupervisorOf(actorId, assessment.employee_id, transaction))) throw notFoundError('Assessment', id)
-  const rows = await CpAssessmentItem.findAll({ where: { assessment_id: id }, transaction })
+  const rows = await competencyAssessmentData.cpAssessmentItem.findAll({ where: { assessment_id: id }, transaction })
   for (const input of items) {
     const row = rows.find((r) => r.competency_id === input.competency_id)
     if (!row) throw badRequestError('A competency in the list is not part of this assessment')
@@ -226,11 +221,11 @@ export const assessmentRateUseCase = async (id: number, items: TRating[], by: TR
 }
 
 export const assessmentCompleteUseCase = async (id: number, actorId: number, transaction: Transaction, as: 'hr' | 'supervisor' = 'hr') => {
-  const assessment = await CpAssessment.findByPk(id, { transaction })
+  const assessment = await competencyAssessmentData.cpAssessment.findByPk(id, { transaction })
   if (!assessment) throw notFoundError('Assessment', id)
   if (as === 'supervisor' && !(await isSupervisorOf(actorId, assessment.employee_id, transaction))) throw notFoundError('Assessment', id)
   if (assessment.status !== 'pending') throw conflictError('This assessment is no longer open')
-  const [settings, items] = await Promise.all([getSettings(transaction), CpAssessmentItem.findAll({ where: { assessment_id: id }, transaction })])
+  const [settings, items] = await Promise.all([getSettings(transaction), competencyAssessmentData.cpAssessmentItem.findAll({ where: { assessment_id: id }, transaction })])
   const missing = items.filter((i) => i.manager_rating === null || i.manager_rating === undefined).length
   if (missing) throw badRequestError(`${missing} competenc${missing === 1 ? 'y has' : 'ies have'} no line manager rating yet`)
   const finals = items.map((i) => ({ item: i, final_score: itemFinal(i.manager_rating, i.employee_rating, settings) }))
@@ -241,7 +236,7 @@ export const assessmentCompleteUseCase = async (id: number, actorId: number, tra
 }
 
 export const assessmentCancelUseCase = async (id: number, actorId: number, transaction: Transaction) => {
-  const assessment = await CpAssessment.findByPk(id, { transaction })
+  const assessment = await competencyAssessmentData.cpAssessment.findByPk(id, { transaction })
   if (!assessment) throw notFoundError('Assessment', id)
   if (assessment.status !== 'pending') throw conflictError('Only an open assessment can be cancelled')
   await assessment.update({ status: 'cancelled', updated_by: actorId }, { transaction })
@@ -250,10 +245,10 @@ export const assessmentCancelUseCase = async (id: number, actorId: number, trans
 
 /** Self Service > My team: assessments of the employees who report directly to the signed-in employee */
 export const teamAssessmentsUseCase = async (managerId: number) => {
-  const reports = await Employee.findAll({ where: { emp_direct_supervisor_name_id: managerId, is_active: 1 }, attributes: ['id'] })
+  const reports = await competencyAssessmentData.employee.findAll({ where: { emp_direct_supervisor_name_id: managerId, is_active: 1 }, attributes: ['id'] })
   const ids = reports.map((r) => r.id)
   if (!ids.length) return { team_count: 0, assessments: [] }
-  const assessments = await CpAssessment.findAll({ where: { employee_id: { [Op.in]: ids }, status: { [Op.in]: ['pending', 'completed'] } }, order: [['id', 'DESC']], limit: 100 })
+  const assessments = await competencyAssessmentData.cpAssessment.findAll({ where: { employee_id: { [Op.in]: ids }, status: { [Op.in]: ['pending', 'completed'] } }, order: [['id', 'DESC']], limit: 100 })
   const [views, people] = await Promise.all([assessmentViews(assessments), peopleByIds(ids)])
   return { team_count: ids.length, assessments: views.map((v) => ({ ...v, employee: people.get(v.employee_id) ?? null })) }
 }
@@ -262,11 +257,11 @@ export const teamAssessmentsUseCase = async (managerId: number) => {
 
 export const reviewRequestListUseCase = async (filter: { page: number; pageSize: number; status?: string }) => {
   const where = filter.status ? { status: filter.status } : {}
-  const { rows, count } = await CpReviewRequest.findAndCountAll({ where, order: [['id', 'DESC']], limit: filter.pageSize, offset: (filter.page - 1) * filter.pageSize })
-  const items = rows.length ? await CpReviewRequestItem.findAll({ where: { request_id: { [Op.in]: rows.map((r) => r.id) } } }) : []
+  const { rows, count } = await competencyAssessmentData.cpReviewRequest.findAndCountAll({ where, order: [['id', 'DESC']], limit: filter.pageSize, offset: (filter.page - 1) * filter.pageSize })
+  const items = rows.length ? await competencyAssessmentData.cpReviewRequestItem.findAll({ where: { request_id: { [Op.in]: rows.map((r) => r.id) } } }) : []
   const competencyIds = [...new Set(items.map((i) => i.competency_id))]
   const [competencies, people] = await Promise.all([
-    competencyIds.length ? CpCompetency.findAll({ where: { id: { [Op.in]: competencyIds } }, attributes: ['id', 'name'] }) : [],
+    competencyIds.length ? competencyAssessmentData.cpCompetency.findAll({ where: { id: { [Op.in]: competencyIds } }, attributes: ['id', 'name'] }) : [],
     peopleByIds(rows.flatMap((r) => [r.employee_id, r.decided_by])),
   ])
   const name = new Map(competencies.map((c) => [c.id, c.name]))
@@ -288,7 +283,7 @@ export const reviewRequestListUseCase = async (filter: { page: number; pageSize:
 }
 
 export const reviewRequestDecisionUseCase = async (id: number, input: { action: 'approve' | 'decline'; due_date?: string; note?: string | null }, actorId: number, transaction: Transaction) => {
-  const request = await CpReviewRequest.findByPk(id, { transaction })
+  const request = await competencyAssessmentData.cpReviewRequest.findByPk(id, { transaction })
   if (!request) throw notFoundError('Review request', id)
   if (request.status !== 'pending') throw conflictError('This request has already been answered')
   const note = input.note?.trim() || null
@@ -298,8 +293,8 @@ export const reviewRequestDecisionUseCase = async (id: number, input: { action: 
   }
   if (!input.due_date) throw badRequestError('Choose the date the review must be completed by')
   if (input.due_date < today()) throw badRequestError('Choose a date that is today or later')
-  if (await CpAssessment.count({ where: { employee_id: request.employee_id, status: 'pending' }, transaction })) throw conflictError('This employee already has an open assessment')
-  const [settings, employee, requested] = await Promise.all([getSettings(transaction), employeeRoleOf(request.employee_id, transaction), CpReviewRequestItem.findAll({ where: { request_id: id }, transaction })])
+  if (await competencyAssessmentData.cpAssessment.count({ where: { employee_id: request.employee_id, status: 'pending' }, transaction })) throw conflictError('This employee already has an open assessment')
+  const [settings, employee, requested] = await Promise.all([getSettings(transaction), employeeRoleOf(request.employee_id, transaction), competencyAssessmentData.cpReviewRequestItem.findAll({ where: { request_id: id }, transaction })])
   const role = employee ? await roleCompetenciesOf(employee.emp_department_id, employee.job_role_id, transaction) : []
   const level = new Map(role.map((r) => [r.competency.id, r.setup.proficiency_level]))
   const assessment = await createAssessment(
@@ -319,13 +314,13 @@ type TScore = { employee_id: number; competency_id: number; score: number; expec
 /** Latest final score of every competency of the employees (from their completed assessments) */
 const latestScores = async (employeeIds: number[], competencyId?: number): Promise<TScore[]> => {
   if (!employeeIds.length) return []
-  const assessments = await CpAssessment.findAll({
+  const assessments = await competencyAssessmentData.cpAssessment.findAll({
     where: { employee_id: { [Op.in]: employeeIds }, status: 'completed' },
     order: [['completed_at', 'DESC'], ['id', 'DESC']],
     attributes: ['id', 'employee_id', 'completed_at'],
   })
   if (!assessments.length) return []
-  const items = await CpAssessmentItem.findAll({ where: { assessment_id: { [Op.in]: assessments.map((a) => a.id) }, final_score: { [Op.ne]: null }, ...(competencyId ? { competency_id: competencyId } : {}) } })
+  const items = await competencyAssessmentData.cpAssessmentItem.findAll({ where: { assessment_id: { [Op.in]: assessments.map((a) => a.id) }, final_score: { [Op.ne]: null }, ...(competencyId ? { competency_id: competencyId } : {}) } })
   const rank = new Map(assessments.map((a, index) => [a.id, index]))
   const owner = new Map(assessments.map((a) => [a.id, a]))
   const best = new Map<string, CpAssessmentItem>()
@@ -348,7 +343,7 @@ export { latestScores }
 
 export const employeeAnalysisUseCase = async (employeeIds: number[]) => {
   const [settings, people, scores, open] = await Promise.all([getSettings(), peopleByIds(employeeIds), latestScores(employeeIds), assessmentSummaryUseCase(employeeIds)])
-  const competencies = scores.length ? await CpCompetency.findAll({ where: { id: { [Op.in]: [...new Set(scores.map((s) => s.competency_id))] } }, attributes: ['id', 'name'] }) : []
+  const competencies = scores.length ? await competencyAssessmentData.cpCompetency.findAll({ where: { id: { [Op.in]: [...new Set(scores.map((s) => s.competency_id))] } }, attributes: ['id', 'name'] }) : []
   const name = new Map(competencies.map((c) => [c.id, c.name]))
   return employeeIds.map((id) => {
     const mine = scores.filter((s) => s.employee_id === id)
@@ -366,12 +361,12 @@ export const employeeAnalysisUseCase = async (employeeIds: number[]) => {
 
 /** Expected level against the latest score of one competency, for every employee whose role needs it */
 export const gapAnalysisUseCase = async (competencyId: number) => {
-  const competency = await CpCompetency.findByPk(competencyId)
+  const competency = await competencyAssessmentData.cpCompetency.findByPk(competencyId)
   if (!competency) throw notFoundError('Competency', competencyId)
   const settings = await getSettings()
-  const [category, setups] = await Promise.all([CpCategory.findByPk(competency.category_id, { attributes: ['id', 'title'] }), CpRoleCompetency.findAll({ where: { competency_id: competencyId } })])
+  const [category, setups] = await Promise.all([competencyAssessmentData.cpCategory.findByPk(competency.category_id, { attributes: ['id', 'title'] }), competencyAssessmentData.cpRoleCompetency.findAll({ where: { competency_id: competencyId } })])
   const employees = setups.length
-    ? await Employee.findAll({
+    ? await competencyAssessmentData.employee.findAll({
         where: { is_active: 1, [Op.or]: setups.map((s) => ({ emp_department_id: s.department_id, job_role_id: s.job_role_id })) },
         attributes: ['id', 'emp_department_id', 'job_role_id'],
         limit: 2000,
@@ -406,20 +401,20 @@ export const gapAnalysisUseCase = async (competencyId: number) => {
 /* ----------------------------- saved analyses -------------------------------- */
 
 export const savedAnalysisListUseCase = async () => {
-  const rows = await CpSavedAnalysis.findAll({ order: [['id', 'DESC']], limit: 200 })
+  const rows = await competencyAssessmentData.cpSavedAnalysis.findAll({ order: [['id', 'DESC']], limit: 200 })
   const people = await peopleByIds(rows.map((r) => r.created_by))
   return rows.map((r) => ({ id: r.id, title: r.title, employee_ids: r.employee_ids, saved_by: people.get(r.created_by)?.employee_name ?? null, created_at: r.created_at }))
 }
 
 export const savedAnalysisSaveUseCase = async (input: { title: string; employee_ids: number[] }, actorId: number, transaction: Transaction) => {
   const title = input.title.trim()
-  const same = await CpSavedAnalysis.findOne({ where: { title }, transaction })
+  const same = await competencyAssessmentData.cpSavedAnalysis.findOne({ where: { title }, transaction })
   if (same) return same.update({ employee_ids: input.employee_ids, updated_by: actorId }, { transaction })
-  return CpSavedAnalysis.create({ title, employee_ids: input.employee_ids, created_by: actorId }, { transaction })
+  return competencyAssessmentData.cpSavedAnalysis.create({ title, employee_ids: input.employee_ids, created_by: actorId }, { transaction })
 }
 
 export const savedAnalysisDeleteUseCase = async (id: number, transaction: Transaction) => {
-  const row = await CpSavedAnalysis.findByPk(id, { transaction })
+  const row = await competencyAssessmentData.cpSavedAnalysis.findByPk(id, { transaction })
   if (!row) throw notFoundError('Analysis', id)
   await row.destroy({ transaction })
   return { id }

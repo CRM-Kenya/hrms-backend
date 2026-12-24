@@ -32,14 +32,11 @@ export const MySqlEmployeeDocumentTypeRepository: mySqlEmployeeDocumentTypeRepoP
     transaction: Transaction,
     excludeId?: number,
   ) => {
-    const or: WhereOptions[] = []
-    if (name) or.push({ name })
-    if (code) or.push({ code })
-    if (!or.length) return null
-    const where: WhereOptions = excludeId
-      ? { [Op.or]: or, id: { [Op.ne]: excludeId } }
-      : { [Op.or]: or }
-    return MEmployeeDocumentType.findOne({ where, transaction })
+    const other: WhereOptions = excludeId ? { id: { [Op.ne]: excludeId } } : {}
+    // a name only clashes inside the organizations the admin can see; a code is unique in the whole system
+    const byName = name ? await MEmployeeDocumentType.findOne({ where: { ...other, name }, transaction }) : null
+    if (byName) return byName
+    return code ? MEmployeeDocumentType.findOne({ where: { ...other, code }, transaction, orgScopeOff: true } as never) : null
   },
 
   listActive: async (category: string | undefined, transaction: Transaction) => {

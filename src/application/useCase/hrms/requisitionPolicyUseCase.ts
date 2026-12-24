@@ -1,3 +1,4 @@
+import { chooseOrganization } from '@/infrastructure/orm/sqlize/orgScope'
 import { Transaction } from 'sequelize'
 import { PostApiV1HrmsRequisitionPoliciesBody } from '@/domain/types/models/api.schemas'
 import { HttpError } from '@/infrastructure/configs/commonDomains/httpError'
@@ -317,7 +318,7 @@ export const requisitionPolicyCreateUseCase = async (
   const { header, children } = normalizePolicy(input)
   await ensureUniqueTitle(header, policyRepo, transaction)
   await ensureReferencesExist(header, children, policyRepo, transaction)
-  const policy = await policyRepo.create(header, userId, transaction)
+  const policy = await policyRepo.create({ ...header, organization_id: chooseOrganization(input.organization_id) }, userId, transaction)
   await policyRepo.setCode(
     policy.id,
     `${CODE_PREFIX[input.policy_type as TRequisitionPolicyType]}-${String(

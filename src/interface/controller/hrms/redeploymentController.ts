@@ -1,3 +1,13 @@
+import { ParamsDictionary } from 'express-serve-static-core'
+import { ParsedQs } from 'qs'
+import {
+  GetApiV1HrmsHrisRedeploymentRequestsParams,
+  PostApiV1HrmsHrisRedeploymentBulkUploadBody,
+  PostApiV1HrmsHrisRedeploymentBulkUploadParams,
+  PostApiV1HrmsHrisRedeploymentMyBody,
+  PostApiV1HrmsHrisRedeploymentRequestsIdDecisionBody,
+  PutApiV1HrmsHrisRedeploymentSettingsBody,
+} from '@/domain/types/models/api.schemas'
 import { NextFunction, Request, Response } from 'express'
 import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlCommonRepository'
 import { MySqlRedeploymentRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlRedeploymentRepository'
@@ -21,6 +31,10 @@ import {
 } from '@/application/useCase/hrms/redeploymentRequestUseCase'
 import { queryNumber, runLeaveUseCase } from './leaveDeps'
 
+// a request whose body and query are typed by the handler (helpers read any of them)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type TAnyReq = Request<ParamsDictionary, any, any, any>
+
 export const redeploymentSettingsGetController = async (_req: Request, res: Response, next: NextFunction) => {
   try {
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx((transaction) => loadRedeploymentSettings(MySqlRedeploymentRepository, transaction))
@@ -30,10 +44,12 @@ export const redeploymentSettingsGetController = async (_req: Request, res: Resp
   }
 }
 
-export const redeploymentSettingsSaveController = async (req: Request, res: Response, next: NextFunction) => {
+export const redeploymentSettingsSaveController = async (req: Request<ParamsDictionary, unknown, PutApiV1HrmsHrisRedeploymentSettingsBody, ParsedQs>, res: Response, next: NextFunction) => {
   try {
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx((transaction) =>
-      saveRedeploymentSettings(req.body, req.user?.employee_id, MySqlRedeploymentRepository, transaction),
+      saveRedeploymentSettings(
+        { ...req.body, intra_approval_workflow_id: req.body.intra_approval_workflow_id ?? null, inter_approval_workflow_id: req.body.inter_approval_workflow_id ?? null },
+        req.user?.employee_id, MySqlRedeploymentRepository, transaction),
     )
     successResponse(res, StatusCodes.OK, result)
   } catch (error) {
@@ -52,7 +68,7 @@ export const redeploymentBulkTemplateController = async (_req: Request, res: Res
   }
 }
 
-export const redeploymentBulkUploadController = async (req: Request, res: Response, next: NextFunction) => {
+export const redeploymentBulkUploadController = async (req: Request<ParamsDictionary, unknown, PostApiV1HrmsHrisRedeploymentBulkUploadBody, PostApiV1HrmsHrisRedeploymentBulkUploadParams>, res: Response, next: NextFunction) => {
   const dryRun = ['1', 'true'].includes(String(req.query.dry_run ?? '').toLowerCase())
   try {
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx((transaction) =>
@@ -66,8 +82,8 @@ export const redeploymentBulkUploadController = async (req: Request, res: Respon
 
 /* ------------------------- requests (Self Service and HR) ------------------------- */
 
-const actorOf = (req: Request) => Number(req.user?.employee_id)
-const idOf = (req: Request) => Number(req.params.id)
+const actorOf = (req: TAnyReq) => Number(req.user?.employee_id)
+const idOf = (req: TAnyReq) => Number(req.params.id)
 const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : undefined)
 
 export const redeploymentOptionsController = (_req: Request, res: Response, next: NextFunction) =>
@@ -76,13 +92,13 @@ export const redeploymentOptionsController = (_req: Request, res: Response, next
 export const myRedeploymentsController = (req: Request, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (t) => myRedeploymentsUseCase(actorOf(req), t))
 
-export const myRedeploymentCreateController = (req: Request, res: Response, next: NextFunction) =>
+export const myRedeploymentCreateController = (req: Request<ParamsDictionary, unknown, PostApiV1HrmsHrisRedeploymentMyBody, ParsedQs>, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (t) => myRedeploymentCreateUseCase(req.body, actorOf(req), t))
 
 export const myRedeploymentCancelController = (req: Request, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (t) => myRedeploymentCancelUseCase(idOf(req), actorOf(req), t))
 
-export const redeploymentListController = (req: Request, res: Response, next: NextFunction) =>
+export const redeploymentListController = (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsHrisRedeploymentRequestsParams>, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (t) =>
     redeploymentListUseCase(
       {
@@ -99,7 +115,7 @@ export const redeploymentListController = (req: Request, res: Response, next: Ne
 export const redeploymentGetController = (req: Request, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (t) => redeploymentGetUseCase(idOf(req), actorOf(req), t))
 
-export const redeploymentDecisionController = (req: Request, res: Response, next: NextFunction) =>
+export const redeploymentDecisionController = (req: Request<ParamsDictionary, unknown, PostApiV1HrmsHrisRedeploymentRequestsIdDecisionBody, ParsedQs>, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (t) => redeploymentDecisionUseCase(idOf(req), req.body, actorOf(req), t))
 
 export const redeploymentCancelController = (req: Request, res: Response, next: NextFunction) =>

@@ -39,6 +39,13 @@ export type PutApiV1HrmsReportsAnalyticsDashboardsIdBodyChartsItem = {
   title: string
 }
 
+export type PutApiV1HrmsReportsAnalyticsDashboardsIdBody = {
+  cards: PutApiV1HrmsReportsAnalyticsDashboardsIdBodyCardsItem[]
+  charts: PutApiV1HrmsReportsAnalyticsDashboardsIdBodyChartsItem[]
+  description?: string
+  name: string
+}
+
 export type PutApiV1HrmsReportsAnalyticsDashboardsIdBodyCardsItemMetric =
   (typeof PutApiV1HrmsReportsAnalyticsDashboardsIdBodyCardsItemMetric)[keyof typeof PutApiV1HrmsReportsAnalyticsDashboardsIdBodyCardsItemMetric]
 
@@ -55,13 +62,6 @@ export type PutApiV1HrmsReportsAnalyticsDashboardsIdBodyCardsItem = {
   object_key: string
   property?: string
   title: string
-}
-
-export type PutApiV1HrmsReportsAnalyticsDashboardsIdBody = {
-  cards: PutApiV1HrmsReportsAnalyticsDashboardsIdBodyCardsItem[]
-  charts: PutApiV1HrmsReportsAnalyticsDashboardsIdBodyChartsItem[]
-  description?: string
-  name: string
 }
 
 export type PostApiV1HrmsReportsAnalyticsDashboardsBody = {
@@ -239,17 +239,6 @@ export const PostApiV1HrmsReportsAnalyticsPreviewBodySortDir = {
   desc: 'desc',
 } as const
 
-export type PostApiV1HrmsReportsAnalyticsPreviewBody = {
-  filters?: PostApiV1HrmsReportsAnalyticsPreviewBodyFiltersItem[]
-  object_key: string
-  page?: number
-  pageSize?: number
-  properties: string[]
-  q?: string
-  sort_by?: string
-  sort_dir?: PostApiV1HrmsReportsAnalyticsPreviewBodySortDir
-}
-
 export type PostApiV1HrmsReportsAnalyticsPreviewBodyFiltersItemOp =
   (typeof PostApiV1HrmsReportsAnalyticsPreviewBodyFiltersItemOp)[keyof typeof PostApiV1HrmsReportsAnalyticsPreviewBodyFiltersItemOp]
 
@@ -272,6 +261,17 @@ export type PostApiV1HrmsReportsAnalyticsPreviewBodyFiltersItem = {
   property: string
   value?: string
   value2?: string
+}
+
+export type PostApiV1HrmsReportsAnalyticsPreviewBody = {
+  filters?: PostApiV1HrmsReportsAnalyticsPreviewBodyFiltersItem[]
+  object_key: string
+  page?: number
+  pageSize?: number
+  properties: string[]
+  q?: string
+  sort_by?: string
+  sort_dir?: PostApiV1HrmsReportsAnalyticsPreviewBodySortDir
 }
 
 export type GetApiV1HrmsReportsAnalyticsLibraryParams = {
@@ -2092,46 +2092,6 @@ export const PutApiV1HrmsLeavePoliciesIdBodyPaymentIntegration = {
   time_tracking: 'time_tracking',
 } as const
 
-/**
- * Make handover note required
- */
-export type PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired =
-  (typeof PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired)[keyof typeof PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired]
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
-export const PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired =
-  {
-    NUMBER_0: 0,
-    NUMBER_1: 1,
-  } as const
-
-export type PutApiV1HrmsLeavePoliciesIdBodyPaygradesItem = {
-  /** Pay grade = pay group (m_designation.id) */
-  designation_id: number
-  /**
-   * Leave duration for confirmed staff
-   * @nullable
-   */
-  duration_days?: number | null
-  /** Make handover note required */
-  handover_note_required?: PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired
-  /**
-   * Days of notice before the start date
-   * @nullable
-   */
-  notice_period_days?: number | null
-  /**
-   * Maximum days rolled over to the next year
-   * @nullable
-   */
-  rollover_days?: number | null
-  /**
-   * Rollover expiry
-   * @nullable
-   */
-  rollover_expiry_date?: string | null
-}
-
 export type PutApiV1HrmsLeavePoliciesIdBody = {
   /**
    * [PENDING CONFIRMATION] accrual calculation
@@ -2252,6 +2212,72 @@ export type PutApiV1HrmsLeavePoliciesIdBody = {
 }
 
 /**
+ * Make handover note required
+ */
+export type PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired =
+  (typeof PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired)[keyof typeof PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired =
+  {
+    NUMBER_0: 0,
+    NUMBER_1: 1,
+  } as const
+
+export type PutApiV1HrmsLeavePoliciesIdBodyPaygradesItem = {
+  /** Pay grade = pay group (m_designation.id) */
+  designation_id: number
+  /**
+   * Leave duration for confirmed staff
+   * @nullable
+   */
+  duration_days?: number | null
+  /** Make handover note required */
+  handover_note_required?: PutApiV1HrmsLeavePoliciesIdBodyPaygradesItemHandoverNoteRequired
+  /**
+   * Days of notice before the start date
+   * @nullable
+   */
+  notice_period_days?: number | null
+  /**
+   * Maximum days rolled over to the next year
+   * @nullable
+   */
+  rollover_days?: number | null
+  /**
+   * Rollover expiry
+   * @nullable
+   */
+  rollover_expiry_date?: string | null
+}
+
+export type PutApiV1HrmsLeavePoliciesIdBodyNotificationsItem = {
+  /**
+   * "N Day Before"
+   * @nullable
+   */
+  days_offset?: number | null
+  /** Resumption Notifications / Leave Commencement Notifications */
+  event_key: PutApiV1HrmsLeavePoliciesIdBodyNotificationsItemEventKey
+  is_enabled?: PutApiV1HrmsLeavePoliciesIdBodyNotificationsItemIsEnabled
+  notify_in_app?: PutApiV1HrmsLeavePoliciesIdBodyNotificationsItemNotifyInApp
+  /** [PENDING CONFIRMATION] channel; in-app notifications are always created */
+  notify_via_email?: PutApiV1HrmsLeavePoliciesIdBodyNotificationsItemNotifyViaEmail
+  /** @nullable */
+  offset_direction?: PutApiV1HrmsLeavePoliciesIdBodyNotificationsItemOffsetDirection
+  /**
+   * Who receives the notification
+   * @minItems 1
+   */
+  recipients: PutApiV1HrmsLeavePoliciesIdBodyNotificationsItemRecipientsItem[]
+  /**
+   * HH:mm
+   * @nullable
+   */
+  send_time?: string | null
+}
+
+/**
  * Reporting Line = line_manager / hod, Employee = self (the applicant) or a fixed employee, Admin = department / designation / job_role
  */
 export type PutApiV1HrmsLeavePoliciesIdBodyNotificationsItemRecipientsItemTargetType =
@@ -2334,32 +2360,6 @@ export const PutApiV1HrmsLeavePoliciesIdBodyNotificationsItemEventKey = {
   leaveresumption: 'leave.resumption',
   leavecommencement: 'leave.commencement',
 } as const
-
-export type PutApiV1HrmsLeavePoliciesIdBodyNotificationsItem = {
-  /**
-   * "N Day Before"
-   * @nullable
-   */
-  days_offset?: number | null
-  /** Resumption Notifications / Leave Commencement Notifications */
-  event_key: PutApiV1HrmsLeavePoliciesIdBodyNotificationsItemEventKey
-  is_enabled?: PutApiV1HrmsLeavePoliciesIdBodyNotificationsItemIsEnabled
-  notify_in_app?: PutApiV1HrmsLeavePoliciesIdBodyNotificationsItemNotifyInApp
-  /** [PENDING CONFIRMATION] channel; in-app notifications are always created */
-  notify_via_email?: PutApiV1HrmsLeavePoliciesIdBodyNotificationsItemNotifyViaEmail
-  /** @nullable */
-  offset_direction?: PutApiV1HrmsLeavePoliciesIdBodyNotificationsItemOffsetDirection
-  /**
-   * Who receives the notification
-   * @minItems 1
-   */
-  recipients: PutApiV1HrmsLeavePoliciesIdBodyNotificationsItemRecipientsItem[]
-  /**
-   * HH:mm
-   * @nullable
-   */
-  send_time?: string | null
-}
 
 /**
  * @nullable
@@ -2750,6 +2750,45 @@ export const PostApiV1HrmsLeavePoliciesBodyPaymentIntegration = {
   time_tracking: 'time_tracking',
 } as const
 
+/**
+ * Make handover note required
+ */
+export type PostApiV1HrmsLeavePoliciesBodyPaygradesItemHandoverNoteRequired =
+  (typeof PostApiV1HrmsLeavePoliciesBodyPaygradesItemHandoverNoteRequired)[keyof typeof PostApiV1HrmsLeavePoliciesBodyPaygradesItemHandoverNoteRequired]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsLeavePoliciesBodyPaygradesItemHandoverNoteRequired = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PostApiV1HrmsLeavePoliciesBodyPaygradesItem = {
+  /** Pay grade = pay group (m_designation.id) */
+  designation_id: number
+  /**
+   * Leave duration for confirmed staff
+   * @nullable
+   */
+  duration_days?: number | null
+  /** Make handover note required */
+  handover_note_required?: PostApiV1HrmsLeavePoliciesBodyPaygradesItemHandoverNoteRequired
+  /**
+   * Days of notice before the start date
+   * @nullable
+   */
+  notice_period_days?: number | null
+  /**
+   * Maximum days rolled over to the next year
+   * @nullable
+   */
+  rollover_days?: number | null
+  /**
+   * Rollover expiry
+   * @nullable
+   */
+  rollover_expiry_date?: string | null
+}
+
 export type PostApiV1HrmsLeavePoliciesBody = {
   /**
    * [PENDING CONFIRMATION] accrual calculation
@@ -2826,6 +2865,8 @@ export type PostApiV1HrmsLeavePoliciesBody = {
   los_operator?: PostApiV1HrmsLeavePoliciesBodyLosOperator
   /** Approval step: Resumption and Leave Commencement Notifications (replaces the saved list) */
   notifications?: PostApiV1HrmsLeavePoliciesBodyNotificationsItem[]
+  /** Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards. */
+  organization_id?: number
   /**
    * [PENDING CONFIRMATION] e.g. Full Pay
    * @maxLength 30
@@ -2867,45 +2908,6 @@ export type PostApiV1HrmsLeavePoliciesBody = {
   title: string
   /** Weekends count as leave days */
   weekends_count?: PostApiV1HrmsLeavePoliciesBodyWeekendsCount
-}
-
-/**
- * Make handover note required
- */
-export type PostApiV1HrmsLeavePoliciesBodyPaygradesItemHandoverNoteRequired =
-  (typeof PostApiV1HrmsLeavePoliciesBodyPaygradesItemHandoverNoteRequired)[keyof typeof PostApiV1HrmsLeavePoliciesBodyPaygradesItemHandoverNoteRequired]
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
-export const PostApiV1HrmsLeavePoliciesBodyPaygradesItemHandoverNoteRequired = {
-  NUMBER_0: 0,
-  NUMBER_1: 1,
-} as const
-
-export type PostApiV1HrmsLeavePoliciesBodyPaygradesItem = {
-  /** Pay grade = pay group (m_designation.id) */
-  designation_id: number
-  /**
-   * Leave duration for confirmed staff
-   * @nullable
-   */
-  duration_days?: number | null
-  /** Make handover note required */
-  handover_note_required?: PostApiV1HrmsLeavePoliciesBodyPaygradesItemHandoverNoteRequired
-  /**
-   * Days of notice before the start date
-   * @nullable
-   */
-  notice_period_days?: number | null
-  /**
-   * Maximum days rolled over to the next year
-   * @nullable
-   */
-  rollover_days?: number | null
-  /**
-   * Rollover expiry
-   * @nullable
-   */
-  rollover_expiry_date?: string | null
 }
 
 /**
@@ -4018,6 +4020,8 @@ export type PostApiV1HrmsRequisitionPoliciesBody = {
   is_visible_to_all?: PostApiV1HrmsRequisitionPoliciesBodyIsVisibleToAll
   /** Policy metadata (key / value pairs) */
   metadata?: PostApiV1HrmsRequisitionPoliciesBodyMetadataItem[]
+  /** Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards. */
+  organization_id?: number
   /** Eligible paygrades; amount (fixed) or min_amount / max_amount (range) for expense policies */
   paygrades?: PostApiV1HrmsRequisitionPoliciesBodyPaygradesItem[]
   policy_type: PostApiV1HrmsRequisitionPoliciesBodyPolicyType
@@ -4494,6 +4498,8 @@ export type PostApiV1HrmsEmployeeDocumentTypesBody = {
    * @maxLength 50
    */
   name: string
+  /** Organization of a new document type; the admin's only one when left out, 400 when several. Cannot be changed afterwards. */
+  organization_id?: number
   /** Optional template file: doc, docx, pdf, jpg, jpeg or png, 10MB at most */
   template?: Blob
 }
@@ -4511,22 +4517,6 @@ export type GetApiV1HrmsEmployeeDocumentTypesParams = {
   sortDirection?: string
   is_active?: number
   category?: string
-}
-
-export type PutApiV1HrmsExpiryRemindersIdBody = {
-  /** A contract type with an end date */
-  contract_type_id?: number
-  /** @maxLength 255 */
-  description?: string
-  is_active?: PutApiV1HrmsExpiryRemindersIdBodyIsActive
-  /**
-   * Who gets notified. Sending the array on update replaces the existing blocks.
-   * @minItems 1
-   * @maxItems 10
-   */
-  notifications?: PutApiV1HrmsExpiryRemindersIdBodyNotificationsItem[]
-  /** @maxLength 191 */
-  title?: string
 }
 
 /**
@@ -4588,6 +4578,22 @@ export const PutApiV1HrmsExpiryRemindersIdBodyIsActive = {
   NUMBER_0: 0,
   NUMBER_1: 1,
 } as const
+
+export type PutApiV1HrmsExpiryRemindersIdBody = {
+  /** A contract type with an end date */
+  contract_type_id?: number
+  /** @maxLength 255 */
+  description?: string
+  is_active?: PutApiV1HrmsExpiryRemindersIdBodyIsActive
+  /**
+   * Who gets notified. Sending the array on update replaces the existing blocks.
+   * @minItems 1
+   * @maxItems 10
+   */
+  notifications?: PutApiV1HrmsExpiryRemindersIdBodyNotificationsItem[]
+  /** @maxLength 191 */
+  title?: string
+}
 
 export type PostApiV1HrmsExpiryRemindersIdTestBody = {
   /** Where the test mail goes */
@@ -6114,16 +6120,12 @@ export const GetApiV1HrmsWorkDaysTargetType = {
 } as const
 
 export type GetApiV1HrmsWorkDaysParams = {
+  /**
+   * organization id
+   */
+  organization_id?: number
   target_type: GetApiV1HrmsWorkDaysTargetType
   search?: string
-}
-
-export type GetApiV1HrmsEmployees200 = {
-  /** Total employees matching the filters */
-  count?: number
-  page?: number
-  pageSize?: number
-  rows?: GetApiV1HrmsEmployees200RowsItem[]
 }
 
 export type GetApiV1HrmsEmployees200RowsItemIsActive =
@@ -6180,6 +6182,14 @@ export type GetApiV1HrmsEmployees200RowsItem = {
   phone_verified?: boolean
   /** @nullable */
   profile_image?: string | null
+}
+
+export type GetApiV1HrmsEmployees200 = {
+  /** Total employees matching the filters */
+  count?: number
+  page?: number
+  pageSize?: number
+  rows?: GetApiV1HrmsEmployees200RowsItem[]
 }
 
 export type GetApiV1HrmsEmployeesPhoneVerified =
@@ -6362,6 +6372,14 @@ export const GetApiV1HrmsAnnouncementsScope = {
 } as const
 
 export type GetApiV1HrmsAnnouncementsParams = {
+  /**
+   * end date
+   */
+  end_date?: string
+  /**
+   * start date
+   */
+  start_date?: string
   page?: number
   pageSize?: number
   searchQuery?: string
@@ -6540,6 +6558,8 @@ export type PostApiV1HrmsPerformanceParticipantsPreviewBody = {
   /** @nullable */
   joined_before?: string | null
   mode: PostApiV1HrmsPerformanceParticipantsPreviewBodyMode
+  /** @nullable */
+  organization_id?: number | null
 }
 
 export type PostApiV1HrmsPerformanceAppraisalsIdReopenBody = {
@@ -7156,6 +7176,8 @@ export type PostApiV1HrmsDisciplinaryLetterTemplatesBody = {
   content?: string
   letter_type: string
   name: string
+  /** Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards. */
+  organization_id?: number
   respond_hours?: number
 }
 
@@ -7187,6 +7209,8 @@ export type PostApiV1HrmsDisciplinarySanctionTypesBody = {
   affected_modules: string[]
   description?: string
   name: string
+  /** Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards. */
+  organization_id?: number
 }
 
 export type PutApiV1HrmsDisciplinaryCategoriesIdBody = {
@@ -7195,6 +7219,8 @@ export type PutApiV1HrmsDisciplinaryCategoriesIdBody = {
 
 export type PostApiV1HrmsDisciplinaryCategoriesBody = {
   name: string
+  /** Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards. */
+  organization_id?: number
 }
 
 export type PutApiV1HrmsDisciplinaryOffencesIdBody = {
@@ -7205,6 +7231,8 @@ export type PutApiV1HrmsDisciplinaryOffencesIdBody = {
 export type PostApiV1HrmsDisciplinaryOffencesBody = {
   category_ids: number[]
   name: string
+  /** Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards. */
+  organization_id?: number
 }
 
 export type PostApiV1HrmsDisciplinaryAdminsBody = {
@@ -7620,6 +7648,8 @@ export type PostApiV1HrmsExitCertificateTemplatesBody = {
   /** @nullable */
   description?: string | null
   name: string
+  /** Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards. */
+  organization_id?: number
   /** @nullable */
   page_margin?: string | null
   requires_approval?: boolean
@@ -7758,6 +7788,8 @@ export type PostApiV1HrmsExitPoliciesBody = {
   employee_category: PostApiV1HrmsExitPoliciesBodyEmployeeCategory
   exit_mode_id: number
   initiators: PostApiV1HrmsExitPoliciesBodyInitiatorsItem[]
+  /** Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards. */
+  organization_id?: number
   paygrades?: PostApiV1HrmsExitPoliciesBodyPaygradesItem[]
   prorate_annual_allowance?: boolean
   send_certificate_of_service?: boolean
@@ -8356,6 +8388,8 @@ export type PutApiV1HrmsAssetsIdBody = {
   condition?: PutApiV1HrmsAssetsIdBodyCondition
   name: string
   notes?: string
+  /** The organization of a new record; the admin's only organization when left out, 400 when several are assigned, 403 for one that is not assigned */
+  organization_id?: number
   purchase_cost?: number
   purchase_date?: string
   serial_number?: string
@@ -8389,6 +8423,8 @@ export type PostApiV1HrmsAssetsBody = {
   condition?: PostApiV1HrmsAssetsBodyCondition
   name: string
   notes?: string
+  /** The organization of a new record; the admin's only organization when left out, 400 when several are assigned, 403 for one that is not assigned */
+  organization_id?: number
   purchase_cost?: number
   purchase_date?: string
   serial_number?: string
@@ -8418,11 +8454,42 @@ export type GetApiV1HrmsAssetsParams = {
 export type PutApiV1HrmsAssetsCategoriesIdBody = {
   is_active?: boolean
   name: string
+  /** The organization of a new record; the admin's only organization when left out, 400 when several are assigned, 403 for one that is not assigned */
+  organization_id?: number
 }
 
 export type PostApiV1HrmsAssetsCategoriesBody = {
   is_active?: boolean
   name: string
+  /** The organization of a new record; the admin's only organization when left out, 400 when several are assigned, 403 for one that is not assigned */
+  organization_id?: number
+}
+
+export type GetApiV1HrmsTimeReportsTrendParams = {
+  from?: string
+  to?: string
+  employee_id?: number
+  department_id?: number
+}
+
+export type GetApiV1HrmsTimeReportsSummaryAll =
+  (typeof GetApiV1HrmsTimeReportsSummaryAll)[keyof typeof GetApiV1HrmsTimeReportsSummaryAll]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsTimeReportsSummaryAll = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type GetApiV1HrmsTimeReportsSummaryParams = {
+  from?: string
+  to?: string
+  employee_id?: number
+  department_id?: number
+  search?: string
+  all?: GetApiV1HrmsTimeReportsSummaryAll
+  page?: number
+  pageSize?: number
 }
 
 export type PutApiV1HrmsTimeAttendanceBodyStatus =
@@ -8498,6 +8565,8 @@ export type PutApiV1HrmsTimeShiftsIdBody = {
   is_active?: boolean
   location?: string
   name: string
+  /** The organization of a new record; the admin's only organization when left out, 400 when several are assigned, 403 for one that is not assigned */
+  organization_id?: number
   /** HH:mm */
   start_time: string
 }
@@ -8509,6 +8578,8 @@ export type PostApiV1HrmsTimeShiftsBody = {
   is_active?: boolean
   location?: string
   name: string
+  /** The organization of a new record; the admin's only organization when left out, 400 when several are assigned, 403 for one that is not assigned */
+  organization_id?: number
   /** HH:mm */
   start_time: string
 }
@@ -8554,23 +8625,2305 @@ export type GetApiV1HrmsTimeMyAttendanceParams = {
   to?: string
 }
 
+export type PutApiV1HrmsDepartmentsIdHodBody = {
+  /** @nullable */
+  employee_id?: number | null
+}
+
+export type PutApiV1HrmsLookupsIdBodyIsActive =
+  (typeof PutApiV1HrmsLookupsIdBodyIsActive)[keyof typeof PutApiV1HrmsLookupsIdBodyIsActive]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsLookupsIdBodyIsActive = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PutApiV1HrmsLookupsIdBody = {
+  code: string
+  is_active?: PutApiV1HrmsLookupsIdBodyIsActive
+  lookup_type: string
+  name: string
+  sort_order?: number
+}
+
+export type PostApiV1HrmsLookupsBodyIsActive =
+  (typeof PostApiV1HrmsLookupsBodyIsActive)[keyof typeof PostApiV1HrmsLookupsBodyIsActive]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsLookupsBodyIsActive = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PostApiV1HrmsLookupsBody = {
+  code: string
+  is_active?: PostApiV1HrmsLookupsBodyIsActive
+  lookup_type: string
+  name: string
+  sort_order?: number
+}
+
+export type GetApiV1HrmsLookupsTypeParams = {
+  /**
+   * 1 to include inactive values
+   */
+  include_inactive?: number
+}
+
+export type PostApiV1HrmsLettersGenerateBodyLetterType =
+  (typeof PostApiV1HrmsLettersGenerateBodyLetterType)[keyof typeof PostApiV1HrmsLettersGenerateBodyLetterType]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsLettersGenerateBodyLetterType = {
+  offer_letter: 'offer_letter',
+  confirmation_letter: 'confirmation_letter',
+} as const
+
+export type PostApiV1HrmsLettersGenerateBody = {
+  applicant_id?: number
+  employee_id?: number
+  letter_type: PostApiV1HrmsLettersGenerateBodyLetterType
+  template_id?: number
+}
+
+export type GetApiV1HrmsLettersParams = {
+  /**
+   * Page number (default 1)
+   */
+  page?: number
+  /**
+   * Rows per page (default 10)
+   */
+  pageSize?: number
+  /**
+   * Search text
+   */
+  search?: string
+  /**
+   * Letter type
+   */
+  letter_type?: string
+  /**
+   * Letter status
+   */
+  status?: string
+  /**
+   * Employee
+   */
+  employee_id?: number
+  /**
+   * From date (YYYY-MM-DD)
+   */
+  from?: string
+  /**
+   * To date (YYYY-MM-DD)
+   */
+  to?: string
+}
+
+export type PutApiV1HrmsInventoryScheduleSummaryIdBody = {
+  /** @nullable */
+  amt_recd_bank?: number | null
+  id?: number
+  /** @nullable */
+  inventory_asset_types_id?: number | null
+  /** @nullable */
+  invoice_interval?: string | null
+  is_active?: number
+  /** @nullable */
+  lease_period?: number | null
+  /** @nullable */
+  primary_lease_end_date?: string | null
+  /** @nullable */
+  primary_lease_start_date?: string | null
+  schedule_master_id: number
+  /** @nullable */
+  secondary_lease_end_date?: string | null
+  /** @nullable */
+  secondary_lease_start_date?: string | null
+}
+
+export type PostApiV1HrmsInventoryScheduleSummaryBody = {
+  /** @nullable */
+  amt_recd_bank?: number | null
+  id?: number
+  /** @nullable */
+  inventory_asset_types_id?: number | null
+  /** @nullable */
+  invoice_interval?: string | null
+  is_active?: number
+  /** @nullable */
+  lease_period?: number | null
+  /** @nullable */
+  primary_lease_end_date?: string | null
+  /** @nullable */
+  primary_lease_start_date?: string | null
+  schedule_master_id: number
+  /** @nullable */
+  secondary_lease_end_date?: string | null
+  /** @nullable */
+  secondary_lease_start_date?: string | null
+}
+
+export type GetApiV1HrmsInventoryScheduleSummaryParams = {
+  /**
+   * Page number (default 1)
+   */
+  page?: number
+  /**
+   * Rows per page (default 10)
+   */
+  pageSize?: number
+  /**
+   * Column search as JSON, e.g. {"asset_name":"laptop"}
+   */
+  searchQuery?: string
+  /**
+   * Sort as JSON, e.g. [{"column":"id","direction":"desc"}]
+   */
+  sortDirection?: string
+  /**
+   * 1 active, 0 inactive
+   */
+  is_active?: number
+}
+
+export type PutApiV1HrmsInventoryScheduleInventoryReplacementsIdBody = {
+  id?: number
+  is_active?: number
+  /** @nullable */
+  lease_period?: number | null
+  new_assign_schedule_inventory_id: number
+  new_employee_id: number
+  new_schedule_master_id: number
+  /** @nullable */
+  old_assign_schedule_inventory_id?: number | null
+  /** @nullable */
+  old_employee_id?: number | null
+  /** @nullable */
+  old_schedule_master_id?: number | null
+  /** @nullable */
+  purchase_date?: string | null
+  /** @nullable */
+  purchase_price?: number | null
+  /** @nullable */
+  replaced_monthlyrental?: number | null
+  /** @nullable */
+  replaced_quarterly_rental?: number | null
+  /** @nullable */
+  replaced_serialnumber?: string | null
+  /** @nullable */
+  replaced_unit_price?: number | null
+  /** @nullable */
+  replacement_date?: string | null
+}
+
+export type PostApiV1HrmsInventoryScheduleInventoryReplacementsBody = {
+  id?: number
+  is_active?: number
+  /** @nullable */
+  lease_period?: number | null
+  new_assign_schedule_inventory_id: number
+  new_employee_id: number
+  new_schedule_master_id: number
+  /** @nullable */
+  old_assign_schedule_inventory_id?: number | null
+  /** @nullable */
+  old_employee_id?: number | null
+  /** @nullable */
+  old_schedule_master_id?: number | null
+  /** @nullable */
+  purchase_date?: string | null
+  /** @nullable */
+  purchase_price?: number | null
+  /** @nullable */
+  replaced_monthlyrental?: number | null
+  /** @nullable */
+  replaced_quarterly_rental?: number | null
+  /** @nullable */
+  replaced_serialnumber?: string | null
+  /** @nullable */
+  replaced_unit_price?: number | null
+  /** @nullable */
+  replacement_date?: string | null
+}
+
+export type GetApiV1HrmsInventoryScheduleInventoryReplacementsParams = {
+  /**
+   * Page number (default 1)
+   */
+  page?: number
+  /**
+   * Rows per page (default 10)
+   */
+  pageSize?: number
+  /**
+   * Column search as JSON, e.g. {"asset_name":"laptop"}
+   */
+  searchQuery?: string
+  /**
+   * Sort as JSON, e.g. [{"column":"id","direction":"desc"}]
+   */
+  sortDirection?: string
+  /**
+   * 1 active, 0 inactive
+   */
+  is_active?: number
+}
+
+export type PutApiV1HrmsInventoryAssignScheduleInventoryIdBody = {
+  /** @nullable */
+  delivery_date?: string | null
+  /** @nullable */
+  employee_id?: number | null
+  /** @nullable */
+  equipment?: string | null
+  id?: number
+  /** @nullable */
+  inventory_asset_types_id?: number | null
+  /** @nullable */
+  inventory_sub_asset_types_id?: number | null
+  /** @nullable */
+  inventory_suppliers_id?: number | null
+  is_active?: number
+  /** @nullable */
+  m_department_id?: number | null
+  /** @nullable */
+  m_offices_id?: number | null
+  /** @nullable */
+  monthlyrental?: number | null
+  /** @nullable */
+  organization_id?: number | null
+  quantity?: number
+  /** @nullable */
+  quarterly_rental?: number | null
+  schedule_master_id: number
+  /** @nullable */
+  serial_number?: string | null
+  /** @nullable */
+  unit_price?: number | null
+}
+
+export type PostApiV1HrmsInventoryAssignScheduleInventoryBody = {
+  /** @nullable */
+  delivery_date?: string | null
+  /** @nullable */
+  employee_id?: number | null
+  /** @nullable */
+  equipment?: string | null
+  id?: number
+  /** @nullable */
+  inventory_asset_types_id?: number | null
+  /** @nullable */
+  inventory_sub_asset_types_id?: number | null
+  /** @nullable */
+  inventory_suppliers_id?: number | null
+  is_active?: number
+  /** @nullable */
+  m_department_id?: number | null
+  /** @nullable */
+  m_offices_id?: number | null
+  /** @nullable */
+  monthlyrental?: number | null
+  /** @nullable */
+  organization_id?: number | null
+  quantity?: number
+  /** @nullable */
+  quarterly_rental?: number | null
+  schedule_master_id: number
+  /** @nullable */
+  serial_number?: string | null
+  /** @nullable */
+  unit_price?: number | null
+}
+
+export type GetApiV1HrmsInventoryAssignScheduleInventoryParams = {
+  /**
+   * Page number (default 1)
+   */
+  page?: number
+  /**
+   * Rows per page (default 10)
+   */
+  pageSize?: number
+  /**
+   * Column search as JSON, e.g. {"asset_name":"laptop"}
+   */
+  searchQuery?: string
+  /**
+   * Sort as JSON, e.g. [{"column":"id","direction":"desc"}]
+   */
+  sortDirection?: string
+  /**
+   * 1 active, 0 inactive
+   */
+  is_active?: number
+}
+
+export type PutApiV1HrmsInventoryScheduleMasterIdBody = {
+  id?: number
+  is_active?: number
+  schedule_master_name: string
+}
+
+export type PostApiV1HrmsInventoryScheduleMasterBody = {
+  id?: number
+  is_active?: number
+  schedule_master_name: string
+}
+
+export type GetApiV1HrmsInventoryScheduleMasterParams = {
+  /**
+   * Page number (default 1)
+   */
+  page?: number
+  /**
+   * Rows per page (default 10)
+   */
+  pageSize?: number
+  /**
+   * Column search as JSON, e.g. {"asset_name":"laptop"}
+   */
+  searchQuery?: string
+  /**
+   * Sort as JSON, e.g. [{"column":"id","direction":"desc"}]
+   */
+  sortDirection?: string
+  /**
+   * 1 active, 0 inactive
+   */
+  is_active?: number
+}
+
+export type PutApiV1HrmsInventoryAssignAssetTypeSupplierIdBody = {
+  asset_types_id: number
+  id?: number
+  is_active?: number
+  suppliers_id: number
+}
+
+export type PostApiV1HrmsInventoryAssignAssetTypeSupplierBody = {
+  asset_types_id: number
+  id?: number
+  is_active?: number
+  suppliers_id: number
+}
+
+export type GetApiV1HrmsInventoryAssignAssetTypeSupplierParams = {
+  /**
+   * Page number (default 1)
+   */
+  page?: number
+  /**
+   * Rows per page (default 10)
+   */
+  pageSize?: number
+  /**
+   * Column search as JSON, e.g. {"asset_name":"laptop"}
+   */
+  searchQuery?: string
+  /**
+   * Sort as JSON, e.g. [{"column":"id","direction":"desc"}]
+   */
+  sortDirection?: string
+  /**
+   * 1 active, 0 inactive
+   */
+  is_active?: number
+}
+
+export type PutApiV1HrmsInventorySubAssetTypesIdBody = {
+  asset_type_id: number
+  id?: number
+  is_active?: number
+  sub_asset_name: string
+}
+
+export type PostApiV1HrmsInventorySubAssetTypesBody = {
+  asset_type_id: number
+  id?: number
+  is_active?: number
+  sub_asset_name: string
+}
+
+export type GetApiV1HrmsInventorySubAssetTypesParams = {
+  /**
+   * Page number (default 1)
+   */
+  page?: number
+  /**
+   * Rows per page (default 10)
+   */
+  pageSize?: number
+  /**
+   * Column search as JSON, e.g. {"asset_name":"laptop"}
+   */
+  searchQuery?: string
+  /**
+   * Sort as JSON, e.g. [{"column":"id","direction":"desc"}]
+   */
+  sortDirection?: string
+  /**
+   * 1 active, 0 inactive
+   */
+  is_active?: number
+}
+
+export type PutApiV1HrmsInventorySuppliersIdBody = {
+  id?: number
+  is_active?: number
+  supplier_name: string
+}
+
+export type PostApiV1HrmsInventorySuppliersBody = {
+  id?: number
+  is_active?: number
+  supplier_name: string
+}
+
+export type GetApiV1HrmsInventorySuppliersParams = {
+  /**
+   * Page number (default 1)
+   */
+  page?: number
+  /**
+   * Rows per page (default 10)
+   */
+  pageSize?: number
+  /**
+   * Column search as JSON, e.g. {"asset_name":"laptop"}
+   */
+  searchQuery?: string
+  /**
+   * Sort as JSON, e.g. [{"column":"id","direction":"desc"}]
+   */
+  sortDirection?: string
+  /**
+   * 1 active, 0 inactive
+   */
+  is_active?: number
+}
+
+export type PutApiV1HrmsInventoryAssetTypesIdBody = {
+  asset_name: string
+  /** @nullable */
+  code?: string | null
+  /** @nullable */
+  description?: string | null
+  id?: number
+  is_active?: number
+}
+
+export type PostApiV1HrmsInventoryAssetTypesBody = {
+  asset_name: string
+  /** @nullable */
+  code?: string | null
+  /** @nullable */
+  description?: string | null
+  id?: number
+  is_active?: number
+}
+
+export type GetApiV1HrmsInventoryAssetTypesParams = {
+  /**
+   * Page number (default 1)
+   */
+  page?: number
+  /**
+   * Rows per page (default 10)
+   */
+  pageSize?: number
+  /**
+   * Column search as JSON, e.g. {"asset_name":"laptop"}
+   */
+  searchQuery?: string
+  /**
+   * Sort as JSON, e.g. [{"column":"id","direction":"desc"}]
+   */
+  sortDirection?: string
+  /**
+   * 1 active, 0 inactive
+   */
+  is_active?: number
+}
+
+/**
+ * approve or decline
+ */
+export type PostApiV1HrmsLoansRequestsIdDecisionBodyDecision =
+  (typeof PostApiV1HrmsLoansRequestsIdDecisionBodyDecision)[keyof typeof PostApiV1HrmsLoansRequestsIdDecisionBodyDecision]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsLoansRequestsIdDecisionBodyDecision = {
+  approve: 'approve',
+  decline: 'decline',
+} as const
+
+export type PostApiV1HrmsLoansRequestsIdDecisionBody = {
+  /** Reason or remark */
+  comment?: string
+  /** approve or decline */
+  decision: PostApiV1HrmsLoansRequestsIdDecisionBodyDecision
+}
+
+/**
+ * accept or decline
+ */
+export type PostApiV1HrmsMyLoansRequestsIdOfferResponseBodyResponse =
+  (typeof PostApiV1HrmsMyLoansRequestsIdOfferResponseBodyResponse)[keyof typeof PostApiV1HrmsMyLoansRequestsIdOfferResponseBodyResponse]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsMyLoansRequestsIdOfferResponseBodyResponse = {
+  accept: 'accept',
+  decline: 'decline',
+} as const
+
+export type PostApiV1HrmsMyLoansRequestsIdOfferResponseBody = {
+  /** accept or decline */
+  response: PostApiV1HrmsMyLoansRequestsIdOfferResponseBodyResponse
+}
+
+export type PostApiV1HrmsMyLoansRequestsBody = {
+  /** Loan amount */
+  amount: number
+  /** Months to repay (not needed when the policy fixes it) */
+  duration_months?: number
+  /** Employee ids of the guarantors (exactly the number the policy asks for) */
+  guarantor_ids?: number[]
+  /** Loan policy */
+  policy_id: number
+  /** Why the loan is needed */
+  reason?: string
+}
+
+export type GetApiV1HrmsMyLoansRequestsParams = {
+  /**
+   * Page number (default 1)
+   */
+  page?: number
+  /**
+   * Rows per page (default 10)
+   */
+  pageSize?: number
+  /**
+   * pending, approved, declined, cancelled, booked or completed
+   */
+  status?: string
+}
+
+export type GetApiV1HrmsMyLoansGuarantorsParams = {
+  /**
+   * Name or staff id
+   */
+  search?: string
+}
+
+export type GetApiV1HrmsMyLoansCalculateParams = {
+  /**
+   * Loan policy
+   */
+  policy_id?: number
+  /**
+   * Loan amount
+   */
+  amount?: number
+  /**
+   * Months to repay
+   */
+  duration_months?: number
+}
+
+export type GetApiV1HrmsMyLoansStatementParams = {
+  /**
+   * First month of the installments shown (YYYY-MM)
+   */
+  from?: string
+  /**
+   * Last month of the installments shown (YYYY-MM)
+   */
+  to?: string
+}
+
+export type GetApiV1HrmsMyLoansRequestsIdLiquidationParams = {
+  /**
+   * Month the loan is settled in (YYYY-MM, default this month, not in the past)
+   */
+  month?: string
+}
+
+export type PostApiV1HrmsLoansRepaymentsDeductMonthBody = {
+  /** Month (YYYY-MM) */
+  month: string
+  /** Payroll reference (default PAYROLL-YYYYMM) */
+  payroll_ref?: string
+}
+
+export type PostApiV1HrmsLoansRepaymentsIdPaidBody = {
+  /** Date of payment (YYYY-MM-DD), default today */
+  paid_on?: string
+  /** Payroll or receipt reference */
+  payroll_ref?: string
+}
+
+export type GetApiV1HrmsLoansRepaymentsParams = {
+  /**
+   * Page number (default 1)
+   */
+  page?: number
+  /**
+   * Rows per page (default 10)
+   */
+  pageSize?: number
+  /**
+   * Employee name or staff id
+   */
+  search?: string
+  /**
+   * Month of the deduction (YYYY-MM)
+   */
+  month?: string
+  /**
+   * due or paid
+   */
+  status?: string
+}
+
+export type GetApiV1HrmsLoansStatementParams = {
+  /**
+   * Employee id
+   */
+  employee_id: number
+  /**
+   * First month of the installments shown (YYYY-MM)
+   */
+  from?: string
+  /**
+   * Last month of the installments shown (YYYY-MM)
+   */
+  to?: string
+}
+
+export type PostApiV1HrmsLoansRequestsIdLiquidateBody = {
+  /** Month the loan is settled in (YYYY-MM, default this month, not in the past) */
+  month?: string
+}
+
+export type GetApiV1HrmsLoansRequestsIdLiquidationParams = {
+  /**
+   * Month the loan is settled in (YYYY-MM, default this month, not in the past)
+   */
+  month?: string
+}
+
+export type PostApiV1HrmsLoansRequestsIdBookBody = {
+  /** Date the loan is paid to the employee (YYYY-MM-DD) */
+  payment_date: string
+}
+
+export type GetApiV1HrmsLoansReportsCollectionsParams = {
+  /**
+   * First month (YYYY-MM, default 6 months back)
+   */
+  from?: string
+  /**
+   * Last month (YYYY-MM, default 5 months ahead)
+   */
+  to?: string
+}
+
+export type GetApiV1HrmsLoansReportsOverdueParams = {
+  /**
+   * Page number (default 1)
+   */
+  page?: number
+  /**
+   * Rows per page (default 10)
+   */
+  pageSize?: number
+  /**
+   * Employee name or staff id
+   */
+  search?: string
+  /**
+   * 1 for every row (export)
+   */
+  all?: number
+}
+
+export type GetApiV1HrmsLoansReportsOutstandingParams = {
+  /**
+   * Page number (default 1)
+   */
+  page?: number
+  /**
+   * Rows per page (default 10)
+   */
+  pageSize?: number
+  /**
+   * Employee name or staff id
+   */
+  search?: string
+  /**
+   * Loan policy
+   */
+  policy_id?: number
+  /**
+   * 1 for every row (export)
+   */
+  all?: number
+}
+
+export type GetApiV1HrmsLoansReportsSummaryParams = {
+  /**
+   * First month of the monthly chart (YYYY-MM, default 11 months back)
+   */
+  from?: string
+  /**
+   * Last month of the monthly chart (YYYY-MM, default this month)
+   */
+  to?: string
+}
+
+export type PostApiV1HrmsLoansOffersSendBody = {
+  /** Loan request ids */
+  ids: number[]
+}
+
+export type GetApiV1HrmsLoansOffersParams = {
+  /**
+   * Page number (default 1)
+   */
+  page?: number
+  /**
+   * Rows per page (default 10)
+   */
+  pageSize?: number
+  /**
+   * Search text
+   */
+  search?: string
+  /**
+   * Loan status
+   */
+  status?: string
+  /**
+   * none, pending, sent, accepted, declined or expired
+   */
+  offer_status?: string
+  /**
+   * Loan policy
+   */
+  policy_id?: number
+  /**
+   * Requested from (YYYY-MM-DD)
+   */
+  from?: string
+  /**
+   * Requested to (YYYY-MM-DD)
+   */
+  to?: string
+}
+
+export type GetApiV1HrmsLoansRequestsParams = {
+  /**
+   * Page number (default 1)
+   */
+  page?: number
+  /**
+   * Rows per page (default 10)
+   */
+  pageSize?: number
+  /**
+   * Search text
+   */
+  search?: string
+  /**
+   * pending, approved, declined, cancelled, booked or completed
+   */
+  status?: string
+  /**
+   * none, pending, sent, accepted, declined or expired
+   */
+  offer_status?: string
+  /**
+   * Loan policy
+   */
+  policy_id?: number
+  /**
+   * Requested from (YYYY-MM-DD)
+   */
+  from?: string
+  /**
+   * Requested to (YYYY-MM-DD)
+   */
+  to?: string
+}
+
+export type PutApiV1HrmsLoansTemplatesIdBodyIsActive =
+  (typeof PutApiV1HrmsLoansTemplatesIdBodyIsActive)[keyof typeof PutApiV1HrmsLoansTemplatesIdBodyIsActive]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsLoansTemplatesIdBodyIsActive = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PutApiV1HrmsLoansTemplatesIdBody = {
+  /** HTML with the placeholders */
+  content?: string
+  is_active?: PutApiV1HrmsLoansTemplatesIdBodyIsActive
+  name: string
+  organization_id?: number
+}
+
+export type PostApiV1HrmsLoansTemplatesBodyIsActive =
+  (typeof PostApiV1HrmsLoansTemplatesBodyIsActive)[keyof typeof PostApiV1HrmsLoansTemplatesBodyIsActive]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsLoansTemplatesBodyIsActive = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PostApiV1HrmsLoansTemplatesBody = {
+  /** HTML with the placeholders */
+  content?: string
+  /** Letterhead or attachment (S3 path) */
+  file_path?: string
+  is_active?: PostApiV1HrmsLoansTemplatesBodyIsActive
+  name: string
+  organization_id?: number
+}
+
+export type GetApiV1HrmsLoansTemplatesParams = {
+  /**
+   * Page number (default 1)
+   */
+  page?: number
+  /**
+   * Rows per page (default 10)
+   */
+  pageSize?: number
+  /**
+   * Search text
+   */
+  search?: string
+}
+
+export type PutApiV1HrmsLoansPoliciesIdBodyRequireOfferLetter =
+  (typeof PutApiV1HrmsLoansPoliciesIdBodyRequireOfferLetter)[keyof typeof PutApiV1HrmsLoansPoliciesIdBodyRequireOfferLetter]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsLoansPoliciesIdBodyRequireOfferLetter = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+/**
+ * The monthly deduction may not pass one third of this pay
+ */
+export type PutApiV1HrmsLoansPoliciesIdBodyRepaymentMode =
+  (typeof PutApiV1HrmsLoansPoliciesIdBodyRepaymentMode)[keyof typeof PutApiV1HrmsLoansPoliciesIdBodyRepaymentMode]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsLoansPoliciesIdBodyRepaymentMode = {
+  none: 'none',
+  monthly_net: 'monthly_net',
+  monthly_gross: 'monthly_gross',
+} as const
+
+export type PutApiV1HrmsLoansPoliciesIdBodyRepaymentMedium =
+  (typeof PutApiV1HrmsLoansPoliciesIdBodyRepaymentMedium)[keyof typeof PutApiV1HrmsLoansPoliciesIdBodyRepaymentMedium]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsLoansPoliciesIdBodyRepaymentMedium = {
+  payroll: 'payroll',
+  off_payroll: 'off_payroll',
+} as const
+
+export type PutApiV1HrmsLoansPoliciesIdBodyIsActive =
+  (typeof PutApiV1HrmsLoansPoliciesIdBodyIsActive)[keyof typeof PutApiV1HrmsLoansPoliciesIdBodyIsActive]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsLoansPoliciesIdBodyIsActive = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PutApiV1HrmsLoansPoliciesIdBodyInterestType =
+  (typeof PutApiV1HrmsLoansPoliciesIdBodyInterestType)[keyof typeof PutApiV1HrmsLoansPoliciesIdBodyInterestType]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsLoansPoliciesIdBodyInterestType = {
+  none: 'none',
+  flat: 'flat',
+  reducing: 'reducing',
+} as const
+
+export type PutApiV1HrmsLoansPoliciesIdBodyEligibility =
+  (typeof PutApiV1HrmsLoansPoliciesIdBodyEligibility)[keyof typeof PutApiV1HrmsLoansPoliciesIdBodyEligibility]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsLoansPoliciesIdBodyEligibility = {
+  confirmed: 'confirmed',
+  unconfirmed: 'unconfirmed',
+  all: 'all',
+} as const
+
+export type PutApiV1HrmsLoansPoliciesIdBodyDurationType =
+  (typeof PutApiV1HrmsLoansPoliciesIdBodyDurationType)[keyof typeof PutApiV1HrmsLoansPoliciesIdBodyDurationType]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsLoansPoliciesIdBodyDurationType = {
+  none: 'none',
+  fixed: 'fixed',
+  maximum: 'maximum',
+} as const
+
+export type PutApiV1HrmsLoansPoliciesIdBodyCanLiquidate =
+  (typeof PutApiV1HrmsLoansPoliciesIdBodyCanLiquidate)[keyof typeof PutApiV1HrmsLoansPoliciesIdBodyCanLiquidate]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsLoansPoliciesIdBodyCanLiquidate = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PutApiV1HrmsLoansPoliciesIdBodyApplyAllDesignations =
+  (typeof PutApiV1HrmsLoansPoliciesIdBodyApplyAllDesignations)[keyof typeof PutApiV1HrmsLoansPoliciesIdBodyApplyAllDesignations]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsLoansPoliciesIdBodyApplyAllDesignations = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PutApiV1HrmsLoansPoliciesIdBodyAmountType =
+  (typeof PutApiV1HrmsLoansPoliciesIdBodyAmountType)[keyof typeof PutApiV1HrmsLoansPoliciesIdBodyAmountType]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsLoansPoliciesIdBodyAmountType = {
+  fixed: 'fixed',
+  percent_of_salary: 'percent_of_salary',
+  salary_multiple: 'salary_multiple',
+} as const
+
+export type PutApiV1HrmsLoansPoliciesIdBodyAllowConcurrent =
+  (typeof PutApiV1HrmsLoansPoliciesIdBodyAllowConcurrent)[keyof typeof PutApiV1HrmsLoansPoliciesIdBodyAllowConcurrent]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsLoansPoliciesIdBodyAllowConcurrent = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PutApiV1HrmsLoansPoliciesIdBody = {
+  allow_concurrent?: PutApiV1HrmsLoansPoliciesIdBodyAllowConcurrent
+  amount: number
+  amount_type?: PutApiV1HrmsLoansPoliciesIdBodyAmountType
+  apply_all_designations?: PutApiV1HrmsLoansPoliciesIdBodyApplyAllDesignations
+  booking_workflow_id: number
+  can_liquidate?: PutApiV1HrmsLoansPoliciesIdBodyCanLiquidate
+  /** @nullable */
+  cut_off_day?: number | null
+  description?: string
+  designation_ids?: number[]
+  /** @nullable */
+  duration_months?: number | null
+  duration_type?: PutApiV1HrmsLoansPoliciesIdBodyDurationType
+  eligibility?: PutApiV1HrmsLoansPoliciesIdBodyEligibility
+  guarantor_count?: number
+  interest_type?: PutApiV1HrmsLoansPoliciesIdBodyInterestType
+  /** Percent a year */
+  interest_value?: number
+  is_active?: PutApiV1HrmsLoansPoliciesIdBodyIsActive
+  ledger_code?: string
+  name: string
+  /** @nullable */
+  offer_template_id?: number | null
+  /** Required when the admin has several organizations */
+  organization_id?: number
+  /** @nullable */
+  payroll_batch?: number | null
+  repayment_medium?: PutApiV1HrmsLoansPoliciesIdBodyRepaymentMedium
+  /** The monthly deduction may not pass one third of this pay */
+  repayment_mode?: PutApiV1HrmsLoansPoliciesIdBodyRepaymentMode
+  request_workflow_id: number
+  require_offer_letter?: PutApiV1HrmsLoansPoliciesIdBodyRequireOfferLetter
+}
+
+export type PostApiV1HrmsLoansPoliciesBodyRequireOfferLetter =
+  (typeof PostApiV1HrmsLoansPoliciesBodyRequireOfferLetter)[keyof typeof PostApiV1HrmsLoansPoliciesBodyRequireOfferLetter]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsLoansPoliciesBodyRequireOfferLetter = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+/**
+ * The monthly deduction may not pass one third of this pay
+ */
+export type PostApiV1HrmsLoansPoliciesBodyRepaymentMode =
+  (typeof PostApiV1HrmsLoansPoliciesBodyRepaymentMode)[keyof typeof PostApiV1HrmsLoansPoliciesBodyRepaymentMode]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsLoansPoliciesBodyRepaymentMode = {
+  none: 'none',
+  monthly_net: 'monthly_net',
+  monthly_gross: 'monthly_gross',
+} as const
+
+export type PostApiV1HrmsLoansPoliciesBodyRepaymentMedium =
+  (typeof PostApiV1HrmsLoansPoliciesBodyRepaymentMedium)[keyof typeof PostApiV1HrmsLoansPoliciesBodyRepaymentMedium]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsLoansPoliciesBodyRepaymentMedium = {
+  payroll: 'payroll',
+  off_payroll: 'off_payroll',
+} as const
+
+export type PostApiV1HrmsLoansPoliciesBodyIsActive =
+  (typeof PostApiV1HrmsLoansPoliciesBodyIsActive)[keyof typeof PostApiV1HrmsLoansPoliciesBodyIsActive]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsLoansPoliciesBodyIsActive = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PostApiV1HrmsLoansPoliciesBodyInterestType =
+  (typeof PostApiV1HrmsLoansPoliciesBodyInterestType)[keyof typeof PostApiV1HrmsLoansPoliciesBodyInterestType]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsLoansPoliciesBodyInterestType = {
+  none: 'none',
+  flat: 'flat',
+  reducing: 'reducing',
+} as const
+
+export type PostApiV1HrmsLoansPoliciesBodyEligibility =
+  (typeof PostApiV1HrmsLoansPoliciesBodyEligibility)[keyof typeof PostApiV1HrmsLoansPoliciesBodyEligibility]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsLoansPoliciesBodyEligibility = {
+  confirmed: 'confirmed',
+  unconfirmed: 'unconfirmed',
+  all: 'all',
+} as const
+
+export type PostApiV1HrmsLoansPoliciesBodyDurationType =
+  (typeof PostApiV1HrmsLoansPoliciesBodyDurationType)[keyof typeof PostApiV1HrmsLoansPoliciesBodyDurationType]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsLoansPoliciesBodyDurationType = {
+  none: 'none',
+  fixed: 'fixed',
+  maximum: 'maximum',
+} as const
+
+export type PostApiV1HrmsLoansPoliciesBodyCanLiquidate =
+  (typeof PostApiV1HrmsLoansPoliciesBodyCanLiquidate)[keyof typeof PostApiV1HrmsLoansPoliciesBodyCanLiquidate]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsLoansPoliciesBodyCanLiquidate = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PostApiV1HrmsLoansPoliciesBodyApplyAllDesignations =
+  (typeof PostApiV1HrmsLoansPoliciesBodyApplyAllDesignations)[keyof typeof PostApiV1HrmsLoansPoliciesBodyApplyAllDesignations]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsLoansPoliciesBodyApplyAllDesignations = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PostApiV1HrmsLoansPoliciesBodyAmountType =
+  (typeof PostApiV1HrmsLoansPoliciesBodyAmountType)[keyof typeof PostApiV1HrmsLoansPoliciesBodyAmountType]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsLoansPoliciesBodyAmountType = {
+  fixed: 'fixed',
+  percent_of_salary: 'percent_of_salary',
+  salary_multiple: 'salary_multiple',
+} as const
+
+export type PostApiV1HrmsLoansPoliciesBodyAllowConcurrent =
+  (typeof PostApiV1HrmsLoansPoliciesBodyAllowConcurrent)[keyof typeof PostApiV1HrmsLoansPoliciesBodyAllowConcurrent]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsLoansPoliciesBodyAllowConcurrent = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PostApiV1HrmsLoansPoliciesBody = {
+  allow_concurrent?: PostApiV1HrmsLoansPoliciesBodyAllowConcurrent
+  amount: number
+  amount_type?: PostApiV1HrmsLoansPoliciesBodyAmountType
+  apply_all_designations?: PostApiV1HrmsLoansPoliciesBodyApplyAllDesignations
+  booking_workflow_id: number
+  can_liquidate?: PostApiV1HrmsLoansPoliciesBodyCanLiquidate
+  /** @nullable */
+  cut_off_day?: number | null
+  description?: string
+  designation_ids?: number[]
+  /** @nullable */
+  duration_months?: number | null
+  duration_type?: PostApiV1HrmsLoansPoliciesBodyDurationType
+  eligibility?: PostApiV1HrmsLoansPoliciesBodyEligibility
+  guarantor_count?: number
+  interest_type?: PostApiV1HrmsLoansPoliciesBodyInterestType
+  /** Percent a year */
+  interest_value?: number
+  is_active?: PostApiV1HrmsLoansPoliciesBodyIsActive
+  ledger_code?: string
+  name: string
+  /** @nullable */
+  offer_template_id?: number | null
+  /** Required when the admin has several organizations */
+  organization_id?: number
+  /** @nullable */
+  payroll_batch?: number | null
+  repayment_medium?: PostApiV1HrmsLoansPoliciesBodyRepaymentMedium
+  /** The monthly deduction may not pass one third of this pay */
+  repayment_mode?: PostApiV1HrmsLoansPoliciesBodyRepaymentMode
+  request_workflow_id: number
+  require_offer_letter?: PostApiV1HrmsLoansPoliciesBodyRequireOfferLetter
+}
+
+export type GetApiV1HrmsLoansPoliciesParams = {
+  /**
+   * Page number (default 1)
+   */
+  page?: number
+  /**
+   * Rows per page (default 10)
+   */
+  pageSize?: number
+  /**
+   * Search text
+   */
+  search?: string
+  /**
+   * 1 active, 0 inactive
+   */
+  is_active?: number
+}
+
+export type PostApiV1HrmsMyTrainingNeedsBodyPriority =
+  (typeof PostApiV1HrmsMyTrainingNeedsBodyPriority)[keyof typeof PostApiV1HrmsMyTrainingNeedsBodyPriority]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsMyTrainingNeedsBodyPriority = {
+  low: 'low',
+  medium: 'medium',
+  high: 'high',
+} as const
+
+export type PostApiV1HrmsMyTrainingNeedsBody = {
+  /** @nullable */
+  description?: string | null
+  need_title: string
+  priority?: PostApiV1HrmsMyTrainingNeedsBodyPriority
+}
+
+export type GetApiV1HrmsMyTrainingNeedsParams = {
+  /**
+   * Page number (default 1)
+   */
+  page?: number
+  /**
+   * Rows per page (default 10)
+   */
+  pageSize?: number
+  /**
+   * open, planned or closed
+   */
+  status?: string
+}
+
+export type GetApiV1HrmsMyTrainingCpdParams = {
+  /**
+   * CPD year (default this year)
+   */
+  year?: number
+}
+
+export type PostApiV1HrmsWhistleblowingHandlersBody = {
+  employee_id: number
+  organization_id?: number
+}
+
+export type GetApiV1HrmsWhistleblowingHandlersParams = {
+  /**
+   * Page number (default 1)
+   */
+  page?: number
+  /**
+   * Rows per page (default 10)
+   */
+  pageSize?: number
+}
+
+export type PutApiV1HrmsWhistleblowingActionsIdBodyStatus =
+  (typeof PutApiV1HrmsWhistleblowingActionsIdBodyStatus)[keyof typeof PutApiV1HrmsWhistleblowingActionsIdBodyStatus]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsWhistleblowingActionsIdBodyStatus = {
+  open: 'open',
+  completed: 'completed',
+  cancelled: 'cancelled',
+} as const
+
+export type PutApiV1HrmsWhistleblowingActionsIdBody = {
+  details?: string
+  /** @nullable */
+  due_date?: string | null
+  status?: PutApiV1HrmsWhistleblowingActionsIdBodyStatus
+  visible_to_reporter?: boolean
+}
+
+export type PostApiV1HrmsWhistleblowingReportsIdActionsBodyActionType =
+  (typeof PostApiV1HrmsWhistleblowingReportsIdActionsBodyActionType)[keyof typeof PostApiV1HrmsWhistleblowingReportsIdActionsBodyActionType]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsWhistleblowingReportsIdActionsBodyActionType = {
+  note: 'note',
+  investigation: 'investigation',
+  evidence: 'evidence',
+  interview: 'interview',
+  decision: 'decision',
+  corrective_action: 'corrective_action',
+  escalation: 'escalation',
+} as const
+
+export type PostApiV1HrmsWhistleblowingReportsIdActionsBody = {
+  action_date?: string
+  action_type: PostApiV1HrmsWhistleblowingReportsIdActionsBodyActionType
+  details: string
+  due_date?: string
+  visible_to_reporter?: boolean
+}
+
+export type PutApiV1HrmsWhistleblowingReportsIdBodyStatus =
+  (typeof PutApiV1HrmsWhistleblowingReportsIdBodyStatus)[keyof typeof PutApiV1HrmsWhistleblowingReportsIdBodyStatus]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsWhistleblowingReportsIdBodyStatus = {
+  received: 'received',
+  under_review: 'under_review',
+  investigation: 'investigation',
+  resolved: 'resolved',
+  closed: 'closed',
+  dismissed: 'dismissed',
+} as const
+
+export type PutApiV1HrmsWhistleblowingReportsIdBodyPriority =
+  (typeof PutApiV1HrmsWhistleblowingReportsIdBodyPriority)[keyof typeof PutApiV1HrmsWhistleblowingReportsIdBodyPriority]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsWhistleblowingReportsIdBodyPriority = {
+  low: 'low',
+  medium: 'medium',
+  high: 'high',
+} as const
+
+export type PutApiV1HrmsWhistleblowingReportsIdBody = {
+  /** @nullable */
+  assigned_to?: number | null
+  priority?: PutApiV1HrmsWhistleblowingReportsIdBodyPriority
+  /** @nullable */
+  resolution?: string | null
+  status?: PutApiV1HrmsWhistleblowingReportsIdBodyStatus
+}
+
+export type GetApiV1HrmsWhistleblowingReportsPriority =
+  (typeof GetApiV1HrmsWhistleblowingReportsPriority)[keyof typeof GetApiV1HrmsWhistleblowingReportsPriority]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsWhistleblowingReportsPriority = {
+  low: 'low',
+  medium: 'medium',
+  high: 'high',
+} as const
+
+export type GetApiV1HrmsWhistleblowingReportsCategory =
+  (typeof GetApiV1HrmsWhistleblowingReportsCategory)[keyof typeof GetApiV1HrmsWhistleblowingReportsCategory]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsWhistleblowingReportsCategory = {
+  fraud: 'fraud',
+  corruption: 'corruption',
+  harassment: 'harassment',
+  safety: 'safety',
+  misconduct: 'misconduct',
+  data_misuse: 'data_misuse',
+  other: 'other',
+} as const
+
+export type GetApiV1HrmsWhistleblowingReportsStatus =
+  (typeof GetApiV1HrmsWhistleblowingReportsStatus)[keyof typeof GetApiV1HrmsWhistleblowingReportsStatus]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsWhistleblowingReportsStatus = {
+  received: 'received',
+  under_review: 'under_review',
+  investigation: 'investigation',
+  resolved: 'resolved',
+  closed: 'closed',
+  dismissed: 'dismissed',
+} as const
+
+export type GetApiV1HrmsWhistleblowingReportsParams = {
+  /**
+   * Page number (default 1)
+   */
+  page?: number
+  /**
+   * Rows per page (default 10)
+   */
+  pageSize?: number
+  /**
+   * Code or subject
+   */
+  search?: string
+  /**
+   * Status
+   */
+  status?: GetApiV1HrmsWhistleblowingReportsStatus
+  /**
+   * Category
+   */
+  category?: GetApiV1HrmsWhistleblowingReportsCategory
+  /**
+   * Priority
+   */
+  priority?: GetApiV1HrmsWhistleblowingReportsPriority
+}
+
+export type PostApiV1HrmsMyWhistleblowingTrackBody = {
+  tracking_code: string
+}
+
+export type PostApiV1HrmsMyWhistleblowingReportsBodyCategory =
+  (typeof PostApiV1HrmsMyWhistleblowingReportsBodyCategory)[keyof typeof PostApiV1HrmsMyWhistleblowingReportsBodyCategory]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsMyWhistleblowingReportsBodyCategory = {
+  fraud: 'fraud',
+  corruption: 'corruption',
+  harassment: 'harassment',
+  safety: 'safety',
+  misconduct: 'misconduct',
+  data_misuse: 'data_misuse',
+  other: 'other',
+} as const
+
+export type PostApiV1HrmsMyWhistleblowingReportsBody = {
+  category: PostApiV1HrmsMyWhistleblowingReportsBodyCategory
+  description: string
+  incident_date?: string
+  is_anonymous?: boolean
+  persons_involved?: string
+  subject: string
+}
+
+export type GetApiV1HrmsMyWorkspaceTeamScope =
+  (typeof GetApiV1HrmsMyWorkspaceTeamScope)[keyof typeof GetApiV1HrmsMyWorkspaceTeamScope]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const GetApiV1HrmsMyWorkspaceTeamScope = {
+  supervisor: 'supervisor',
+  hod: 'hod',
+} as const
+
+export type GetApiV1HrmsMyWorkspaceTeamParams = {
+  /**
+   * supervisor: direct reports. hod: everyone in the department the caller heads
+   */
+  scope: GetApiV1HrmsMyWorkspaceTeamScope
+  /**
+   * hod only: which department when the caller heads more than one (default the first)
+   */
+  department_id?: number
+  /**
+   * How many days ahead to look for birthdays and anniversaries (default 30, max 90)
+   */
+  days?: number
+}
+
+export type PutApiV1HrmsTrainingNeedsIdBodyStatus =
+  (typeof PutApiV1HrmsTrainingNeedsIdBodyStatus)[keyof typeof PutApiV1HrmsTrainingNeedsIdBodyStatus]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsTrainingNeedsIdBodyStatus = {
+  open: 'open',
+  planned: 'planned',
+  closed: 'closed',
+} as const
+
+export type PutApiV1HrmsTrainingNeedsIdBodyPriority =
+  (typeof PutApiV1HrmsTrainingNeedsIdBodyPriority)[keyof typeof PutApiV1HrmsTrainingNeedsIdBodyPriority]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsTrainingNeedsIdBodyPriority = {
+  low: 'low',
+  medium: 'medium',
+  high: 'high',
+} as const
+
+export type PutApiV1HrmsTrainingNeedsIdBody = {
+  /** @nullable */
+  description?: string | null
+  need_title: string
+  priority?: PutApiV1HrmsTrainingNeedsIdBodyPriority
+  status?: PutApiV1HrmsTrainingNeedsIdBodyStatus
+  /** @nullable */
+  training_program_id?: number | null
+}
+
+export type PostApiV1HrmsTrainingNeedsBodyPriority =
+  (typeof PostApiV1HrmsTrainingNeedsBodyPriority)[keyof typeof PostApiV1HrmsTrainingNeedsBodyPriority]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsTrainingNeedsBodyPriority = {
+  low: 'low',
+  medium: 'medium',
+  high: 'high',
+} as const
+
+export type PostApiV1HrmsTrainingNeedsBody = {
+  /** @nullable */
+  description?: string | null
+  employee_id: number
+  need_title: string
+  priority?: PostApiV1HrmsTrainingNeedsBodyPriority
+}
+
+export type GetApiV1HrmsTrainingNeedsParams = {
+  /**
+   * Page number (default 1)
+   */
+  page?: number
+  /**
+   * Rows per page (default 10)
+   */
+  pageSize?: number
+  /**
+   * Employee name or need
+   */
+  search?: string
+  /**
+   * open, planned or closed
+   */
+  status?: string
+  /**
+   * low, medium or high
+   */
+  priority?: string
+}
+
+export type PutApiV1HrmsTrainingCpdIdBody = {
+  required_hours: number
+}
+
+export type PostApiV1HrmsTrainingCpdBody = {
+  all_employees?: boolean
+  employee_ids?: number[]
+  required_hours: number
+  year: number
+}
+
+export type GetApiV1HrmsTrainingCpdParams = {
+  /**
+   * Page number (default 1)
+   */
+  page?: number
+  /**
+   * Rows per page (default 10)
+   */
+  pageSize?: number
+  /**
+   * Employee name or code
+   */
+  search?: string
+  /**
+   * CPD year (default this year)
+   */
+  year?: number
+}
+
+export type PostApiV1HrmsMyTrainingRequestsBody = {
+  /** @nullable */
+  estimated_cost?: number | null
+  /** @nullable */
+  justification?: string | null
+  /** @nullable */
+  requested_title?: string | null
+  /** @nullable */
+  training_program_id?: number | null
+}
+
+export type GetApiV1HrmsMyTrainingRequestsParams = {
+  /**
+   * Page number (default 1)
+   */
+  page?: number
+  /**
+   * Rows per page (default 10)
+   */
+  pageSize?: number
+  /**
+   * pending, approved, declined or cancelled
+   */
+  status?: string
+}
+
+export type PostApiV1HrmsTrainingRequestsIdDecisionBodyDecision =
+  (typeof PostApiV1HrmsTrainingRequestsIdDecisionBodyDecision)[keyof typeof PostApiV1HrmsTrainingRequestsIdDecisionBodyDecision]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsTrainingRequestsIdDecisionBodyDecision = {
+  approve: 'approve',
+  decline: 'decline',
+} as const
+
+export type PostApiV1HrmsTrainingRequestsIdDecisionBody = {
+  /** @nullable */
+  comment?: string | null
+  decision: PostApiV1HrmsTrainingRequestsIdDecisionBodyDecision
+}
+
+export type GetApiV1HrmsTrainingRequestsParams = {
+  /**
+   * Page number (default 1)
+   */
+  page?: number
+  /**
+   * Rows per page (default 10)
+   */
+  pageSize?: number
+  /**
+   * Employee name, code or training
+   */
+  search?: string
+  /**
+   * pending, approved, declined or cancelled
+   */
+  status?: string
+}
+
+export type PutApiV1HrmsTrainingSettingsBody = {
+  /** @nullable */
+  approval_workflow_id?: number | null
+}
+
+export type GetApiV1HrmsTrainingEmployeesParams = {
+  /**
+   * Name or code
+   */
+  search?: string
+}
+
+export type PutApiV1HrmsTrainingParticipantsIdBodyStatus =
+  (typeof PutApiV1HrmsTrainingParticipantsIdBodyStatus)[keyof typeof PutApiV1HrmsTrainingParticipantsIdBodyStatus]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsTrainingParticipantsIdBodyStatus = {
+  nominated: 'nominated',
+  enrolled: 'enrolled',
+  attended: 'attended',
+  completed: 'completed',
+  absent: 'absent',
+  withdrawn: 'withdrawn',
+} as const
+
+export type PutApiV1HrmsTrainingParticipantsIdBody = {
+  /** @nullable */
+  cpd_hours_awarded?: number | null
+  status: PutApiV1HrmsTrainingParticipantsIdBodyStatus
+}
+
+export type PostApiV1HrmsTrainingProgramsIdMaterialsBodyMaterialType =
+  (typeof PostApiV1HrmsTrainingProgramsIdMaterialsBodyMaterialType)[keyof typeof PostApiV1HrmsTrainingProgramsIdMaterialsBodyMaterialType]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsTrainingProgramsIdMaterialsBodyMaterialType = {
+  presentation: 'presentation',
+  document: 'document',
+  recording: 'recording',
+  other: 'other',
+} as const
+
+export type PostApiV1HrmsTrainingProgramsIdMaterialsBody = {
+  file?: Blob
+  /** A link instead of a file */
+  link_url?: string
+  material_type?: PostApiV1HrmsTrainingProgramsIdMaterialsBodyMaterialType
+  title: string
+}
+
+export type PostApiV1HrmsTrainingProgramsIdFeedbackBody = {
+  end_date: string
+  is_anonymous?: boolean
+  /** Today when left out */
+  start_date?: string
+  /** The survey used as the feedback form */
+  survey_id: number
+}
+
+export type PostApiV1HrmsTrainingProgramsIdCertificatesBody = {
+  /** Only these participants (everyone who attended when left out) */
+  participant_ids?: number[]
+  /** The certificate template (the organization's active one when left out) */
+  template_id?: number
+}
+
+export type PostApiV1HrmsTrainingProgramsIdParticipantsBody = {
+  employee_ids: number[]
+}
+
+export type PostApiV1HrmsTrainingProgramsIdStatusBodyStatus =
+  (typeof PostApiV1HrmsTrainingProgramsIdStatusBodyStatus)[keyof typeof PostApiV1HrmsTrainingProgramsIdStatusBodyStatus]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsTrainingProgramsIdStatusBodyStatus = {
+  planned: 'planned',
+  open: 'open',
+  in_progress: 'in_progress',
+  completed: 'completed',
+  cancelled: 'cancelled',
+} as const
+
+export type PostApiV1HrmsTrainingProgramsIdStatusBody = {
+  status: PostApiV1HrmsTrainingProgramsIdStatusBodyStatus
+}
+
+/**
+ * @nullable
+ */
+export type PutApiV1HrmsTrainingProgramsIdBodyDeliveryMode =
+  | (typeof PutApiV1HrmsTrainingProgramsIdBodyDeliveryMode)[keyof typeof PutApiV1HrmsTrainingProgramsIdBodyDeliveryMode]
+  | null
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsTrainingProgramsIdBodyDeliveryMode = {
+  in_person: 'in_person',
+  online: 'online',
+  hybrid: 'hybrid',
+} as const
+
+export type PutApiV1HrmsTrainingProgramsIdBody = {
+  /** @nullable */
+  calendar_year?: number | null
+  /** @nullable */
+  capacity?: number | null
+  /** @nullable */
+  category?: string | null
+  /** @nullable */
+  cpd_hours?: number | null
+  /** @nullable */
+  delivery_mode?: PutApiV1HrmsTrainingProgramsIdBodyDeliveryMode
+  /** @nullable */
+  description?: string | null
+  end_date: string
+  /** @nullable */
+  provider?: string | null
+  start_date: string
+  title: string
+  /** @nullable */
+  venue?: string | null
+}
+
+/**
+ * @nullable
+ */
+export type PostApiV1HrmsTrainingProgramsBodyDeliveryMode =
+  | (typeof PostApiV1HrmsTrainingProgramsBodyDeliveryMode)[keyof typeof PostApiV1HrmsTrainingProgramsBodyDeliveryMode]
+  | null
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsTrainingProgramsBodyDeliveryMode = {
+  in_person: 'in_person',
+  online: 'online',
+  hybrid: 'hybrid',
+} as const
+
+export type PostApiV1HrmsTrainingProgramsBody = {
+  /** @nullable */
+  calendar_year?: number | null
+  /** @nullable */
+  capacity?: number | null
+  /** @nullable */
+  category?: string | null
+  /** @nullable */
+  cpd_hours?: number | null
+  /** @nullable */
+  delivery_mode?: PostApiV1HrmsTrainingProgramsBodyDeliveryMode
+  /** @nullable */
+  description?: string | null
+  end_date: string
+  /** Required when the admin has several organizations */
+  organization_id?: number
+  /** @nullable */
+  provider?: string | null
+  start_date: string
+  title: string
+  /** @nullable */
+  venue?: string | null
+}
+
+export type GetApiV1HrmsTrainingProgramsParams = {
+  /**
+   * Page number (default 1)
+   */
+  page?: number
+  /**
+   * Rows per page (default 10)
+   */
+  pageSize?: number
+  /**
+   * Title, code or provider
+   */
+  search?: string
+  /**
+   * planned, open, in_progress, completed or cancelled
+   */
+  status?: string
+  /**
+   * Calendar year
+   */
+  calendar_year?: number
+  /**
+   * Category code
+   */
+  category?: string
+  /**
+   * Programmes that end on or after this date (YYYY-MM-DD)
+   */
+  from?: string
+  /**
+   * Programmes that start on or before this date (YYYY-MM-DD)
+   */
+  to?: string
+}
+
+export type PostApiV1HrmsConfirmationLettersBulkSendBodyDeliveryMode =
+  (typeof PostApiV1HrmsConfirmationLettersBulkSendBodyDeliveryMode)[keyof typeof PostApiV1HrmsConfirmationLettersBulkSendBodyDeliveryMode]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsConfirmationLettersBulkSendBodyDeliveryMode = {
+  email: 'email',
+  manual: 'manual',
+} as const
+
+export type PostApiV1HrmsConfirmationLettersBulkSendBody = {
+  delivery_mode: PostApiV1HrmsConfirmationLettersBulkSendBodyDeliveryMode
+  employee_ids: number[]
+  letter_template_id: number
+  organization_id: number
+}
+
+export type PostApiV1HrmsConfirmationRequestsIdDecisionBodyDecision =
+  (typeof PostApiV1HrmsConfirmationRequestsIdDecisionBodyDecision)[keyof typeof PostApiV1HrmsConfirmationRequestsIdDecisionBodyDecision]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsConfirmationRequestsIdDecisionBodyDecision = {
+  approve: 'approve',
+  decline: 'decline',
+} as const
+
+export type PostApiV1HrmsConfirmationRequestsIdDecisionBody = {
+  comment?: string
+  decision: PostApiV1HrmsConfirmationRequestsIdDecisionBodyDecision
+}
+
+export type PostApiV1HrmsConfirmationRequestsBodyRequestType =
+  (typeof PostApiV1HrmsConfirmationRequestsBodyRequestType)[keyof typeof PostApiV1HrmsConfirmationRequestsBodyRequestType]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsConfirmationRequestsBodyRequestType = {
+  confirmation: 'confirmation',
+  extension: 'extension',
+} as const
+
+export type PostApiV1HrmsConfirmationRequestsBody = {
+  confirmation_id: number
+  /** @nullable */
+  extension_months?: number | null
+  /** YYYY-MM-DD */
+  proposed_date?: string
+  remarks?: string
+  request_type: PostApiV1HrmsConfirmationRequestsBodyRequestType
+}
+
+export type PutApiV1HrmsConfirmationPoliciesIdBodyReminderEnabled =
+  (typeof PutApiV1HrmsConfirmationPoliciesIdBodyReminderEnabled)[keyof typeof PutApiV1HrmsConfirmationPoliciesIdBodyReminderEnabled]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsConfirmationPoliciesIdBodyReminderEnabled = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PutApiV1HrmsConfirmationPoliciesIdBodyIsActive =
+  (typeof PutApiV1HrmsConfirmationPoliciesIdBodyIsActive)[keyof typeof PutApiV1HrmsConfirmationPoliciesIdBodyIsActive]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsConfirmationPoliciesIdBodyIsActive = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PutApiV1HrmsConfirmationPoliciesIdBodyAttachVerification =
+  (typeof PutApiV1HrmsConfirmationPoliciesIdBodyAttachVerification)[keyof typeof PutApiV1HrmsConfirmationPoliciesIdBodyAttachVerification]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsConfirmationPoliciesIdBodyAttachVerification = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PutApiV1HrmsConfirmationPoliciesIdBodyAttachConfirmationLetter =
+  (typeof PutApiV1HrmsConfirmationPoliciesIdBodyAttachConfirmationLetter)[keyof typeof PutApiV1HrmsConfirmationPoliciesIdBodyAttachConfirmationLetter]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsConfirmationPoliciesIdBodyAttachConfirmationLetter = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PutApiV1HrmsConfirmationPoliciesIdBodyAppraiseEmployee =
+  (typeof PutApiV1HrmsConfirmationPoliciesIdBodyAppraiseEmployee)[keyof typeof PutApiV1HrmsConfirmationPoliciesIdBodyAppraiseEmployee]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsConfirmationPoliciesIdBodyAppraiseEmployee = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PutApiV1HrmsConfirmationPoliciesIdBody = {
+  appraise_employee?: PutApiV1HrmsConfirmationPoliciesIdBodyAppraiseEmployee
+  /** @nullable */
+  approval_workflow_id?: number | null
+  attach_confirmation_letter?: PutApiV1HrmsConfirmationPoliciesIdBodyAttachConfirmationLetter
+  attach_verification?: PutApiV1HrmsConfirmationPoliciesIdBodyAttachVerification
+  description?: string
+  designation_ids?: number[]
+  duration_months: number
+  is_active?: PutApiV1HrmsConfirmationPoliciesIdBodyIsActive
+  /** @nullable */
+  letter_template_id?: number | null
+  reminder_days?: number[]
+  reminder_enabled?: PutApiV1HrmsConfirmationPoliciesIdBodyReminderEnabled
+  title: string
+}
+
+export type PostApiV1HrmsConfirmationPoliciesBodyReminderEnabled =
+  (typeof PostApiV1HrmsConfirmationPoliciesBodyReminderEnabled)[keyof typeof PostApiV1HrmsConfirmationPoliciesBodyReminderEnabled]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsConfirmationPoliciesBodyReminderEnabled = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PostApiV1HrmsConfirmationPoliciesBodyIsActive =
+  (typeof PostApiV1HrmsConfirmationPoliciesBodyIsActive)[keyof typeof PostApiV1HrmsConfirmationPoliciesBodyIsActive]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsConfirmationPoliciesBodyIsActive = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PostApiV1HrmsConfirmationPoliciesBodyAttachVerification =
+  (typeof PostApiV1HrmsConfirmationPoliciesBodyAttachVerification)[keyof typeof PostApiV1HrmsConfirmationPoliciesBodyAttachVerification]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsConfirmationPoliciesBodyAttachVerification = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PostApiV1HrmsConfirmationPoliciesBodyAttachConfirmationLetter =
+  (typeof PostApiV1HrmsConfirmationPoliciesBodyAttachConfirmationLetter)[keyof typeof PostApiV1HrmsConfirmationPoliciesBodyAttachConfirmationLetter]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsConfirmationPoliciesBodyAttachConfirmationLetter = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PostApiV1HrmsConfirmationPoliciesBodyAppraiseEmployee =
+  (typeof PostApiV1HrmsConfirmationPoliciesBodyAppraiseEmployee)[keyof typeof PostApiV1HrmsConfirmationPoliciesBodyAppraiseEmployee]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsConfirmationPoliciesBodyAppraiseEmployee = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PostApiV1HrmsConfirmationPoliciesBody = {
+  appraise_employee?: PostApiV1HrmsConfirmationPoliciesBodyAppraiseEmployee
+  /** @nullable */
+  approval_workflow_id?: number | null
+  attach_confirmation_letter?: PostApiV1HrmsConfirmationPoliciesBodyAttachConfirmationLetter
+  attach_verification?: PostApiV1HrmsConfirmationPoliciesBodyAttachVerification
+  description?: string
+  designation_ids?: number[]
+  duration_months: number
+  is_active?: PostApiV1HrmsConfirmationPoliciesBodyIsActive
+  /** @nullable */
+  letter_template_id?: number | null
+  /** Required when the admin has several organizations */
+  organization_id?: number
+  reminder_days?: number[]
+  reminder_enabled?: PostApiV1HrmsConfirmationPoliciesBodyReminderEnabled
+  title: string
+}
+
+export type PostApiV1HrmsLetterRequestsIdSendBodyDeliveryMode =
+  (typeof PostApiV1HrmsLetterRequestsIdSendBodyDeliveryMode)[keyof typeof PostApiV1HrmsLetterRequestsIdSendBodyDeliveryMode]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsLetterRequestsIdSendBodyDeliveryMode = {
+  email: 'email',
+  manual: 'manual',
+} as const
+
+export type PostApiV1HrmsLetterRequestsIdSendBody = {
+  delivery_mode: PostApiV1HrmsLetterRequestsIdSendBodyDeliveryMode
+}
+
+export type PostApiV1HrmsLetterRequestsIdDecisionBodyDecision =
+  (typeof PostApiV1HrmsLetterRequestsIdDecisionBodyDecision)[keyof typeof PostApiV1HrmsLetterRequestsIdDecisionBodyDecision]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsLetterRequestsIdDecisionBodyDecision = {
+  approve: 'approve',
+  decline: 'decline',
+} as const
+
+export type PostApiV1HrmsLetterRequestsIdDecisionBody = {
+  comment?: string
+  decision: PostApiV1HrmsLetterRequestsIdDecisionBodyDecision
+}
+
+export type PutApiV1HrmsLetterTemplatesIdBodyLetterType =
+  (typeof PutApiV1HrmsLetterTemplatesIdBodyLetterType)[keyof typeof PutApiV1HrmsLetterTemplatesIdBodyLetterType]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsLetterTemplatesIdBodyLetterType = {
+  offer_letter: 'offer_letter',
+  confirmation_letter: 'confirmation_letter',
+  training_certificate: 'training_certificate',
+} as const
+
+export type PutApiV1HrmsLetterTemplatesIdBody = {
+  approval_workflow_id?: string
+  background_image?: Blob
+  background_image_usage?: string
+  content?: string
+  description?: string
+  expiry_days?: string
+  is_active?: string
+  letter_type: PutApiV1HrmsLetterTemplatesIdBodyLetterType
+  name: string
+  page_margin?: string
+  requires_approval?: string
+  signatory_employee_id?: string
+  signature_image?: Blob
+  welcome_message?: string
+}
+
+export type PostApiV1HrmsLetterTemplatesBodyLetterType =
+  (typeof PostApiV1HrmsLetterTemplatesBodyLetterType)[keyof typeof PostApiV1HrmsLetterTemplatesBodyLetterType]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsLetterTemplatesBodyLetterType = {
+  offer_letter: 'offer_letter',
+  confirmation_letter: 'confirmation_letter',
+  training_certificate: 'training_certificate',
+} as const
+
+export type PostApiV1HrmsLetterTemplatesBody = {
+  approval_workflow_id?: string
+  background_image?: Blob
+  background_image_usage?: string
+  content?: string
+  description?: string
+  expiry_days?: string
+  is_active?: string
+  letter_type: PostApiV1HrmsLetterTemplatesBodyLetterType
+  name: string
+  /** Required when the admin has several organizations */
+  organization_id?: number
+  page_margin?: string
+  requires_approval?: string
+  signatory_employee_id?: string
+  signature_image?: Blob
+  welcome_message?: string
+}
+
+export type PutApiV1HrmsOnboardingBatchesIdApplicantsBody = {
+  applicant_ids: number[]
+}
+
+export type PutApiV1HrmsOnboardingBatchesIdBody = {
+  confirmation_policy_id: number
+  /** YYYY-MM-DD */
+  end_date: string
+  onboarding_template_id: number
+  /** YYYY-MM-DD */
+  start_date: string
+  title: string
+  welcome_message: string
+}
+
+export type PostApiV1HrmsOnboardingBatchesBody = {
+  confirmation_policy_id: number
+  /** YYYY-MM-DD */
+  end_date: string
+  onboarding_template_id: number
+  /** Required when the admin has several organizations */
+  organization_id?: number
+  /** YYYY-MM-DD */
+  start_date: string
+  title: string
+  welcome_message: string
+}
+
+export type PutApiV1HrmsOnboardingTemplatesIdBodyIsActive =
+  (typeof PutApiV1HrmsOnboardingTemplatesIdBodyIsActive)[keyof typeof PutApiV1HrmsOnboardingTemplatesIdBodyIsActive]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsOnboardingTemplatesIdBodyIsActive = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PutApiV1HrmsOnboardingTemplatesIdBodyActivitiesItem = {
+  activity_name: string
+  /** @nullable */
+  description?: string | null
+  /** @nullable */
+  duration_days?: number | null
+}
+
+export type PutApiV1HrmsOnboardingTemplatesIdBody = {
+  /** Induction pack: the list replaces the saved activities, in this order. Omit to keep them. */
+  activities?: PutApiV1HrmsOnboardingTemplatesIdBodyActivitiesItem[]
+  /** @nullable */
+  activity_duration_days?: number | null
+  /** @nullable */
+  days_to_full_account?: number | null
+  is_active?: PutApiV1HrmsOnboardingTemplatesIdBodyIsActive
+  name: string
+  welcome_message?: string
+}
+
+export type PostApiV1HrmsOnboardingTemplatesBodyIsActive =
+  (typeof PostApiV1HrmsOnboardingTemplatesBodyIsActive)[keyof typeof PostApiV1HrmsOnboardingTemplatesBodyIsActive]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsOnboardingTemplatesBodyIsActive = {
+  NUMBER_0: 0,
+  NUMBER_1: 1,
+} as const
+
+export type PostApiV1HrmsOnboardingTemplatesBodyActivitiesItem = {
+  activity_name: string
+  /** @nullable */
+  description?: string | null
+  /** @nullable */
+  duration_days?: number | null
+}
+
+export type PostApiV1HrmsOnboardingTemplatesBody = {
+  /** Induction pack: the list replaces the saved activities, in this order. Omit to keep them. */
+  activities?: PostApiV1HrmsOnboardingTemplatesBodyActivitiesItem[]
+  /** @nullable */
+  activity_duration_days?: number | null
+  /** @nullable */
+  days_to_full_account?: number | null
+  is_active?: PostApiV1HrmsOnboardingTemplatesBodyIsActive
+  name: string
+  /** Required when the admin has several organizations */
+  organization_id?: number
+  welcome_message?: string
+}
+
+export type PostApiV1HrmsOnboardingApplicantsIdConvertBody = {
+  /** Staff ID */
+  code: string
+  /** YYYY-MM-DD */
+  join_date?: string
+}
+
+export type PostApiV1HrmsOnboardingApplicantsIdOfferLetterBody = {
+  /** @nullable */
+  template_id?: number | null
+}
+
+export type PutApiV1HrmsOnboardingApplicantsIdBuddyBody = {
+  /** @nullable */
+  buddy_employee_id?: number | null
+}
+
+export type PutApiV1HrmsOnboardingApplicantsIdOfferStatusBodyOfferStatus =
+  (typeof PutApiV1HrmsOnboardingApplicantsIdOfferStatusBodyOfferStatus)[keyof typeof PutApiV1HrmsOnboardingApplicantsIdOfferStatusBodyOfferStatus]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsOnboardingApplicantsIdOfferStatusBodyOfferStatus = {
+  not_sent: 'not_sent',
+  pending: 'pending',
+  accepted: 'accepted',
+  rejected: 'rejected',
+  expired: 'expired',
+} as const
+
+export type PutApiV1HrmsOnboardingApplicantsIdOfferStatusBody = {
+  offer_status: PutApiV1HrmsOnboardingApplicantsIdOfferStatusBodyOfferStatus
+}
+
+export type PutApiV1HrmsOnboardingApplicantsIdBodyGender =
+  (typeof PutApiV1HrmsOnboardingApplicantsIdBodyGender)[keyof typeof PutApiV1HrmsOnboardingApplicantsIdBodyGender]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1HrmsOnboardingApplicantsIdBodyGender = {
+  male: 'male',
+  female: 'female',
+  other: 'other',
+} as const
+
+export type PutApiV1HrmsOnboardingApplicantsIdBody = {
+  address?: string
+  /** @nullable */
+  annual_leave_days?: number | null
+  /** @nullable */
+  basic_monthly_amount?: number | null
+  /** @nullable */
+  city_id?: number | null
+  /** @nullable */
+  country_id?: number | null
+  /** YYYY-MM-DD */
+  date_of_birth?: string
+  /** @nullable */
+  department_id?: number | null
+  /** @nullable */
+  designation_id?: number | null
+  email: string
+  employment_status?: string
+  first_name: string
+  gender?: PutApiV1HrmsOnboardingApplicantsIdBodyGender
+  /** @nullable */
+  in_lieu_of_notice_amount?: number | null
+  /** @nullable */
+  job_role_id?: number | null
+  last_name: string
+  national_id?: string
+  /** @nullable */
+  office_id?: number | null
+  phone_number?: string
+  postal_address?: string
+  region?: string
+  /** @nullable */
+  reporting_line_id?: number | null
+  /** @nullable */
+  resignation_notice_period?: number | null
+  /** YYYY-MM-DD */
+  resumption_date?: string
+  send_offer_letter?: boolean
+  /** @nullable */
+  state_id?: number | null
+  title?: string
+}
+
+export type PostApiV1HrmsOnboardingApplicantsBodyGender =
+  (typeof PostApiV1HrmsOnboardingApplicantsBodyGender)[keyof typeof PostApiV1HrmsOnboardingApplicantsBodyGender]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PostApiV1HrmsOnboardingApplicantsBodyGender = {
+  male: 'male',
+  female: 'female',
+  other: 'other',
+} as const
+
+export type PostApiV1HrmsOnboardingApplicantsBody = {
+  address?: string
+  /** @nullable */
+  annual_leave_days?: number | null
+  /** @nullable */
+  basic_monthly_amount?: number | null
+  /** @nullable */
+  city_id?: number | null
+  /** @nullable */
+  country_id?: number | null
+  /** YYYY-MM-DD */
+  date_of_birth?: string
+  /** @nullable */
+  department_id?: number | null
+  /** @nullable */
+  designation_id?: number | null
+  email: string
+  employment_status?: string
+  first_name: string
+  gender?: PostApiV1HrmsOnboardingApplicantsBodyGender
+  /** @nullable */
+  in_lieu_of_notice_amount?: number | null
+  /** @nullable */
+  job_role_id?: number | null
+  last_name: string
+  national_id?: string
+  /** @nullable */
+  office_id?: number | null
+  /** Required when the admin has several organizations */
+  organization_id?: number
+  phone_number?: string
+  postal_address?: string
+  region?: string
+  /** @nullable */
+  reporting_line_id?: number | null
+  /** @nullable */
+  resignation_notice_period?: number | null
+  /** YYYY-MM-DD */
+  resumption_date?: string
+  send_offer_letter?: boolean
+  /** @nullable */
+  state_id?: number | null
+  title?: string
+}
+
 export type PutApiV1HrmsCompanyDocumentsDocumentsIdBody = {
   title: string
 }
 
 export type PostApiV1HrmsCompanyDocumentsFoldersIdDocumentsBody = {
   file: Blob
+  /** 1 or 0 */
+  requires_acknowledgement?: string
+  /** YYYY-MM-DD */
+  review_date?: string
   title: string
 }
 
 export type PutApiV1HrmsCompanyDocumentsFoldersIdBody = {
   description?: string
   name: string
+  /** Organization of a new folder; the admin's only one when left out, 400 when several. Cannot be changed afterwards. */
+  organization_id?: number
 }
 
 export type PostApiV1HrmsCompanyDocumentsFoldersBody = {
   description?: string
   name: string
+  /** Organization of a new folder; the admin's only one when left out, 400 when several. Cannot be changed afterwards. */
+  organization_id?: number
 }
 
 export type PostApiV1HrmsEmployeeContractsRequestsIdDecisionBodyDecision =
@@ -8585,6 +10938,11 @@ export const PostApiV1HrmsEmployeeContractsRequestsIdDecisionBodyDecision = {
 export type PostApiV1HrmsEmployeeContractsRequestsIdDecisionBody = {
   comment?: string
   decision: PostApiV1HrmsEmployeeContractsRequestsIdDecisionBodyDecision
+}
+
+export type PutApiV1HrmsEmployeeContractsRequestsSettingsBody = {
+  /** @nullable */
+  approval_workflow_id?: number | null
 }
 
 export type PostApiV1HrmsEmployeeContractsRequestsBodyRequestType =
@@ -8867,6 +11225,19 @@ export type PutApiV1HrmsSurveysIdAdministrationsAdministrationIdBody = {
   updated_by?: number
 }
 
+export type PostApiV1HrmsSurveysIdAdministrationsBody = {
+  /** Set by the server from the logged-in user */
+  created_by?: number
+  end_date: string
+  /** Should this administration be anonymous? 1 = yes, 0 = no */
+  is_anonymous?: PostApiV1HrmsSurveysIdAdministrationsBodyIsAnonymous
+  /** everyone = all employees, selected = only the participants listed */
+  participant_type: PostApiV1HrmsSurveysIdAdministrationsBodyParticipantType
+  /** Required when participant_type is selected. Stored in hr_audience_targets (owner_type survey_administrations). */
+  participants?: PostApiV1HrmsSurveysIdAdministrationsBodyParticipantsItem[]
+  start_date: string
+}
+
 export type PostApiV1HrmsSurveysIdAdministrationsBodyParticipantsItemTargetType =
   (typeof PostApiV1HrmsSurveysIdAdministrationsBodyParticipantsItemTargetType)[keyof typeof PostApiV1HrmsSurveysIdAdministrationsBodyParticipantsItemTargetType]
 
@@ -8910,19 +11281,6 @@ export const PostApiV1HrmsSurveysIdAdministrationsBodyIsAnonymous = {
   NUMBER_0: 0,
   NUMBER_1: 1,
 } as const
-
-export type PostApiV1HrmsSurveysIdAdministrationsBody = {
-  /** Set by the server from the logged-in user */
-  created_by?: number
-  end_date: string
-  /** Should this administration be anonymous? 1 = yes, 0 = no */
-  is_anonymous?: PostApiV1HrmsSurveysIdAdministrationsBodyIsAnonymous
-  /** everyone = all employees, selected = only the participants listed */
-  participant_type: PostApiV1HrmsSurveysIdAdministrationsBodyParticipantType
-  /** Required when participant_type is selected. Stored in hr_audience_targets (owner_type survey_administrations). */
-  participants?: PostApiV1HrmsSurveysIdAdministrationsBodyParticipantsItem[]
-  start_date: string
-}
 
 /**
  * Only active surveys are shown to employees. Adding an administration to a draft survey makes it active; a closed survey cannot be administered.
@@ -9400,6 +11758,8 @@ export type PostApiV1HrmsWorkflowsBody = {
   maker_checker_enabled?: PostApiV1HrmsWorkflowsBodyMakerCheckerEnabled
   /** @maxLength 150 */
   name: string
+  /** Organization of a new record; the admin's only one when left out, 400 when several. Cannot be changed afterwards. */
+  organization_id?: number
   /**
    * Approval steps in order (step_order is the position in this array)
    * @minItems 1
@@ -9665,11 +12025,6 @@ export type PutApiV1FinalSettlementIdBody = {
   updated_by?: number
 }
 
-export type PostApiV1FinalSettlementCalculate200 = {
-  data?: PostApiV1FinalSettlementCalculate200Data
-  success?: boolean
-}
-
 export type PostApiV1FinalSettlementCalculate200DataSettlement = {
   [key: string]: unknown
 }
@@ -9727,6 +12082,11 @@ export type PostApiV1FinalSettlementCalculate200Data = {
   working_days_month?: number
 }
 
+export type PostApiV1FinalSettlementCalculate200 = {
+  data?: PostApiV1FinalSettlementCalculate200Data
+  success?: boolean
+}
+
 export type PostApiV1FinalSettlementCalculateBody = {
   actual_last_working_day: string
   employee_id: number
@@ -9744,6 +12104,9 @@ export type PostApiV1FinalSettlementCalculateBody = {
 }
 
 export type GetApiV1FinalSettlementParams = {
+  end_date?: string
+  is_active?: string
+  start_date?: string
   page?: number
   pageSize?: number
   searchQuery?: string
@@ -9845,6 +12208,10 @@ export type PostApiV1FinalSettlementBody = {
 }
 
 export type GetApiV1EmpPayrollTimesheetEmployeeTimesheetParams = {
+  end_date?: string
+  is_active?: string
+  is_trainee?: string
+  start_date?: string
   page?: number
   pageSize?: number
   searchQuery?: string
@@ -9869,6 +12236,9 @@ export type PutApiV1EmpPayrollTimesheetIdBody = {
 }
 
 export type GetApiV1EmpPayrollTimesheetParams = {
+  end_date?: string
+  is_active?: string
+  start_date?: string
   page?: number
   pageSize?: number
   searchQuery?: string
@@ -9959,6 +12329,9 @@ export type PutApiV1EmpOtherAllowanceIdBody = {
 }
 
 export type GetApiV1EmpOtherAllowanceParams = {
+  end_date?: string
+  is_active?: string
+  start_date?: string
   page?: number
   pageSize?: number
   searchQuery?: string
@@ -10129,6 +12502,9 @@ export type GetApiV1EmpPayrollMyParams = {
 }
 
 export type GetApiV1EmpPayrollParams = {
+  end_date?: string
+  is_active?: string
+  start_date?: string
   page?: number
   pageSize?: number
   searchQuery?: string
@@ -10218,6 +12594,9 @@ export type PutApiV1EmpLoansIdBody = {
 }
 
 export type GetApiV1EmpLoansParams = {
+  end_date?: string
+  is_active?: string
+  start_date?: string
   page?: number
   pageSize?: number
   searchQuery?: string
@@ -10273,6 +12652,9 @@ export type PutApiV1EmpAdvanceIdBody = {
 }
 
 export type GetApiV1EmpAdvanceParams = {
+  end_date?: string
+  is_active?: string
+  start_date?: string
   page?: number
   pageSize?: number
   searchQuery?: string
@@ -10308,6 +12690,9 @@ export type PutApiV1EmpMhasibuSaccoDeductionsIdBody = {
 }
 
 export type GetApiV1EmpMhasibuSaccoDeductionsParams = {
+  end_date?: string
+  is_active?: string
+  start_date?: string
   page?: number
   pageSize?: number
   searchQuery?: string
@@ -10338,6 +12723,9 @@ export type PutApiV1EmpHfclDeductionsIdBody = {
 }
 
 export type GetApiV1EmpHfclDeductionsParams = {
+  end_date?: string
+  is_active?: string
+  start_date?: string
   page?: number
   pageSize?: number
   searchQuery?: string
@@ -10368,6 +12756,9 @@ export type PutApiV1EmpHelbDeductionsIdBody = {
 }
 
 export type GetApiV1EmpHelbDeductionsParams = {
+  end_date?: string
+  is_active?: string
+  start_date?: string
   page?: number
   pageSize?: number
   searchQuery?: string
@@ -10409,6 +12800,9 @@ export type PutApiV1EmpWelfareDeductionsIdBody = {
 }
 
 export type GetApiV1EmpWelfareDeductionsParams = {
+  end_date?: string
+  is_active?: string
+  start_date?: string
   page?: number
   pageSize?: number
   searchQuery?: string
@@ -10428,6 +12822,9 @@ export type PostApiV1EmpWelfareDeductionsBody = {
 }
 
 export type GetApiV1EmpCsrDeductionsParams = {
+  end_date?: string
+  is_active?: string
+  start_date?: string
   page?: number
   pageSize?: number
   searchQuery?: string
@@ -10460,6 +12857,9 @@ export type PutApiV1EmpOtherDeductionsIdBody = {
 }
 
 export type GetApiV1EmpOtherDeductionsParams = {
+  end_date?: string
+  is_active?: string
+  start_date?: string
   page?: number
   pageSize?: number
   searchQuery?: string
@@ -10880,6 +13280,42 @@ export type PutApiV1LeaveRequestIdBodyApproverItem = {
   leave_req_id?: number
 }
 
+export type PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor =
+  (typeof PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor)[keyof typeof PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor = {
+  Self: 'Self',
+  Family: 'Family',
+  Both: 'Both',
+} as const
+
+export type PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy =
+  (typeof PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy)[keyof typeof PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy]
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy = {
+  Company: 'Company',
+  Own: 'Own',
+} as const
+
+export type PutApiV1LeaveRequestIdBodyAirTicketDetailsItem = {
+  /** ID of airlines for refrence */
+  airline_id?: number
+  /** Entitled Sector */
+  entitled_sector?: string
+  /** Number of tickets */
+  entitled_tickets?: number
+  /** ID of leave request for refrence */
+  leave_req_id?: number
+  /** ID of passage for refrence */
+  passage?: number
+  /** Shortage Days */
+  shortage_days?: number
+  ticket_by?: PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy
+  ticket_for?: PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor
+}
+
 export type PutApiV1LeaveRequestIdBody = {
   /** Boolean Value */
   air_ticket?: boolean
@@ -10937,43 +13373,9 @@ export type PutApiV1LeaveRequestIdBody = {
   updated_by?: number
 }
 
-export type PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor =
-  (typeof PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor)[keyof typeof PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor]
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
-export const PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor = {
-  Self: 'Self',
-  Family: 'Family',
-  Both: 'Both',
-} as const
-
-export type PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy =
-  (typeof PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy)[keyof typeof PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy]
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
-export const PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy = {
-  Company: 'Company',
-  Own: 'Own',
-} as const
-
-export type PutApiV1LeaveRequestIdBodyAirTicketDetailsItem = {
-  /** ID of airlines for refrence */
-  airline_id?: number
-  /** Entitled Sector */
-  entitled_sector?: string
-  /** Number of tickets */
-  entitled_tickets?: number
-  /** ID of leave request for refrence */
-  leave_req_id?: number
-  /** ID of passage for refrence */
-  passage?: number
-  /** Shortage Days */
-  shortage_days?: number
-  ticket_by?: PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketBy
-  ticket_for?: PutApiV1LeaveRequestIdBodyAirTicketDetailsItemTicketFor
-}
-
 export type GetApiV1LeaveRequestParams = {
+  end_date?: string
+  start_date?: string
   page?: number
   pageSize?: number
   searchQuery?: string
@@ -11155,6 +13557,8 @@ export type PutApiV1LeavePlansIdBody = {
 }
 
 export type GetApiV1LeavePlansParams = {
+  end_date?: string
+  start_date?: string
   page?: number
   pageSize?: number
   searchQuery?: string
@@ -11270,6 +13674,11 @@ export type PayslipViewOrganization = {
   phone?: string
 }
 
+export type PayslipViewEmployerContributions = {
+  housing_levy?: PayslipCurrencyAmount
+  nssf?: PayslipCurrencyAmount
+}
+
 export type PayslipViewEmployee = {
   bank_account?: string
   bank_branch?: string
@@ -11305,11 +13714,6 @@ export interface PayslipCurrencyAmount {
   foreign?: number | null
   /** @nullable */
   kes?: number | null
-}
-
-export type PayslipViewEmployerContributions = {
-  housing_levy?: PayslipCurrencyAmount
-  nssf?: PayslipCurrencyAmount
 }
 
 export type PayslipViewEarnings = {

@@ -26,8 +26,7 @@ import {
 import { mySqlLeavePolicyRepoPort } from '@/application/port/mysql/hrms/mySqlLeavePolicyRepoPort'
 import { HrPolicy } from '@/infrastructure/orm/sqlize/models/HrPolicy'
 import { EmployeeLeaveBalance } from '@/infrastructure/orm/sqlize/models/EmployeeLeaveBalance'
-import { Department } from '@/infrastructure/orm/sqlize/models/Department'
-import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
+import { mySqlLeaveBalanceDataRepository as leaveBalanceData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlLeaveBalanceDataRepository'
 import { TWhereClause } from '@/domain/types/globalTypes'
 import { notFoundError, TPaged } from './hrms/leaveCommon'
 import { GetApiV1HrmsLeaveBalancesExportParams, GetApiV1HrmsLeaveBalancesParams } from '@/domain/types/models/api.schemas'
@@ -319,7 +318,6 @@ export const calculateFinalSettlementUseCase = async (
   }
 }
 
-
 /* ================================================================================================
  * B107 Leave balance per employee, leave policy and year
  * available = (accrued for accrued policies, else entitled) + rollover (until expiry) + additional - reserved - used - pending
@@ -585,8 +583,8 @@ const balanceEmployeeOptions = (query: TLeaveBalanceQuery, transaction: Transact
     where,
     attributes: ['id', 'code', 'employee_name', 'profile_image', 'emp_department_id', 'emp_designation_id'],
     include: [
-      { model: Department, as: 'empDepartment', attributes: ['id', 'name'] },
-      { model: Designation, as: 'empDesignation', attributes: ['id', 'name'] },
+      { model: leaveBalanceData.department, as: 'empDepartment', attributes: ['id', 'name'] },
+      { model: leaveBalanceData.designation, as: 'empDesignation', attributes: ['id', 'name'] },
     ],
     order: [['employee_name', 'ASC']] as [string, string][],
     distinct: true,

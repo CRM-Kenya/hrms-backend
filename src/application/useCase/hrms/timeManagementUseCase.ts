@@ -1,12 +1,15 @@
-import { Op, Transaction, WhereOptions } from 'sequelize'
+import { Transaction } from 'sequelize'
 import dayjs from 'dayjs'
+import { chooseOrganization } from '@/infrastructure/orm/sqlize/orgScope'
 import { badRequestError, conflictError, notFoundError } from '@/application/useCase/hrms/employeeCommon'
 import { peopleByIds } from '@/application/useCase/hrms/disciplinaryShared'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
-import { HrShift } from '@/infrastructure/orm/sqlize/models/HrShift'
-import { HrShiftAssignment } from '@/infrastructure/orm/sqlize/models/HrShiftAssignment'
-import { HrAttendance } from '@/infrastructure/orm/sqlize/models/HrAttendance'
-import { HrTimeRequest } from '@/infrastructure/orm/sqlize/models/HrTimeRequest'
+import type { HrShift } from '@/infrastructure/orm/sqlize/models/HrShift'
+import type { HrShiftAssignment } from '@/infrastructure/orm/sqlize/models/HrShiftAssignment'
+import type { HrAttendance } from '@/infrastructure/orm/sqlize/models/HrAttendance'
+import type { HrTimeRequest } from '@/infrastructure/orm/sqlize/models/HrTimeRequest'
+import { mySqlTimeManagementRepoPort } from '@/application/port/mysql/hrms/mySqlTimeManagementRepoPort'
+
+export type TTimeDeps = { timeRepo: mySqlTimeManagementRepoPort<Transaction> }
 
 const DAY = 'YYYY-MM-DD'
 const hhmm = (value?: string | null) => (value ? value.slice(0, 5) : null)
@@ -34,6 +37,7 @@ const shiftView = (s: TShiftRow) => ({
   grace_minutes: s.grace_minutes,
   location: s.location,
   is_active: Boolean(s.is_active),
+  organization_id: s.organization_id ?? null,
 })
 
 const assignmentView = (a: HrShiftAssignment) => ({
@@ -46,8 +50,7 @@ const assignmentView = (a: HrShiftAssignment) => ({
   location: a.shift?.location ?? null,
 })
 
-const shiftOn = (employeeId: number, date: string, transaction: Transaction) =>
-  HrShiftAssignment.findOne({ where: { employee_id: employeeId, work_date: date }, include: [{ model: HrShift, as: 'shift' }], transaction })
+const shiftOn = (deps: TTimeDeps, employeeId: number, date: string, transaction: Transaction) => deps.timeRepo.findAssignmentOn(employeeId, date, transaction)
 
 /* ------------------------------ Self Service ------------------------------- */
 
@@ -61,57 +64,48 @@ const attendanceView = (r: HrAttendance) => ({
   source: r.source,
 })
 
-export const myAttendanceUseCase = async (employeeId: number, query: { from?: string; to?: string }, transaction: Transaction) => {
+export const myAttendanceUseCase = async (deps: TTimeDeps, employeeId: number, query: { from?: string; to?: string }, transaction: Transaction) => {
   const { start, end } = range(query.from, query.to, { back: 90, ahead: 0 })
-  const rows = await HrAttendance.findAll({
-    where: { employee_id: employeeId, work_date: { [Op.between]: [start, end] } },
-    order: [['work_date', 'DESC']],
-    transaction,
-  })
+  const rows = await deps.timeRepo.findAttendanceInRange(employeeId, start, end, transaction)
   return rows.map(attendanceView)
 }
 
-export const myShiftsUseCase = async (employeeId: number, query: { from?: string; to?: string }, transaction: Transaction) => {
+export const myShiftsUseCase = async (deps: TTimeDeps, employeeId: number, query: { from?: string; to?: string }, transaction: Transaction) => {
   const { start, end } = range(query.from, query.to, { back: 30, ahead: 90 })
-  const rows = await HrShiftAssignment.findAll({
-    where: { employee_id: employeeId, work_date: { [Op.between]: [start, end] } },
-    include: [{ model: HrShift, as: 'shift' }],
-    order: [['work_date', 'ASC']],
-    transaction,
-  })
+  const rows = await deps.timeRepo.findAssignmentsInRange(employeeId, start, end, transaction)
   return rows.map(assignmentView)
 }
 
 /** What the Today tab needs: today's shift and the attendance so far */
-export const myTodayUseCase = async (employeeId: number, transaction: Transaction) => {
+export const myTodayUseCase = async (deps: TTimeDeps, employeeId: number, transaction: Transaction) => {
   const date = dayjs().format(DAY)
   const [assignment, attendance] = await Promise.all([
-    shiftOn(employeeId, date, transaction),
-    HrAttendance.findOne({ where: { employee_id: employeeId, work_date: date }, transaction }),
+    shiftOn(deps, employeeId, date, transaction),
+    deps.timeRepo.findAttendanceOn(employeeId, date, transaction),
   ])
   return { date, shift: assignment ? assignmentView(assignment) : null, attendance: attendance ? attendanceView(attendance) : null }
 }
 
-export const clockInUseCase = async (employeeId: number, transaction: Transaction) => {
+export const clockInUseCase = async (deps: TTimeDeps, employeeId: number, transaction: Transaction) => {
   const now = dayjs()
   const date = now.format(DAY)
-  const existing = await HrAttendance.findOne({ where: { employee_id: employeeId, work_date: date }, transaction })
+  const existing = await deps.timeRepo.findAttendanceOn(employeeId, date, transaction)
   if (existing?.clock_in) throw conflictError('You have already clocked in today')
-  const assignment = await shiftOn(employeeId, date, transaction)
+  const assignment = await shiftOn(deps, employeeId, date, transaction)
   const late = assignment?.shift && now.hour() * 60 + now.minute() > minutesOfDay(assignment.shift.start_time) + assignment.shift.grace_minutes
   const status = late ? ('late' as const) : ('on_time' as const)
-  if (existing) await existing.update({ clock_in: now.toDate(), status, source: 'self', updated_by: employeeId }, { transaction })
-  else await HrAttendance.create({ employee_id: employeeId, work_date: date, clock_in: now.toDate(), status, source: 'self', created_by: employeeId } as never, { transaction })
+  if (existing) await deps.timeRepo.updateAttendance(existing, { clock_in: now.toDate(), status, source: 'self', updated_by: employeeId }, transaction)
+  else await deps.timeRepo.createAttendance({ employee_id: employeeId, work_date: date, clock_in: now.toDate(), status, source: 'self', created_by: employeeId }, transaction)
   return { success: true, clock_in: now.format('HH:mm'), status }
 }
 
-export const clockOutUseCase = async (employeeId: number, transaction: Transaction) => {
+export const clockOutUseCase = async (deps: TTimeDeps, employeeId: number, transaction: Transaction) => {
   const now = dayjs()
-  const record = await HrAttendance.findOne({ where: { employee_id: employeeId, work_date: now.format(DAY) }, transaction })
+  const record = await deps.timeRepo.findAttendanceOn(employeeId, now.format(DAY), transaction)
   if (!record?.clock_in) throw badRequestError('You have not clocked in today')
   if (record.clock_out) throw conflictError('You have already clocked out today')
   const worked = Math.max(0, now.diff(dayjs(record.clock_in), 'minute'))
-  await record.update({ clock_out: now.toDate(), worked_minutes: worked, updated_by: employeeId }, { transaction })
+  await deps.timeRepo.updateAttendance(record, { clock_out: now.toDate(), worked_minutes: worked, updated_by: employeeId }, transaction)
   return { success: true, clock_out: now.format('HH:mm'), worked_minutes: worked }
 }
 
@@ -131,8 +125,8 @@ const requestView = (r: TRequestRow, people: Awaited<ReturnType<typeof peopleByI
   approver_name: people.get(r.approver_id)?.employee_name ?? '',
 })
 
-export const myTimeRequestsUseCase = async (employeeId: number, transaction: Transaction) => {
-  const rows = await HrTimeRequest.findAll({ where: { employee_id: employeeId }, order: [['id', 'DESC']], transaction })
+export const myTimeRequestsUseCase = async (deps: TTimeDeps, employeeId: number, transaction: Transaction) => {
+  const rows = await deps.timeRepo.findRequestsOf(employeeId, transaction)
   const people = await peopleByIds(rows.flatMap((r) => [r.employee_id, r.approver_id]), transaction)
   return rows.map((r) => requestView(r, people))
 }
@@ -140,18 +134,18 @@ export const myTimeRequestsUseCase = async (employeeId: number, transaction: Tra
 export type TTimeRequestInput = { type: 'lateness' | 'absence'; date: string; expected_time?: string | null; reason: string }
 
 /** Goes to the employee's direct supervisor */
-export const timeRequestCreateUseCase = async (input: TTimeRequestInput, employeeId: number, transaction: Transaction) => {
-  const employee = await Employee.findByPk(employeeId, { attributes: ['id', 'is_active', 'emp_direct_supervisor_name_id'], transaction })
+export const timeRequestCreateUseCase = async (deps: TTimeDeps, input: TTimeRequestInput, employeeId: number, transaction: Transaction) => {
+  const employee = await deps.timeRepo.findEmployee(employeeId, transaction)
   if (!employee || !employee.is_active) throw badRequestError('Your employee record is not active')
   if (!employee.emp_direct_supervisor_name_id) throw badRequestError('You have no direct supervisor to send this to. Please contact HR')
   if (dayjs(input.date).isBefore(dayjs().subtract(7, 'day'), 'day')) throw badRequestError('A request can only be for the last 7 days or later')
   if (input.type === 'lateness' && !input.expected_time) throw badRequestError('Enter the time you will arrive')
   const reason = input.reason.trim()
   if (!reason) throw badRequestError('Enter a reason')
-  if (await HrTimeRequest.count({ where: { employee_id: employeeId, request_type: input.type, request_date: input.date, status: 'pending' }, transaction })) {
+  if (await deps.timeRepo.countPendingRequest(employeeId, input.type, input.date, transaction)) {
     throw conflictError('You already have a request of this type waiting for that day')
   }
-  const created = await HrTimeRequest.create(
+  const created = await deps.timeRepo.createRequest(
     {
       employee_id: employeeId,
       approver_id: Number(employee.emp_direct_supervisor_name_id),
@@ -161,58 +155,63 @@ export const timeRequestCreateUseCase = async (input: TTimeRequestInput, employe
       reason,
       status: 'pending',
       created_by: employeeId,
-    } as never,
-    { transaction },
+    },
+    transaction,
   )
   return { success: true, id: created.id }
 }
 
-export const timeRequestWithdrawUseCase = async (id: number, employeeId: number, transaction: Transaction) => {
-  const request = await HrTimeRequest.findOne({ where: { id, employee_id: employeeId }, transaction })
+export const timeRequestWithdrawUseCase = async (deps: TTimeDeps, id: number, employeeId: number, transaction: Transaction) => {
+  const request = await deps.timeRepo.findRequestOf(id, employeeId, transaction)
   if (!request) throw notFoundError('Request', id)
   if (request.status !== 'pending') throw conflictError('Only a request that is still waiting can be withdrawn')
-  await request.update({ status: 'withdrawn', updated_by: employeeId }, { transaction })
+  await deps.timeRepo.updateRequest(request, { status: 'withdrawn', updated_by: employeeId }, transaction)
   return { success: true }
 }
 
 /** Requests the signed-in employee decides as the direct supervisor */
-export const teamTimeRequestsUseCase = async (approverId: number, transaction: Transaction) => {
-  const rows = await HrTimeRequest.findAll({ where: { approver_id: approverId }, order: [['id', 'DESC']], transaction })
+export const teamTimeRequestsUseCase = async (deps: TTimeDeps, approverId: number, transaction: Transaction) => {
+  const rows = await deps.timeRepo.findRequestsFor(approverId, transaction)
   const people = await peopleByIds(rows.flatMap((r) => [r.employee_id, r.approver_id]), transaction)
   return rows.map((r) => requestView(r, people))
 }
 
-export const teamTimeRequestDecisionUseCase = async (
+export const teamTimeRequestDecisionUseCase = async (deps: TTimeDeps, 
   id: number,
   input: { decision: 'approve' | 'decline'; comment?: string | null },
   approverId: number,
   transaction: Transaction,
 ) => {
-  const request = await HrTimeRequest.findOne({ where: { id, approver_id: approverId }, transaction })
+  const request = await deps.timeRepo.findRequestFor(id, approverId, transaction)
   if (!request) throw notFoundError('Request', id)
   if (request.status !== 'pending') throw conflictError('This request has already been decided or withdrawn')
   const comment = input.comment?.trim() || null
   if (input.decision === 'decline' && !comment) throw badRequestError('Give a reason for declining the request')
-  await request.update(
+  await deps.timeRepo.updateRequest(
+    request,
     { status: input.decision === 'approve' ? 'approved' : 'declined', decided_by: approverId, decided_at: new Date(), decision_comment: comment, updated_by: approverId },
-    { transaction },
+    transaction,
   )
   return { success: true, status: input.decision === 'approve' ? 'approved' : 'declined' }
 }
 
 /* ----------------------------------- HR ------------------------------------ */
 
-export const shiftListUseCase = async (transaction: Transaction) =>
-  (await HrShift.findAll({ order: [['name', 'ASC']], transaction })).map(shiftView)
+export const shiftListUseCase = async (deps: TTimeDeps, transaction: Transaction) =>
+  (await deps.timeRepo.listShifts(transaction)).map(shiftView)
 
-export type TShiftInput = { name: string; start_time: string; end_time: string; grace_minutes?: number; location?: string | null; is_active?: boolean }
+export type TShiftInput = { name: string; start_time: string; end_time: string; grace_minutes?: number; location?: string | null; is_active?: boolean; organization_id?: number | null }
 
-export const shiftSaveUseCase = async (id: number | null, input: TShiftInput, actorId: number, transaction: Transaction) => {
+export const shiftSaveUseCase = async (deps: TTimeDeps, id: number | null, input: TShiftInput, actorId: number, transaction: Transaction) => {
   const name = input.name.trim()
   if (!name) throw badRequestError('Enter the shift name')
   if (input.start_time === input.end_time) throw badRequestError('The shift must start and end at different times')
-  const others = await HrShift.findAll({ where: id ? { id: { [Op.ne]: id } } : {}, attributes: ['name'], transaction })
-  if (others.some((s) => s.name.trim().toLowerCase() === name.toLowerCase())) throw conflictError('A shift with this name already exists')
+  const shift = id ? await deps.timeRepo.findShift(id, transaction) : null
+  if (id && !shift) throw notFoundError('Shift', id)
+  // a shift belongs to one organization, chosen when it is made
+  const organizationId = shift ? shift.organization_id : chooseOrganization(input.organization_id)
+  const others = await deps.timeRepo.findShiftNames(organizationId, id, transaction)
+  if (others.some((other) => other.trim().toLowerCase() === name.toLowerCase())) throw conflictError('A shift with this name already exists')
   const data = {
     name,
     start_time: asTime(input.start_time),
@@ -221,24 +220,22 @@ export const shiftSaveUseCase = async (id: number | null, input: TShiftInput, ac
     location: input.location?.trim() || null,
     is_active: input.is_active === false ? 0 : 1,
   }
-  if (id) {
-    const shift = await HrShift.findByPk(id, { transaction })
-    if (!shift) throw notFoundError('Shift', id)
-    await shift.update({ ...data, updated_by: actorId }, { transaction })
+  if (shift) {
+    await deps.timeRepo.updateShift(shift, { ...data, updated_by: actorId }, transaction)
     return { id }
   }
-  const created = await HrShift.create({ ...data, created_by: actorId } as never, { transaction })
+  const created = await deps.timeRepo.createShift({ ...data, organization_id: organizationId, created_by: actorId }, transaction)
   return { id: created.id }
 }
 
-export const shiftDeleteUseCase = async (id: number, transaction: Transaction) => {
-  const shift = await HrShift.findByPk(id, { transaction })
+export const shiftDeleteUseCase = async (deps: TTimeDeps, id: number, transaction: Transaction) => {
+  const shift = await deps.timeRepo.findShift(id, transaction)
   if (!shift) throw notFoundError('Shift', id)
-  if (await HrShiftAssignment.count({ where: { shift_id: id, work_date: { [Op.gte]: dayjs().format(DAY) } }, transaction })) {
+  if (await deps.timeRepo.countAssignmentsOfShiftFrom(id, dayjs().format(DAY), transaction)) {
     throw conflictError('Employees are rostered on this shift from today. Clear the roster first')
   }
-  await HrShiftAssignment.destroy({ where: { shift_id: id }, transaction })
-  await shift.destroy({ transaction })
+  await deps.timeRepo.deleteAssignmentsOfShift(id, transaction)
+  await deps.timeRepo.deleteShift(shift, transaction)
   return { success: true }
 }
 
@@ -255,35 +252,31 @@ const rosterDays = (input: TRosterInput) => {
   return days
 }
 
-export const rosterAssignUseCase = async (input: TRosterInput, actorId: number, transaction: Transaction) => {
-  const shift = input.shift_id ? await HrShift.findOne({ where: { id: input.shift_id, is_active: 1 }, transaction }) : null
+export const rosterAssignUseCase = async (deps: TTimeDeps, input: TRosterInput, actorId: number, transaction: Transaction) => {
+  const shift = input.shift_id ? await deps.timeRepo.findActiveShift(input.shift_id, transaction) : null
   if (!shift) throw badRequestError('Choose an active shift')
   const employeeIds = [...new Set(input.employee_ids)]
-  const found = await Employee.count({ where: { id: { [Op.in]: employeeIds }, is_active: 1 }, transaction })
+  const found = await deps.timeRepo.countActiveEmployees(employeeIds, null, transaction)
   if (found !== employeeIds.length) throw badRequestError('One or more employees were not found or have exited')
+  // a shift of one organization is for the employees of that organization
+  if (shift.organization_id && (await deps.timeRepo.countActiveEmployees(employeeIds, shift.organization_id, transaction)) !== employeeIds.length)
+    throw badRequestError('Some employees belong to another organization than the shift')
   const days = rosterDays(input)
-  await HrShiftAssignment.destroy({ where: { employee_id: { [Op.in]: employeeIds }, work_date: { [Op.in]: days } }, transaction })
-  await HrShiftAssignment.bulkCreate(
-    employeeIds.flatMap((employee_id) => days.map((work_date) => ({ employee_id, work_date, shift_id: shift.id, created_by: actorId }))) as never[],
-    { transaction },
-  )
+  await deps.timeRepo.replaceAssignments(employeeIds, days, shift.id, actorId, transaction)
   return { success: true, assigned: employeeIds.length * days.length }
 }
 
-export const rosterClearUseCase = async (input: TRosterInput, transaction: Transaction) => {
+export const rosterClearUseCase = async (deps: TTimeDeps, input: TRosterInput, transaction: Transaction) => {
   const days = rosterDays(input)
-  const removed = await HrShiftAssignment.destroy({
-    where: { employee_id: { [Op.in]: [...new Set(input.employee_ids)] }, work_date: { [Op.in]: days } },
-    transaction,
-  })
+  const removed = await deps.timeRepo.clearAssignments([...new Set(input.employee_ids)], days, transaction)
   return { success: true, removed }
 }
 
 export type TAttendanceInput = { employee_id: number; work_date: string; status?: 'on_time' | 'late' | 'absent'; clock_in?: string | null; clock_out?: string | null }
 
 /** HR records or corrects one day of attendance (absent, or the clock times) */
-export const attendanceSaveUseCase = async (input: TAttendanceInput, actorId: number, transaction: Transaction) => {
-  const employee = await Employee.findByPk(input.employee_id, { attributes: ['id', 'is_active'], transaction })
+export const attendanceSaveUseCase = async (deps: TTimeDeps, input: TAttendanceInput, actorId: number, transaction: Transaction) => {
+  const employee = await deps.timeRepo.findEmployee(input.employee_id, transaction)
   if (!employee) throw badRequestError('Employee not found')
   const at = (time: string) => dayjs(`${input.work_date} ${time}`).toDate()
   const absent = input.status === 'absent'
@@ -292,7 +285,7 @@ export const attendanceSaveUseCase = async (input: TAttendanceInput, actorId: nu
   if (input.clock_out && input.clock_in && input.clock_out < input.clock_in) throw badRequestError('Clock-out is before clock-in')
   let status: 'on_time' | 'late' | 'absent' = input.status ?? 'on_time'
   if (!absent && !input.status) {
-    const assignment = await shiftOn(input.employee_id, input.work_date, transaction)
+    const assignment = await shiftOn(deps, input.employee_id, input.work_date, transaction)
     if (assignment?.shift && minutesOfDay(input.clock_in as string) > minutesOfDay(assignment.shift.start_time) + assignment.shift.grace_minutes) status = 'late'
   }
   const data = {
@@ -302,30 +295,20 @@ export const attendanceSaveUseCase = async (input: TAttendanceInput, actorId: nu
     status,
     source: 'hr' as const,
   }
-  const existing = await HrAttendance.findOne({ where: { employee_id: input.employee_id, work_date: input.work_date }, transaction })
-  if (existing) await existing.update({ ...data, updated_by: actorId }, { transaction })
-  else await HrAttendance.create({ employee_id: input.employee_id, work_date: input.work_date, ...data, created_by: actorId } as never, { transaction })
+  const existing = await deps.timeRepo.findAttendanceOn(input.employee_id, input.work_date, transaction)
+  if (existing) await deps.timeRepo.updateAttendance(existing, { ...data, updated_by: actorId }, transaction)
+  else await deps.timeRepo.createAttendance({ employee_id: input.employee_id, work_date: input.work_date, ...data, created_by: actorId }, transaction)
   return { success: true, status }
 }
 
 export const attendanceListUseCase = async (
+  deps: TTimeDeps,
   query: { from?: string; to?: string; employee_id?: number; status?: string; page: number; pageSize: number },
   transaction: Transaction,
 ) => {
   const { start, end } = range(query.from, query.to, { back: 30, ahead: 0 })
-  const and: WhereOptions[] = [{ work_date: { [Op.between]: [start, end] } }]
-  if (query.employee_id) and.push({ employee_id: query.employee_id })
-  if (query.status) {
-    if (!['on_time', 'late', 'absent'].includes(query.status)) throw badRequestError('status must be on_time, late or absent')
-    and.push({ status: query.status })
-  }
-  const result = await HrAttendance.findAndCountAll({
-    where: { [Op.and]: and },
-    order: [['work_date', 'DESC'], ['id', 'DESC']],
-    offset: (query.page - 1) * query.pageSize,
-    limit: query.pageSize,
-    transaction,
-  })
+  if (query.status && !['on_time', 'late', 'absent'].includes(query.status)) throw badRequestError('status must be on_time, late or absent')
+  const result = await deps.timeRepo.listAttendance({ from: start, to: end, employeeId: query.employee_id, status: query.status }, { page: query.page, pageSize: query.pageSize }, transaction)
   const people = await peopleByIds(result.rows.map((r) => r.employee_id), transaction)
   return {
     count: result.count,
@@ -335,21 +318,12 @@ export const attendanceListUseCase = async (
 
 /** Who is rostered on which shift in a period (HR view of the roster), at most 63 days */
 export const rosterListUseCase = async (
+  deps: TTimeDeps,
   query: { from?: string; to?: string; employee_id?: number; shift_id?: number; page: number; pageSize: number },
   transaction: Transaction,
 ) => {
   const { start, end } = range(query.from, query.to, { back: 0, ahead: 13 }, 63)
-  const and: WhereOptions[] = [{ work_date: { [Op.between]: [start, end] } }]
-  if (query.employee_id) and.push({ employee_id: query.employee_id })
-  if (query.shift_id) and.push({ shift_id: query.shift_id })
-  const result = await HrShiftAssignment.findAndCountAll({
-    where: { [Op.and]: and },
-    include: [{ model: HrShift, as: 'shift' }],
-    order: [['work_date', 'ASC'], ['id', 'ASC']],
-    offset: (query.page - 1) * query.pageSize,
-    limit: query.pageSize,
-    transaction,
-  })
+  const result = await deps.timeRepo.listAssignments({ from: start, to: end, employeeId: query.employee_id, shiftId: query.shift_id }, { page: query.page, pageSize: query.pageSize }, transaction)
   const people = await peopleByIds(result.rows.map((r) => r.employee_id), transaction)
   return {
     count: result.count,
@@ -358,13 +332,13 @@ export const rosterListUseCase = async (
 }
 
 /** Today at a glance for the HR dashboard */
-export const timeSummaryUseCase = async (transaction: Transaction) => {
+export const timeSummaryUseCase = async (deps: TTimeDeps, transaction: Transaction) => {
   const date = dayjs().format(DAY)
   const [rostered, attendance, pendingRequests, shifts] = await Promise.all([
-    HrShiftAssignment.count({ where: { work_date: date }, transaction }),
-    HrAttendance.findAll({ where: { work_date: date }, attributes: ['employee_id', 'status', 'clock_in', 'clock_out'], transaction }),
-    HrTimeRequest.count({ where: { status: 'pending' }, transaction }),
-    HrShift.count({ where: { is_active: 1 }, transaction }),
+    deps.timeRepo.countAssignmentsOn(date, transaction),
+    deps.timeRepo.findAttendanceOfDay(date, transaction),
+    deps.timeRepo.countPendingRequests(transaction),
+    deps.timeRepo.countActiveShifts(transaction),
   ])
   return {
     date,

@@ -3,7 +3,11 @@ import { ParamsDictionary } from 'express-serve-static-core'
 import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlCommonRepository'
 import { successResponse } from '@/infrastructure/helpers/response'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
-import {PutApiV1EmpOtherAllowanceIdBody , PostApiV1EmpOtherAllowanceBody } from "@/domain/types/models/api.schemas";
+import {
+  GetApiV1EmpOtherAllowanceParams,
+  PostApiV1EmpOtherAllowanceBody,
+  PutApiV1EmpOtherAllowanceIdBody,
+} from '@/domain/types/models/api.schemas'
 import { EmpOtherAllowance } from "@/infrastructure/orm/sqlize/models/EmpOtherAllowance";
 import {
   allowanceCreateUseCase,
@@ -64,7 +68,7 @@ export const allowanceEditController = async (
 }
 
 export const allowanceListController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1EmpOtherAllowanceParams>,
   res: Response<EmpOtherAllowance[]>,
   next: NextFunction,
 ) => {
@@ -81,8 +85,8 @@ export const allowanceListController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) => {
         return await allowanceListUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           MySqlEmpOtherAllowanceRepository,

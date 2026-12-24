@@ -17,3 +17,8 @@ export const contractRequestDecisionSchema = joi.object({
   decision: joi.string().valid('approve', 'decline').required(),
   comment: joi.string().max(2000).optional().allow('', null),
 })
+
+/** PUT /hrms/employee-contracts/requests/settings */
+export const contractRequestSettingsSchema = joi.object({
+  approval_workflow_id: id.allow(null).optional(),
+})

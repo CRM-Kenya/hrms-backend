@@ -8,9 +8,8 @@ import { mySqlSurveyRepoPort } from '@/application/port/mysql/hrms/mySqlSurveyRe
 import { mySqlSurveyParticipantRepoPort } from '@/application/port/mysql/hrms/mySqlSurveyParticipantRepoPort'
 import { mySqlSurveyResponseRepoPort } from '@/application/port/mysql/hrms/mySqlSurveyResponseRepoPort'
 import { SurveyAdministration } from '@/infrastructure/orm/sqlize/models/SurveyAdministration'
-import { SurveyQuestion } from '@/infrastructure/orm/sqlize/models/SurveyQuestion'
-import { SurveyQuestionJobRole } from '@/infrastructure/orm/sqlize/models/SurveyQuestionJobRole'
-import { MSurveyQuestionCategory } from '@/infrastructure/orm/sqlize/models/MSurveyQuestionCategory'
+import type { SurveyQuestion } from '@/infrastructure/orm/sqlize/models/SurveyQuestion'
+import { mySqlSurveyCommonDataRepository as surveyCommonData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlSurveyCommonDataRepository'
 import { SurveyResponseAnswer } from '@/infrastructure/orm/sqlize/models/SurveyResponseAnswer'
 
 export const SURVEY_STATUS = {
@@ -47,12 +46,12 @@ export const getAdministrationStatus = (
  */
 export const surveyQuestionsInclude = (): TModuleIncludedWithNested<TModelsArray> => [
   {
-    model: SurveyQuestion,
+    model: surveyCommonData.surveyQuestion,
     as: 'question',
     attributes: ['id', 'category_id', 'title', 'answer_format', 'options'],
     include: [
-      { model: MSurveyQuestionCategory, as: 'category', attributes: ['id', 'title'] },
-      { model: SurveyQuestionJobRole, as: 'survey_question_job_roles', attributes: ['job_role_id'] },
+      { model: surveyCommonData.mSurveyQuestionCategory, as: 'category', attributes: ['id', 'title'] },
+      { model: surveyCommonData.surveyQuestionJobRole, as: 'survey_question_job_roles', attributes: ['job_role_id'] },
     ],
   },
 ]

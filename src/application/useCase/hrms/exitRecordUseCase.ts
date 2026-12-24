@@ -1,14 +1,11 @@
-import { Op, Transaction } from 'sequelize'
+import { chooseOrganization } from '@/infrastructure/orm/sqlize/orgScope'
+import { Transaction } from 'sequelize'
 import dayjs from 'dayjs'
-import { ExitRequest } from '@/infrastructure/orm/sqlize/models/ExitRequest'
-import { ExitRequestChangeLog } from '@/infrastructure/orm/sqlize/models/ExitRequestChangeLog'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
-import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
-import { Department } from '@/infrastructure/orm/sqlize/models/Department'
-import { MSeparationMaster } from '@/infrastructure/orm/sqlize/models/MSeparationMaster'
-import { Template } from '@/infrastructure/orm/sqlize/models/Template'
-import { HrLetterTemplate } from '@/infrastructure/orm/sqlize/models/HrLetterTemplate'
-import { HrGeneratedLetter } from '@/infrastructure/orm/sqlize/models/HrGeneratedLetter'
+import { MySqlExitRecordRepository as recordRepo } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlExitRecordRepository'
+import type { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
+import type { HrLetterTemplate } from '@/infrastructure/orm/sqlize/models/HrLetterTemplate'
+import type { HrGeneratedLetter } from '@/infrastructure/orm/sqlize/models/HrGeneratedLetter'
+import { logger } from '@/infrastructure/helpers/logger'
 import { sendReminderMail } from '@/application/utils/common/expiryReminderMailer'
 import { loadTargets, saveTargets } from './exitTargets'
 import { exitModuleId } from './exitSetupUseCase'
@@ -18,29 +15,8 @@ const CERTIFICATE = 'certificate_of_service'
 type TPaging = { page: number; pageSize: number; search?: string }
 const pageOf = ({ page, pageSize }: TPaging) => ({ offset: (page - 1) * pageSize, limit: pageSize })
 
-const designationInclude = { model: Designation, as: 'empDesignation', attributes: ['id', 'name'] }
-const employeeInclude = [
-  designationInclude,
-  { model: Department, as: 'empDepartment', attributes: ['id', 'name'] },
-  { model: Employee, as: 'empSupervisorName', attributes: ['id', 'employee_name'] },
-]
-const EMPLOYEE_ATTRIBUTES = [
-  'id',
-  'code',
-  'employee_name',
-  'emp_department_id',
-  'emp_designation_id',
-  'emp_direct_supervisor_name_id',
-  'emp_join_date',
-  'emp_comm_business_email',
-  'emp_comm_personal_email',
-  'is_active',
-  'final_settlement_date',
-  'separation_master_id',
-]
-
 const findEmployee = async (id: number, transaction: Transaction) => {
-  const employee = await Employee.findByPk(id, { attributes: EMPLOYEE_ATTRIBUTES, include: employeeInclude, transaction })
+  const employee = await recordRepo.findEmployee(id, transaction)
   if (!employee) throw notFoundError('Employee', id)
   return employee
 }
@@ -59,6 +35,8 @@ const person = (e?: Employee | null) =>
 /* --------------------------- certificate templates -------------------------- */
 
 export type TCertificateTemplateInput = {
+  /** the organization of a new template (the admin's only one when left out) */
+  organization_id?: number | null
   name: string
   description?: string | null
   content: string
@@ -75,27 +53,13 @@ export type TCertificateTemplateInput = {
 const STAKEHOLDER_OWNER = 'hr_letter_templates'
 
 const findTemplate = async (templateId: number, transaction: Transaction) => {
-  const row = await HrLetterTemplate.findOne({
-    where: { template_id: templateId, letter_type: CERTIFICATE, is_active: 1 },
-    include: [
-      { model: Template, as: 'template' },
-      { model: Employee, as: 'signatory_employee', attributes: ['id', 'employee_name'], include: [designationInclude] },
-    ],
-    transaction,
-  })
+  const row = await recordRepo.findCertificateTemplate(templateId, CERTIFICATE, transaction)
   if (!row) throw notFoundError('Certificate template', templateId)
   return row
 }
 
 export const certificateTemplateListUseCase = async (query: TPaging, transaction: Transaction) => {
-  const { rows, count } = await HrLetterTemplate.findAndCountAll({
-    where: { letter_type: CERTIFICATE, is_active: 1 },
-    include: [{ model: Template, as: 'template', required: true, ...(query.search ? { where: { name: { [Op.like]: `%${query.search}%` } } } : {}) }],
-    order: [['id', 'DESC']],
-    distinct: true,
-    ...pageOf(query),
-    transaction,
-  })
+  const { rows, count } = await recordRepo.listCertificateTemplates(CERTIFICATE, { ...pageOf(query), search: query.search }, transaction)
   return {
     count,
     rows: rows.map((r) => ({
@@ -151,13 +115,13 @@ export const certificateTemplateSaveUseCase = async (
     await row.template.update({ ...body, updated_by: actorId }, { transaction })
     await row.update({ ...settings, updated_by: actorId }, { transaction })
   } else {
-    const template = await Template.create(
+    const template = await recordRepo.createTemplate(
       { ...body, sub_category: 'Email', module_id: await exitModuleId(transaction), is_active: 1, created_by: actorId },
-      { transaction },
+      transaction,
     )
-    row = await HrLetterTemplate.create(
-      { ...settings, template_id: template.id, letter_type: CERTIFICATE, is_active: 1, created_by: actorId },
-      { transaction },
+    row = await recordRepo.createLetterTemplate(
+      { ...settings, organization_id: chooseOrganization(input.organization_id), template_id: template.id, letter_type: CERTIFICATE, is_active: 1, created_by: actorId },
+      transaction,
     )
   }
   await saveTargets(STAKEHOLDER_OWNER, row.id, { cc: { employee_ids: input.stakeholder_ids ?? [] } }, actorId, transaction)
@@ -183,24 +147,7 @@ export const renderLetter = (content: string, values: Record<string, string | nu
 const letterDate = (value?: string | Date | null) => (value ? dayjs(value).format('D MMMM YYYY') : '')
 
 export const certificateListUseCase = async (query: TPaging & { status?: string }, transaction: Transaction) => {
-  const { rows, count } = await HrGeneratedLetter.findAndCountAll({
-    where: { letter_type: CERTIFICATE, ...(query.status ? { status: query.status } : {}) },
-    include: [
-      {
-        model: Employee,
-        as: 'employee',
-        attributes: EMPLOYEE_ATTRIBUTES,
-        include: employeeInclude,
-        required: true,
-        ...(query.search ? { where: { employee_name: { [Op.like]: `%${query.search}%` } } } : {}),
-      },
-      { model: Template, as: 'template', attributes: ['id', 'name'] },
-    ],
-    order: [['id', 'DESC']],
-    distinct: true,
-    ...pageOf(query),
-    transaction,
-  })
+  const { rows, count } = await recordRepo.listCertificates(CERTIFICATE, { ...pageOf(query), search: query.search, status: query.status }, transaction)
   return {
     count,
     rows: rows.map((r) => ({
@@ -238,7 +185,7 @@ export const certificateCreateUseCase = async (input: { employee_id: number; tem
     signatory: signatory?.employee_name,
     signatory_job_role: signatory?.empDesignation?.name,
   })
-  const letter = await HrGeneratedLetter.create(
+  const letter = await recordRepo.createCertificate(
     {
       template_id: input.template_id,
       letter_type: CERTIFICATE,
@@ -247,10 +194,33 @@ export const certificateCreateUseCase = async (input: { employee_id: number; tem
       status: template.requires_approval ? 'pending_approval' : 'approved',
       created_by: actorId,
     },
-    { transaction },
+    transaction,
   )
-  await ExitRequest.update({ certificate_letter_id: letter.id }, { where: { employee_id: employee.id, status: 'exited' }, transaction })
+  await recordRepo.linkCertificateToExitedRequests(employee.id, letter.id, transaction)
   return { id: letter.id, status: letter.status }
+}
+
+/**
+ * When an employee has left, the Certificate of Service is made at once if the exit policy of the request asks for it
+ * (send_certificate_of_service with a template). It then waits for approval or is ready to send, like one made by hand.
+ * A missing / switched off template must never stop the exit, so a failure is only logged.
+ */
+export const issueCertificateOnExitUseCase = async (
+  request: { id: number; employee_id: number; policy_id?: number | null; certificate_letter_id?: number | null },
+  actorId: number,
+  transaction: Transaction,
+) => {
+  if (!request.policy_id || request.certificate_letter_id) return null
+  const detail = await recordRepo.findPolicyCertificateDetail(request.policy_id, transaction)
+  if (!detail?.send_certificate_of_service || !detail.certificate_template_id) return null
+  try {
+    const created = await certificateCreateUseCase({ employee_id: request.employee_id, template_id: Number(detail.certificate_template_id) }, actorId, transaction)
+    await recordRepo.linkCertificateToRequest(request.id, created.id, transaction)
+    return created
+  } catch (error) {
+    logger.warn(`Certificate of Service of exit request ${request.id} was not made: ${error instanceof Error ? error.message : String(error)}`)
+    return null
+  }
 }
 
 export type TCertificateAction = 'approve' | 'decline' | 'cancel' | 'send'
@@ -263,7 +233,7 @@ const TRANSITIONS: Record<TCertificateAction, { from: HrGeneratedLetter['status'
 }
 
 export const certificateActionUseCase = async (id: number, action: TCertificateAction, actorId: number, transaction: Transaction) => {
-  const letter = await HrGeneratedLetter.findOne({ where: { id, letter_type: CERTIFICATE }, transaction })
+  const letter = await recordRepo.findCertificate(id, CERTIFICATE, transaction)
   if (!letter) throw notFoundError('Certificate', id)
   const { from, to } = TRANSITIONS[action]
   if (!from.includes(letter.status)) throw badRequestError(`A ${letter.status.replace('_', ' ')} certificate cannot be ${to}`)
@@ -279,8 +249,7 @@ export const certificateActionUseCase = async (id: number, action: TCertificateA
 
 /* ------------------------------- exit history ------------------------------- */
 
-const findExit = (employeeId: number, transaction: Transaction) =>
-  ExitRequest.findOne({ where: { employee_id: employeeId, status: 'exited' }, order: [['id', 'DESC']], transaction })
+const findExit = (employeeId: number, transaction: Transaction) => recordRepo.findLastExit(employeeId, transaction)
 
 export const exitChangeModeUseCase = async (
   employeeId: number,
@@ -290,16 +259,14 @@ export const exitChangeModeUseCase = async (
 ) => {
   const employee = await findEmployee(employeeId, transaction)
   if (employee.is_active) throw badRequestError('This employee has not left')
-  const mode = await MSeparationMaster.findOne({ where: { id: input.exit_mode_id, is_active: 1 }, transaction })
+  const mode = await recordRepo.findActiveExitMode(input.exit_mode_id, transaction)
   if (!mode) throw notFoundError('Exit mode', input.exit_mode_id)
-  const old = employee.separation_master_id
-    ? await MSeparationMaster.findByPk(employee.separation_master_id, { transaction })
-    : null
+  const old = employee.separation_master_id ? await recordRepo.findExitMode(employee.separation_master_id, transaction) : null
   await employee.update({ separation_master_id: mode.id, updated_by: actorId }, { transaction })
   const request = await findExit(employeeId, transaction)
   if (request) {
     await request.update({ exit_mode_id: mode.id, updated_by: actorId }, { transaction })
-    await ExitRequestChangeLog.create(
+    await recordRepo.createChangeLog(
       {
         exit_request_id: request.id,
         change_type: 'exit_mode',
@@ -309,7 +276,7 @@ export const exitChangeModeUseCase = async (
         status: 'applied',
         created_by: actorId,
       },
-      { transaction },
+      transaction,
     )
   }
   return { employee_id: employeeId }
@@ -325,12 +292,9 @@ export const exitReinstateUseCase = async (
   if (employee.is_active) throw badRequestError('This employee is already active')
   const request = await findExit(employeeId, transaction)
   if (!request) throw badRequestError('Only exits recorded in Exit Management can be re-instated here')
-  await Employee.update(
-    { is_active: 1, separation_master_id: null, final_settlement_date: null, updated_by: actorId } as never,
-    { where: { id: employeeId }, transaction },
-  )
+  await recordRepo.reinstateEmployee(employeeId, actorId, transaction)
   await request.update({ status: 'reinstated', updated_by: actorId }, { transaction })
-  await ExitRequestChangeLog.create(
+  await recordRepo.createChangeLog(
     {
       exit_request_id: request.id,
       change_type: 'reinstatement',
@@ -340,35 +304,15 @@ export const exitReinstateUseCase = async (
       status: 'applied',
       created_by: actorId,
     },
-    { transaction },
+    transaction,
   )
   return { employee_id: employeeId }
 }
 
 export const exitReinstatedListUseCase = async (query: TPaging, transaction: Transaction) => {
-  const { rows, count } = await ExitRequest.findAndCountAll({
-    where: { status: 'reinstated' },
-    include: [
-      {
-        model: Employee,
-        as: 'employee',
-        attributes: EMPLOYEE_ATTRIBUTES,
-        include: employeeInclude,
-        required: true,
-        ...(query.search ? { where: { employee_name: { [Op.like]: `%${query.search}%` } } } : {}),
-      },
-      { model: MSeparationMaster, as: 'exit_mode', attributes: ['id', 'name'] },
-      { model: ExitRequestChangeLog, as: 'exit_request_change_logs', required: false, where: { change_type: 'reinstatement' } },
-    ],
-    order: [['id', 'DESC']],
-    distinct: true,
-    ...pageOf(query),
-    transaction,
-  })
+  const { rows, count } = await recordRepo.listReinstated({ ...pageOf(query), search: query.search }, transaction)
   const actorIds = rows.map((r) => r.exit_request_change_logs?.[0]?.created_by).filter((v): v is number => Boolean(v))
-  const actors = actorIds.length
-    ? await Employee.findAll({ where: { id: { [Op.in]: actorIds } }, attributes: ['id', 'employee_name'], transaction })
-    : []
+  const actors = await recordRepo.findEmployeeNames(actorIds, transaction)
   return {
     count,
     rows: rows.map((r) => {
@@ -391,21 +335,21 @@ export type TUploadRow = { employee_code: string; exit_mode: string; last_workin
 
 /** "Upload exit": records exits that already happened. Rows with a problem are reported and skipped */
 export const exitUploadUseCase = async (input: { rows: TUploadRow[] }, actorId: number, transaction: Transaction) => {
-  const modes = await MSeparationMaster.findAll({ transaction })
+  const modes = await recordRepo.listExitModes(transaction)
   const errors: { row: number; reason: string }[] = []
   let uploaded = 0
   for (const [index, row] of input.rows.entries()) {
     const fail = (reason: string) => errors.push({ row: index + 1, reason })
-    const employee = await Employee.findOne({ where: { code: row.employee_code.trim() }, transaction })
+    const employee = await recordRepo.findEmployeeByCode(row.employee_code.trim(), transaction)
     const mode = modes.find((m) => m.name.toLowerCase() === row.exit_mode.trim().toLowerCase())
     if (!employee) fail(`No employee with code ${row.employee_code}`)
     else if (!employee.is_active) fail(`${row.employee_code} has already left`)
     else if (!mode) fail(`Unknown exit mode "${row.exit_mode}"`)
     else if (dayjs(row.last_working_day).isAfter(dayjs(), 'day')) fail('The last day of work is in the future')
-    else if (await ExitRequest.count({ where: { employee_id: employee.id, status: { [Op.in]: ['pending', 'approved', 'ongoing'] } }, transaction })) {
+    else if (await recordRepo.countOpenExitRequests(employee.id, transaction)) {
       fail(`${row.employee_code} has an open exit request`)
     } else {
-      await ExitRequest.create(
+      await recordRepo.createExitRequest(
         {
           employee_id: employee.id,
           initiator_id: actorId,
@@ -418,7 +362,7 @@ export const exitUploadUseCase = async (input: { rows: TUploadRow[] }, actorId: 
           exited_at: new Date(),
           created_by: actorId,
         },
-        { transaction },
+        transaction,
       )
       await employee.update({ is_active: 0, separation_master_id: mode.id, final_settlement_date: row.last_working_day as never, updated_by: actorId }, { transaction })
       uploaded += 1

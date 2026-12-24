@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import { validation } from '@/infrastructure/helpers/validator'
-import { requireHrAdmin as hr } from '@/application/utils/middlewares/requireHrAdmin'
+import { requireHrAdmin as hr, scopeByViewer } from '@/application/utils/middlewares/requireHrAdmin'
 import * as c from '../controller/hrms/reportsAnalyticsController'
 import * as s from '../validation/hrms/reportsAnalyticsSchema'
 
@@ -16,7 +16,9 @@ routes.post('/charts', hr, validation(s.reportChartSchema), c.raChart)
 
 routes.get('/reports/shared-with-me', c.raSharedWithMe)
 routes.post('/reports', hr, validation(s.reportCreateSchema), c.raReportCreate)
-routes.get('/reports/:ref/run', c.raReportRun)
+// anyone with the report (its owner, an HRMS admin, or someone it was shared with) runs it: an HRMS admin sees the employees of their
+// organizations, everybody else those of their own organization
+routes.get('/reports/:ref/run', scopeByViewer, c.raReportRun)
 routes.post('/reports/:ref/duplicate', hr, c.raReportDuplicate)
 routes.put('/reports/:id', hr, validation(s.reportUpdateSchema), c.raReportUpdate)
 routes.put('/reports/:id/rename', hr, validation(s.reportRenameSchema), c.raReportRename)
@@ -26,6 +28,8 @@ routes.delete('/reports/:id', hr, byId, c.raReportDelete)
 
 routes.get('/schedules', hr, c.raSchedules)
 routes.post('/schedules', hr, validation(s.scheduleCreateSchema), c.raScheduleCreate)
+routes.post('/schedules/run', hr, c.raSchedulesRun)
+routes.post('/schedules/:id/run', hr, byId, c.raScheduleRunNow)
 routes.put('/schedules/:id/cancel', hr, byId, c.raScheduleCancel)
 routes.delete('/schedules/:id', hr, byId, c.raScheduleDelete)
 

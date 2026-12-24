@@ -15,7 +15,11 @@ import { MySqlSurveyQuestionAssignmentRepository } from '@/infrastructure/orm/re
 import { MySqlSurveyAdministrationRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlSurveyAdministrationRepository'
 import { MySqlSurveyParticipantRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlSurveyParticipantRepository'
 import { MySqlSurveyResponseRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlSurveyResponseRepository'
-import { PostApiV1HrmsSurveysBody, PutApiV1HrmsSurveysIdBody } from '@/domain/types/models/api.schemas'
+import {
+  GetApiV1HrmsSurveysParams,
+  PostApiV1HrmsSurveysBody,
+  PutApiV1HrmsSurveysIdBody,
+} from '@/domain/types/models/api.schemas'
 
 export const surveyCreateController = async (
   req: Request<ParamsDictionary, null, PostApiV1HrmsSurveysBody>,
@@ -52,13 +56,13 @@ export const surveyEditController = async (
   }
 }
 
-export const surveyListController = async (req: Request, res: Response, next: NextFunction) => {
+export const surveyListController = async (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsSurveysParams>, res: Response, next: NextFunction) => {
   const { page = 1, pageSize = 10, searchQuery, sortDirection, is_active = '', status = '' } = req.query
   try {
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(async (transaction) => {
       return await surveyListUseCase(
-        parseInt(page as string),
-        parseInt(pageSize as string),
+        Number(page),
+        Number(pageSize),
         searchQuery as string,
         sortDirection as string,
         is_active as string,

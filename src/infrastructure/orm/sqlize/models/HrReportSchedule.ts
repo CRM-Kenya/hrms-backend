@@ -33,4 +33,17 @@ export class HrReportSchedule extends CommonModel {
 
   @Column({ type: DataType.ENUM('active', 'cancelled'), allowNull: false, defaultValue: 'active' })
   status: 'active' | 'cancelled'
+
+  /** B310: the day the schedule last ran, how it ended, and how many times it ran */
+  @Column({ type: DataType.DATEONLY, allowNull: true })
+  last_run_on: string | null
+
+  @Column({ type: DataType.STRING(10), allowNull: true })
+  last_run_status: 'sent' | 'failed' | null
+
+  @Column({ type: DataType.STRING(255), allowNull: true })
+  last_run_message: string | null
+
+  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: false, defaultValue: 0 })
+  run_count: number
 }

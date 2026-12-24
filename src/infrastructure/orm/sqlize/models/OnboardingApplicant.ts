@@ -158,6 +158,10 @@ export class OnboardingApplicant extends CommonModel {
   @Column({ type: DataType.ENUM('manual', 'bulk', 'sync'), allowNull: false, defaultValue: 'manual' })
   source: 'manual' | 'bulk' | 'sync'
 
+  /** organization of the record (null: shared by every organization) */
+  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
+  organization_id: number | null
+
   /** Upload batch */
   @ForeignKey(() => HrBulkUploadLog)
   @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })

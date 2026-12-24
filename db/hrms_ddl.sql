@@ -1,5 +1,5 @@
 -- hrms-backend database schema (DDL only, no data)
--- Database: new_hrms  (HRMS-owned tables: 99)
+-- Database: new_hrms  (HRMS-owned tables: 113)
 -- Employee, customer, contact and shared master tables are NOT here: they live in the CRM database (CRM_DB_NAME)
 -- and are read through reference models. Foreign keys to those tables are intentionally absent
 -- (see db/dropped_foreign_keys.sql).
@@ -1018,6 +1018,74 @@ CREATE TABLE `hr_expiry_reminder_logs` (
   UNIQUE KEY `UQ_hr_expiry_reminder_logs_dedupe` (`notification_id`,`dedupe_key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+DROP TABLE IF EXISTS `hr_whistleblowing_handlers`;
+CREATE TABLE `hr_whistleblowing_handlers` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `employee_id` int unsigned NOT NULL,
+  `organization_id` int unsigned DEFAULT NULL COMMENT 'The organization whose reports the handler works on; empty = every organization',
+  `is_active` tinyint NOT NULL DEFAULT '1',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int unsigned NOT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `updated_by` int unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `ix_hr_wb_handlers_employee` (`employee_id`),
+  KEY `ix_hr_wb_handlers_organization` (`organization_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+DROP TABLE IF EXISTS `hr_whistleblowing_reports`;
+CREATE TABLE `hr_whistleblowing_reports` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `code` varchar(20) DEFAULT NULL COMMENT 'WB000001',
+  `organization_id` int unsigned DEFAULT NULL COMMENT 'Organization of the reporter at the time (not the identity)',
+  `category` enum('fraud','corruption','harassment','safety','misconduct','data_misuse','other') NOT NULL DEFAULT 'other',
+  `subject` varchar(200) NOT NULL,
+  `description` text NOT NULL,
+  `incident_date` date DEFAULT NULL,
+  `persons_involved` varchar(500) DEFAULT NULL,
+  `is_anonymous` tinyint NOT NULL DEFAULT '0',
+  `reporter_id` int unsigned DEFAULT NULL COMMENT 'Empty for an anonymous report',
+  `tracking_hash` char(64) NOT NULL COMMENT 'SHA-256 of the tracking code the reporter keeps',
+  `status` enum('received','under_review','investigation','resolved','closed','dismissed') NOT NULL DEFAULT 'received',
+  `priority` enum('low','medium','high') NOT NULL DEFAULT 'medium',
+  `assigned_to` int unsigned DEFAULT NULL COMMENT 'Designated handler working on it',
+  `resolution` text,
+  `closed_at` datetime DEFAULT NULL,
+  `is_active` tinyint NOT NULL DEFAULT '1',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int unsigned DEFAULT NULL COMMENT 'Empty for an anonymous report',
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `updated_by` int unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `UQ_hr_wb_reports_code` (`code`),
+  UNIQUE KEY `UQ_hr_wb_reports_tracking` (`tracking_hash`),
+  KEY `ix_hr_wb_reports_status` (`status`),
+  KEY `ix_hr_wb_reports_organization` (`organization_id`),
+  KEY `ix_hr_wb_reports_reporter` (`reporter_id`),
+  KEY `ix_hr_wb_reports_assigned` (`assigned_to`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+DROP TABLE IF EXISTS `hr_whistleblowing_actions`;
+CREATE TABLE `hr_whistleblowing_actions` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `report_id` int unsigned NOT NULL,
+  `action_type` enum('note','investigation','evidence','interview','decision','corrective_action','escalation') NOT NULL DEFAULT 'note',
+  `details` text NOT NULL,
+  `action_date` date DEFAULT NULL,
+  `due_date` date DEFAULT NULL COMMENT 'Follow-up date of a corrective action',
+  `status` enum('open','completed','cancelled') NOT NULL DEFAULT 'open',
+  `visible_to_reporter` tinyint NOT NULL DEFAULT '0' COMMENT 'Shown to the reporter who follows the case with the tracking code',
+  `performed_by` int unsigned NOT NULL,
+  `is_active` tinyint NOT NULL DEFAULT '1',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int unsigned NOT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `updated_by` int unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `ix_hr_wb_actions_report` (`report_id`),
+  CONSTRAINT `FK_hr_wb_actions_report` FOREIGN KEY (`report_id`) REFERENCES `hr_whistleblowing_reports` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 DROP TABLE IF EXISTS `hr_work_days`;
 CREATE TABLE `hr_work_days` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
@@ -1240,6 +1308,119 @@ CREATE TABLE `hr_letter_templates` (
   KEY `FK_updated_by_hr_letter_templates_employees` (`updated_by`),
   KEY `IDX_hr_letter_templates_letter_type` (`letter_type`),
   KEY `FK_approval_workflow_id_hr_letter_templates_approval_workflows` (`approval_workflow_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+DROP TABLE IF EXISTS `hr_loan_offer_templates`;
+CREATE TABLE `hr_loan_offer_templates` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(150) NOT NULL,
+  `organization_id` INT UNSIGNED NULL,
+  `content` LONGTEXT NULL,
+  `file_path` VARCHAR(500) NULL,
+  `is_active` TINYINT NOT NULL DEFAULT 1,
+  `created_by` INT NULL,
+  `updated_by` INT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `ix_hr_loan_offer_templates_org` (`organization_id`, `is_active`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+DROP TABLE IF EXISTS `hr_loan_policies`;
+CREATE TABLE `hr_loan_policies` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(150) NOT NULL,
+  `description` TEXT NULL,
+  `organization_id` INT UNSIGNED NULL,
+  `amount_type` ENUM('fixed','percent_of_salary','salary_multiple') NOT NULL DEFAULT 'fixed',
+  `amount` DECIMAL(15,2) NOT NULL DEFAULT 0,
+  `interest_type` ENUM('none','flat','reducing') NOT NULL DEFAULT 'none',
+  `interest_value` DECIMAL(8,2) NOT NULL DEFAULT 0,
+  `duration_type` ENUM('none','fixed','maximum') NOT NULL DEFAULT 'none',
+  `duration_months` SMALLINT UNSIGNED NULL,
+  `guarantor_count` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  `repayment_mode` ENUM('none','monthly_net','monthly_gross') NOT NULL DEFAULT 'monthly_net',
+  `repayment_medium` ENUM('payroll','off_payroll') NOT NULL DEFAULT 'payroll',
+  `eligibility` ENUM('confirmed','unconfirmed','all') NOT NULL DEFAULT 'confirmed',
+  `ledger_code` VARCHAR(50) NULL,
+  `cut_off_day` TINYINT UNSIGNED NULL,
+  `payroll_batch` TINYINT UNSIGNED NULL,
+  `can_liquidate` TINYINT NOT NULL DEFAULT 0,
+  `allow_concurrent` TINYINT NOT NULL DEFAULT 0,
+  `apply_all_designations` TINYINT NOT NULL DEFAULT 1,
+  `designation_ids` JSON NULL,
+  `require_offer_letter` TINYINT NOT NULL DEFAULT 1,
+  `offer_template_id` INT UNSIGNED NULL,
+  `request_workflow_id` INT UNSIGNED NULL,
+  `booking_workflow_id` INT UNSIGNED NULL,
+  `is_active` TINYINT NOT NULL DEFAULT 1,
+  `created_by` INT NULL,
+  `updated_by` INT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `ix_hr_loan_policies_org` (`organization_id`, `is_active`),
+  KEY `ix_hr_loan_policies_template` (`offer_template_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+DROP TABLE IF EXISTS `hr_loan_repayments`;
+CREATE TABLE `hr_loan_repayments` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `loan_request_id` INT UNSIGNED NOT NULL,
+  `employee_id` INT UNSIGNED NOT NULL,
+  `organization_id` INT UNSIGNED NULL,
+  `installment_no` SMALLINT UNSIGNED NOT NULL,
+  `due_month` DATE NOT NULL COMMENT 'first day of the month the deduction is made',
+  `principal` DECIMAL(15,2) NOT NULL DEFAULT 0,
+  `interest` DECIMAL(15,2) NOT NULL DEFAULT 0,
+  `amount` DECIMAL(15,2) NOT NULL DEFAULT 0 COMMENT 'principal + interest',
+  `balance_after` DECIMAL(15,2) NOT NULL DEFAULT 0 COMMENT 'what is still owed after this installment',
+  `status` ENUM('due','paid','liquidated') NOT NULL DEFAULT 'due',
+  `paid_on` DATE NULL,
+  `payroll_ref` VARCHAR(50) NULL,
+  `created_by` INT NULL,
+  `updated_by` INT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_hr_loan_repayments_installment` (`loan_request_id`,`installment_no`),
+  KEY `ix_hr_loan_repayments_month` (`due_month`,`status`),
+  KEY `ix_hr_loan_repayments_employee` (`employee_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+DROP TABLE IF EXISTS `hr_loan_requests`;
+CREATE TABLE `hr_loan_requests` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `policy_id` INT UNSIGNED NOT NULL,
+  `employee_id` INT UNSIGNED NOT NULL,
+  `organization_id` INT UNSIGNED NULL,
+  `amount` DECIMAL(15,2) NOT NULL,
+  `interest_amount` DECIMAL(15,2) NOT NULL DEFAULT 0,
+  `duration_months` SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+  `monthly_deduction` DECIMAL(15,2) NOT NULL DEFAULT 0,
+  `start_month` DATE NULL,
+  `payment_date` DATE NULL,
+  `reason` TEXT NULL,
+  `guarantor_ids` JSON NULL,
+  `status` ENUM('pending','approved','declined','cancelled','booked','completed') NOT NULL DEFAULT 'pending',
+  `offer_status` ENUM('none','pending','sent','accepted','declined','expired') NOT NULL DEFAULT 'none',
+  `offer_sent_at` DATETIME NULL,
+  `offer_responded_at` DATETIME NULL,
+  `booking_status` ENUM('none','pending','declined') NOT NULL DEFAULT 'none',
+  `booked_at` DATETIME NULL,
+  `booked_by` INT NULL,
+  `outstanding_balance` DECIMAL(15,2) NOT NULL DEFAULT 0,
+  `liquidated_at` DATETIME NULL,
+  `liquidation_amount` DECIMAL(15,2) NULL,
+  `liquidated_by` INT NULL,
+  `created_by` INT NULL,
+  `updated_by` INT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `ix_hr_loan_requests_policy` (`policy_id`),
+  KEY `ix_hr_loan_requests_employee` (`employee_id`),
+  KEY `ix_hr_loan_requests_org` (`organization_id`, `status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 DROP TABLE IF EXISTS `hr_loan_policy_details`;
@@ -1649,6 +1830,24 @@ CREATE TABLE `onboarding_batches` (
   CONSTRAINT `FK_onboarding_template_id_onboarding_batches_onboarding_template` FOREIGN KEY (`onboarding_template_id`) REFERENCES `onboarding_templates` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+DROP TABLE IF EXISTS `onboarding_template_activities`;
+CREATE TABLE `onboarding_template_activities` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `template_id` int unsigned NOT NULL COMMENT 'Onboarding template',
+  `activity_name` varchar(255) NOT NULL COMMENT 'Activity of the induction pack',
+  `description` text COMMENT 'Description',
+  `duration_days` int DEFAULT NULL COMMENT 'Days the activity takes',
+  `sequence_no` int NOT NULL DEFAULT 1 COMMENT 'Order inside the template',
+  `is_active` tinyint NOT NULL DEFAULT (1),
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int unsigned NOT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `updated_by` int unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `ix_onboarding_template_activities_template` (`template_id`,`sequence_no`),
+  CONSTRAINT `FK_template_id_onboarding_template_activities_templates` FOREIGN KEY (`template_id`) REFERENCES `onboarding_templates` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 DROP TABLE IF EXISTS `onboarding_templates`;
 CREATE TABLE `onboarding_templates` (
   `id` int unsigned NOT NULL AUTO_INCREMENT,
@@ -1858,6 +2057,137 @@ CREATE TABLE `surveys` (
   KEY `FK_created_by_surveys_employees` (`created_by`),
   KEY `FK_updated_by_surveys_employees` (`updated_by`),
   CONSTRAINT `FK_copied_from_survey_id_surveys_surveys` FOREIGN KEY (`copied_from_survey_id`) REFERENCES `surveys` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+DROP TABLE IF EXISTS `training_programs`;
+CREATE TABLE `training_programs` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `organization_id` int unsigned DEFAULT NULL,
+  `code` varchar(20) DEFAULT NULL COMMENT 'Reference',
+  `title` varchar(200) NOT NULL COMMENT 'Training title',
+  `description` text COMMENT 'Description / objectives',
+  `category` varchar(50) DEFAULT NULL COMMENT 'Training category (m_hr_lookup code)',
+  `provider` varchar(200) DEFAULT NULL COMMENT 'Trainer / provider',
+  `delivery_mode` enum('in_person','online','hybrid') DEFAULT NULL,
+  `venue` varchar(200) DEFAULT NULL COMMENT 'Venue or link',
+  `start_date` date NOT NULL,
+  `end_date` date NOT NULL,
+  `cpd_hours` decimal(6,2) DEFAULT NULL COMMENT 'CPD hours awarded on completion',
+  `capacity` smallint DEFAULT NULL COMMENT 'Maximum participants',
+  `calendar_year` smallint DEFAULT NULL,
+  `feedback_survey_id` int unsigned DEFAULT NULL COMMENT 'Training feedback form (reuses Surveys)',
+  `feedback_administration_id` int unsigned DEFAULT NULL COMMENT 'Survey administration sent to the participants who attended',
+  `certificate_template_id` int DEFAULT NULL COMMENT 'Training certificate template',
+  `status` enum('planned','open','in_progress','completed','cancelled') NOT NULL DEFAULT 'planned',
+  `is_active` tinyint NOT NULL DEFAULT '1',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int unsigned NOT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `updated_by` int unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `ix_training_programs_year_status` (`calendar_year`,`status`),
+  KEY `ix_training_programs_start` (`start_date`),
+  KEY `ix_training_programs_organization` (`organization_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+DROP TABLE IF EXISTS `training_requests`;
+CREATE TABLE `training_requests` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `code` varchar(20) DEFAULT NULL,
+  `employee_id` int unsigned NOT NULL COMMENT 'Employee the training is for',
+  `requested_by` int unsigned NOT NULL,
+  `training_program_id` int unsigned DEFAULT NULL COMMENT 'NULL = a training that is not in the calendar',
+  `requested_title` varchar(200) DEFAULT NULL,
+  `justification` text,
+  `estimated_cost` decimal(15,2) DEFAULT NULL,
+  `status` enum('pending','approved','declined','cancelled') NOT NULL DEFAULT 'pending',
+  `is_active` tinyint NOT NULL DEFAULT '1',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int unsigned NOT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `updated_by` int unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `ix_training_requests_employee_status` (`employee_id`,`status`),
+  KEY `ix_training_requests_program` (`training_program_id`),
+  CONSTRAINT `FK_training_program_id_training_requests` FOREIGN KEY (`training_program_id`) REFERENCES `training_programs` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+DROP TABLE IF EXISTS `training_materials`;
+CREATE TABLE `training_materials` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `training_program_id` int unsigned NOT NULL,
+  `title` varchar(200) NOT NULL,
+  `material_type` enum('presentation','document','recording','other') NOT NULL DEFAULT 'document',
+  `file_path` text COMMENT 'S3 key of the uploaded file',
+  `file_name` varchar(255) DEFAULT NULL,
+  `file_size` int unsigned DEFAULT NULL,
+  `link_url` varchar(500) DEFAULT NULL COMMENT 'A link instead of a file (a recording kept elsewhere)',
+  `is_active` tinyint NOT NULL DEFAULT '1',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int unsigned DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `updated_by` int unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `ix_training_materials_program` (`training_program_id`,`is_active`),
+  CONSTRAINT `FK_training_program_id_training_materials` FOREIGN KEY (`training_program_id`) REFERENCES `training_programs` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+DROP TABLE IF EXISTS `training_participants`;
+CREATE TABLE `training_participants` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `training_program_id` int unsigned NOT NULL,
+  `employee_id` int unsigned NOT NULL,
+  `training_request_id` int unsigned DEFAULT NULL COMMENT 'Request that led to the nomination',
+  `status` enum('nominated','enrolled','attended','completed','absent','withdrawn') NOT NULL DEFAULT 'nominated',
+  `cpd_hours_awarded` decimal(6,2) DEFAULT NULL,
+  `certificate_letter_id` int unsigned DEFAULT NULL COMMENT 'hr_generated_letters.id',
+  `feedback_response_id` int unsigned DEFAULT NULL COMMENT 'survey_responses.id',
+  `reminder_sent_at` datetime DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int unsigned DEFAULT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `updated_by` int unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `UQ_training_participants_program_employee` (`training_program_id`,`employee_id`),
+  KEY `ix_training_participants_employee` (`employee_id`),
+  CONSTRAINT `FK_training_program_id_training_participants` FOREIGN KEY (`training_program_id`) REFERENCES `training_programs` (`id`),
+  CONSTRAINT `FK_training_request_id_training_participants` FOREIGN KEY (`training_request_id`) REFERENCES `training_requests` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+DROP TABLE IF EXISTS `employee_cpd_allocations`;
+CREATE TABLE `employee_cpd_allocations` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `employee_id` int unsigned NOT NULL,
+  `year` smallint NOT NULL,
+  `required_hours` decimal(6,2) NOT NULL DEFAULT '0.00',
+  `earned_hours` decimal(6,2) NOT NULL DEFAULT '0.00',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int unsigned NOT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `updated_by` int unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `UQ_employee_cpd_allocations_employee_year` (`employee_id`,`year`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+DROP TABLE IF EXISTS `training_needs`;
+CREATE TABLE `training_needs` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `employee_id` int unsigned NOT NULL,
+  `appraisal_id` int unsigned DEFAULT NULL COMMENT 'Appraisal that identified the need',
+  `need_title` varchar(200) NOT NULL,
+  `description` text,
+  `priority` enum('low','medium','high') NOT NULL DEFAULT 'medium',
+  `training_program_id` int unsigned DEFAULT NULL COMMENT 'Programme that addresses the need',
+  `status` enum('open','planned','closed') NOT NULL DEFAULT 'open',
+  `is_active` tinyint NOT NULL DEFAULT '1',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `created_by` int unsigned NOT NULL,
+  `updated_at` timestamp NULL DEFAULT NULL,
+  `updated_by` int unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `ix_training_needs_employee` (`employee_id`),
+  KEY `ix_training_needs_appraisal` (`appraisal_id`),
+  CONSTRAINT `FK_training_program_id_training_needs` FOREIGN KEY (`training_program_id`) REFERENCES `training_programs` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 SET FOREIGN_KEY_CHECKS=1;

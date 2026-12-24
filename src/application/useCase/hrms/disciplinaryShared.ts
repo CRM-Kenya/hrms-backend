@@ -1,8 +1,5 @@
 import { Op, Transaction } from 'sequelize'
-import { Department } from '@/infrastructure/orm/sqlize/models/Department'
-import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
-import { MOffices } from '@/infrastructure/orm/sqlize/models/MOffices'
+import { mySqlDisciplinarySharedDataRepository as disciplinarySharedData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlDisciplinarySharedDataRepository'
 
 export type TPerson = { id: number; code: string; employee_name: string; designation: string | null; department: string | null }
 
@@ -10,12 +7,12 @@ export type TPerson = { id: number; code: string; employee_name: string; designa
 export const peopleByIds = async (ids: (number | null | undefined)[], transaction?: Transaction) => {
   const unique = [...new Set(ids.filter((id): id is number => Boolean(id)))]
   const rows = unique.length
-    ? await Employee.findAll({
+    ? await disciplinarySharedData.employee.findAll({
         where: { id: { [Op.in]: unique } },
         attributes: ['id', 'code', 'employee_name', 'emp_department_id', 'emp_designation_id'],
         include: [
-          { model: Designation, as: 'empDesignation', attributes: ['id', 'name'] },
-          { model: Department, as: 'empDepartment', attributes: ['id', 'name'] },
+          { model: disciplinarySharedData.designation, as: 'empDesignation', attributes: ['id', 'name'] },
+          { model: disciplinarySharedData.department, as: 'empDepartment', attributes: ['id', 'name'] },
         ],
         transaction,
       })
@@ -47,12 +44,12 @@ export const placeholderValues = async (employeeId: number, senderId: number, tr
     'office_id',
   ]
   const include = [
-    { model: Designation, as: 'empDesignation', attributes: ['id', 'name'] },
-    { model: Department, as: 'empDepartment', attributes: ['id', 'name'] },
-    { model: Employee, as: 'empSupervisorName', attributes: ['id', 'employee_name'] },
-    { model: MOffices, as: 'office', attributes: ['id', 'name'] },
+    { model: disciplinarySharedData.designation, as: 'empDesignation', attributes: ['id', 'name'] },
+    { model: disciplinarySharedData.department, as: 'empDepartment', attributes: ['id', 'name'] },
+    { model: disciplinarySharedData.employee, as: 'empSupervisorName', attributes: ['id', 'employee_name'] },
+    { model: disciplinarySharedData.mOffices, as: 'office', attributes: ['id', 'name'] },
   ]
-  const employee = await Employee.findByPk(employeeId, { attributes, include, transaction })
+  const employee = await disciplinarySharedData.employee.findByPk(employeeId, { attributes, include, transaction })
   if (!employee) return null
   const sender = (await peopleByIds([senderId], transaction)).get(senderId)
   const [first = '', ...rest] = (employee.employee_name ?? '').split(' ')

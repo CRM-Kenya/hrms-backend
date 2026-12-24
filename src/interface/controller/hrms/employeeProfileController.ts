@@ -1,10 +1,13 @@
+import { ParsedQs } from 'qs'
 import { NextFunction, Request, Response } from 'express'
 import { ParamsDictionary } from 'express-serve-static-core'
 import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlCommonRepository'
 import { successResponse } from '@/infrastructure/helpers/response'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
 import {
+  GetApiV1HrmsEmployeesEmployeeIdDetailsParams,
   PostApiV1HrmsEmployeesEmployeeIdPhoneVerificationBody,
+  PutApiV1HrmsEmployeesEmployeeIdExtrasBody,
   PutApiV1HrmsEmployeesEmployeeIdProfileBody,
 } from '@/domain/types/models/api.schemas'
 import {
@@ -25,7 +28,7 @@ import {
 import { MySqlEmployeeDocumentRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlEmployeeDocumentRepository'
 import { MySqlEmployeeDocumentTypeRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlEmployeeDocumentTypeRepository'
 
-export const getEmployeeDetailsController = async (req: Request, res: Response, next: NextFunction) => {
+export const getEmployeeDetailsController = async (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsEmployeesEmployeeIdDetailsParams>, res: Response, next: NextFunction) => {
   const employeeId = Number(req.params.employee_id)
   try {
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(async (transaction) => {
@@ -102,7 +105,7 @@ export const employeeExtraGetController = async (req: Request, res: Response, ne
   }
 }
 
-export const employeeExtraSaveController = async (req: Request, res: Response, next: NextFunction) => {
+export const employeeExtraSaveController = async (req: Request<ParamsDictionary, unknown, PutApiV1HrmsEmployeesEmployeeIdExtrasBody, ParsedQs>, res: Response, next: NextFunction) => {
   try {
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(async (transaction) => {
       return await employeeExtraSaveUseCase(

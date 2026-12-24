@@ -6,9 +6,7 @@ import {
 import { mySqlEmployeeAddressRepoPort } from '@/application/port/mysql/hrms/mySqlEmployeeRecordRepoPort'
 import { mySqlEmployeeProfileRepoPort } from '@/application/port/mysql/hrms/mySqlEmployeeProfileRepoPort'
 import { mySqlEmployeeDocumentRepoPort } from '@/application/port/mysql/hrms/mySqlEmployeeDocumentRepoPort'
-import { MCountries } from '@/infrastructure/orm/sqlize/models/MCountries'
-import { MState } from '@/infrastructure/orm/sqlize/models/MState'
-import { AssignEmployeeAttachment } from '@/infrastructure/orm/sqlize/models/AssignEmployeeAttachment'
+import { mySqlEmployeeAddressDataRepository as employeeAddressData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlEmployeeAddressDataRepository'
 import {
   badRequestError,
   ensureAttachmentOfEmployee,
@@ -21,9 +19,9 @@ type ProfileRepo = Pick<mySqlEmployeeProfileRepoPort<Transaction>, 'getEmployee'
 type DocumentRepo = Pick<mySqlEmployeeDocumentRepoPort<Transaction>, 'getSingle'>
 
 export const addressInclude = [
-  { model: MCountries, as: 'country', attributes: ['id', 'name'] },
-  { model: MState, as: 'state', attributes: ['id', 'name'] },
-  { model: AssignEmployeeAttachment, as: 'attachment', attributes: ['id', 'path', 'file_name', 'verification_status'] },
+  { model: employeeAddressData.mCountries, as: 'country', attributes: ['id', 'name'] },
+  { model: employeeAddressData.mState, as: 'state', attributes: ['id', 'name'] },
+  { model: employeeAddressData.assignEmployeeAttachment, as: 'attachment', attributes: ['id', 'path', 'file_name', 'verification_status'] },
 ]
 
 const EDITABLE: (keyof PutApiV1HrmsEmployeesEmployeeIdAddressesIdBody)[] = [

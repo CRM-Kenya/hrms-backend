@@ -364,11 +364,13 @@ const workDayFlag = joi.valid(0, 1)
 
 export const workDayListSchema = joi.object({
   target_type: joi.string().valid('department', 'paygrade').required(),
+  organization_id: joi.number().integer().positive().optional().allow(null, ''),
   search: joi.string().trim().max(100).allow(''),
 })
 
 export const workDaySaveSchema = joi.object({
   target_type: joi.string().valid('department', 'paygrade').required(),
+  organization_id: joi.number().integer().positive().optional().allow(null, ''),
   items: joi
     .array()
     .min(1)
@@ -411,6 +413,8 @@ const documentSettingFields = {
 
 export const documentSettingCreateSchema = joi.object({
   ...documentSettingFields,
+  /** the organization of a new document type (the admin's only one when left out) */
+  organization_id: joi.number().integer().positive().optional().allow(null, ''),
   name: documentSettingFields.name.required(),
 })
 
@@ -435,6 +439,8 @@ const contractTypeFields = {
 
 export const contractTypeCreateSchema = joi.object({
   ...contractTypeFields,
+  /** the organization of a new contract type (the admin's only one when left out) */
+  organization_id: joi.number().integer().positive().optional().allow(null, ''),
   title: contractTypeFields.title.required(),
 })
 

@@ -13,6 +13,10 @@ import { CommonModel } from '../commonModel'
   underscored: true,
 })
 export class MEmployeeDocumentType extends CommonModel {
+  /** the organization the record is for (employees.emp_doc_sponsor_id); empty = every organization */
+  @Column({ type: DataType.INTEGER.UNSIGNED, allowNull: true })
+  organization_id: number | null
+
   /** Document type name */
   @Column({ type: DataType.STRING(100), allowNull: false })
   name: string

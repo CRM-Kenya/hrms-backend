@@ -14,6 +14,7 @@ import {
 import { MySqlHrmsRoleRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlHrmsRoleRepository'
 import { MySqlAssignAdminHrmsAccessRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlAssignAdminHrmsAccessRepository'
 import {
+  GetApiV1HrmsRolesParams,
   PostApiV1HrmsRolesBody,
   PutApiV1HrmsRolesIdBody,
 } from '@/domain/types/models/api.schemas'
@@ -53,13 +54,13 @@ export const hrmsRoleEditController = async (
   }
 }
 
-export const hrmsRoleListController = async (req: Request, res: Response, next: NextFunction) => {
+export const hrmsRoleListController = async (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsRolesParams>, res: Response, next: NextFunction) => {
   const { page = 1, pageSize = 10, searchQuery, sortDirection, is_active = '' } = req.query
   try {
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(async (transaction) => {
       return await hrmsRoleListUseCase(
-        parseInt(page as string),
-        parseInt(pageSize as string),
+        Number(page),
+        Number(pageSize),
         searchQuery as string,
         sortDirection as string,
         is_active as string,

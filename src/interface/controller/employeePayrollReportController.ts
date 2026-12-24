@@ -3,12 +3,15 @@ import { ParamsDictionary } from 'express-serve-static-core'
 import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlCommonRepository'
 import { successResponse } from '@/infrastructure/helpers/response'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
-import { Employee } from '@/domain/types/models/api.schemas'
+import {
+  Employee,
+  GetApiV1EmpPayrollEmployeePayrollReportParams,
+} from '@/domain/types/models/api.schemas'
 import { employeePayrollReportUseCase } from '@/application/useCase/employeePayrollReportUseCase'
 import { MySqlEmployeePayrollReportRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlEmployeePayrollReportRepository'
 
 export const employeePayrollReportController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1EmpPayrollEmployeePayrollReportParams>,
   res: Response<Employee[]>,
   next: NextFunction,
 ) => {
@@ -33,8 +36,8 @@ export const employeePayrollReportController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) => {
         return await employeePayrollReportUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           MySqlEmployeePayrollReportRepository,

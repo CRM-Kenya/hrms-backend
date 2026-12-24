@@ -1,3 +1,4 @@
+import { chooseOrganization } from '@/infrastructure/orm/sqlize/orgScope'
 import { Op, Transaction } from 'sequelize'
 import { searchSortAndPaginate } from '@/application/utils/common/searchSortAndPaginate'
 import { SearchParams, TModelsArray, TModuleIncludedWithNested, TSort, TWhereClause } from '@/domain/types/globalTypes'
@@ -10,12 +11,8 @@ import { removedColumnsFromList } from '@/infrastructure/configs/constants/commo
 import { HttpError } from '@/infrastructure/configs/commonDomains/httpError'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
 import { mySqlWorkflowRepoPort, TWorkflowStepReference } from '@/application/port/mysql/hrms/mySqlWorkflowRepoPort'
-import { ApprovalWorkflow } from '@/infrastructure/orm/sqlize/models/ApprovalWorkflow'
-import { ApprovalWorkflowStep } from '@/infrastructure/orm/sqlize/models/ApprovalWorkflowStep'
-import { Department } from '@/infrastructure/orm/sqlize/models/Department'
-import { Designation } from '@/infrastructure/orm/sqlize/models/Designation'
-import { MJobRoles } from '@/infrastructure/orm/sqlize/models/MJobRoles'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
+import { mySqlWorkflowDataRepository as workflowData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlWorkflowDataRepository'
+import type { ApprovalWorkflowStep } from '@/infrastructure/orm/sqlize/models/ApprovalWorkflowStep'
 
 type TWorkflowBody = PostApiV1HrmsWorkflowsBody | PutApiV1HrmsWorkflowsIdBody
 
@@ -106,7 +103,7 @@ const ensureStepReferencesExist = async (
 
 const stepsInclude = (): TModuleIncludedWithNested<TModelsArray> => [
   {
-    model: ApprovalWorkflowStep,
+    model: workflowData.approvalWorkflowStep,
     as: 'approval_workflow_steps',
     attributes: [
       'id',
@@ -122,10 +119,10 @@ const stepsInclude = (): TModuleIncludedWithNested<TModelsArray> => [
     where: { is_active: 1 },
     required: false,
     include: [
-      { model: Department, as: 'department', attributes: ['id', 'name'] },
-      { model: Designation, as: 'designation', attributes: ['id', 'name'] },
-      { model: MJobRoles, as: 'job_role', attributes: ['id', 'name'] },
-      { model: Employee, as: 'employee', attributes: ['id', 'code', 'employee_name'] },
+      { model: workflowData.department, as: 'department', attributes: ['id', 'name'] },
+      { model: workflowData.designation, as: 'designation', attributes: ['id', 'name'] },
+      { model: workflowData.mJobRoles, as: 'job_role', attributes: ['id', 'name'] },
+      { model: workflowData.employee, as: 'employee', attributes: ['id', 'code', 'employee_name'] },
     ],
   },
 ]
@@ -171,7 +168,7 @@ export const workflowCreateUseCase = async (
   const data = normalizeWorkflow(input)
   await ensureUniqueWorkflowName(data.name, workflowRepo, transaction)
   await ensureStepReferencesExist(data.steps, workflowRepo, transaction)
-  const workflow = await workflowRepo.create(data, transaction)
+  const workflow = await workflowRepo.create({ ...data, organization_id: chooseOrganization(input.organization_id) } as typeof data, transaction)
   await workflowRepo.saveSteps(workflow.id, data.steps, data.created_by, transaction)
   return { success: true, id: workflow.id }
 }
@@ -186,7 +183,8 @@ export const workflowEditUseCase = async (
   transaction: Transaction,
 ) => {
   const existing = await ensureWorkflowExists(id, workflowRepo, transaction)
-  const data = normalizeWorkflow(input)
+  // the organization of a workflow cannot change after it is made
+  const data = normalizeWorkflow({ ...input, organization_id: undefined })
   // making a workflow inactive would break the places that pick it: they must be changed first
   if (existing.is_active && !data.is_active) {
     const usages = await workflowRepo.activeUsages(id, transaction)
@@ -230,7 +228,7 @@ export const workflowListUseCase = async (
     whereClause[Op.and].push({ is_active: Number(is_active) })
   }
 
-  const updatedList: string[] = Object.keys(ApprovalWorkflow.getAttributes()).filter(
+  const updatedList: string[] = Object.keys(workflowData.approvalWorkflow.getAttributes()).filter(
     (column: string) => !removedColumnsFromList.includes(column),
   )
 

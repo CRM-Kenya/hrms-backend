@@ -36,6 +36,19 @@ export const MySqlHrNotificationRepository: mySqlHrNotificationRepoPort<Transact
     ) as TNotificationSettingWithRecipients[]
   },
 
+  findEmployeeEmails: async (ids: number[], transaction: Transaction) => {
+    if (!ids.length) return []
+    const rows = await Employee.findAll({
+      where: { id: { [Op.in]: ids }, is_active: 1 },
+      attributes: ['id', 'employee_name', 'emp_comm_business_email', 'emp_comm_personal_email'],
+      raw: true,
+      transaction,
+    })
+    return rows
+      .map((row) => ({ id: row.id, name: row.employee_name, email: (row.emp_comm_business_email || row.emp_comm_personal_email || '').trim() }))
+      .filter((row) => row.email)
+  },
+
   findEmployeesByTargets: async (targets, transaction: Transaction) => {
     if (!targets.length) return []
     const where: WhereOptions<Employee> = {

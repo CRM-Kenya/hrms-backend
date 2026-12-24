@@ -161,3 +161,6 @@ nyc.config.js
 coverage/
 .nyc_output/
 *.lcov
+
+# unit test files
+*.test.ts

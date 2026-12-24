@@ -17,8 +17,13 @@ import {
 import { leaveDeps, queryNumber, runLeaveUseCase } from './hrms/leaveDeps'
 import { mySqlLeaveBalanceRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlLeaveBalanceRepository'
 import { MySqlEmployeeRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlEmployeeReferenceRepository'
-import { 
-  PutApiV1EmployeeIdLeaveBalanceUpdateBody
+import {
+  GetApiV1EmployeeIdLeaveBalanceFinalSettlementParams,
+  GetApiV1HrmsLeaveBalancesExportParams,
+  GetApiV1HrmsLeaveBalancesParams,
+  GetApiV1HrmsLeaveEmployeesEmployeeIdSummaryParams,
+  GetApiV1HrmsLeaveMyBalancesParams,
+  PutApiV1EmployeeIdLeaveBalanceUpdateBody,
 } from '@/domain/types/models/api.schemas'
 
 /**
@@ -116,7 +121,7 @@ export const updateLeaveBalanceController = async (
  * GET /api/v1/employee/:id/leave-balance/final-settlement?last_working_day=YYYY-MM-DD
  */
 export const calculateFinalSettlementController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1EmployeeIdLeaveBalanceFinalSettlementParams>,
   res: Response,
   next: NextFunction
 ) => {
@@ -146,12 +151,12 @@ export const calculateFinalSettlementController = async (
 
 const balanceYearOf = (value: unknown) => queryNumber(value) ?? new Date().getFullYear()
 
-export const myLeaveBalancesController = (req: Request, res: Response, next: NextFunction) =>
+export const myLeaveBalancesController = (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsLeaveMyBalancesParams>, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (transaction) =>
     myLeaveBalancesUseCase(Number(req.user?.employee_id), balanceYearOf(req.query.year), leaveDeps, transaction),
   )
 
-export const leaveBalanceListController = (req: Request, res: Response, next: NextFunction) =>
+export const leaveBalanceListController = (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsLeaveBalancesParams>, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (transaction) =>
     leaveBalanceListUseCase(
       {
@@ -168,7 +173,7 @@ export const leaveBalanceListController = (req: Request, res: Response, next: Ne
     ),
   )
 
-export const leaveBalanceExportController = async (req: Request, res: Response, next: NextFunction) => {
+export const leaveBalanceExportController = async (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsLeaveBalancesExportParams>, res: Response, next: NextFunction) => {
   try {
     const { fileName, buffer } = await MySQLCommonRepository.wrapInWorkUnitCtx((transaction) =>
       leaveBalanceExportUseCase(
@@ -191,7 +196,7 @@ export const leaveBalanceExportController = async (req: Request, res: Response, 
   }
 }
 
-export const employeeLeaveSummaryController = (req: Request, res: Response, next: NextFunction) =>
+export const employeeLeaveSummaryController = (req: Request<ParamsDictionary, unknown, unknown, GetApiV1HrmsLeaveEmployeesEmployeeIdSummaryParams>, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (transaction) =>
     ensureCanSeeEmployeeLeave(Number(req.params.employee_id), Number(req.user?.employee_id), leaveDeps, transaction).then(() =>
       employeeLeaveSummaryUseCase(Number(req.params.employee_id), balanceYearOf(req.query.year), leaveDeps, transaction),

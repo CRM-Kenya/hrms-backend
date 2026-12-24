@@ -1,21 +1,20 @@
 import { Op, Transaction } from 'sequelize'
-import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
-import { PfAchievement } from '@/infrastructure/orm/sqlize/models/PfAchievement'
-import { PfAppraisal } from '@/infrastructure/orm/sqlize/models/PfAppraisal'
-import { PfBacklog } from '@/infrastructure/orm/sqlize/models/PfBacklog'
-import { PfBulkAction } from '@/infrastructure/orm/sqlize/models/PfBulkAction'
-import { PfCycle } from '@/infrastructure/orm/sqlize/models/PfCycle'
-import { PfMyObjective } from '@/infrastructure/orm/sqlize/models/PfMyObjective'
-import { Department } from '@/infrastructure/orm/sqlize/models/Department'
-import { PfObjective } from '@/infrastructure/orm/sqlize/models/PfObjective'
-import { PfPip } from '@/infrastructure/orm/sqlize/models/PfPip'
-import { PfReview } from '@/infrastructure/orm/sqlize/models/PfReview'
-import { PfScore } from '@/infrastructure/orm/sqlize/models/PfScore'
-import { PfSetting } from '@/infrastructure/orm/sqlize/models/PfSetting'
+import type { PfAchievement } from '@/infrastructure/orm/sqlize/models/PfAchievement'
+import { mySqlPerformanceDataRepository as performanceData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlPerformanceDataRepository'
+import type { PfBacklog } from '@/infrastructure/orm/sqlize/models/PfBacklog'
+import type { PfBulkAction } from '@/infrastructure/orm/sqlize/models/PfBulkAction'
+import type { PfCycle } from '@/infrastructure/orm/sqlize/models/PfCycle'
+import type { PfMyObjective } from '@/infrastructure/orm/sqlize/models/PfMyObjective'
+import type { PfObjective } from '@/infrastructure/orm/sqlize/models/PfObjective'
+import type { PfPip } from '@/infrastructure/orm/sqlize/models/PfPip'
+import type { PfReview } from '@/infrastructure/orm/sqlize/models/PfReview'
+import type { PfScore } from '@/infrastructure/orm/sqlize/models/PfScore'
 import { peopleByIds, TPerson } from './disciplinaryShared'
 import { badRequestError, notFoundError } from './employeeCommon'
 import { forbiddenError } from './leaveCommon'
+import { chooseOrganization, currentOrgScope } from '@/infrastructure/orm/sqlize/orgScope'
 import { validateParticipants } from './performanceParticipants'
+import { visibleOrganizationIds } from './performanceOrganization'
 import { ensureBeforeDeadline, ensureWeightFits, loadOpenCycle, loadRules, on } from './performanceRules'
 
 /*
@@ -31,13 +30,13 @@ export type TKind = 'cycles' | 'objectives' | 'backlog' | 'achievements' | 'pips
 type TBody = Record<string, unknown>
 
 const KINDS: Record<TKind, { model: TModel; label: string; plainName?: boolean }> = {
-  cycles: { model: PfCycle, label: 'Appraisal cycle' },
-  objectives: { model: PfObjective as unknown as TModel, label: 'Objective' },
-  backlog: { model: PfBacklog as unknown as TModel, label: 'Backlog item' },
-  achievements: { model: PfAchievement as unknown as TModel, label: 'Achievement' },
-  pips: { model: PfPip as unknown as TModel, label: 'Improvement plan' },
-  reviews: { model: PfReview as unknown as TModel, label: 'Review' },
-  scores: { model: PfScore as unknown as TModel, label: 'Score', plainName: true },
+  cycles: { model: performanceData.pfCycle, label: 'Appraisal cycle' },
+  objectives: { model: performanceData.pfObjective as unknown as TModel, label: 'Objective' },
+  backlog: { model: performanceData.pfBacklog as unknown as TModel, label: 'Backlog item' },
+  achievements: { model: performanceData.pfAchievement as unknown as TModel, label: 'Achievement' },
+  pips: { model: performanceData.pfPip as unknown as TModel, label: 'Improvement plan' },
+  reviews: { model: performanceData.pfReview as unknown as TModel, label: 'Review' },
+  scores: { model: performanceData.pfScore as unknown as TModel, label: 'Score', plainName: true },
 }
 
 export const omit = (o: TBody, keys: string[]): TBody => Object.fromEntries(Object.entries(o).filter(([k]) => !keys.includes(k)))
@@ -47,7 +46,7 @@ const idOrNull = (v: unknown) => {
   return Number.isInteger(n) && n > 0 ? n : null
 }
 /** fields that live in columns (or are filled in on the way out) and never go into the JSON */
-const COLUMN_FIELDS = ['id', 'cycle', 'cycle_id', 'employee_id', 'status', 'created_at', 'employee_name', 'employee_code', 'position']
+const COLUMN_FIELDS = ['id', 'cycle', 'cycle_id', 'employee_id', 'organization_id', 'status', 'created_at', 'employee_name', 'employee_code', 'position']
 
 export const asView = (row: TRow, people?: Map<number, TPerson>, plainName = false): TBody => {
   const person = row.employee_id ? people?.get(row.employee_id) : undefined
@@ -59,6 +58,7 @@ export const asView = (row: TRow, people?: Map<number, TPerson>, plainName = fal
     cycle,
     cycle_id: cycle,
     employee_id: row.employee_id ? String(row.employee_id) : null,
+    ...((row as { organization_id?: number | null }).organization_id !== undefined ? { organization_id: (row as { organization_id?: number | null }).organization_id ?? null } : {}),
     ...(row.status !== null && row.status !== undefined ? { status: row.status } : {}),
     created_at: row.created_at,
     ...(person
@@ -78,25 +78,31 @@ const split = (body: TBody) => {
     data,
     cycle_id: idOrNull(body.cycle_id ?? body.cycle),
     employee_id: idOrNull(body.employee_id),
+    organization_id: idOrNull(body.organization_id),
     status: body.status === undefined || body.status === null ? undefined : text(body.status),
   }
 }
 
 const ensureCycle = async (cycleId: number | null, transaction?: Transaction) => {
-  if (cycleId && !(await PfCycle.findByPk(cycleId, { attributes: ['id'], transaction }))) throw notFoundError('Appraisal cycle', cycleId)
+  if (cycleId && !(await performanceData.pfCycle.findByPk(cycleId, { attributes: ['id'], transaction }))) throw notFoundError('Appraisal cycle', cycleId)
 }
 const ensureEmployee = async (employeeId: number | null, transaction?: Transaction) => {
-  if (employeeId && !(await Employee.findByPk(employeeId, { attributes: ['id'], transaction }))) throw notFoundError('Employee', employeeId)
+  if (employeeId && !(await performanceData.employee.findByPk(employeeId, { attributes: ['id'], transaction }))) throw notFoundError('Employee', employeeId)
 }
 
 /* ------------------------------ plain records ------------------------------ */
 
-export const recordListUseCase = async (kind: TKind, filter: { cycle_id?: number; employee_id?: number } = {}) => {
+export const recordListUseCase = async (kind: TKind, filter: { cycle_id?: number; employee_id?: number } = {}, actorId?: number) => {
   const { model, plainName } = KINDS[kind]
   const where: Record<string, unknown> = {}
   if (filter.cycle_id) where.cycle_id = filter.cycle_id
   if (filter.employee_id) where.employee_id = filter.employee_id
-  const rows = await model.findAll({ where, order: [['id', 'DESC']], limit: 5000 })
+  let rows = await model.findAll({ where, order: [['id', 'DESC']], limit: 5000 })
+  // the cycle list is open to every signed-in employee: an HR admin sees the cycles of their organizations, an employee those of their own
+  if (kind === 'cycles' && actorId && !currentOrgScope()) {
+    const visible = await visibleOrganizationIds(actorId)
+    rows = rows.filter((r) => !(r as PfCycle).organization_id || visible.includes(Number((r as PfCycle).organization_id)))
+  }
   const people = await peopleByIds(rows.map((r) => r.employee_id))
   return rows.map((r) => asView(r, people, plainName))
 }
@@ -117,11 +123,13 @@ const prepare = async (kind: TKind, body: TBody, transaction: Transaction) => {
 export const recordCreateUseCase = async (kind: TKind, body: TBody, actorId: number, transaction: Transaction) => {
   const parts = await prepare(kind, body, transaction)
   if (kind === 'reviews' && parts.data.reviewer_id) {
-    const reviewer = await Employee.findByPk(Number(parts.data.reviewer_id), { attributes: ['id', 'employee_name'], transaction })
+    const reviewer = await performanceData.employee.findByPk(Number(parts.data.reviewer_id), { attributes: ['id', 'employee_name'], transaction })
     if (!reviewer) throw notFoundError('Employee', Number(parts.data.reviewer_id))
     parts.data = { ...parts.data, reviewer_id: reviewer.id, reviewer: reviewer.employee_name }
   }
-  const row = await KINDS[kind].model.create({ data: parts.data, cycle_id: kind === 'cycles' ? null : parts.cycle_id, employee_id: parts.employee_id, status: parts.status ?? null, created_by: actorId } as never, { transaction })
+  // a cycle belongs to one organization of the admin; a company or department objective was given its organization by the bulk create
+  const organization = kind === 'cycles' ? chooseOrganization(parts.organization_id) : kind === 'objectives' ? parts.organization_id : undefined
+  const row = await KINDS[kind].model.create({ data: parts.data, cycle_id: kind === 'cycles' ? null : parts.cycle_id, employee_id: parts.employee_id, ...(organization !== undefined ? { organization_id: organization } : {}), status: parts.status ?? null, created_by: actorId } as never, { transaction })
   return viewOne(kind, row)
 }
 
@@ -141,7 +149,7 @@ export const recordDeleteUseCase = async (kind: TKind, id: number, transaction: 
   const row = await KINDS[kind].model.findByPk(id, { transaction })
   if (!row) throw notFoundError(KINDS[kind].label, id)
   if (kind === 'cycles') {
-    const used = await Promise.all([PfMyObjective, PfAchievement, PfPip, PfReview, PfScore].map((m) => (m as unknown as TModel).count({ where: { cycle_id: id }, transaction })))
+    const used = await Promise.all([performanceData.pfMyObjective, performanceData.pfAchievement, performanceData.pfPip, performanceData.pfReview, performanceData.pfScore].map((m) => (m as unknown as TModel).count({ where: { cycle_id: id }, transaction })))
     if (used.some(Boolean)) throw badRequestError('Appraisal cycle in use', 'This cycle already has records. Archive it instead of deleting it.')
   }
   await row.destroy({ transaction })
@@ -156,13 +164,21 @@ export const recordBulkCreateUseCase = async (kind: TKind, rows: TBody[], actorI
     for (const row of rows) {
       const keys = KEYS[text(row.scope)]
       if (keys && !keys.every((k) => on(rules, k))) throw forbiddenError('Objective type switched off', `Admins can't create ${text(row.scope) === 'employee' ? 'individual' : text(row.scope)} objectives. Change this in Performance Settings > Objectives.`)
-      if (text(row.scope) === 'company' && text(row.owner) !== 'company') throw badRequestError('A company objective belongs to the company', 'Use "company" as the owner of a company objective.')
-      if (text(row.scope) === 'department' && !(await Department.findByPk(Number(row.owner) || 0, { attributes: ['id'], transaction }))) throw notFoundError('Department', Number(row.owner) || 0)
+      // a company objective belongs to the organization named as its owner; a department objective to the organization chosen with it
+      if (text(row.scope) === 'company') {
+        const organizationId = chooseOrganization(row.owner)
+        if (!(await performanceData.organization.findByPk(organizationId ?? 0, { attributes: ['id'], transaction }))) throw notFoundError('Organization', Number(row.owner) || 0)
+        row.organization_id = organizationId
+        row.owner = String(organizationId)
+      } else if (text(row.scope) === 'department') {
+        if (!(await performanceData.department.findByPk(Number(row.owner) || 0, { attributes: ['id'], transaction }))) throw notFoundError('Department', Number(row.owner) || 0)
+        row.organization_id = chooseOrganization(row.organization_id)
+      }
     }
   }
   const codes = [...new Set(rows.map((r) => text(r.employee_code).trim()).filter(Boolean))]
   const byCode = new Map<string, number>()
-  if (codes.length) (await Employee.findAll({ where: { code: { [Op.in]: codes } }, attributes: ['id', 'code'], transaction })).forEach((e) => byCode.set(e.code, e.id))
+  if (codes.length) (await performanceData.employee.findAll({ where: { code: { [Op.in]: codes } }, attributes: ['id', 'code'], transaction })).forEach((e) => byCode.set(e.code, e.id))
   const created: TBody[] = []
   for (const body of rows) {
     const withEmployee = body.employee_id ? body : { ...body, employee_id: byCode.get(text(body.employee_code).trim()) }
@@ -174,18 +190,18 @@ export const recordBulkCreateUseCase = async (kind: TKind, rows: TBody[], actorI
 /* -------------------------------- settings --------------------------------- */
 
 export const settingsListUseCase = async () => {
-  const rows = await PfSetting.findAll()
+  const rows = await performanceData.pfSetting.findAll()
   return Object.fromEntries(rows.map((r) => [r.skey, r.svalue]))
 }
 
 export const settingSaveUseCase = async (key: string, value: unknown, actorId: number, transaction: Transaction) => {
-  const row = await PfSetting.findOne({ where: { skey: key }, transaction })
+  const row = await performanceData.pfSetting.findOne({ where: { skey: key }, transaction })
   if (row) {
     row.svalue = value
     row.updated_by = actorId
     await row.save({ transaction })
   } else {
-    await PfSetting.create({ skey: key, svalue: value, created_by: actorId } as never, { transaction })
+    await performanceData.pfSetting.create({ skey: key, svalue: value, created_by: actorId } as never, { transaction })
   }
   return { key }
 }
@@ -193,7 +209,7 @@ export const settingSaveUseCase = async (key: string, value: unknown, actorId: n
 /* ------------------------------ bulk activity ------------------------------ */
 
 export const bulkActionListUseCase = async () => {
-  const rows = await PfBulkAction.findAll({ order: [['id', 'DESC']], limit: 200 })
+  const rows = await performanceData.pfBulkAction.findAll({ order: [['id', 'DESC']], limit: 200 })
   const people = await peopleByIds(rows.map((r) => r.created_by))
   return rows.map((r) => ({
     id: String(r.id),
@@ -206,7 +222,7 @@ export const bulkActionListUseCase = async () => {
 }
 
 export const bulkActionLogUseCase = async (input: { action_type: string; errors: unknown[] }, actorId: number, transaction: Transaction) => {
-  await PfBulkAction.create({ status: input.errors.length ? 'Failed' : 'Successful', data: { action_type: input.action_type, errors: input.errors }, created_by: actorId } as never, { transaction })
+  await performanceData.pfBulkAction.create({ status: input.errors.length ? 'Failed' : 'Successful', data: { action_type: input.action_type, errors: input.errors }, created_by: actorId } as never, { transaction })
   return { logged: true }
 }
 
@@ -218,10 +234,10 @@ const myView = (row: PfMyObjective) => {
   return { ...d, id: String(row.id), cycle_id: String(row.cycle_id), state: row.status, due_date: (d.due_date as string | null) ?? null, self_rating: (d.self_rating as number | null) ?? null, self_comment: text(d.self_comment) }
 }
 
-export const myObjectiveListUseCase = async (employeeId: number) => (await PfMyObjective.findAll({ where: { employee_id: employeeId }, order: [['id', 'ASC']], limit: 2000 })).map(myView)
+export const myObjectiveListUseCase = async (employeeId: number) => (await performanceData.pfMyObjective.findAll({ where: { employee_id: employeeId }, order: [['id', 'ASC']], limit: 2000 })).map(myView)
 
 const ownObjective = async (id: number, employeeId: number, transaction: Transaction) => {
-  const row = await PfMyObjective.findOne({ where: { id, employee_id: employeeId }, transaction })
+  const row = await performanceData.pfMyObjective.findOne({ where: { id, employee_id: employeeId }, transaction })
   if (!row) throw notFoundError('Objective', id)
   return row
 }
@@ -242,7 +258,7 @@ export const myObjectiveAddUseCase = async (items: TBody[], state: string, emplo
     ensureBeforeDeadline(cycle)
     await ensureWeightFits(cycle, rules, employeeId, cycleId, Number(item.weight ?? 0), null, transaction)
     const data = omit(item, ['cycle_id', 'state', 'id'])
-    created.push(myView(await PfMyObjective.create({ cycle_id: cycleId, employee_id: employeeId, status: state === 'pending' ? 'pending' : 'draft', data, created_by: employeeId } as never, { transaction })))
+    created.push(myView(await performanceData.pfMyObjective.create({ cycle_id: cycleId, employee_id: employeeId, status: state === 'pending' ? 'pending' : 'draft', data, created_by: employeeId } as never, { transaction })))
   }
   return created
 }
@@ -255,7 +271,7 @@ export const myObjectiveUpdateUseCase = async (id: number, patch: TBody, employe
   const PROGRESS = ['progress', 'actual']
   const data = omit(patch, ['id', 'cycle_id', 'state'])
   if (('self_rating' in data || 'self_comment' in data) && row.cycle_id) {
-    const sent = await PfAppraisal.findOne({ where: { cycle_id: row.cycle_id, employee_id: employeeId }, attributes: ['id', 'status'], transaction })
+    const sent = await performanceData.pfAppraisal.findOne({ where: { cycle_id: row.cycle_id, employee_id: employeeId }, attributes: ['id', 'status'], transaction })
     if (sent && sent.status !== 'returned') throw badRequestError('Appraisal already sent', 'Your ratings can no longer be changed because the appraisal was sent to your manager.')
   }
   const editable = EDITABLE.includes(row.status ?? '') || (row.status === 'active' && on(rules, 'ss_edit'))
@@ -282,7 +298,7 @@ export const myObjectiveDeleteUseCase = async (id: number, employeeId: number, t
 export const myObjectiveSubmitUseCase = async (cycleId: number, employeeId: number, transaction: Transaction) => {
   const { data: cycle } = await loadOpenCycle(cycleId, transaction, employeeId)
   ensureBeforeDeadline(cycle)
-  const [count] = await PfMyObjective.update({ status: 'pending', updated_by: employeeId } as never, { where: { cycle_id: cycleId, employee_id: employeeId, status: { [Op.in]: EDITABLE } }, transaction })
+  const [count] = await performanceData.pfMyObjective.update({ status: 'pending', updated_by: employeeId } as never, { where: { cycle_id: cycleId, employee_id: employeeId, status: { [Op.in]: EDITABLE } }, transaction })
   if (!count) throw badRequestError('Nothing to send', 'There are no draft objectives in this appraisal cycle.')
   return { submitted: count }
 }
@@ -292,12 +308,12 @@ export const myObjectiveDuplicateUseCase = async (fromCycleId: number, toCycleId
   ensureSelfCreate(rules)
   const { data: cycle } = await loadOpenCycle(toCycleId, transaction, employeeId)
   ensureBeforeDeadline(cycle)
-  const source = await PfMyObjective.findAll({ where: { cycle_id: fromCycleId, employee_id: employeeId }, transaction })
+  const source = await performanceData.pfMyObjective.findAll({ where: { cycle_id: fromCycleId, employee_id: employeeId }, transaction })
   const KEEP = ['perspective', 'title', 'description', 'weight', 'measure', 'frequency', 'desired_result', 'target', 'kpi_type', 'threshold', 'data_source']
   for (const o of source) {
     const data = Object.fromEntries(KEEP.filter((k) => (o.data ?? {})[k] !== undefined).map((k) => [k, (o.data as TBody)[k]]))
     await ensureWeightFits(cycle, rules, employeeId, toCycleId, Number(data.weight ?? 0), null, transaction)
-    await PfMyObjective.create({ cycle_id: toCycleId, employee_id: employeeId, status: 'draft', data, created_by: employeeId } as never, { transaction })
+    await performanceData.pfMyObjective.create({ cycle_id: toCycleId, employee_id: employeeId, status: 'draft', data, created_by: employeeId } as never, { transaction })
   }
   return { copied: source.length }
 }
@@ -307,8 +323,8 @@ export const myObjectiveDuplicateUseCase = async (fromCycleId: number, toCycleId
 const REQUEST_STATUS: Record<string, string> = { PENDING: 'pending', APPROVED: 'active', DECLINED: 'declined' }
 
 export const objectiveRequestListUseCase = async (onlyEmployeeIds?: number[]) => {
-  const rows = await PfMyObjective.findAll({ where: { status: { [Op.ne]: 'draft' }, ...(onlyEmployeeIds ? { employee_id: { [Op.in]: onlyEmployeeIds } } : {}) }, order: [['id', 'ASC']], limit: 5000 })
-  const [people, cycles] = await Promise.all([peopleByIds(rows.map((r) => r.employee_id)), PfCycle.findAll({ where: { id: { [Op.in]: [...new Set(rows.map((r) => r.cycle_id).filter(Boolean))] as number[] } } })])
+  const rows = await performanceData.pfMyObjective.findAll({ where: { status: { [Op.ne]: 'draft' }, ...(onlyEmployeeIds ? { employee_id: { [Op.in]: onlyEmployeeIds } } : {}) }, order: [['id', 'ASC']], limit: 5000 })
+  const [people, cycles] = await Promise.all([peopleByIds(rows.map((r) => r.employee_id)), performanceData.pfCycle.findAll({ where: { id: { [Op.in]: [...new Set(rows.map((r) => r.cycle_id).filter(Boolean))] as number[] } } })])
   const cycle = new Map(cycles.map((c) => [c.id, (c.data ?? {}) as TBody]))
   const groups = new Map<string, PfMyObjective[]>()
   rows.forEach((r) => groups.set(`${r.employee_id}-${r.cycle_id}`, [...(groups.get(`${r.employee_id}-${r.cycle_id}`) ?? []), r]))
@@ -350,10 +366,10 @@ export const objectiveRequestStatusUseCase = async (id: string, status: string, 
     if (!on(rules, as === 'admin' ? 'ac_admin' : 'ac_lm')) throw forbiddenError('Activating objectives is switched off', `${as === 'admin' ? 'Admins' : 'Line managers'} cannot approve or decline objectives. Change this in Performance Settings > Objectives.`)
   }
   if (as === 'supervisor') {
-    const owner = await Employee.findByPk(employeeId, { attributes: ['id', 'emp_direct_supervisor_name_id'], transaction })
+    const owner = await performanceData.employee.findByPk(employeeId, { attributes: ['id', 'emp_direct_supervisor_name_id'], transaction })
     if (!owner || owner.id === actorId || owner.emp_direct_supervisor_name_id !== actorId) throw notFoundError('Objective request', employeeId)
   }
-  const [count] = await PfMyObjective.update({ status: next, updated_by: actorId } as never, { where: { employee_id: employeeId, cycle_id: cycleId, status: { [Op.in]: ['pending', 'active', 'declined'] } }, transaction })
+  const [count] = await performanceData.pfMyObjective.update({ status: next, updated_by: actorId } as never, { where: { employee_id: employeeId, cycle_id: cycleId, status: { [Op.in]: ['pending', 'active', 'declined'] } }, transaction })
   if (!count) throw badRequestError('Request not found', 'There are no submitted objectives for this employee and cycle.')
   return { id, status }
 }
@@ -362,7 +378,7 @@ export const objectiveRequestStatusUseCase = async (id: string, status: string, 
 
 /** Self Service: recognition the signed-in employee recorded for themselves or gave to a colleague, and what others gave them */
 export const myAchievementListUseCase = async (employeeId: number) => {
-  const rows = await PfAchievement.findAll({ where: { [Op.or]: [{ employee_id: employeeId }, { created_by: employeeId }] }, order: [['id', 'DESC']], limit: 1000 })
+  const rows = await performanceData.pfAchievement.findAll({ where: { [Op.or]: [{ employee_id: employeeId }, { created_by: employeeId }] }, order: [['id', 'DESC']], limit: 1000 })
   const people = await peopleByIds(rows.flatMap((r) => [r.employee_id, r.created_by]))
   return rows
     .filter((r) => r.status !== 'Rejected' || r.created_by === employeeId)
@@ -385,6 +401,6 @@ export const myAchievementAddUseCase = async (body: TBody, employeeId: number, t
 
 /** objective requests of the people who report directly to the signed-in employee */
 export const teamObjectiveRequestListUseCase = async (managerId: number) => {
-  const reports = await Employee.findAll({ where: { emp_direct_supervisor_name_id: managerId }, attributes: ['id'] })
+  const reports = await performanceData.employee.findAll({ where: { emp_direct_supervisor_name_id: managerId }, attributes: ['id'] })
   return reports.length ? objectiveRequestListUseCase(reports.map((r) => r.id)) : []
 }

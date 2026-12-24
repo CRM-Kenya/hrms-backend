@@ -4,10 +4,14 @@ import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSe
 import { successResponse } from '@/infrastructure/helpers/response'
 import { StatusCodes } from '@/infrastructure/configs/constants/statusCodes'
 import {
-  PutApiV1EmpPayrollIdBody,
+  Employee,
+  GetApiV1EmpPayrollEmployeeListParams,
+  GetApiV1EmpPayrollMyParams,
+  GetApiV1EmpPayrollParams,
+  GetApiV1EmpPayrollUserEmpIdParams,
   PostApiV1EmpPayrollBody,
   PutApiV1EmpPayrollBulkEditBody,
-  Employee,
+  PutApiV1EmpPayrollIdBody,
 } from '@/domain/types/models/api.schemas'
 import { EmpPayRoll } from '@/infrastructure/orm/sqlize/models/EmpPayRoll'
 import {
@@ -25,6 +29,7 @@ import {
 import { MySqlEmpPayRollRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlEmpPayRollRepository'
 import { MySqlEmployeeRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlEmployeeReferenceRepository'
 import { MySqlNotificationTemplatesRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/mySqlNotificationTemplatesRepository'
+import { selfDeps } from '@/interface/controller/hrms/loanController'
 import { payrollHtml } from '@/application/utils/common/payRolleHtml'
 import { applyPayslipReplacements } from '@/application/utils/common/payRollKeyReplacement'
 
@@ -46,6 +51,7 @@ export const payRollCreateController = async (
           transaction,
           MySqlEmployeeRepository,
           MySqlNotificationTemplatesRepository,
+          selfDeps,
         )
       },
     )
@@ -82,7 +88,7 @@ export const payRollEditController = async (
 }
 
 export const payRollListController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1EmpPayrollParams>,
   res: Response<EmpPayRoll[]>,
   next: NextFunction,
 ) => {
@@ -106,8 +112,8 @@ export const payRollListController = async (
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(
       async (transaction) => {
         return await payRollListUseCase(
-          parseInt(page as string),
-          parseInt(pageSize as string),
+          Number(page),
+          Number(pageSize),
           searchQuery as {},
           sortDirection as string,
           MySqlEmpPayRollRepository,
@@ -214,7 +220,7 @@ export const bulkPayRollUpdateController = async (
 }
 
 export const payrollEmployeesMinimalListController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1EmpPayrollEmployeeListParams>,
   res: Response,
   next: NextFunction,
 ) => {
@@ -264,7 +270,7 @@ export const getRunSinglePayRollController = async (
   }
 }
 
-export const getMyPayslipsController = async (req: Request, res: Response, next: NextFunction) => {
+export const getMyPayslipsController = async (req: Request<ParamsDictionary, unknown, unknown, GetApiV1EmpPayrollMyParams>, res: Response, next: NextFunction) => {
   try {
     const year = Number(req.query.year) || undefined
     const result = await MySQLCommonRepository.wrapInWorkUnitCtx(async (transaction) =>
@@ -288,7 +294,7 @@ export const getMyPayslipController = async (req: Request, res: Response, next: 
 }
 
 export const getUserPayRollsController = async (
-  req: Request<ParamsDictionary, null, null>,
+  req: Request<ParamsDictionary, unknown, unknown, GetApiV1EmpPayrollUserEmpIdParams>,
   res: Response<EmpPayRoll>,
   next: NextFunction,
 ) => {

@@ -20,7 +20,7 @@ export type TRequisitionPolicyHeader = Pick<
   | 'apply_all_paygrades'
   | 'apply_all_departments'
   | 'is_active'
->
+> & { organization_id?: number | null }
 
 export type TRequisitionPolicyChildren = {
   paygrades: {
@@ -53,6 +53,7 @@ export type TPolicyAudience = {
   designation_id: number | null
   department_id: number | null
   employment_status: 'confirmed' | 'unconfirmed' | null
+  organization_id?: number | null
 }
 
 export type mySqlRequisitionPolicyRepoPort<T> = {

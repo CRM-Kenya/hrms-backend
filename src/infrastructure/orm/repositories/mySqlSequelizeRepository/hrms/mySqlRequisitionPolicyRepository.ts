@@ -114,6 +114,7 @@ export const MySqlRequisitionPolicyRepository: mySqlRequisitionPolicyRepoPort<Tr
         attributes: [
           'id',
           'code',
+          'organization_id',
           'policy_type',
           'title',
           'description',
@@ -343,6 +344,7 @@ export const MySqlRequisitionPolicyRepository: mySqlRequisitionPolicyRepoPort<Tr
           policy_type: policyType,
           is_active: 1,
           employee_category: { [Op.in]: categories },
+          [Op.and]: [{ [Op.or]: [{ organization_id: null }, ...(audience.organization_id ? [{ organization_id: audience.organization_id }] : [])] }],
           [Op.or]: [
             { is_visible_to_all: 1 },
             {
