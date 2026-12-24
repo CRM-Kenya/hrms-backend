@@ -370,11 +370,21 @@ export const reportRunUseCase = async (ref: string, query: { q?: string; page?: 
   return { report: { id: r.id, name: r.name, description: r.description, module_key: r.module_key, object_key: r.object_key, is_default: r.is_default, properties: r.properties, filters: r.filters, owner_id: r.owner_id }, ...result }
 }
 
+/**
+ * B310: the rows a scheduled report sends. Runs like a download (every row, up to 20000); `mask` hides the personal data
+ * fields from a recipient who is not an HRMS admin. The caller sets the organization scope of the recipient.
+ */
+export const reportDeliveryUseCase = async (ref: string, mask: boolean, t: Transaction) => {
+  const r = await resolveReport(ref, t)
+  const result = await runWith({ object_key: r.object_key, properties: r.properties, filters: r.filters }, { mask, exporting: true, piiKeys: piiSet(await readSettings(t)) })
+  return { name: r.name, object_label: result.object_label, columns: result.columns, rows: result.rows, count: result.count }
+}
+
 /* ---------------------------------- schedules ---------------------------------- */
 
 const scheduleView = (s: HrReportSchedule, people: Map<number, { employee_name: string; code: string }>) => ({
   id: String(s.id), name: s.name, report_ref: s.report_ref, report_name: s.report_name, frequency: s.frequency, start_date: s.start_date, end_date: s.end_date, run_time: s.run_time,
-  share_report: Boolean(s.share_report), recipients: (s.recipients ?? []).map((id) => people.get(id) ?? { id, employee_name: `#${id}`, code: '' }), status: s.status, created_by: people.get(s.created_by) ?? null, created_at: s.created_at,
+  share_report: Boolean(s.share_report), recipients: (s.recipients ?? []).map((id) => people.get(id) ?? { id, employee_name: `#${id}`, code: '' }), status: s.status, last_run_on: s.last_run_on, last_run_status: s.last_run_status, last_run_message: s.last_run_message, run_count: s.run_count, created_by: people.get(s.created_by) ?? null, created_at: s.created_at,
 })
 
 export const reportSchedulesUseCase = async (query: { q?: string; status?: string; page: number; pageSize: number }, t: Transaction) => {

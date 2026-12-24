@@ -1,5 +1,5 @@
 import { Transaction } from 'sequelize'
-import { wrapInTransaction } from '@/infrastructure/orm/sqlize'
+import { readWithoutTransaction } from '@/infrastructure/orm/sqlize'
 import { hasModuleView, isHrAdmin } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/hrAdminAccess'
 import { Employee } from '@/infrastructure/orm/sqlize/models/Employee'
 import { EmpPayRoll } from '@/infrastructure/orm/sqlize/models/EmpPayRoll'
@@ -58,4 +58,4 @@ const lookups: TAccessLookups = {
   ownerOf: (kind, id, transaction) => owners[kind](id, transaction),
 }
 
-export const requireAccessTo = buildRecordAccessGuard(lookups, wrapInTransaction)
+export const requireAccessTo = buildRecordAccessGuard(lookups, readWithoutTransaction)

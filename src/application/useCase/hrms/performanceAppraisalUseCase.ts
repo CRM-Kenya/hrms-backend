@@ -12,6 +12,7 @@ import { isParticipant } from './performanceParticipants'
 import { employeeOrganizationId, reachesOrganization } from './performanceOrganization'
 import { wrapInTransaction } from '@/infrastructure/orm/sqlize'
 import { isHrAdmin } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/hrAdminAccess'
+import { calibrationView, reassessmentData } from './performanceCalibrationUseCase'
 
 /*
  * Performance appraisal: the employee rates their active objectives (Self Service), sends the appraisal to
@@ -57,6 +58,7 @@ const appraisalView = (a: PfAppraisal) => ({
   completed_at: (a.data?.completed_at as string | undefined) ?? null,
   final_score: a.status === 'completed' ? num(a.data?.final_score) : null,
   manager_comment: a.status === 'completed' ? ((a.data?.manager_comment as string | undefined) ?? '') : '',
+  ...calibrationView(a),
 })
 
 export const myAppraisalListUseCase = async (employeeId: number) => (await performanceAppraisalData.pfAppraisal.findAll({ where: { employee_id: employeeId }, limit: 200 })).map(appraisalView)
@@ -405,7 +407,8 @@ export const appraisalReopenUseCase = async (appraisalId: number, comment: strin
       await review.save({ transaction })
     }
   }
-  const rest = omit((appraisal.data ?? {}) as Record<string, unknown>, ['completed_at'])
+  // a completed appraisal keeps its result (score, calibration, attestation) as an earlier round before it goes back to the employee
+  const rest = appraisal.status === 'completed' ? reassessmentData((appraisal.data ?? {}) as Record<string, unknown>, actorId, comment.trim()) : omit((appraisal.data ?? {}) as Record<string, unknown>, ['completed_at'])
   appraisal.status = 'returned'
   appraisal.data = { ...rest, stage: null, ...addTrail(appraisal, { stage: 'HR', action: 'reopened and sent back to the employee', by: actorId, comment: comment.trim() }) }
   appraisal.updated_by = actorId

@@ -159,6 +159,7 @@ import {
   companyDocumentAcknowledgeController,
   companyDocumentAcknowledgementsController,
   companyDocumentsReviewDueController,
+  companyDocumentRemindersRunController,
   companyFolderCreateController,
   companyFolderDeleteController,
   companyFolderEditController,
@@ -676,6 +677,7 @@ routes.put('/company-documents/folders/:id', hr, validation(companyFolderSchema)
 routes.delete('/company-documents/folders/:id', hr, companyFolderDeleteController)
 routes.post('/company-documents/folders/:id/documents', hr, upload.single('file'), companyDocumentUploadController)
 routes.get('/company-documents/review-due', hr, companyDocumentsReviewDueController)
+routes.post('/company-documents/run-reminders', hr, companyDocumentRemindersRunController)
 routes.post('/company-documents/documents/:id/acknowledge', companyDocumentAcknowledgeController)
 routes.get('/company-documents/documents/:id/acknowledgements', hr, companyDocumentAcknowledgementsController)
 routes.put('/company-documents/documents/:id', hr, validation(companyDocumentRenameSchema), companyDocumentRenameController)

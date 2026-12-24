@@ -1,6 +1,6 @@
-import { Op, Transaction } from 'sequelize'
+import { Transaction } from 'sequelize'
 import dayjs from 'dayjs'
-import { mySqlExitActivityGeneratorDataRepository as exitActivityGeneratorData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlExitActivityGeneratorDataRepository'
+import { MySqlExitActivityGeneratorRepository as generatorRepo } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlExitActivityGeneratorRepository'
 import { ExitRequest } from '@/infrastructure/orm/sqlize/models/ExitRequest'
 import { loadTargetsOfMany, TRecipients } from './exitTargets'
 import { resolveExitRecipients } from './exitRecipients'
@@ -13,14 +13,10 @@ export const ACTIVITY_OWNER = 'exit_activities'
  * an activity with nobody resolved is still created, unassigned, so HR can see it. Safe to call twice.
  */
 export const generateExitActivities = async (request: ExitRequest, actorId: number, transaction: Transaction) => {
-  if (await exitActivityGeneratorData.exitRequestActivity.count({ where: { exit_request_id: request.id }, transaction })) return 0
-  const links = await exitActivityGeneratorData.exitActivityExitMode.findAll({ where: { exit_mode_id: request.exit_mode_id }, transaction })
-  if (!links.length) return 0
-  const activities = await exitActivityGeneratorData.exitActivity.findAll({
-    where: { id: { [Op.in]: links.map((l) => l.exit_activity_id) }, is_active: 1 },
-    order: [['id', 'ASC']],
-    transaction,
-  })
+  if (await generatorRepo.countTasksOfRequest(request.id, transaction)) return 0
+  const activityIds = await generatorRepo.findActivityIdsOfMode(request.exit_mode_id, transaction)
+  if (!activityIds.length) return 0
+  const activities = await generatorRepo.findActiveActivities(activityIds, transaction)
   if (!activities.length) return 0
   const targets = await loadTargetsOfMany(ACTIVITY_OWNER, activities.map((a) => a.id), ['assignee'], transaction)
 
@@ -49,6 +45,6 @@ export const generateExitActivities = async (request: ExitRequest, actorId: numb
     const due_date = dayjs(request.last_working_day).subtract(offset, 'day').format('YYYY-MM-DD')
     rows.push({ exit_request_id: request.id, exit_activity_id: activity.id, assignee_id, due_date, status: 'not_started', created_by: actorId })
   }
-  await exitActivityGeneratorData.exitRequestActivity.bulkCreate(rows, { transaction })
+  await generatorRepo.createTasks(rows, transaction)
   return rows.length
 }

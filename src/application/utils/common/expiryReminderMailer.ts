@@ -13,3 +13,11 @@ export const sendReminderMail: TSendMail = (to, subject, html) =>
   env.NODE_ENV === 'prod'
     ? sendEmail(sender(), to, subject, html)
     : sendEmail(sender(), [TEST_RECIPIENT], `[${to.length} recipient(s)] ${subject}`, html)
+
+export type TReportAttachment = { filename: string; content: string; contentType: string }
+
+/** Same rule as sendReminderMail (outside production every mail goes to the test address), with files attached (base64) */
+export const sendReportMail = (to: string[], subject: string, html: string, attachments: TReportAttachment[]) =>
+  env.NODE_ENV === 'prod'
+    ? sendEmail(sender(), to, subject, html, attachments)
+    : sendEmail(sender(), [TEST_RECIPIENT], `[${to.length} recipient(s)] ${subject}`, html, attachments)

@@ -28,6 +28,8 @@ routes.delete('/reports/:id', hr, byId, c.raReportDelete)
 
 routes.get('/schedules', hr, c.raSchedules)
 routes.post('/schedules', hr, validation(s.scheduleCreateSchema), c.raScheduleCreate)
+routes.post('/schedules/run', hr, c.raSchedulesRun)
+routes.post('/schedules/:id/run', hr, byId, c.raScheduleRunNow)
 routes.put('/schedules/:id/cancel', hr, byId, c.raScheduleCancel)
 routes.delete('/schedules/:id', hr, byId, c.raScheduleDelete)
 

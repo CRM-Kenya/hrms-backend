@@ -10240,7 +10240,7 @@ export const postApiV1HrmsPerformanceAppraisalsIdAdvance = <
 }
 
 /**
- * Needs a comment. Works for a sent, in-review or completed appraisal; a completed one sets its review back to In progress.
+ * Needs a comment. Works for a sent, in-review or completed appraisal; a completed one sets its review back to In progress and keeps its result (score, calibration, attestation) as an earlier round, so nothing is lost on reassessment.
  * @summary Reopen an appraisal and send it back to the employee (HR)
  */
 export const postApiV1HrmsPerformanceAppraisalsIdReopen = <

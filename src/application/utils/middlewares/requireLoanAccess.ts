@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from 'express'
 import { Transaction } from 'sequelize'
-import { wrapInTransaction } from '@/infrastructure/orm/sqlize'
+import { readWithoutTransaction } from '@/infrastructure/orm/sqlize'
 import { hasModuleAction, TModuleAction } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/hrAdminAccess'
 import { Module } from '@/infrastructure/orm/sqlize/models/Module'
 import { HttpError } from '@/infrastructure/configs/commonDomains/httpError'
@@ -83,4 +83,4 @@ const lookups: TLoanAccessLookups = {
   hasAction: hasModuleAction,
 }
 
-export const loanAccess = buildLoanAccessGuard(lookups, wrapInTransaction)
+export const loanAccess = buildLoanAccessGuard(lookups, readWithoutTransaction)

@@ -10,6 +10,7 @@ import http from 'http'
 import { Server } from 'socket.io'
 import { socketHandler } from './socketHandler'
 import { cronJobScheduler } from '@/infrastructure/scheduler/cronJobScheduler'
+import { readOnlyRequestContext } from '@/infrastructure/orm/sqlize/readOnlyGet'
 import { systemLogMiddleware } from '@/application/utils/middlewares/systemLogMiddleware'
 
 /**
@@ -28,6 +29,7 @@ export const createServer = async () => {
   app.use('/public', express.static(`${imagesDirectory}/public`))
   app.use(httpContext.middleware)
   app.use(attachProcessId)
+  app.use(readOnlyRequestContext)
   app.use(systemLogMiddleware)
 
   // Routing

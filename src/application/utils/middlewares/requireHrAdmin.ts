@@ -1,11 +1,12 @@
 import { NextFunction, Request, Response } from 'express'
-import { Transaction } from 'sequelize'
-import { wrapInTransaction } from '@/infrastructure/orm/sqlize'
+import { readWithoutTransaction } from '@/infrastructure/orm/sqlize'
 import { orgScopeStorage } from '@/infrastructure/orm/sqlize/orgScope'
 import {
+  ADMIN_PANEL_MODULE_ID,
   adminOrganizationIds,
+  hasModuleView,
+  hrAdminAccess,
   isHrAdmin,
-  isSystemControlUser,
 } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/hrAdminAccess'
 import { employeeOrganizationId } from '@/application/useCase/hrms/performanceOrganization'
 import { HttpError } from '@/infrastructure/configs/commonDomains/httpError'
@@ -20,54 +21,33 @@ import {
  * (same rule as the frontend HRMS menu) may call the route. Employee self-service routes
  * check ownership in their use cases instead.
  */
-const requireAccess =
-  (
-    check: (employeeId: number, transaction: Transaction) => Promise<boolean>,
-    tag: string,
-    scoped = false,
-  ) =>
-  async (req: Request, _res: Response, next: NextFunction) => {
-    try {
-      const employeeId = Number(req.user?.employee_id)
-      const allowed = employeeId
-        ? await wrapInTransaction((transaction) =>
-            check(employeeId, transaction),
-          )
-        : false
-      if (!allowed) {
-        throw new HttpError({
-          statusCode: StatusCodes.FORBIDDEN,
-          message: { tag },
-          description: `Employee ${employeeId || '-'} cannot ${req.method} ${
-            req.originalUrl
-          }`,
-        })
-      }
-      if (!scoped) return next()
-      // the rest of the request sees only the employees of the organizations assigned to this admin
-      const organizationIds = await wrapInTransaction((transaction) => adminOrganizationIds(employeeId, transaction))
-      orgScopeStorage.run({ organizationIds }, () => next())
-    } catch (error) {
-      next(error)
+export const requireHrAdmin = async (req: Request, _res: Response, next: NextFunction) => {
+  try {
+    const employeeId = Number(req.user?.employee_id)
+    const access = await hrAdminAccess(employeeId)
+    if (!access.hrAdmin) {
+      throw new HttpError({
+        statusCode: StatusCodes.FORBIDDEN,
+        message: { tag: 'Only HR can access this' },
+        description: `Employee ${employeeId || '-'} cannot ${req.method} ${req.originalUrl}`,
+      })
     }
+    // the rest of the request sees only the employees of the organizations assigned to this admin
+    orgScopeStorage.run({ organizationIds: access.organizationIds }, () => next())
+  } catch (error) {
+    next(error)
   }
-
-export const requireHrAdmin = requireAccess(
-  isHrAdmin,
-  'Only HR can access this',
-  true,
-)
+}
 
 /** Settings > System Control screens (approval workflows): HRMS admins and Admin Panel users */
 const SYSTEM_CONTROL_DENIED = 'Only HR or system administrators can change this'
 
 /** an HRMS admin works inside the organizations assigned to them; an Admin Panel user (not an HRMS admin) sees them all */
-const systemControlAccess = async (employeeId: number) =>
-  wrapInTransaction(async (transaction) => {
-    const hrAdmin = await isHrAdmin(employeeId, transaction)
-    const allowed = hrAdmin || (await isSystemControlUser(employeeId, transaction))
-    return { allowed, organizationIds: hrAdmin ? await adminOrganizationIds(employeeId, transaction) : null }
-  })
+const systemControlAccess = async (employeeId: number) => {
+  const { hrAdmin, organizationIds } = await hrAdminAccess(employeeId)
+  const allowed = hrAdmin || (await hasModuleView(employeeId, ADMIN_PANEL_MODULE_ID))
+  return { allowed, organizationIds: hrAdmin ? organizationIds : null }
+}
 
 export const requireSystemControl = async (req: Request, _res: Response, next: NextFunction) => {
   try {
@@ -87,9 +67,8 @@ export const requireSystemControl = async (req: Request, _res: Response, next: N
 export const scopeIfHrAdmin = async (req: Request, _res: Response, next: NextFunction) => {
   try {
     const employeeId = Number(req.user?.employee_id)
-    const organizationIds = employeeId
-      ? await wrapInTransaction(async (transaction) => ((await isHrAdmin(employeeId, transaction)) ? adminOrganizationIds(employeeId, transaction) : null))
-      : null
+    const access = employeeId ? await hrAdminAccess(employeeId) : null
+    const organizationIds = access?.hrAdmin ? access.organizationIds : null
     if (!organizationIds) return next()
     orgScopeStorage.run({ organizationIds }, () => next())
   } catch (error) {
@@ -97,7 +76,7 @@ export const scopeIfHrAdmin = async (req: Request, _res: Response, next: NextFun
   }
 }
 
-const employeeGuards = buildEmployeeAccessGuards(isHrAdmin, wrapInTransaction, adminOrganizationIds, (organizationIds, next) => orgScopeStorage.run({ organizationIds }, next))
+const employeeGuards = buildEmployeeAccessGuards(isHrAdmin, readWithoutTransaction, adminOrganizationIds, (organizationIds, next) => orgScopeStorage.run({ organizationIds }, next))
 
 /** /hrms/employees/:employee_id/...: HRMS admins, or the employee themselves */
 export const requireHrAdminOrSelf = employeeGuards.hrOrSelf
@@ -122,11 +101,12 @@ export const scopeByViewer = async (req: Request, _res: Response, next: NextFunc
   try {
     const employeeId = Number(req.user?.employee_id)
     if (!employeeId) return next()
-    const organizationIds = await wrapInTransaction(async (transaction) => {
-      if (await isHrAdmin(employeeId, transaction)) return adminOrganizationIds(employeeId, transaction)
-      const own = await employeeOrganizationId(employeeId, transaction)
-      return own ? [own] : []
-    })
+    const access = await hrAdminAccess(employeeId)
+    let organizationIds = access.organizationIds
+    if (!access.hrAdmin) {
+      const own = await employeeOrganizationId(employeeId)
+      organizationIds = own ? [own] : []
+    }
     orgScopeStorage.run({ organizationIds }, () => next())
   } catch (error) {
     next(error)

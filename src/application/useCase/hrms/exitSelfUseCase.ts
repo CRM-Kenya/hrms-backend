@@ -1,4 +1,4 @@
-import { Op, Transaction } from 'sequelize'
+import { Transaction } from 'sequelize'
 import dayjs from 'dayjs'
 import { startApproval, cancelApproval } from '@/application/useCase/hrms/approvalEngine'
 import {
@@ -13,7 +13,8 @@ import { generateExitActivities } from '@/application/useCase/hrms/exitActivityG
 import { peopleByIds } from '@/application/useCase/hrms/disciplinaryShared'
 import { badRequestError, conflictError, notFoundError } from '@/application/useCase/hrms/employeeCommon'
 import type { ExitRequest } from '@/infrastructure/orm/sqlize/models/ExitRequest'
-import { mySqlExitSelfDataRepository as exitSelfData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlExitSelfDataRepository'
+import { MySqlExitSelfRepository as selfRepo } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlExitSelfRepository'
+import { MySqlExitTaskRepository as taskRepo } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlExitTaskRepository'
 import type { AssignHrAttachment } from '@/infrastructure/orm/sqlize/models/AssignHrAttachment'
 
 const LETTER_ENTITY = 'exit_request'
@@ -22,17 +23,6 @@ const LETTER_PURPOSE = 'resignation_letter'
 export const EXIT_LETTER_FOLDER = 'exit-letter'
 const OPEN = ['pending', 'approved', 'ongoing'] as const
 const today = () => dayjs().format('YYYY-MM-DD')
-
-const loadMine = (employeeId: number, transaction: Transaction) =>
-  exitSelfData.exitRequest.findAll({
-    where: { employee_id: employeeId, initiator_type: 'employee' },
-    include: [
-      { model: exitSelfData.mSeparationMaster, as: 'exit_mode', attributes: ['id', 'name'] },
-      { model: exitSelfData.exitRequestReason, as: 'exit_request_reasons', include: [{ model: exitSelfData.mExitReason, as: 'exit_reason', attributes: ['id', 'name'] }] },
-    ],
-    order: [['id', 'DESC']],
-    transaction,
-  })
 
 const shape = (request: ExitRequest, letters: Map<number, AssignHrAttachment>) => {
   const file = letters.get(request.id)
@@ -58,14 +48,8 @@ const shape = (request: ExitRequest, letters: Map<number, AssignHrAttachment>) =
 
 /** The signed-in employee's own exit applications; "ongoing" is the one still being processed */
 export const myExitUseCase = async (employeeId: number, transaction: Transaction) => {
-  const requests = await loadMine(employeeId, transaction)
-  const files = requests.length
-    ? await exitSelfData.assignHrAttachment.findAll({
-        where: { entity_type: LETTER_ENTITY, entity_id: { [Op.in]: requests.map((r) => r.id) }, attachment_purpose: LETTER_PURPOSE },
-        order: [['id', 'DESC']],
-        transaction,
-      })
-    : []
+  const requests = await selfRepo.findMyApplications(employeeId, transaction)
+  const files = await selfRepo.findAttachments(LETTER_ENTITY, requests.map((r) => r.id), LETTER_PURPOSE, transaction)
   const letters = new Map<number, AssignHrAttachment>()
   files.forEach((f) => letters.has(f.entity_id) || letters.set(f.entity_id, f))
   const rows = requests.map((r) => shape(r, letters))
@@ -135,7 +119,7 @@ export const myExitCreateUseCase = async (input: TMyExitInput, actorId: number, 
   await deps.exitRepo.update(created.id, { code: `EXR-${String(created.id).padStart(5, '0')}` }, transaction)
   await deps.exitRepo.setReasons(created.id, reasonIds, transaction)
   if (letterPath) {
-    await exitSelfData.assignHrAttachment.create(
+    await selfRepo.createAttachment(
       {
         entity_type: LETTER_ENTITY,
         entity_id: created.id,
@@ -144,7 +128,7 @@ export const myExitCreateUseCase = async (input: TMyExitInput, actorId: number, 
         attachment_purpose: LETTER_PURPOSE,
         created_by: actorId,
       },
-      { transaction },
+      transaction,
     )
   }
   const request = (await deps.exitRepo.getById(created.id, transaction)) as ExitRequest
@@ -176,7 +160,7 @@ export const myExitCreateUseCase = async (input: TMyExitInput, actorId: number, 
 
 /** The employee withdraws their own request while it is still waiting for a decision */
 export const myExitCancelUseCase = async (id: number, actorId: number, deps: TExitDeps, transaction: Transaction) => {
-  const request = await exitSelfData.exitRequest.findOne({ where: { id, employee_id: actorId, initiator_type: 'employee' }, transaction })
+  const request = await selfRepo.findMyApplication(id, actorId, transaction)
   if (!request) throw notFoundError('Exit request', id)
   if (request.status !== 'pending') throw conflictError('Only a request that is waiting for a decision can be cancelled')
   await cancelApproval({ entityType: EXIT_ENTITY, entityId: id, actorId }, deps.approvalRepo, transaction)
@@ -191,15 +175,7 @@ const CLOSED_REQUESTS = ['cancelled', 'declined', 'reinstated']
 
 /** Clearance tasks assigned to the signed-in employee for colleagues who are leaving */
 export const myExitTasksUseCase = async (actorId: number, transaction: Transaction) => {
-  const rows = await exitSelfData.exitRequestActivity.findAll({
-    where: { assignee_id: actorId },
-    include: [
-      { model: exitSelfData.exitRequest, as: 'exit_request', where: { status: { [Op.notIn]: CLOSED_REQUESTS } }, required: true },
-      { model: exitSelfData.exitActivity, as: 'exit_activity', required: true },
-    ],
-    order: [['due_date', 'ASC'], ['id', 'ASC']],
-    transaction,
-  })
+  const rows = await selfRepo.findMyTasks(actorId, CLOSED_REQUESTS, transaction)
   const people = await peopleByIds(rows.map((r) => r.exit_request.employee_id), transaction)
   return rows.map((r) => {
     const who = people.get(r.exit_request.employee_id)
@@ -229,14 +205,7 @@ export const myExitTaskUpdateUseCase = async (
   actorId: number,
   transaction: Transaction,
 ) => {
-  const row = await exitSelfData.exitRequestActivity.findOne({
-    where: { id, assignee_id: actorId },
-    include: [
-      { model: exitSelfData.exitRequest, as: 'exit_request' },
-      { model: exitSelfData.exitActivity, as: 'exit_activity' },
-    ],
-    transaction,
-  })
+  const row = await selfRepo.findMyTask(id, actorId, transaction)
   if (!row || CLOSED_REQUESTS.includes(row.exit_request.status)) throw notFoundError('Exit task', id)
   if (['completed', 'waived'].includes(row.status)) throw conflictError('This task is already closed')
   const activity = row.exit_activity
@@ -244,27 +213,21 @@ export const myExitTaskUpdateUseCase = async (
   if (input.status === 'completed') {
     if (!activity.assignee_can_confirm) throw badRequestError('Only an administrator can sign off this task')
     if (activity.assignee_comment_required && !comment) throw badRequestError('Add a comment to sign this task off')
-    const dependencies = await exitSelfData.exitActivityDependency.findAll({ where: { exit_activity_id: activity.id }, transaction })
-    if (dependencies.length) {
-      const pending = await exitSelfData.exitRequestActivity.count({
-        where: {
-          exit_request_id: row.exit_request_id,
-          exit_activity_id: { [Op.in]: dependencies.map((d) => d.depends_on_activity_id) },
-          status: { [Op.notIn]: ['completed', 'waived'] },
-        },
-        transaction,
-      })
+    const dependencyIds = await selfRepo.findDependencyIds(activity.id, transaction)
+    if (dependencyIds.length) {
+      const pending = await selfRepo.countUnfinishedTasks(row.exit_request_id, dependencyIds, ['completed', 'waived'], transaction)
       if (pending) throw badRequestError('Finish the tasks this one depends on first')
     }
   }
-  await row.update(
+  await taskRepo.updateTask(
+    row,
     {
       status: input.status,
       assignee_comment: comment ?? row.assignee_comment,
       ...(input.status === 'completed' ? { completed_by: actorId, completed_at: new Date() } : {}),
       updated_by: actorId,
     },
-    { transaction },
+    transaction,
   )
   return { success: true, status: input.status }
 }

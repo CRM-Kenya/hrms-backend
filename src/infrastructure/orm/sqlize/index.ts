@@ -1,5 +1,6 @@
 import { env } from '@/infrastructure/env/env'
 import { logger } from '@/infrastructure/helpers/logger'
+import { currentReadOnlyRoute, registerReadOnlyWriteGuard, runReadOnly } from './readOnlyGet'
 import { formatError } from '@/infrastructure/helpers/response'
 import { AsyncLocalStorage } from 'async_hooks'
 import { Sequelize } from 'sequelize-typescript'
@@ -73,6 +74,7 @@ export const createSequelizeConnection = () => {
 
   // an HRMS admin's queries are limited to the organizations assigned to them (see orgScope.ts)
   registerOrgScopeHooks(sequelize)
+  registerReadOnlyWriteGuard(sequelize)
 }
 
 export const transactionStorage = new AsyncLocalStorage<{
@@ -87,11 +89,30 @@ export const getTransaction = (): Transaction => {
   return transaction
 }
 
+/**
+ * For work that only reads (the access checks before a route). Same shape as wrapInTransaction, but it does not
+ * open a transaction of its own: START TRANSACTION and COMMIT are two more round trips to the database, and a
+ * single read gains nothing from them. A transaction that is already running is still used, as wrapInTransaction does.
+ */
+export const readWithoutTransaction = async <X>(
+  fn: (transaction: Transaction) => Promise<X>,
+): Promise<X> => {
+  const transactionStore = transactionStorage.getStore()
+  if (transactionStore !== undefined && transactionStore.transaction !== null) {
+    return fn(transactionStore.transaction)
+  }
+  // Sequelize runs a query without a transaction when the option is undefined
+  return fn(undefined as unknown as Transaction)
+}
+
 export const wrapInTransaction = async <X>(
   fn: (transaction: Transaction) => Promise<X>,
 ): Promise<X> => {
   const transactionStore = transactionStorage.getStore()
   if (transactionStore === undefined || transactionStore.transaction === null) {
+    // A GET route that is known to only read needs no transaction (see readOnlyGet.ts)
+    const readOnlyRoute = currentReadOnlyRoute()
+    if (readOnlyRoute) return runReadOnly(readOnlyRoute, () => fn(undefined as unknown as Transaction))
     // There is no transaction in async local storage, so we just start a new transaction like we did before.
     return sequelize.transaction(fn)
   }

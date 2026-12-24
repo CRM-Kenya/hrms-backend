@@ -4,6 +4,8 @@ import { MySQLCommonRepository } from '@/infrastructure/orm/repositories/mySqlSe
 import { leaveAccrualRolloverUseCase, leaveScheduledNotificationsUseCase } from '@/application/useCase/leaveRequestUseCase'
 import { leaveDeps } from '@/interface/controller/hrms/leaveDeps'
 import { processDueExitsUseCase } from '@/application/useCase/hrms/exitRequestUseCase'
+import { companyDocumentRemindersUseCase } from '@/application/useCase/hrms/companyDocumentReminderUseCase'
+import { MySqlCompanyDocumentReminderRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlCompanyDocumentReminderRepository'
 import { exitActivityRemindersUseCase } from '@/application/useCase/hrms/exitReminderUseCase'
 import { exitDeps } from '@/interface/controller/hrms/exitRequestController'
 import { approvalRemindersUseCase } from '@/application/useCase/hrms/approvalReminderUseCase'
@@ -14,6 +16,9 @@ import { runExpiryRemindersUseCase } from '@/application/useCase/hrms/expiryRemi
 import { MySqlExpiryReminderMailRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlExpiryReminderMailRepository'
 import { sendReminderMail } from '@/application/utils/common/expiryReminderMailer'
 import { getKenyaTime } from '@/application/utils/common/date'
+import { reportSchedulesRunUseCase } from '@/application/useCase/hrms/reportScheduleRunUseCase'
+import { MySqlReportScheduleRunRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlReportScheduleRunRepository'
+import { sendReportMail } from '@/application/utils/common/expiryReminderMailer'
 import { celebrationNotificationsUseCase } from '@/application/useCase/hrms/celebrationNotificationUseCase'
 import { MySqlCelebrationRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlCelebrationRepository'
 
@@ -52,6 +57,8 @@ export class CronJobScheduler {
     // this.scheduleDueExits()
     // this.scheduleExitActivityReminders()
     // this.scheduleExpiryReminders()
+    // this.scheduleCompanyDocumentReminders()
+    // this.scheduleReportSchedules()
     // this.scheduleCelebrationNotifications()
     logger.info('HRMS cron jobs: leave notifications, leave accrual / rollover and approval reminders are on')
   }
@@ -134,6 +141,54 @@ export class CronJobScheduler {
     )
     this.scheduledJobs.set(jobName, job)
     logger.info('Scheduled HRMS approval reminders: every hour at minute 5 (Africa/Nairobi)')
+  }
+
+  /** B310 scheduled reports: every 15 minutes (a schedule has its own run time; each runs once a day at most). Switched off for now. */
+  private scheduleReportSchedules(): void {
+    const jobName = 'hrms-report-schedules'
+    this.scheduledJobs.get(jobName)?.stop()
+    this.scheduledJobs.delete(jobName)
+    const job = cron.schedule(
+      '*/15 * * * *',
+      async () => {
+        try {
+          // the Nairobi wall clock, which is what a schedule's run time means
+          const now = dayjs(getKenyaTime())
+          const result = await MySQLCommonRepository.wrapInWorkUnitCtx((transaction) =>
+            reportSchedulesRunUseCase({ scheduleRepo: MySqlReportScheduleRunRepository, notificationRepo: MySqlHrNotificationRepository, sendMail: sendReportMail }, transaction, now),
+          )
+          if (result.due) logger.info(`HRMS report schedules job: ${result.sent} sent, ${result.failed} failed`)
+        } catch (error) {
+          logger.error('Error in HRMS report schedules cron job:', error)
+        }
+      },
+      { timezone: 'Africa/Nairobi' },
+    )
+    this.scheduledJobs.set(jobName, job)
+    logger.info('Scheduled HRMS report schedules: every 15 minutes (Africa/Nairobi)')
+  }
+
+  /** B308 company document reminders (review dates, acknowledgements): every day at 08:30, Kenya time. Switched off for now. */
+  private scheduleCompanyDocumentReminders(): void {
+    const jobName = 'hrms-company-document-reminders'
+    this.scheduledJobs.get(jobName)?.stop()
+    this.scheduledJobs.delete(jobName)
+    const job = cron.schedule(
+      '30 8 * * *',
+      async () => {
+        try {
+          const result = await MySQLCommonRepository.wrapInWorkUnitCtx((transaction) =>
+            companyDocumentRemindersUseCase({ reminderRepo: MySqlCompanyDocumentReminderRepository, notificationRepo: MySqlHrNotificationRepository }, transaction),
+          )
+          logger.info(`HRMS company document reminders job: ${result.review_reminders} review, ${result.acknowledgement_reminders} acknowledgement reminder(s)`)
+        } catch (error) {
+          logger.error('Error in HRMS company document reminders cron job:', error)
+        }
+      },
+      { timezone: 'Africa/Nairobi' },
+    )
+    this.scheduledJobs.set(jobName, job)
+    logger.info('Scheduled HRMS company document reminders: daily 08:30 (Africa/Nairobi)')
   }
 
   /** B206 exit clearance task reminders and escalation: every day at 08:00, Kenya time. */

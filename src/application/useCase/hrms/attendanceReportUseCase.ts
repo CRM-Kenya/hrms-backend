@@ -1,8 +1,8 @@
-import { Op, Transaction } from 'sequelize'
+import { Transaction } from 'sequelize'
 import dayjs from 'dayjs'
 import { badRequestError } from '@/application/useCase/hrms/employeeCommon'
 import { peopleByIds } from '@/application/useCase/hrms/disciplinaryShared'
-import { mySqlTimeManagementDataRepository as timeData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlTimeManagementDataRepository'
+import { mySqlAttendanceReportRepoPort } from '@/application/port/mysql/hrms/mySqlAttendanceReportRepoPort'
 
 const DAY = 'YYYY-MM-DD'
 const MAX_DAYS = 92
@@ -32,13 +32,13 @@ const rate = (c: TCounts) => {
  * Every rostered day in the period is one of: on time, late, absent, or no record (the day is over and nothing was recorded).
  * A day with attendance but no roster still counts as worked time and as on time or late, but not against the roster.
  */
-const collect = async (query: TQuery, transaction: Transaction) => {
+export type TAttendanceReportDeps = { reportRepo: mySqlAttendanceReportRepoPort<Transaction> }
+
+const collect = async (deps: TAttendanceReportDeps, query: TQuery, transaction: Transaction) => {
   const { start, end, last } = period(query.from, query.to)
-  const dayFilter = { [Op.between]: [start, end] }
-  const employeeFilter = query.employee_id ? { employee_id: query.employee_id } : {}
   const [roster, attendance] = await Promise.all([
-    timeData.hrShiftAssignment.findAll({ where: { work_date: dayFilter, ...employeeFilter }, attributes: ['employee_id', 'work_date'], raw: true, transaction }),
-    timeData.hrAttendance.findAll({ where: { work_date: dayFilter, ...employeeFilter }, attributes: ['employee_id', 'work_date', 'status', 'worked_minutes'], raw: true, transaction }),
+    deps.reportRepo.findRosterDays(start, end, query.employee_id, transaction),
+    deps.reportRepo.findAttendanceDays(start, end, query.employee_id, transaction),
   ])
   let ids = [...new Set([...roster.map((r) => r.employee_id), ...attendance.map((a) => a.employee_id)])]
   let people = await peopleByIds(ids, transaction)
@@ -47,7 +47,7 @@ const collect = async (query: TQuery, transaction: Transaction) => {
     const wantedDepartment = query.department_id
     const departmentOf = new Map<number, number | null>()
     if (wantedDepartment) {
-      const rows = await timeData.employee.findAll({ where: { id: { [Op.in]: ids } }, attributes: ['id', 'emp_department_id'], raw: true, transaction })
+      const rows = await deps.reportRepo.findDepartmentsOf(ids, transaction)
       rows.forEach((r) => departmentOf.set(r.id, r.emp_department_id ?? null))
     }
     ids = ids.filter((id) => {
@@ -100,8 +100,8 @@ const collect = async (query: TQuery, transaction: Transaction) => {
 }
 
 /** Attendance summary per employee: rostered days, on time, late, absent, days with no record, hours worked and the attendance rate */
-export const attendanceSummaryReportUseCase = async (query: TQuery & { page: number; pageSize: number; all?: boolean }, transaction: Transaction) => {
-  const { start, end, ids, people, perEmployee } = await collect(query, transaction)
+export const attendanceSummaryReportUseCase = async (deps: TAttendanceReportDeps, query: TQuery & { page: number; pageSize: number; all?: boolean }, transaction: Transaction) => {
+  const { start, end, ids, people, perEmployee } = await collect(deps, query, transaction)
   const total = empty()
   perEmployee.forEach((c) => (Object.keys(total) as (keyof TCounts)[]).forEach((k) => (total[k] += c[k])))
   const rows = ids
@@ -121,8 +121,8 @@ export const attendanceSummaryReportUseCase = async (query: TQuery & { page: num
 }
 
 /** Attendance per day of the period: for the trend chart and the daily table */
-export const attendanceTrendReportUseCase = async (query: TQuery, transaction: Transaction) => {
-  const { start, end, perDay } = await collect(query, transaction)
+export const attendanceTrendReportUseCase = async (deps: TAttendanceReportDeps, query: TQuery, transaction: Transaction) => {
+  const { start, end, perDay } = await collect(deps, query, transaction)
   const days: { date: string; rostered: number; on_time: number; late: number; absent: number; no_record: number; attendance_rate: number | null }[] = []
   for (let d = dayjs(start); !d.isAfter(dayjs(end), 'day'); d = d.add(1, 'day')) {
     const date = d.format(DAY)

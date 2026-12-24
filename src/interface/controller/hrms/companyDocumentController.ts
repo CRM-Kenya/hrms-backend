@@ -1,3 +1,7 @@
+import { companyDocumentRemindersUseCase } from '@/application/useCase/hrms/companyDocumentReminderUseCase'
+import { MySqlCompanyDocumentReminderRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlCompanyDocumentReminderRepository'
+import { MySqlHrNotificationRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlHrNotificationRepository'
+import dayjs from 'dayjs'
 import { ParamsDictionary } from 'express-serve-static-core'
 import { ParsedQs } from 'qs'
 import {
@@ -94,3 +98,8 @@ export const companyDocumentAcknowledgementsController = (req: Request, res: Res
 
 export const companyDocumentsReviewDueController = (_req: Request, res: Response, next: NextFunction) =>
   runLeaveUseCase(res, next, (t) => companyDocumentsReviewDueUseCase(t))
+
+export const companyDocumentRemindersRunController = (req: TAnyReq, res: Response, next: NextFunction) =>
+  runLeaveUseCase(res, next, (t) =>
+    companyDocumentRemindersUseCase({ reminderRepo: MySqlCompanyDocumentReminderRepository, notificationRepo: MySqlHrNotificationRepository }, t, dayjs(), actorOf(req)),
+  )

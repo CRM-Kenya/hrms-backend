@@ -16,7 +16,7 @@ export const ADMIN_PANEL_MODULE_ID = 91
 export type TModuleAction = 'canView' | 'canCreate' | 'canUpdate' | 'canDelete' | 'canApprove' | 'canExport'
 
 /** One action (view, create, update ...) on a permission-registry module, for the employee (or all modules) or the employee's job role / designation */
-export const hasModuleAction = async (employeeId: number, moduleId: number, action: TModuleAction, transaction: Transaction): Promise<boolean> => {
+export const hasModuleAction = async (employeeId: number, moduleId: number, action: TModuleAction, transaction?: Transaction): Promise<boolean> => {
   if (!employeeId) return false
   const byEmployee = await EmployeeModuleAccess.count({
     where: { empId: employeeId, isActive: 1, [action]: true, [Op.or]: [{ moduleId }, { moduleId: null }] },
@@ -41,7 +41,7 @@ export const hasModuleAction = async (employeeId: number, moduleId: number, acti
 }
 
 /** View access on a permission-registry module, for the employee (or all modules) or the employee's job role / designation */
-export const hasModuleView = (employeeId: number, moduleId: number, transaction: Transaction): Promise<boolean> =>
+export const hasModuleView = (employeeId: number, moduleId: number, transaction?: Transaction): Promise<boolean> =>
   hasModuleAction(employeeId, moduleId, 'canView', transaction)
 
 /**
@@ -52,6 +52,21 @@ export const isHrAdmin = async (employeeId: number, transaction: Transaction): P
   if (!employeeId) return false
   if (await AssignAdminHrmsAccess.count({ where: { employee_id: employeeId }, transaction })) return true
   return hasModuleView(employeeId, HR_MODULE_ID, transaction)
+}
+
+/**
+ * "Is this employee an HRMS admin, and for which organizations?" in as few database round trips as possible.
+ * One read of the assignments answers both questions for an assigned admin (the usual HR user); only an employee
+ * with no assignment goes on to the module/role check. The result is the same as isHrAdmin + adminOrganizationIds.
+ * Every HR route runs this before its own work, and each round trip to the database costs time, so it reads
+ * without opening a transaction.
+ */
+export const hrAdminAccess = async (employeeId: number, transaction?: Transaction): Promise<{ hrAdmin: boolean; organizationIds: number[] }> => {
+  if (!employeeId) return { hrAdmin: false, organizationIds: [] }
+  const assigned = await AssignAdminHrmsAccess.findAll({ where: { employee_id: employeeId }, attributes: ['organization_id'], raw: true, transaction })
+  const organizationIds = [...new Set(assigned.map((r) => Number(r.organization_id)).filter((id) => id > 0))]
+  if (assigned.length) return { hrAdmin: true, organizationIds }
+  return { hrAdmin: await hasModuleView(employeeId, HR_MODULE_ID, transaction), organizationIds }
 }
 
 /** Settings > System Control (approval workflows, HRMS admins): HRMS admins and Admin Panel users, as on the frontend */

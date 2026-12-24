@@ -30,6 +30,17 @@ export class HrCompanyDocument extends CommonModel {
   @Column({ type: DataType.DATEONLY, allowNull: true })
   review_date: string | null
 
+  /** day HR was last reminded that the document is due for review */
+  @Column({ type: DataType.DATEONLY, allowNull: true })
+  review_reminded_on: string | null
+
+  /** day the employees who have not acknowledged it were last reminded, and how many reminders went out */
+  @Column({ type: DataType.DATEONLY, allowNull: true })
+  ack_reminded_on: string | null
+
+  @Column({ type: DataType.TINYINT.UNSIGNED, allowNull: false, defaultValue: 0 })
+  ack_reminder_count: number
+
   @Column({ type: DataType.TINYINT, allowNull: false, defaultValue: 1 })
   is_active: number
 

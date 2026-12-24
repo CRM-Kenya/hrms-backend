@@ -1,6 +1,6 @@
-import { Op, Transaction } from 'sequelize'
+import { Transaction } from 'sequelize'
 import type { HrAudienceTarget } from '@/infrastructure/orm/sqlize/models/HrAudienceTarget'
-import { mySqlExitTargetsDataRepository as exitTargetsData } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlExitTargetsDataRepository'
+import { MySqlExitTargetsRepository as targetsRepo } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlExitTargetsRepository'
 
 /** Who is picked in a recipient / assignee block of the exit screens */
 export type TRecipients = {
@@ -29,15 +29,15 @@ export const saveTargets = async (
   actorId: number,
   transaction: Transaction,
 ) => {
-  await exitTargetsData.hrAudienceTarget.destroy({ where: { owner_type, owner_id, purpose: { [Op.in]: Object.keys(purposes) } }, transaction })
+  await targetsRepo.deleteTargetsOfPurposes(owner_type, owner_id, Object.keys(purposes), transaction)
   const rows = Object.entries(purposes).flatMap(([purpose, value]) =>
     rowsOf(value ?? {}).map((row) => ({ ...row, owner_type, owner_id, purpose, created_by: actorId })),
   )
-  if (rows.length) await exitTargetsData.hrAudienceTarget.bulkCreate(rows, { transaction })
+  if (rows.length) await targetsRepo.createTargets(rows, transaction)
 }
 
 export const removeTargets = (owner_type: string, owner_ids: number[], transaction: Transaction) =>
-  exitTargetsData.hrAudienceTarget.destroy({ where: { owner_type, owner_id: { [Op.in]: owner_ids } }, transaction })
+  targetsRepo.deleteTargetsOfOwners(owner_type, owner_ids, transaction)
 
 const groupByPurpose = <P extends string>(rows: HrAudienceTarget[], purposes: P[]) =>
   Object.fromEntries(
@@ -61,12 +61,10 @@ const groupByPurpose = <P extends string>(rows: HrAudienceTarget[], purposes: P[
 
 /** Targets of one owner record grouped by purpose */
 export const loadTargets = async <P extends string>(owner_type: string, owner_id: number, purposes: P[], transaction: Transaction) =>
-  groupByPurpose(await exitTargetsData.hrAudienceTarget.findAll({ where: { owner_type, owner_id }, transaction }), purposes)
+  groupByPurpose(await targetsRepo.findTargetsOfOwner(owner_type, owner_id, transaction), purposes)
 
 /** The same for several owner records with one query (the database is far away, so round trips matter) */
 export const loadTargetsOfMany = async <P extends string>(owner_type: string, owner_ids: number[], purposes: P[], transaction: Transaction) => {
-  const rows = owner_ids.length
-    ? await exitTargetsData.hrAudienceTarget.findAll({ where: { owner_type, owner_id: { [Op.in]: owner_ids } }, transaction })
-    : []
+  const rows = await targetsRepo.findTargetsOfOwners(owner_type, owner_ids, transaction)
   return new Map(owner_ids.map((id) => [id, groupByPurpose(rows.filter((r) => Number(r.owner_id) === id), purposes)]))
 }

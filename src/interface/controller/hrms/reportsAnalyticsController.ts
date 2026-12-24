@@ -19,6 +19,10 @@ import {
 } from '@/domain/types/models/api.schemas'
 import { NextFunction, Request, Response } from 'express'
 import * as ra from '@/application/useCase/hrms/reportsAnalyticsUseCase'
+import { reportScheduleRunNowUseCase, reportSchedulesRunUseCase } from '@/application/useCase/hrms/reportScheduleRunUseCase'
+import { MySqlReportScheduleRunRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlReportScheduleRunRepository'
+import { MySqlHrNotificationRepository } from '@/infrastructure/orm/repositories/mySqlSequelizeRepository/hrms/mySqlHrNotificationRepository'
+import { sendReportMail } from '@/application/utils/common/expiryReminderMailer'
 import { queryNumber, runLeaveUseCase } from './leaveDeps'
 
 // a request whose body and query are typed by the handler (helpers read any of them)
@@ -66,6 +70,11 @@ export const raReportRun = handle<unknown, GetApiV1HrmsReportsAnalyticsReportsRe
 })
 
 export const raSchedules = handle<unknown, GetApiV1HrmsReportsAnalyticsSchedulesParams>((req, t) => ra.reportSchedulesUseCase({ q: text(req.query.q), status: text(req.query.status), ...pageOf(req) }, t))
+const scheduleRunDeps = { scheduleRepo: MySqlReportScheduleRunRepository, notificationRepo: MySqlHrNotificationRepository, sendMail: sendReportMail }
+/** runs every schedule that is due now (the daily job does the same once it is switched on) */
+export const raSchedulesRun = handle((req, t) => reportSchedulesRunUseCase(scheduleRunDeps, t, undefined, actorOf(req)))
+/** sends one schedule now */
+export const raScheduleRunNow = handle((req, t) => reportScheduleRunNowUseCase(scheduleRunDeps, idOf(req), t, undefined, actorOf(req)))
 export const raScheduleCreate = handle<PostApiV1HrmsReportsAnalyticsSchedulesBody, ParsedQs>((req, t) => ra.reportScheduleCreateUseCase(req.body, actorOf(req), t))
 export const raScheduleCancel = handle((req, t) => ra.reportScheduleCancelUseCase(idOf(req), actorOf(req), t))
 export const raScheduleDelete = handle((req, t) => ra.reportScheduleDeleteUseCase(idOf(req), actorOf(req), t))

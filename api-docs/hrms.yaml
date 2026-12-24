@@ -2177,6 +2177,16 @@
       "200": { $ref: "./openapi.yaml#/components/responses/Success" }
       "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
       "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
+/api/v1/hrms/company-documents/run-reminders:
+  post:
+    tags: [HRMS Company Documents]
+    summary: "Send document reminders now"
+    description: "Sends the B308 reminders: HR admins of a folder's organization hear about documents due for review within 30 days (or late), and employees who can see a folder get a reminder for a document they did not acknowledge. A reminder is not repeated inside 7 days, and acknowledgement reminders stop after 3. Returns how many documents were checked and how many reminders went out. Access: HRMS admins only."
+    security: [bearerAuth: []]
+    responses:
+      "200": { $ref: "./openapi.yaml#/components/responses/Success" }
+      "403": { $ref: "./openapi.yaml#/components/responses/Forbidden" }
+      "500": { $ref: "./openapi.yaml#/components/responses/CommonError" }
 /api/v1/hrms/company-documents/documents/{id}/acknowledge:
   post:
     tags: [HRMS Company Documents]
@@ -12155,7 +12165,15 @@
 /api/v1/hrms/performance/appraisals/{id}/advance:
   post: {"tags": ["HRMS Performance"], "security": [{"bearerAuth": []}], "summary": "Move a stuck appraisal to the next stage (HR)", "description": "Needs a comment (goes to the trail). Only an appraisal at a workflow stage (409 otherwise).", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"comment": {"type": "string"}}, "required": ["comment"], "additionalProperties": false}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "400": {"$ref": "./openapi.yaml#/components/responses/ValidationError"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
 /api/v1/hrms/performance/appraisals/{id}/reopen:
-  post: {"tags": ["HRMS Performance"], "security": [{"bearerAuth": []}], "summary": "Reopen an appraisal and send it back to the employee (HR)", "description": "Needs a comment. Works for a sent, in-review or completed appraisal; a completed one sets its review back to In progress.", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"comment": {"type": "string"}}, "required": ["comment"], "additionalProperties": false}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "400": {"$ref": "./openapi.yaml#/components/responses/ValidationError"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+  post: {"tags": ["HRMS Performance"], "security": [{"bearerAuth": []}], "summary": "Reopen an appraisal and send it back to the employee (HR)", "description": "Needs a comment. Works for a sent, in-review or completed appraisal; a completed one sets its review back to In progress and keeps its result (score, calibration, attestation) as an earlier round, so nothing is lost on reassessment.", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"comment": {"type": "string"}}, "required": ["comment"], "additionalProperties": false}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "400": {"$ref": "./openapi.yaml#/components/responses/ValidationError"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/performance/calibration:
+  get: {"tags": ["HRMS Performance"], "security": [{"bearerAuth": []}], "summary": "Calibration view of a cycle (HR)", "description": "The completed appraisals of a cycle with the final score, the score before calibration, whether each was calibrated, attested or closed, and a summary by department (count, average, lowest, highest) to compare ratings across departments. HRMS admins only.", "parameters": [{"in": "query", "name": "cycle_id", "required": true, "schema": {"type": "integer"}}], "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "400": {"$ref": "./openapi.yaml#/components/responses/ValidationError"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "404": {"$ref": "./openapi.yaml#/components/responses/NotFound"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/performance/appraisals/{id}/calibrate:
+  post: {"tags": ["HRMS Performance"], "security": [{"bearerAuth": []}], "summary": "Calibrate or moderate a completed appraisal (HR)", "description": "Records the moderation committee outcome: confirmed (keeps the score) or adjusted (sets a new final score between 0 and the cycle top score). A comment is needed. The score before stays in the calibration history, My Reviews follows the new score, and the employee is notified of an adjusted score. 409 unless the appraisal is completed and not closed.", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"outcome": {"type": "string", "enum": ["confirmed", "adjusted"]}, "final_score": {"type": "number"}, "comment": {"type": "string"}}, "required": ["outcome", "comment"], "additionalProperties": false}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "400": {"$ref": "./openapi.yaml#/components/responses/ValidationError"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "404": {"$ref": "./openapi.yaml#/components/responses/NotFound"}, "409": {"$ref": "./openapi.yaml#/components/responses/Conflict"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/performance/appraisals/{id}/close:
+  post: {"tags": ["HRMS Performance"], "security": [{"bearerAuth": []}], "summary": "Close a completed appraisal without the employee attestation (HR)", "description": "Needs a comment (goes to the trail). 409 unless the appraisal is completed and still open.", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"comment": {"type": "string"}}, "required": ["comment"], "additionalProperties": false}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "400": {"$ref": "./openapi.yaml#/components/responses/ValidationError"}, "403": {"$ref": "./openapi.yaml#/components/responses/Forbidden"}, "404": {"$ref": "./openapi.yaml#/components/responses/NotFound"}, "409": {"$ref": "./openapi.yaml#/components/responses/Conflict"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
+/api/v1/hrms/performance/my/appraisals/{id}/attest:
+  post: {"tags": ["HRMS Performance"], "security": [{"bearerAuth": []}], "summary": "Attest my final appraisal (agree or disagree)", "description": "The employee agrees or disagrees with the final result, once; this closes the appraisal. A comment is needed when disagreeing, and HRMS admins are notified of a disagreement. 404 for somebody else's appraisal, 409 unless it is completed and open.", "parameters": [{"in": "path", "name": "id", "required": true, "schema": {"type": "integer"}}], "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "properties": {"response": {"type": "string", "enum": ["agree", "disagree"]}, "comment": {"type": "string"}}, "required": ["response"], "additionalProperties": false}}}}, "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "400": {"$ref": "./openapi.yaml#/components/responses/ValidationError"}, "404": {"$ref": "./openapi.yaml#/components/responses/NotFound"}, "409": {"$ref": "./openapi.yaml#/components/responses/Conflict"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
 /api/v1/hrms/performance/reports/appraisals:
   get: {"tags": ["HRMS Performance"], "security": [{"bearerAuth": []}], "summary": "Appraisal report and analytics of a cycle (HR)", "description": "rows: every employee with active objectives or a sent appraisal (status not_sent, submitted, review, returned, completed), the stage, weighted self and manager ratings, final score, rating tag, potential, rerouted_to and days_waiting. summary: totals, completion rate, average score, counts by status, by rating tag and by department.", "parameters": [{"in": "query", "name": "cycle_id", "required": true, "schema": {"type": "integer"}}], "responses": {"200": {"$ref": "./openapi.yaml#/components/responses/Success"}, "400": {"$ref": "./openapi.yaml#/components/responses/ValidationError"}, "500": {"$ref": "./openapi.yaml#/components/responses/CommonError"}}}
 /api/v1/hrms/performance/participants/preview:
@@ -12502,6 +12520,44 @@
         $ref: "./openapi.yaml#/components/responses/ValidationError"
       "403":
         $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/reports-analytics/schedules/run:
+  post:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Run the schedules that are due now"
+    description: "HRMS admins only. Each due schedule builds its report for every recipient's own view (organizations, personal data hidden for non admins), e-mails it as a CSV file and adds an in-app notification. A schedule runs once a day at most. The same job can run daily when it is switched on."
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "500":
+        $ref: "./openapi.yaml#/components/responses/CommonError"
+/api/v1/hrms/reports-analytics/schedules/{id}/run:
+  post:
+    tags:
+      - HRMS Reports and Analytics
+    security:
+      - bearerAuth: []
+    summary: "Send one schedule now"
+    description: "HRMS admins only. Sends the report of an active schedule right away, whatever its date and time."
+    parameters:
+      - {"name": "id", "in": "path", "schema": {"type": "integer"}, "required": true}
+    responses:
+      "200":
+        $ref: "./openapi.yaml#/components/responses/Success"
+      "400":
+        $ref: "./openapi.yaml#/components/responses/ValidationError"
+      "403":
+        $ref: "./openapi.yaml#/components/responses/Forbidden"
+      "404":
+        $ref: "./openapi.yaml#/components/responses/NotFound"
+      "409":
+        $ref: "./openapi.yaml#/components/responses/Conflict"
       "500":
         $ref: "./openapi.yaml#/components/responses/CommonError"
 /api/v1/hrms/reports-analytics/schedules/{id}/cancel:
